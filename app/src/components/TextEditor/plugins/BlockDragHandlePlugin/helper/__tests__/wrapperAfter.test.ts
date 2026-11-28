@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { $getNodeByKey } from 'lexical';
 import { $isListItemNode } from '@lexical/list';
 import { wrapperAfter } from '../wrapperAfter';
-import { keyOf, makeEditor, paragraph } from './support/editorFixtures';
+import { keyOf, makeEditor } from './support/editorFixtures';
+import { paragraph } from '../../../__tests__/support/toggleFixtures';
 import { list } from '../../../__tests__/support/listFixtures';
 
 describe('wrapperAfter', () => {

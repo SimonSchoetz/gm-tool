@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { $getNodeByKey } from 'lexical';
 import { $isListNode } from '@lexical/list';
 import { subListOf } from '../subListOf';
-import { keyOf, makeEditor, paragraph } from './support/editorFixtures';
+import { keyOf, makeEditor } from './support/editorFixtures';
+import { paragraph } from '../../../__tests__/support/toggleFixtures';
 import { list } from '../../../__tests__/support/listFixtures';
 
 describe('subListOf', () => {

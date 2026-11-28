@@ -4,10 +4,10 @@ import {
   keyOf,
   makeEditor,
   outlineOf,
-  paragraph,
   rootListKeyOf,
   toggle,
 } from '../editorFixtures';
+import { paragraph } from '../../../../../__tests__/support/toggleFixtures';
 import { list } from '../../../../../__tests__/support/listFixtures';
 
 const makeDocument = () =>

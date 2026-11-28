@@ -16,11 +16,8 @@ import {
   pasteEvent,
   stubClipboardEvents,
 } from '../../__tests__/support/clipboardPaste';
+import { throwOnError } from '../../plugins/__tests__/support/toggleFixtures';
 import { $isMentionNode, MentionNode } from '../MentionNode';
-
-const throwOnError = (error: Error) => {
-  throw error;
-};
 
 const createMentionEditor = () =>
   createEditor({ nodes: [MentionNode], onError: throwOnError });

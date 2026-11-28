@@ -1,11 +1,4 @@
-import {
-  $createParagraphNode,
-  $createTextNode,
-  $getNodeByKey,
-  $getRoot,
-  $isElementNode,
-  createEditor,
-} from 'lexical';
+import { $getNodeByKey, $getRoot, $isElementNode, createEditor } from 'lexical';
 import type { LexicalEditor, LexicalNode } from 'lexical';
 import {
   $isListItemNode,
@@ -26,16 +19,12 @@ import {
   $isToggleBodyNode,
   ToggleBodyNode,
 } from '../../../../../nodes/ToggleBodyNode';
+import {
+  paragraph,
+  throwOnError,
+} from '../../../../__tests__/support/toggleFixtures';
 
-// Fixtures for the tests of the drag handle's helpers: an editor with the nodes the text editor registers for blocks, builders for the blocks, and a text outline of the document to assert on.
-
-// Lexical hands an error thrown inside an update to onError, which by default only logs it, so the editors here rethrow it for a test to see.
-const throwOnError = (error: Error) => {
-  throw error;
-};
-
-export const paragraph = (text: string): LexicalNode =>
-  $createParagraphNode().append($createTextNode(text));
+// Fixtures for the tests of the drag handle's helpers: an editor with the nodes the text editor registers for blocks, a builder for a toggle, and a text outline of the document to assert on.
 
 export const toggle = (
   header: string,

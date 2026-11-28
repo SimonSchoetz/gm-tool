@@ -24,11 +24,11 @@ import {
   ListNode,
 } from '@lexical/list';
 import { BlockDragHandlePlugin } from '../BlockDragHandlePlugin';
+import { outlineOf, toggle } from '../helper/__tests__/support/editorFixtures';
 import {
-  outlineOf,
   paragraph,
-  toggle,
-} from '../helper/__tests__/support/editorFixtures';
+  throwOnError,
+} from '../../__tests__/support/toggleFixtures';
 import { EditorHandle } from '../../__tests__/support/EditorHandle';
 import { list } from '../../__tests__/support/listFixtures';
 
@@ -42,9 +42,7 @@ const Harness = ({ onEditor }: HarnessProps) => {
       initialConfig={{
         namespace: 'block-drag-handle-test',
         nodes: [ToggleNode, ToggleBodyNode, ListNode, ListItemNode],
-        onError: (error: Error) => {
-          throw error;
-        },
+        onError: throwOnError,
       }}
     >
       <div ref={setAnchor}>

@@ -10,13 +10,8 @@ import type { LexicalEditor } from 'lexical';
 import { $isListItemNode } from '@lexical/list';
 import type { DropPlacement } from '../collectBlockRows';
 import { moveBlock } from '../moveBlock';
-import {
-  keyOf,
-  makeEditor,
-  outlineOf,
-  paragraph,
-  toggle,
-} from './support/editorFixtures';
+import { keyOf, makeEditor, outlineOf, toggle } from './support/editorFixtures';
+import { paragraph } from '../../../__tests__/support/toggleFixtures';
 import { list } from '../../../__tests__/support/listFixtures';
 
 const move = (
