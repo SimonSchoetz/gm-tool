@@ -28,7 +28,7 @@ import { MentionTypeaheadPlugin } from './plugins/MentionTypeaheadPlugin';
 import { CheckListClickPlugin } from './plugins/CheckListClickPlugin';
 import { EmbeddedLinkPlugin } from './plugins/EmbeddedLinkPlugin/EmbeddedLinkPlugin';
 import { EmptyNodeHintPlugin } from './plugins/EmptyNodeHintPlugin/EmptyNodeHintPlugin';
-import { ExternalValueSyncPlugin } from './plugins/ExternalValueSyncPlugin';
+import { ExternalValueSyncPlugin } from './plugins/ExternalValueSyncPlugin/ExternalValueSyncPlugin';
 import { SendOnEnterPlugin } from './plugins/SendOnEnterPlugin';
 import { ScrollPaddingCaretPlugin } from './plugins/ScrollPaddingCaretPlugin/ScrollPaddingCaretPlugin';
 import { MentionFormatPlugin } from './plugins/MentionFormatPlugin/MentionFormatPlugin';
