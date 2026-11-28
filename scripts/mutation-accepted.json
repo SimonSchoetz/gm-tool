@@ -648,6 +648,15 @@
     "reason": "resolveHoveredRow resolves a pointer exactly at the first row's top to that row, so this branch never sees a pointer equal to first.top and `<` and `<=` choose the same row"
   },
   {
+    "file": "src/components/TextEditor/plugins/CheckListClickPlugin/CheckListClickPlugin.ts",
+    "mutator": "ArrayDeclaration",
+    "replacement": "[]",
+    "lineText": "}, [editor]);",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "the editor of a LexicalComposer never changes while the plugin is mounted, so the effect runs once whether its dependency array names the editor or not"
+  },
+  {
     "file": "src/components/TextEditor/plugins/ScrollPaddingCaretPlugin/helper/computeCaretScrollDelta.ts",
     "mutator": "EqualityOperator",
     "replacement": "caret.top <= rangeTop",

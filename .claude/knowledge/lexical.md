@@ -546,3 +546,38 @@ A caller that needs the parent as a subclass such as `ListNode` narrows it with 
 **Citation:** [implement_10: ran a `Range` from the text before a mention to offset 3 inside its badge's name in the seeded web app — observed a clone of the mention span carrying its `data-lexical-mention-*` attributes with the text `See` of `Seed NPC`]
 
 What a real copy command writes to the clipboard for such a selection was not observed.
+
+## Lexical's check list takes a mouse or pen press only within the item's `::before` width inward from a list item's left edge, or from its right edge for a `dir="rtl"` item
+
+**Verified at:** @lexical/list 0.53.0
+**Citation:** [implement_12: `app/node_modules/@lexical/list/dist/LexicalList.dev.js:2007-2060` and `:2096-2115` — read]
+
+The `click`, `pointerup`, `mousedown`, `pointerdown` and `touchstart` listeners that `registerCheckList` puts on the root all test the press through `handleCheckItemEvent`, which reads the width from `getComputedStyle(item, '::before')`. A width of 0 leaves that window empty for a mouse or pen, so none of them acts on such a press.
+
+## Lexical's check list takes a touch press from 32 px before a list item's left edge to the item's `::before` width plus 32 px after it, and toggles on the touch `pointerup`, only in an editable editor
+
+**Verified at:** @lexical/list 0.53.0
+**Citation:** [implement_13: `app/node_modules/@lexical/list/dist/LexicalList.dev.js:1881-1913` and `:2107-2137` — read]
+
+For a `dir="rtl"` item the window is mirrored at the right edge; the 32 px apply to a `touches` event and to a pointer event of type `touch`. The check list's own `click` listener skips a click within 500 ms of the touch `pointerup` it handled on the same element.
+
+## A comment in Lexical's source says iOS reports the click that follows a tap with `pointerType` `'mouse'`
+
+**Verified at:** lexical 0.53.0
+**Citation:** [implement_14: `app/node_modules/lexical/dist/Lexical.dev.js:21421-21426` — read]
+
+It was not observed on a device.
+
+## Lexical's check list handlers ignore a press whose target element's parent is not a check list, and a list item whose first child is a nested list
+
+**Verified at:** @lexical/list 0.53.0
+**Citation:** [implement_15: `app/node_modules/@lexical/list/dist/LexicalList.dev.js:2063-2079` — read]
+
+`handleCheckItemEvent` returns in both cases before it reads the press position. An event whose target is an element inside an item, such as a text's `span`, therefore toggles nothing.
+
+## Lexical skips the whole DOM selection update, focusing the root included, for an update tagged `skip-dom-selection`
+
+**Verified at:** lexical 0.53.0
+**Citation:** [implement_16: `app/node_modules/lexical/dist/Lexical.dev.js:20432-20449`, `:26105-26130` and `:28477` — read] [implement_17: ran a click that toggles a check item of an editable editor, with the update tagged, while a text input held focus after the editor had held the caret — observed focus staying in the input]
+
+Without the tag, an update that dirties a node of an editable editor runs `$updateDOMSelection`, which for a range selection can focus the root or write the stored selection into the DOM. `SKIP_DOM_SELECTION_TAG`, exported from `lexical`, is that tag.

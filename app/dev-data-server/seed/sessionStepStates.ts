@@ -1,6 +1,11 @@
 // Node host — builds the Lexical editor states of the session steps the seed fills with more than one paragraph of plain text, in the JSON shape the text editor saves.
 import type { BaseEntityType } from '@domain';
-import { editorStateOf, paragraphNodeOf, textNode } from './nestedBlocksState';
+import {
+  editorStateOf,
+  listNode,
+  paragraphNodeOf,
+  textNode,
+} from './nestedBlocksState';
 
 type SeededEntity = { id: string; name: string };
 
@@ -20,9 +25,11 @@ const mentionNode = (mention: MentionSpec) => ({
 export const buildSecretsCluesState = ({
   adventureId,
   seedNpc,
+  nestedBlocksFoe,
 }: {
   adventureId: string;
   seedNpc: SeededEntity;
+  nestedBlocksFoe: SeededEntity;
 }): string =>
   editorStateOf([
     paragraphNodeOf([
@@ -33,5 +40,24 @@ export const buildSecretsCluesState = ({
         displayName: seedNpc.name,
         adventureId,
       }),
+      textNode(' '),
+      mentionNode({
+        entityId: nestedBlocksFoe.id,
+        entityType: 'foes',
+        displayName: nestedBlocksFoe.name,
+        adventureId,
+      }),
     ]),
+  ]);
+
+export const buildFantasticLocationsState = (): string =>
+  editorStateOf([
+    listNode(
+      'check',
+      [
+        { text: 'Seed unchecked location' },
+        { text: 'Seed checked location', checked: true },
+      ],
+      0,
+    ),
   ]);

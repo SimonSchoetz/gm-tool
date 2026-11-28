@@ -83,3 +83,17 @@ The value no longer follows the scroll timeline, so an animation from a start va
 **Citation:** [fix_1: ran a `WKWebView` on a wrapping flex list with `align-content: safe center`, a 24px gap and two lines of 100px items — observed line tops 288 and 412 at a box height of 800, and 0 and 124 with `scrollHeight` 224 at a box height of 150] [fix_2: ran the Adventures grid in the browser pane — observed lines 24px apart and centred in a tall viewport, and the first line inside the box at `scrollTop` 0 in a short one]
 
 With the default `align-content`, the lines of a wrapping flex box stretch over its whole height, so items aligned to their line's centre drift apart as the box grows.
+
+## In Chrome, an absolutely positioned `content-box` `::before` declared `width: 0` has a computed width of `0px` while its padding and border draw it
+
+**Verified at:** Chrome 156.0.8078.100 in the Claude browser pane, 2026-11-28
+**Citation:** [implement_18: ran `getComputedStyle(item, '::before')` on a list item in the seeded web app whose `::before` has `position: absolute`, `width: 0`, `height: 0`, a padding and a 2px border — observed `width` `0px` and `box-sizing` `content-box`, the box drawn 16px square]
+
+WebKit and WebView2 were not observed.
+
+## In Chrome, a real click on a list item's `::before` box drawn left of the item reaches listeners with the item as the event target
+
+**Verified at:** Chrome 156.0.8078.100 in the Claude browser pane, 2026-11-28
+**Citation:** [implement_19: ran real mouse clicks on the `::before` box of a list item, positioned left of the item, in the seeded web app — a click listener that acts only on an `li` target with `clientX` left of the item's edge ran for each]
+
+Such a listener can tell a click on that box from a click on the item by the pointer position alone.

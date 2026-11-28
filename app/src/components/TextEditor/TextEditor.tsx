@@ -25,7 +25,7 @@ import { TablePlugin } from '@lexical/react/LexicalTablePlugin';
 import { FloatingToolbar } from './components/FloatingToolbar';
 import { BlockDragHandlePlugin } from './plugins/BlockDragHandlePlugin';
 import { MentionTypeaheadPlugin } from './plugins/MentionTypeaheadPlugin';
-import { CheckboxReadOnlyPlugin } from './plugins/CheckboxReadOnlyPlugin';
+import { CheckListClickPlugin } from './plugins/CheckListClickPlugin';
 import { EmbeddedLinkPlugin } from './plugins/EmbeddedLinkPlugin/EmbeddedLinkPlugin';
 import { EmptyNodeHintPlugin } from './plugins/EmptyNodeHintPlugin/EmptyNodeHintPlugin';
 import { ExternalValueSyncPlugin } from './plugins/ExternalValueSyncPlugin';
@@ -169,7 +169,7 @@ export const TextEditor: FCProps<Props> = ({
           {isDocument && !readOnly && <ToggleKeyboardPlugin />}
           {isDocument && !readOnly && <ToggleHeaderGuardPlugin />}
           {isDocument && !readOnly && <TogglePastePlugin />}
-          {isDocument && readOnly && <CheckboxReadOnlyPlugin />}
+          {isDocument && <CheckListClickPlugin />}
           {!isDocument && !readOnly && onSubmit && (
             <SendOnEnterPlugin onSubmit={onSubmit} />
           )}

@@ -102,7 +102,7 @@ export const BasicStatBlockSectionBody: FCProps<Props> = ({
         value={content.textEditor}
         placeholder={CONTENT_SECTION_EDITOR_PLACEHOLDER}
         readOnly={readOnly}
-        // Passed only when editable: OnChangePlugin mounts whenever onChange is passed and fires on selection-only updates, and CheckboxReadOnlyPlugin toggles checklist items in a read-only editor, so a passed onChange would save a popup checkbox tick.
+        // Passed only when editable: OnChangePlugin mounts whenever onChange is passed and fires on selection-only updates, and CheckListClickPlugin toggles checklist items in a read-only editor too, so a passed onChange would save a popup checkbox tick.
         {...(!readOnly && { onChange: onTextEditorChange })}
       />
     </div>

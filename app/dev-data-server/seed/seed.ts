@@ -21,7 +21,10 @@ import {
   textNode,
 } from './nestedBlocksState';
 import { provideSeedContext } from './seedPlatform';
-import { buildSecretsCluesState } from './sessionStepStates';
+import {
+  buildFantasticLocationsState,
+  buildSecretsCluesState,
+} from './sessionStepStates';
 
 // One fixture image per shape, so the seeded covers show each aspect ratio the framing dialog handles.
 const LANDSCAPE_FIXTURE = 'landscape.png';
@@ -29,6 +32,7 @@ const PORTRAIT_FIXTURE = 'portrait.jpg';
 const SQUARE_FIXTURE = 'square.webp';
 
 const SEED_NPC_NAME = 'Seed NPC';
+const NESTED_BLOCKS_FOE_NAME = 'Nested Blocks Foe';
 
 // A name with no space or hyphen, so no browser can break it: the fit checks of a narrow column read it.
 const UNBROKEN_NAME_FOE_NAME =
@@ -175,7 +179,7 @@ export const runSeed = async (context: CommandContext): Promise<void> => {
   const nestedBlocksFoeId = await createNamedBaseEntity(
     'foes',
     adventureId,
-    'Nested Blocks Foe',
+    NESTED_BLOCKS_FOE_NAME,
   );
   const nestedBlocksSectionId =
     await baseEntityContentSectionService.createSection(
@@ -218,6 +222,11 @@ export const runSeed = async (context: CommandContext): Promise<void> => {
     noStatBlockFoeId,
   );
   await encounterQueueService.addRandomCombatant(encounterId, 'Seed Bandit', 9);
+  await encounterQueueService.addEntityCombatant(
+    encounterId,
+    'foes',
+    nestedBlocksFoeId,
+  );
   // An add stores no `added` entry, so the seed writes one itself: it stands for an entry an earlier app version stored, which the Log tab must hide.
   const [firstQueueItem] =
     await encounterQueueService.getQueueItems(encounterId);
@@ -239,8 +248,13 @@ export const runSeed = async (context: CommandContext): Promise<void> => {
       buildSecretsCluesState({
         adventureId,
         seedNpc: { id: seedNpcId, name: SEED_NPC_NAME },
+        nestedBlocksFoe: {
+          id: nestedBlocksFoeId,
+          name: NESTED_BLOCKS_FOE_NAME,
+        },
       }),
     ],
+    ['fantastic_locations', buildFantasticLocationsState()],
   ]);
   for (const step of await sessionStepService.getStepsBySessionId(sessionId)) {
     const content = contentByStepKey.get(step.default_step_key ?? '') ?? null;

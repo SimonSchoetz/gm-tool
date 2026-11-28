@@ -88,7 +88,7 @@ const itemNodes = (
   return nodes;
 };
 
-const listNode = (
+export const listNode = (
   style: ListStyle,
   specs: readonly ItemSpec[],
   depth: number,

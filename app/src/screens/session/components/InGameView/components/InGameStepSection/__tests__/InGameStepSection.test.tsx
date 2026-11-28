@@ -178,8 +178,8 @@ describe('InGameStepSection', () => {
 
     const item = await screen.findByRole('checkbox');
 
-    // jsdom computes no layout, so the item's box starts at 0 and a click at x 5 lies in the checkbox area the editor draws before the item.
-    fireEvent.click(item, { clientX: 5 });
+    // jsdom computes no layout, so the item's left edge is at 0 and a click at x -5 lies on the checkbox the editor draws left of the item.
+    fireEvent.click(item, { clientX: -5 });
     await act(() => vi.runOnlyPendingTimersAsync());
 
     expect(updateStep).toHaveBeenCalledTimes(1);
