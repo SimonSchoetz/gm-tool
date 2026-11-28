@@ -39,12 +39,13 @@ import { ToggleGutterPlugin } from './plugins/ToggleGutterPlugin/ToggleGutterPlu
 import { ToggleHeaderGuardPlugin } from './plugins/ToggleHeaderGuardPlugin';
 import { ToggleKeyboardPlugin } from './plugins/ToggleKeyboardPlugin';
 import { TogglePastePlugin } from './plugins/TogglePastePlugin';
-import { EditorThemeClasses, EditorState, LexicalEditor } from 'lexical';
+import { EditorState, LexicalEditor } from 'lexical';
 import { parseSafeEditorState } from './helper/parseSafeEditorState';
 import {
   EXTERNAL_SYNC_TAG,
   TEXT_EDITOR_GUTTER_WIDTH,
 } from './TextEditor.constants';
+import { textEditorTheme } from './textEditorTheme';
 import { getMarkdownTransformers } from './helper/getMarkdownTransformers';
 import { cn } from '@/util/className';
 
@@ -59,37 +60,6 @@ type Props = {
   // Resolves true when the message was recorded, false when the write was refused and the text must stay.
   onSubmit?: (value: string) => Promise<boolean>;
   className?: HtmlProps<'div'>['className'];
-};
-
-const theme: EditorThemeClasses = {
-  text: {
-    bold: 'text-bold',
-    italic: 'text-italic',
-    underline: 'text-underline',
-    strikethrough: 'text-strikethrough',
-  },
-  heading: {
-    h1: 'editor-heading-h1',
-    h2: 'editor-heading-h2',
-    h3: 'editor-heading-h3',
-  },
-  list: {
-    ul: 'editor-list-ul',
-    ol: 'editor-list-ol',
-    listitem: 'editor-list-item',
-    listitemChecked: 'editor-listitem-checked',
-    listitemUnchecked: 'editor-listitem-unchecked',
-    checklist: 'editor-checklist',
-    nested: {
-      listitem: 'editor-nested-list-item',
-    },
-  },
-  mention: 'editor-mention',
-  link: 'editor-link',
-  table: 'editor-table',
-  tableCellHeader: 'editor-table-header',
-  tableRow: 'editor-table-row',
-  tableCell: 'editor-table-cell',
 };
 
 export const TextEditor: FCProps<Props> = ({
@@ -107,7 +77,7 @@ export const TextEditor: FCProps<Props> = ({
   const [anchorElem, setAnchorElem] = useState<HTMLDivElement | null>(null);
   const initialConfig = {
     namespace: textEditorId,
-    theme,
+    theme: textEditorTheme,
     onError: (err: Error) => {
       console.error('Lexical error:', err);
     },
