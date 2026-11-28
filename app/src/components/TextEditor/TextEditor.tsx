@@ -41,6 +41,7 @@ import { ToggleKeyboardPlugin } from './plugins/ToggleKeyboardPlugin';
 import { TogglePastePlugin } from './plugins/TogglePastePlugin';
 import { EditorState, LexicalEditor } from 'lexical';
 import { parseSafeEditorState } from './helper/parseSafeEditorState';
+import { serializeEditorState } from './helper/serializeEditorState';
 import {
   EXTERNAL_SYNC_TAG,
   TEXT_EDITOR_GUTTER_WIDTH,
@@ -105,9 +106,7 @@ export const TextEditor: FCProps<Props> = ({
     // Skip changes the sync plugin applied — re-emitting them would save a peer's value back out and echo it to that device.
     if (tags.has(EXTERNAL_SYNC_TAG)) return;
     if (onChange) {
-      onChange(
-        editorState.isEmpty() ? '' : JSON.stringify(editorState.toJSON()),
-      );
+      onChange(serializeEditorState(editorState));
     }
   };
 
