@@ -3,6 +3,7 @@ import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext
 import { $createParagraphNode, $getRoot } from 'lexical';
 import type { FCProps } from '@/types/fcProps.type';
 import { parseSafeEditorState } from '../helper/parseSafeEditorState';
+import { serializeEditorState } from '../helper/serializeEditorState';
 import { EXTERNAL_SYNC_TAG } from '../TextEditor.constants';
 
 type Props = {
@@ -14,15 +15,11 @@ export const ExternalValueSyncPlugin: FCProps<Props> = ({ value }) => {
   const [editor] = useLexicalComposerContext();
 
   useEffect(() => {
-    const root = editor.getRootElement();
-    const isFocused = root?.contains(document.activeElement) ?? false;
+    const isFocused =
+      editor.getRootElement()?.contains(document.activeElement) ?? false;
     if (isFocused) return;
 
-    const currentState = editor.getEditorState();
-    const currentValue = currentState.isEmpty()
-      ? ''
-      : JSON.stringify(currentState.toJSON());
-    if (value === currentValue) return;
+    if (value === serializeEditorState(editor.getEditorState())) return;
 
     const safeValue = parseSafeEditorState(value);
     if (safeValue === null) {
