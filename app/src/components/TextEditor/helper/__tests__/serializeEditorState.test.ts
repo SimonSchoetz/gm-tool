@@ -1,31 +1,33 @@
-import { describe, expect, it, vi } from 'vitest';
-import type { EditorState } from 'lexical';
+import { describe, expect, it } from 'vitest';
+import {
+  $createParagraphNode,
+  $createTextNode,
+  $getRoot,
+  createEditor,
+} from 'lexical';
 import { serializeEditorState } from '../serializeEditorState';
 
-const stateStub = (isEmpty: boolean, json: object) => {
-  const toJSON = vi.fn(() => json);
-  const state = {
-    isEmpty: vi.fn(() => isEmpty),
-    toJSON,
-  } as unknown as EditorState;
-  return { state, toJSON };
-};
-
 describe('serializeEditorState', () => {
-  it('saves an empty state as an empty string, without serializing it', () => {
-    const { state, toJSON } = stateStub(true, { root: {} });
-
-    expect(serializeEditorState(state)).toBe('');
-    expect(toJSON).not.toHaveBeenCalled();
+  it('saves an empty state as an empty string, not as an empty document', () => {
+    expect(serializeEditorState(createEditor().getEditorState())).toBe('');
   });
 
-  it("saves a state with content as the JSON of the state's serialized form, not of the state itself", () => {
-    const json = { root: { children: [{ type: 'paragraph' }] } };
-    const { state } = stateStub(false, json);
+  it('saves a state with content as JSON an editor reads back with that content', () => {
+    const editor = createEditor();
+    editor.update(
+      () => {
+        $getRoot().append(
+          $createParagraphNode().append($createTextNode('Saved text')),
+        );
+      },
+      { discrete: true },
+    );
 
-    const saved = serializeEditorState(state);
+    const saved = serializeEditorState(editor.getEditorState());
 
-    expect(saved).toBe(JSON.stringify(json));
-    expect(JSON.parse(saved)).toEqual(json);
+    const readBack = createEditor()
+      .parseEditorState(saved)
+      .read(() => $getRoot().getTextContent());
+    expect(readBack).toBe('Saved text');
   });
 });

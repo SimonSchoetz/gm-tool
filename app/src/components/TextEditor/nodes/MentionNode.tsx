@@ -36,7 +36,7 @@ const convertMentionElement = (
   if (!entityId || !entityType) return null;
 
   const adventureId = domNode.getAttribute(MENTION_ATTRIBUTES.adventureId);
-  // A copy covering only part of the badge's name keeps the span's attributes and only the selected characters, so the text is the name only for a span without the attribute.
+  // A span can carry its attributes and only part of the badge's name, as a range clone ending inside the name does, so the text is the name only for a span without the attribute.
   const displayName =
     domNode.getAttribute(MENTION_ATTRIBUTES.displayName) ??
     domNode.textContent.replace(/^@/, '');

@@ -72,7 +72,6 @@ export const TextEditor: FCProps<Props> = ({
   variant = 'document',
   onSubmit,
   className,
-  ...props
 }) => {
   const isDocument = variant === 'document';
   const [anchorElem, setAnchorElem] = useState<HTMLDivElement | null>(null);
@@ -113,24 +112,19 @@ export const TextEditor: FCProps<Props> = ({
   const markdownTransformers = getMarkdownTransformers(isDocument);
 
   return (
-    <div className={cn('text-editor-container', className)}>
+    <div
+      className={cn('text-editor-container', className)}
+      style={
+        {
+          '--text-editor-gutter-width':
+            readOnly || !isDocument ? '0' : TEXT_EDITOR_GUTTER_WIDTH,
+        } as CSSProperties
+      }
+    >
       {/* key={textEditorId} forces a full remount when the caller renders a different entity's field at the same call site (e.g. TanStack Router reusing a screen component across /foe/$foeId param changes) — without it, ExternalValueSyncPlugin's focus-skip guard (correctly there to protect active typing during a same-entity peer sync) can also skip adopting the new entity's value, since a click on an in-text mention link doesn't necessarily blur the contentEditable, leaving the previous entity's content in place and then saving it over the newly-navigated entity on the next selection-driven change. */}
       {/* eslint-disable-next-line @typescript-eslint/no-deprecated -- LexicalExtensionComposer takes only extension, children and contentEditable, has no initialConfig, and re-creates the editor (losing all state) unless its extension argument is stable; the initialConfig below carries the per-instance namespace, editorState and editable, so moving to it would mean re-expressing those through defineExtension and abandoning the deliberate key={textEditorId} remount described above. */}
-      <LexicalComposer
-        key={textEditorId}
-        initialConfig={initialConfig}
-        {...props}
-      >
-        <div
-          className='text-editor'
-          style={
-            {
-              '--text-editor-gutter-width':
-                readOnly || !isDocument ? '0' : TEXT_EDITOR_GUTTER_WIDTH,
-            } as CSSProperties
-          }
-          ref={setAnchorElem}
-        >
+      <LexicalComposer key={textEditorId} initialConfig={initialConfig}>
+        <div className='text-editor' ref={setAnchorElem}>
           <RichTextPlugin
             contentEditable={<ContentEditable className='editor-content' />}
             placeholder={

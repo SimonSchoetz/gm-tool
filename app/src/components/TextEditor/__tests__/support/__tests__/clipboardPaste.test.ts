@@ -6,6 +6,12 @@ describe('clipboardPaste', () => {
     vi.unstubAllGlobals();
   });
 
+  it("stubs the DragEvent global Lexical's paste handler checks for, which jsdom lacks", () => {
+    stubClipboardEvents();
+
+    expect(new DragEvent('drop')).toBeInstanceOf(Event);
+  });
+
   it('builds a cancelable paste event of the stubbed ClipboardEvent class that holds the given formats', () => {
     stubClipboardEvents();
 

@@ -401,8 +401,8 @@ A target deeper than the item's neighbours allow is reached one nesting level at
 
 ## The `ListNode` node transform renumbers its items' `value` and clears `checked` on the items of a list that is not a check list
 
-**Verified at:** @lexical/list 0.52.0
-**Citation:** [implement_1: `app/node_modules/@lexical/list/dist/LexicalList.dev.js:1436-1441` — the `$transform` of the `list` node calls `updateChildrenListItemValue(node)`; `app/node_modules/@lexical/list/dist/LexicalList.dev.js:393-409` — that function sets each item's `value` from the list's start, counting an item only when its first child is not a list, and calls `setChecked(undefined)` on an item whose list type is not `check`]
+**Verified at:** @lexical/list 0.53.0
+**Citation:** [implement_22: `app/node_modules/@lexical/list/dist/LexicalList.dev.js:924-934` — the `$transform` of the `list` node calls `updateChildrenListItemValue(node)`; `:418-434` — that function sets each item's `value` from the list's start, counting an item only when its first child is not a list, and calls `setChecked(undefined)` on an item that holds a checked state in a list whose type is not `check`]
 
 A nesting wrapper takes the number the next real item takes, since only items without a list as first child advance the counter.
 
@@ -550,9 +550,16 @@ The `click`, `pointerup`, `mousedown`, `pointerdown` and `touchstart` listeners 
 ## Lexical's check list takes a touch press from 32 px before a list item's left edge to the item's `::before` width plus 32 px after it, and toggles on the touch `pointerup`, only in an editable editor
 
 **Verified at:** @lexical/list 0.53.0
-**Citation:** [implement_13: `app/node_modules/@lexical/list/dist/LexicalList.dev.js:1881-1913` and `:2107-2137` — read]
+**Citation:** [implement_13: `app/node_modules/@lexical/list/dist/LexicalList.dev.js:1904-1913` and `:2096-2137` — read]
 
-For a `dir="rtl"` item the window is mirrored at the right edge; the 32 px apply to a `touches` event and to a pointer event of type `touch`. Its own `click` and touch `pointerup` listeners each skip an event that comes within 500 ms of the touch `pointerup` it last handled on the same element.
+For a `dir="rtl"` item the window is mirrored at the right edge; the 32 px apply to a `touches` event and to a pointer event of type `touch`.
+
+## Lexical's check list toggles nothing on a `click` or a touch `pointerup` that comes within 500 ms of the touch `pointerup` it last handled on the same element
+
+**Verified at:** @lexical/list 0.53.0
+**Citation:** [implement_21: `app/node_modules/@lexical/list/dist/LexicalList.dev.js:1876-1913` — read] [implement_26: `grep -n "__lexicalCheckListLastHandled\|recordHandled" app/node_modules/@lexical/list/dist/LexicalList.dev.js` — found one writer, `recordHandled` at `:1891-1895`, and its one call at `:1911`]
+
+Only the touch `pointerup` records that time, on the event's target element, so quick mouse clicks, and a tap on another item, are not held back.
 
 ## A comment in Lexical's source says iOS reports the click that follows a tap with `pointerType` `'mouse'`
 
@@ -581,3 +588,24 @@ Without the tag, an update that dirties a node of an editable editor runs `$upda
 **Citation:** [implement_20: `app/node_modules/@lexical/list/dist/LexicalList.dev.js:1914-1930`, `:2007-2014`, `:2047-2059`, `:2146-2157` and `:2167-2175` — read]
 
 On `mousedown`, `pointerdown` and `touchstart` it records as a press on content every press it does not take: one outside the window that the two entries beginning "Lexical's check list takes" give for that kind of press, and one that the entry beginning "Lexical's check list toggles nothing for a press" names. `returnFocusToRoot` then focuses the root, without scrolling, only when the active element is a check list item.
+
+## `ListItemNode.getChecked()` returns `undefined` for an item whose parent is not a check list, whatever the item stores
+
+**Verified at:** @lexical/list 0.53.0
+**Citation:** [implement_23: `app/node_modules/@lexical/list/dist/LexicalList.dev.js:1620-1628` — read]
+
+In a check list it returns the stored state as a boolean, so an item built with no state reads `false`.
+
+## `JSON.stringify` of an `EditorState` writes the same JSON as `JSON.stringify` of what its `toJSON()` returns
+
+**Verified at:** lexical 0.53.0
+**Citation:** [implement_24: `app/node_modules/lexical/dist/Lexical.dev.js:18274-18305` — read]
+
+`JSON.stringify` calls `EditorState.toJSON` as its hook with a property name as the argument, which `toJSON` treats as it treats a call with no argument.
+
+## `EditorState.isEmpty()` is true only for a state whose node map holds at most one node and that has no selection
+
+**Verified at:** lexical 0.53.0
+**Citation:** [implement_25: `app/node_modules/lexical/dist/Lexical.dev.js:18253-18259` — read]
+
+It tests `_nodeMap.size <= 1 && _selection === null`, so a node map without even a root counts as empty, and a state whose root holds an empty paragraph does not.

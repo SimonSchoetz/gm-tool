@@ -21,9 +21,8 @@ export const list = (
   const flat: { item: ListItemNode; depth: number }[] = [];
   const collect = (level: readonly ItemSpec[], depth: number) => {
     level.forEach((spec) => {
-      const item = $createListItemNode(
-        style === 'check' ? spec.checked === true : undefined,
-      );
+      // Lexical drops the checked state of an item outside a check list.
+      const item = $createListItemNode(spec.checked === true);
       item.append($createTextNode(spec.text));
       flat.push({ item, depth });
       collect(spec.children ?? [], depth + 1);

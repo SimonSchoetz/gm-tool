@@ -12,7 +12,7 @@ import { TOUCH_DEDUP_WINDOW_MS } from './CheckListClickPlugin.constants';
 import { findPressedCheckItem } from './helper/findPressedCheckItem';
 import { findTouchedCheckItem } from './helper/findTouchedCheckItem';
 
-// Ticks check list items by mouse, pen and touch, in editable and read-only editors. For a mouse or pen only a press on the drawn checkbox ticks: Lexical's own check list handlers, which CheckListPlugin registers on the same editors, accept a press only within the ::before width inward from an item's edge, and TextEditor.css sets that width to 0. A touch press keeps Lexical's padded window, whatever that width: Lexical ticks an editable editor on the touch `pointerup`, this plugin ticks a read-only one then, and the click that follows the tap ticks nothing.
+// Ticks check list items by mouse, pen and touch, in editable and read-only editors. For a mouse or pen only a press on the drawn checkbox ticks: Lexical's own check list handlers, which CheckListPlugin registers on the same editors, accept a press only within the ::before width inward from an item's edge, and TextEditor.css sets that width to 0. A touch press keeps Lexical's window, which also pads that stretch on both sides: Lexical ticks an editable editor through it on the touch `pointerup`, this plugin ticks a read-only one then through `findTouchedCheckItem`, and the click that follows the tap ticks nothing.
 export const CheckListClickPlugin = (): null => {
   const [editor] = useLexicalComposerContext();
 
