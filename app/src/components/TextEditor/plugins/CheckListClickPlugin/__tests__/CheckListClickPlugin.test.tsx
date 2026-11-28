@@ -1,13 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { act, createEvent, fireEvent, screen } from '@testing-library/react';
-import { $createListItemNode, $createListNode } from '@lexical/list';
-import {
-  $createTextNode,
-  $getRoot,
-  SKIP_DOM_SELECTION_TAG,
-  type LexicalEditor,
-} from 'lexical';
+import { $getRoot, SKIP_DOM_SELECTION_TAG, type LexicalEditor } from 'lexical';
 import { mountEditor, updateEditor } from '../../__tests__/support/mountEditor';
+import { list } from '../../__tests__/support/listFixtures';
 import { TOUCH_DEDUP_WINDOW_MS } from '../CheckListClickPlugin.constants';
 import { CheckListClickPlugin } from '../CheckListClickPlugin';
 
@@ -17,26 +12,24 @@ const ON_ITEM = { clientX: 8 };
 // Far enough from both edges to lie outside the window a touch press is accepted in.
 const OUTSIDE_TOUCH_WINDOW = { clientX: 200 };
 
-const item = (checked: boolean, text: string) =>
-  $createListItemNode(checked).append($createTextNode(text));
-
-// A check list with an unchecked item, a checked one and a wrapper holding a nested unchecked item, then a bullet list with one item.
+// A check list with an unchecked item, then a checked one with an unchecked item at depth 1 and another at depth 2 under it, then a bullet list with one item.
 const mountLists = (editable = true): LexicalEditor => {
   const editor = mountEditor(<CheckListClickPlugin />);
   updateEditor(editor, () => {
     $getRoot()
       .clear()
       .append(
-        $createListNode('check').append(
-          item(false, 'open item'),
-          item(true, 'done item'),
-          $createListItemNode().append(
-            $createListNode('check').append(item(false, 'nested item')),
-          ),
-        ),
-        $createListNode('bullet').append(
-          $createListItemNode().append($createTextNode('bullet item')),
-        ),
+        list('check', [
+          { text: 'open item' },
+          {
+            text: 'done item',
+            checked: true,
+            children: [
+              { text: 'nested item', children: [{ text: 'deep item' }] },
+            ],
+          },
+        ]),
+        list('bullet', [{ text: 'bullet item' }]),
       );
   });
   act(() => {
@@ -62,9 +55,11 @@ const nestingWrapper = (): HTMLElement => {
 const savedTicks = (editor: LexicalEditor): Record<string, boolean> => {
   type Saved = { checked?: boolean; text?: string; children?: Saved[] };
   const ticks: Record<string, boolean> = {};
-  const visit = ({ checked, children = [] }: Saved) => {
-    const text = children[0]?.text;
-    if (checked !== undefined && text !== undefined) ticks[text] = checked;
+  const visit = (saved: Saved) => {
+    const checked = saved.checked ?? null;
+    const children = saved.children ?? [];
+    const text = children[0]?.text ?? null;
+    if (checked !== null && text !== null) ticks[text] = checked;
     children.forEach(visit);
   };
   visit(editor.getEditorState().toJSON().root as Saved);
@@ -75,6 +70,7 @@ const UNTOUCHED = {
   'open item': false,
   'done item': true,
   'nested item': false,
+  'deep item': false,
 };
 
 // Lets Lexical commit the update a listener queued.
@@ -103,7 +99,7 @@ const touchUpAt = (
     createEvent.pointerUp(target, { pointerType: 'touch', ...init }),
   );
 
-// The click a browser synthesizes after a tap, reported as a mouse's, as iOS does.
+// The click a browser synthesizes after a tap, reported as a mouse's, as a comment in Lexical's source says iOS reports it.
 const tapClickAt = (time: number, target: HTMLElement) =>
   dispatchAt(
     time,
@@ -120,21 +116,21 @@ describe.each([
   ['an editable', true],
   ['a read-only', false],
 ])('CheckListClickPlugin in %s editor', (_, editable) => {
-  it('ticks an item on a click on its checkbox and unticks it on the next, nested items too', async () => {
+  it('ticks an item on a click on its checkbox and unticks it on the next, at depth 2 too', async () => {
     const editor = mountLists(editable);
 
     await click(listItemHolding('open item'), ON_BOX);
-    await click(listItemHolding('nested item'), ON_BOX);
+    await click(listItemHolding('deep item'), ON_BOX);
 
     expect(savedTicks(editor)).toEqual({
       ...UNTOUCHED,
       'open item': true,
-      'nested item': true,
+      'deep item': true,
     });
     expect(listItemHolding('open item')).toBeChecked();
 
     await click(listItemHolding('open item'), ON_BOX);
-    await click(listItemHolding('nested item'), ON_BOX);
+    await click(listItemHolding('deep item'), ON_BOX);
 
     expect(savedTicks(editor)).toEqual(UNTOUCHED);
   });
@@ -305,7 +301,7 @@ describe('CheckListClickPlugin', () => {
     await click(listItemHolding('open item'), ON_BOX);
     await touchUpAt(1000, listItemHolding('nested item'));
     updateEditor(editor, () => {
-      $getRoot().append($createListNode('bullet').append(item(false, 'later')));
+      $getRoot().append(list('bullet', [{ text: 'later' }]));
     });
 
     expect(skipsSelection).toEqual([true, true, false]);

@@ -34,3 +34,10 @@ Code that reads the caret of an `<input type='number'>` gets no position from it
 **Citation:** [spec-writer_5: https://html.spec.whatwg.org/multipage/rendering.html — 15.3.1 Hidden elements: `[hidden]:not([hidden=until-found i]):not(embed) { display: none; }`; 15.2: these rules are "expected to be used as part of the user-agent level style sheet defaults for all documents"; 15.1: the `hidden` attribute "normally means the element is not being rendered, though this might be overridden by the style sheets"]
 
 A `display` value that an author rule sets on an element carrying `hidden` can override that default, so a panel whose class sets `display` needs its own `[hidden] { display: none }` rule beside it to stay hidden.
+
+## In Chrome, a `Range.cloneContents()` from text before a `span` to a point inside the text under it clones the `span` with its `data-*` attributes and only the selected characters
+
+**Verified at:** Chrome 156.0.8078.100 in the Claude browser pane, 2026-11-28
+**Citation:** [implement_10: ran `cloneContents()` on a `Range` from the text before a mention's `span` to offset 3 inside its badge's name in the seeded web app — observed a clone of the mention span carrying its `data-lexical-mention-*` attributes with the text `See` of `Seed NPC`]
+
+What a real copy command writes to the clipboard for such a selection was not observed.

@@ -170,7 +170,7 @@ describe('InGameStepSection', () => {
     expect(await screen.findByText('Seed Strong Start content')).toBeVisible();
   });
 
-  it('saves the step content with the item checked when a checklist item of the read-only content is clicked', async () => {
+  it('saves the step content with the item checked when the checkbox of a check item in the read-only content is clicked', async () => {
     getStepsBySessionId.mockResolvedValue([
       { ...STEP, content: CHECKLIST_STATE },
     ]);

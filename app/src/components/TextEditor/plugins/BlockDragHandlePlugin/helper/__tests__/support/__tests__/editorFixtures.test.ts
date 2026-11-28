@@ -1,15 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { $getNodeByKey } from 'lexical';
-import { $isListItemNode } from '@lexical/list';
 import {
   keyOf,
-  list,
   makeEditor,
   outlineOf,
   paragraph,
   rootListKeyOf,
   toggle,
 } from '../editorFixtures';
+import { list } from '../../../../../__tests__/support/listFixtures';
 
 const makeDocument = () =>
   makeEditor(() => [
@@ -47,19 +46,6 @@ describe('editorFixtures', () => {
     expect(() => keyOf(editor, 'missing')).toThrow(
       /^no block with text missing$/,
     );
-  });
-
-  it('builds a nested list with each item at the depth of its spec', () => {
-    const editor = makeDocument();
-
-    const depths = editor.read('latest', () =>
-      ['a', 'a1', 'a1i', 'b'].map((text) => {
-        const node = $getNodeByKey(keyOf(editor, text));
-        return $isListItemNode(node) ? node.getIndent() : -1;
-      }),
-    );
-
-    expect(depths).toEqual([0, 1, 2, 0]);
   });
 
   it('finds the outermost list that holds an item at any depth, the list that stands in the root', () => {

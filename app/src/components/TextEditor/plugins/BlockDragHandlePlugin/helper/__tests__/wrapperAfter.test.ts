@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { $getNodeByKey } from 'lexical';
 import { $isListItemNode } from '@lexical/list';
 import { wrapperAfter } from '../wrapperAfter';
-import { keyOf, list, makeEditor, paragraph } from './support/editorFixtures';
+import { keyOf, makeEditor, paragraph } from './support/editorFixtures';
+import { list } from '../../../__tests__/support/listFixtures';
 
 describe('wrapperAfter', () => {
   it('returns the wrapper that holds an item’s sub-items, and null for an item with none, even when another item follows', () => {

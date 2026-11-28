@@ -1,4 +1,4 @@
-// Node host — builds the Lexical editor states of the session steps the seed fills with more than one paragraph of plain text, in the JSON shape the text editor saves.
+// Node host — builds the Lexical editor states of the session steps the seed fills with more than plain text, a paragraph with mentions and a check list, in the JSON shape the text editor saves.
 import type { BaseEntityType } from '@domain';
 import {
   editorStateOf,

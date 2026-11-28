@@ -3,11 +3,11 @@ import { $getNodeByKey } from 'lexical';
 import { removeListUnit } from '../removeListUnit';
 import {
   keyOf,
-  list,
   makeEditor,
   outlineOf,
   paragraph,
 } from './support/editorFixtures';
+import { list } from '../../../__tests__/support/listFixtures';
 
 const remove = (editor: ReturnType<typeof makeEditor>, text: string) => {
   const key = keyOf(editor, text);

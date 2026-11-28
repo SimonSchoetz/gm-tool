@@ -12,12 +12,12 @@ import type { DropPlacement } from '../collectBlockRows';
 import { moveBlock } from '../moveBlock';
 import {
   keyOf,
-  list,
   makeEditor,
   outlineOf,
   paragraph,
   toggle,
 } from './support/editorFixtures';
+import { list } from '../../../__tests__/support/listFixtures';
 
 const move = (
   editor: LexicalEditor,

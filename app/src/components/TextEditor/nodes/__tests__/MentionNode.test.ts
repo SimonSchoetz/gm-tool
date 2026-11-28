@@ -1,15 +1,21 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   $createParagraphNode,
   $getRoot,
   $isElementNode,
   createEditor,
+  PASTE_COMMAND,
 } from 'lexical';
+import { registerRichText } from '@lexical/rich-text';
 import type {
   LexicalEditor,
   SerializedElementNode,
   SerializedLexicalNode,
 } from 'lexical';
+import {
+  pasteEvent,
+  stubClipboardEvents,
+} from '../../__tests__/support/clipboardPaste';
 import { $isMentionNode, MentionNode } from '../MentionNode';
 
 const throwOnError = (error: Error) => {
@@ -91,6 +97,10 @@ const boldItalicMara = () =>
   new MentionNode('npc-1', 'npcs', 'Mara', 'adventure-1', ['bold', 'italic']);
 
 describe('MentionNode', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it('serializes a mention with its type, version, entity and display name, and its adventure and formats only where it has them', () => {
     const mentions = serializedMentions(() => [
       new MentionNode('npc-1', 'npc', 'Mara', 'adventure-1', ['bold']),
@@ -200,6 +210,42 @@ describe('MentionNode', () => {
       adventureId: 'adventure-1',
       mentionFormats: ['bold', 'italic'],
     });
+  });
+
+  it("is pasted as one mention from its rendered span's HTML, through the editor's own paste, the badge inside adding no text", async () => {
+    stubClipboardEvents();
+    const span = renderedSpan(boldItalicMara);
+    // Stands for the badge React draws inside the span. The inline styles give the editor's own conversion of a styled span something to claim, on the mention's span and inside it.
+    span.innerHTML = '<span style="font-weight: 700">Mara</span>';
+    span.setAttribute('style', 'font-weight: 700');
+    const editor = createMentionEditor();
+    registerRichText(editor);
+    editor.update(
+      () => {
+        const paragraph = $createParagraphNode();
+        $getRoot().append(paragraph);
+        paragraph.select();
+      },
+      { discrete: true },
+    );
+
+    editor.dispatchCommand(
+      PASTE_COMMAND,
+      pasteEvent({ 'text/html': span.outerHTML }) as ClipboardEvent,
+    );
+    await Promise.resolve();
+
+    expect(serializedParagraphOf(editor)).toEqual([
+      {
+        type: 'mention',
+        version: 1,
+        entityId: 'npc-1',
+        entityType: 'npcs',
+        displayName: 'Mara',
+        adventureId: 'adventure-1',
+        mentionFormats: ['bold', 'italic'],
+      },
+    ]);
   });
 
   it('reads the whole stored name from a span that holds only part of it', () => {

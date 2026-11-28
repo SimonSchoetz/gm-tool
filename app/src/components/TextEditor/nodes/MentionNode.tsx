@@ -19,19 +19,28 @@ type SerializedMentionNode = SerializedLexicalNode & {
   mentionFormats?: TextFormatType[];
 };
 
+// The attributes that carry a mention's identity on a DOM element.
+const MENTION_ATTRIBUTES = {
+  entityId: 'data-lexical-mention-entity-id',
+  entityType: 'data-lexical-mention-entity-type',
+  displayName: 'data-lexical-mention-display-name',
+  adventureId: 'data-lexical-mention-adventure-id',
+  formats: 'data-lexical-mention-formats',
+} as const;
+
 const convertMentionElement = (
   domNode: HTMLElement,
 ): DOMConversionOutput | null => {
-  const entityId = domNode.getAttribute('data-lexical-mention-entity-id');
-  const entityType = domNode.getAttribute('data-lexical-mention-entity-type');
+  const entityId = domNode.getAttribute(MENTION_ATTRIBUTES.entityId);
+  const entityType = domNode.getAttribute(MENTION_ATTRIBUTES.entityType);
   if (!entityId || !entityType) return null;
 
-  const adventureId = domNode.getAttribute('data-lexical-mention-adventure-id');
+  const adventureId = domNode.getAttribute(MENTION_ATTRIBUTES.adventureId);
   // A copy covering only part of the badge's name keeps the span's attributes and only the selected characters, so the text is the name only for a span without the attribute.
   const displayName =
-    domNode.getAttribute('data-lexical-mention-display-name') ??
+    domNode.getAttribute(MENTION_ATTRIBUTES.displayName) ??
     domNode.textContent.replace(/^@/, '');
-  const formatsAttr = domNode.getAttribute('data-lexical-mention-formats');
+  const formatsAttr = domNode.getAttribute(MENTION_ATTRIBUTES.formats);
   const mentionFormats = (
     formatsAttr ? formatsAttr.split(',') : []
   ) as TextFormatType[];
@@ -50,12 +59,12 @@ const convertMentionElement = (
 // Writes the attributes `convertMentionElement` reads. The rendered span needs them as much as the exported one: when a selection reaches outside the editor, the browser copies the rendered span itself, and one without them pastes as plain text.
 const writeMentionAttributes = (element: HTMLElement, node: MentionNode) => {
   const attributes: [string, string | null][] = [
-    ['data-lexical-mention-entity-id', node.__entityId],
-    ['data-lexical-mention-entity-type', node.__entityType],
-    ['data-lexical-mention-display-name', node.__displayName],
-    ['data-lexical-mention-adventure-id', node.__adventureId],
+    [MENTION_ATTRIBUTES.entityId, node.__entityId],
+    [MENTION_ATTRIBUTES.entityType, node.__entityType],
+    [MENTION_ATTRIBUTES.displayName, node.__displayName],
+    [MENTION_ATTRIBUTES.adventureId, node.__adventureId],
     [
-      'data-lexical-mention-formats',
+      MENTION_ATTRIBUTES.formats,
       node.__mentionFormats.length > 0 ? node.__mentionFormats.join(',') : null,
     ],
   ];
@@ -191,7 +200,7 @@ export class MentionNode extends DecoratorNode<JSX.Element> {
   static importDOM(): DOMConversionMap | null {
     return {
       span: (domNode: HTMLElement) => {
-        if (!domNode.hasAttribute('data-lexical-mention-entity-id')) {
+        if (!domNode.hasAttribute(MENTION_ATTRIBUTES.entityId)) {
           return null;
         }
         return {

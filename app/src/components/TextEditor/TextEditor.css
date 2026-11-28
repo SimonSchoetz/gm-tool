@@ -221,9 +221,6 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  /*padding-top: var(
-    --spacing-xs
-  );*/
   cursor: pointer;
   user-select: none;
   background-color: transparent;

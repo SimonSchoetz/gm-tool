@@ -8,14 +8,11 @@ import {
 } from 'lexical';
 import type { LexicalEditor, LexicalNode } from 'lexical';
 import {
-  $createListItemNode,
-  $createListNode,
   $isListItemNode,
   $isListNode,
   ListItemNode,
   ListNode,
 } from '@lexical/list';
-import type { ListType } from '@lexical/list';
 import { HeadingNode } from '@lexical/rich-text';
 import { TableCellNode, TableNode, TableRowNode } from '@lexical/table';
 import { subListOf } from '../../subListOf';
@@ -37,12 +34,6 @@ const throwOnError = (error: Error) => {
   throw error;
 };
 
-export type ItemSpec = {
-  text: string;
-  checked?: boolean;
-  children?: readonly ItemSpec[];
-};
-
 export const paragraph = (text: string): LexicalNode =>
   $createParagraphNode().append($createTextNode(text));
 
@@ -55,31 +46,6 @@ export const toggle = (
     paragraph(header),
     $createToggleBodyNode().append(...body),
   );
-
-// A list of the style whose items are built flat and then indented to the depth their spec sits at, as the editor builds a nested list when the user indents.
-export const list = (
-  style: ListType,
-  specs: readonly ItemSpec[],
-): LexicalNode => {
-  const root = $createListNode(style);
-  const flat: { item: ListItemNode; depth: number }[] = [];
-  const collect = (level: readonly ItemSpec[], depth: number) => {
-    level.forEach((spec) => {
-      const item = $createListItemNode(
-        style === 'check' ? spec.checked === true : undefined,
-      );
-      item.append($createTextNode(spec.text));
-      flat.push({ item, depth });
-      collect(spec.children ?? [], depth + 1);
-    });
-  };
-  collect(specs, 0);
-  root.append(...flat.map(({ item }) => item));
-  flat.forEach(({ item, depth }) => {
-    item.setIndent(depth);
-  });
-  return root;
-};
 
 // An editor holding the blocks `build` makes. With a root element it renders into it, so the blocks have elements; without one it is headless.
 export const makeEditor = (
@@ -116,8 +82,8 @@ const itemsOutline = (listNode: ListNode): string =>
       if (!$isListItemNode(item)) return '';
       const nested = item.getFirstChild();
       if ($isListNode(nested)) return `[${itemsOutline(nested)}]`;
-      const mark =
-        item.getChecked() === undefined ? '' : item.getChecked() ? '✓' : '☐';
+      const checked = item.getChecked() ?? null;
+      const mark = checked === null ? '' : checked ? '✓' : '☐';
       return `${mark}${item.getTextContent() || '(empty)'}`;
     })
     .join(',')

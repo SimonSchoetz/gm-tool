@@ -5,16 +5,10 @@ import { $createHeadingNode } from '@lexical/rich-text';
 import type { LexicalEditor } from 'lexical';
 import { $isToggleNode } from '../../../../nodes/ToggleNode';
 import { collectBlockRows } from '../collectBlockRows';
-import {
-  keyOf,
-  list,
-  makeEditor,
-  paragraph,
-  toggle,
-} from './support/editorFixtures';
-import type { ItemSpec } from './support/editorFixtures';
+import { keyOf, makeEditor, paragraph, toggle } from './support/editorFixtures';
 import type { LexicalNode } from 'lexical';
 import { $createTableNodeWithDimensions } from '@lexical/table';
+import { list, type ItemSpec } from '../../../__tests__/support/listFixtures';
 
 const rootElements: HTMLElement[] = [];
 

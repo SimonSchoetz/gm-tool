@@ -4,12 +4,12 @@ import { $createListItemNode, $isListItemNode } from '@lexical/list';
 import { convertListUnitToParagraph } from '../convertListUnitToParagraph';
 import {
   keyOf,
-  list,
   makeEditor,
   outlineOf,
   paragraph,
   rootListKeyOf,
 } from './support/editorFixtures';
+import { list } from '../../../__tests__/support/listFixtures';
 
 const convert = (
   editor: ReturnType<typeof makeEditor>,

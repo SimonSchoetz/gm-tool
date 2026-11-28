@@ -1,4 +1,4 @@
-// Node host — builds the Lexical editor state that the seed's "Nested Blocks Foe" text section holds: nested lists of all three styles, an open and a collapsed toggle, a heading and two paragraphs, then three toggles for the header cases (a header ending in bold text, a heading header, and a header saved with an extra block before its body), in the JSON shape the text editor saves.
+// Node host — builds the Lexical editor state that the seed's "Nested Blocks Foe" text section holds: nested lists of all three styles, an open and a collapsed toggle, a heading and two paragraphs, then three toggles for the header cases (a header ending in bold text, a heading header, and a header saved with an extra block before its body), in the JSON shape the text editor saves. Its exported builders of a text, a paragraph, a list and a whole state also serve the seed's other editor states.
 type ListStyle = 'bullet' | 'number' | 'check';
 
 type ItemSpec = {

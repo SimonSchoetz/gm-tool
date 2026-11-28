@@ -5,11 +5,11 @@ import type { LexicalEditor } from 'lexical';
 import { moveListUnit } from '../moveListUnit';
 import {
   keyOf,
-  list,
   makeEditor,
   outlineOf,
   paragraph,
 } from './support/editorFixtures';
+import { list } from '../../../__tests__/support/listFixtures';
 
 const moveUnit = (
   editor: LexicalEditor,
