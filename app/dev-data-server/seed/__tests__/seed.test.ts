@@ -12,6 +12,7 @@ import {
 import { createTempDirectory } from '../../__tests__/support/tempDirectory';
 import { readFixturePaths } from '../../fixtureCycle';
 import { runSeed } from '../seed';
+import { buildSecretsCluesState } from '../sessionStepStates';
 
 // The seed's own Vite server aliases `@platform` to seedPlatform.ts (seedDatabase.ts); this mock gives the db code the seed reaches the same module.
 vi.mock('@platform', () => import('../seedPlatform'));
@@ -327,7 +328,7 @@ describe('runSeed', () => {
     ]);
   });
 
-  it('creates Seed Session in Seed Adventure, in the in-game view, with every default step unfolded, Strong Start and Potential Scenes carrying content, and an untitled step last', async () => {
+  it('creates Seed Session in Seed Adventure, in the in-game view, with every default step unfolded, Strong Start, Potential Scenes and Secrets & Clues carrying content, the last with a mention of Seed NPC, and an untitled step last', async () => {
     const sessions = await db.select<
       { id: string; name: string; active_view: string; adventure_id: string }[]
     >('SELECT id, name, active_view, adventure_id FROM sessions');
@@ -372,6 +373,18 @@ describe('runSeed', () => {
     ).toEqual([
       ['strong_start', paragraphStateOf('Seed Strong Start content')],
       ['potential_scenes', paragraphStateOf('Seed Potential Scenes content')],
+      [
+        'secrets_clues',
+        JSON.parse(
+          buildSecretsCluesState({
+            adventureId: seedAdventureId,
+            seedNpc: {
+              id: (await baseEntityNamed('Seed NPC')).id,
+              name: 'Seed NPC',
+            },
+          }),
+        ) as unknown,
+      ],
     ]);
   });
 

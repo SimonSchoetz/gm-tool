@@ -16,7 +16,7 @@ const LIST_TAGS: Record<ListStyle, 'ul' | 'ol'> = {
 
 const BOLD_FORMAT = 1;
 
-const textNode = (text: string, format = 0) => ({
+export const textNode = (text: string, format = 0) => ({
   detail: 0,
   format,
   mode: 'normal',
@@ -26,7 +26,7 @@ const textNode = (text: string, format = 0) => ({
   version: 1,
 });
 
-const paragraphNodeOf = (children: readonly object[]) => ({
+export const paragraphNodeOf = (children: readonly object[]) => ({
   children,
   direction: 'ltr',
   format: '',
@@ -36,6 +36,19 @@ const paragraphNodeOf = (children: readonly object[]) => ({
   type: 'paragraph',
   version: 1,
 });
+
+// The whole state a text field saves, holding the blocks.
+export const editorStateOf = (blocks: readonly object[]): string =>
+  JSON.stringify({
+    root: {
+      children: blocks,
+      direction: 'ltr',
+      format: '',
+      indent: 0,
+      type: 'root',
+      version: 1,
+    },
+  });
 
 const paragraphNode = (text: string) => paragraphNodeOf([textNode(text)]);
 
@@ -144,69 +157,56 @@ const nestedItems = (prefix: string): readonly ItemSpec[] => [
 ];
 
 export const buildNestedBlocksState = (): string =>
-  JSON.stringify({
-    root: {
-      children: [
-        listNode('bullet', nestedItems('Bullet'), 0),
-        listNode('number', nestedItems('Number'), 0),
-        listNode(
-          'check',
-          [
-            { text: 'Check open item' },
+  editorStateOf([
+    listNode('bullet', nestedItems('Bullet'), 0),
+    listNode('number', nestedItems('Number'), 0),
+    listNode(
+      'check',
+      [
+        { text: 'Check open item' },
+        {
+          text: 'Check done item',
+          checked: true,
+          children: [
             {
-              text: 'Check done item',
-              checked: true,
-              children: [
-                {
-                  text: 'Check nested item',
-                  children: [{ text: 'Check deepest item' }],
-                },
-              ],
+              text: 'Check nested item',
+              children: [{ text: 'Check deepest item' }],
             },
           ],
-          0,
-        ),
-        toggleNode(
-          paragraphNode('Open toggle'),
-          [
-            'Open toggle body one',
-            'Open toggle body two',
-            'Open toggle body three',
-          ],
-          false,
-        ),
-        toggleNode(
-          paragraphNode('Collapsed toggle'),
-          ['Collapsed toggle body'],
-          true,
-        ),
-        headingNode('Nested blocks heading'),
-        paragraphNode('First closing paragraph'),
-        paragraphNode('Second closing paragraph'),
-        toggleNode(
-          paragraphNodeOf([
-            textNode('Toggle ending in '),
-            textNode('bold text', BOLD_FORMAT),
-          ]),
-          ['Bold-ending toggle body'],
-          false,
-        ),
-        toggleNode(
-          headingNode('Heading toggle'),
-          ['Heading toggle body'],
-          false,
-        ),
-        toggleNode(
-          paragraphNode('Extra block toggle'),
-          ['Extra block toggle body'],
-          false,
-          [paragraphNode('Extra block between header and body')],
-        ),
+        },
       ],
-      direction: 'ltr',
-      format: '',
-      indent: 0,
-      type: 'root',
-      version: 1,
-    },
-  });
+      0,
+    ),
+    toggleNode(
+      paragraphNode('Open toggle'),
+      [
+        'Open toggle body one',
+        'Open toggle body two',
+        'Open toggle body three',
+      ],
+      false,
+    ),
+    toggleNode(
+      paragraphNode('Collapsed toggle'),
+      ['Collapsed toggle body'],
+      true,
+    ),
+    headingNode('Nested blocks heading'),
+    paragraphNode('First closing paragraph'),
+    paragraphNode('Second closing paragraph'),
+    toggleNode(
+      paragraphNodeOf([
+        textNode('Toggle ending in '),
+        textNode('bold text', BOLD_FORMAT),
+      ]),
+      ['Bold-ending toggle body'],
+      false,
+    ),
+    toggleNode(headingNode('Heading toggle'), ['Heading toggle body'], false),
+    toggleNode(
+      paragraphNode('Extra block toggle'),
+      ['Extra block toggle body'],
+      false,
+      [paragraphNode('Extra block between header and body')],
+    ),
+  ]);

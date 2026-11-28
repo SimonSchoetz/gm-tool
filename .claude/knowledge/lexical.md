@@ -162,12 +162,12 @@ The `<li>` that exists only to wrap a nested `<ul>` inside a check list receives
 
 `registerMarkdownShortcuts` indexes text-match transformers into `Record<string, TextMatchTransformer[]>` keyed by the single-character `trigger`, so several transformers may share one trigger character. At runtime the bucket is selected by the character just typed, each transformer's `regExp` is matched against the text from the block start up to the caret, and the first match wins — so array order within a trigger bucket is significant. The transformer fires immediately on the triggering keystroke with no trailing-space requirement, only while typing at the caret; it never runs against pre-existing text and never on paste (paste routes through markdown import, not shortcuts). `replace` receives a `TextNode` already split to exactly the matched range, so `node.setTextContent(replacement)` substitutes in place and preserves the node's format bits, whereas replacing it with a freshly created `TextNode` drops them. `dependencies: []` is valid — `registerMarkdownShortcuts` only iterates the array to `invariant` that each listed node class is registered on the editor.
 
-## `LexicalEditor.registerRootListener(listener)` is the documented way to observe the editor's root DOM element becoming available — `getRootElement()` itself is not stable enough to read synchronously at render or effect-body top level
+## `LexicalEditor.registerRootListener(listener)` is the documented way to attach a listener to the editor's root DOM element, since the reference `getRootElement()` returns may not be stable
 
-**Verified at:** lexical 0.46.0
-**Citation:** [spec-writer_16: app/node_modules/lexical/dist/LexicalEditor.d.ts:635 — `registerRootListener(listener: RootListener): () => void;`; :360 — `export type RootListener = (rootElement: null | HTMLElement, prevRootElement: null | HTMLElement) => void | (() => void);`; :728-731 — `getRootElement()`'s own doc comment: "if you need to know the current root element, or you need to attach an event listener, do it via {@link LexicalEditor.registerRootListener}, since this reference may not be stable."]
+**Verified at:** lexical 0.53.0
+**Citation:** [implement_1: `app/node_modules/lexical/dist/LexicalEditor.d.ts:429`, `:727` and `:822-829` — `RootListener` takes `(rootElement, prevRootElement)` and may return `() => void`, `registerRootListener(listener: RootListener): () => void`, and `getRootElement()`'s own doc comment sends an event listener to `registerRootListener`, "since this reference may not be stable"] [implement_11: `app/node_modules/lexical/dist/Lexical.dev.js:19198-19201`, `:19432-19434` and `:19487` — read]
 
-`registerRootListener` fires immediately on registration with the current root element (or `null` if not yet attached) and again on every subsequent change, receiving `(rootElement, prevRootElement)`. Any component that needs the root element as reactive state (e.g. to pass as a prop to a child) must call `setState` from inside this listener's callback, registered inside a `useEffect` returning the listener's own unregister function — calling `setState(editor.getRootElement())` directly at a bare `useEffect`'s top level trips `react-hooks/set-state-in-effect` (see `.claude/knowledge/eslint.md`).
+`registerRootListener` calls the listener at registration with the current root element (or `null` if not yet attached), and again when `setRootElement` is given another element, passing `(rootElement, prevRootElement)`. Any component that needs the root element as reactive state (e.g. to pass as a prop to a child) must call `setState` from inside this listener's callback, registered inside a `useEffect` returning the listener's own unregister function — calling `setState(editor.getRootElement())` directly at a bare `useEffect`'s top level trips `react-hooks/set-state-in-effect` (see `.claude/knowledge/eslint.md`).
 
 ## `DraggableBlockPlugin_EXPERIMENTAL` owns the entire drag interaction internally, including the node move — the consumer supplies only two positioned DOM elements
 
@@ -261,17 +261,17 @@ Reading its version needs the file path `app/node_modules/lexical/package.json` 
 
 ## `OnChangePlugin`'s `ignoreSelectionChange` defaults to `false`, so a selection-only update calls `onChange`
 
-**Verified at:** @lexical/react 0.52.0
-**Citation:** [architect_12: @lexical/react 0.52.0 dist/LexicalOnChangePlugin.dev.js:46, 59-62 — `ignoreSelectionChange = false` in the props destructuring; the update listener returns early on a selection-only change only when `ignoreSelectionChange` is true]
+**Verified at:** @lexical/react 0.53.0
+**Citation:** [implement_2: `app/node_modules/@lexical/react/dist/LexicalOnChangePlugin.dev.js:46` and `:59-62` — `ignoreSelectionChange = false` in the props destructuring; the update listener returns early on a selection-only change only when `ignoreSelectionChange` is true]
 
-Without `ignoreSelectionChange`, merely placing the caret in an editor — clicking into it — fires the plugin's `onChange` with the full editor state, even though no content changed.
+Without `ignoreSelectionChange`, the plugin's update listener does not return early for an update merely because it dirtied no node.
 
-## Typing into `TextEditor` with user-event under jsdom does not reach the Lexical editor state, although the editor mounts and calls `onChange`
+## Under jsdom, text typed with user-event after a click on `TextEditor`'s editable did not reach the last editor state `onChange` received
 
-**Verified at:** lexical (installed in `app/`), @testing-library/user-event (installed), jsdom (installed), vitest ^5.0.2
-**Citation:** [spec-writer_13: ran `npx vitest run src/screens/encounter/components/EncounterNotes/__tests__/scratch.test.tsx` in `app/` — a test rendered `TextEditor` from `@/components/TextEditor` inside `TanstackQueryClientProvider`, with `@tanstack/react-router` mocked to `useParams: () => ({ adventureId: 'adventure-1' })` and `@services/tableConfigService` mocked, clicked its `[contenteditable="true"]` element and ran `user.keyboard('hello')`; `onChange` had been called, and the last value it received was `{"root":{"children":[],"direction":null,"format":"","indent":0,"type":"root","version":1}}`, without `hello`; scratch deleted]
+**Verified at:** lexical 0.53.0, @testing-library/user-event 14.6.13, jsdom 31.0.1, vitest 5.1.1
+**Citation:** [implement_3: ran `npx vitest run src/components/TextEditor/__scratch__` in `app/` — a scratch test rendered `TextEditor` from `@/components/TextEditor` inside `TanstackQueryClientProvider`, with `useParams` of `@tanstack/react-router` and `@services/tableConfigService` mocked, clicked its `[contenteditable="true"]` element and ran `user.keyboard('hello')`; `onChange` was called 6 times and the last value it received was `{"root":{"children":[],"direction":null,"format":"","indent":0,"type":"root","version":1}}`, without `hello`; scratch deleted]
 
-`TextEditor` renders in jsdom only with `useParams` answered (its `MentionTypeaheadPlugin` calls it) and the table-config query served. A test cannot assert what a user typing into it saves, because the typed text never enters the editor state.
+The editor mounted and called `onChange`. Other ways of typing into the editor under jsdom were not tried.
 
 ## `LexicalTypeaheadMenuPlugin` takes a `commandPriority` prop, default `COMMAND_PRIORITY_LOW`, which sets the priority of every key handler of its menu, Enter included
 
@@ -462,10 +462,10 @@ Deleting a character inside a text node is left to the browser's own input event
 
 A scroll container below the body that sets `scroll-padding` does not keep the caret clear of that padding when Lexical scrolls it into view.
 
-## Lexical 0.52 scrolls the caret into view only for an editable editor, an update with neither `skip-dom-selection` nor `skip-scroll-into-view`, changed nodes or a dirty selection, a collapsed selection and the root as the active element
+## Lexical 0.53 scrolls the caret into view only for an editable editor, an update with neither `skip-dom-selection` nor `skip-scroll-into-view`, changed nodes or a dirty selection, a collapsed selection and the root as the active element
 
-**Verified at:** lexical 0.52.0 (`app/node_modules/lexical/package.json:12`)
-**Citation:** [implement_28: `app/node_modules/lexical/src/LexicalUpdates.ts:760-789`, `app/node_modules/lexical/src/LexicalSelection.ts:4294-4318` and `app/node_modules/lexical/src/LexicalSelection.ts:4376-4410` — read]
+**Verified at:** lexical 0.53.0
+**Citation:** [implement_4: `app/node_modules/lexical/src/LexicalUpdates.ts:782-815`, `app/node_modules/lexical/src/LexicalSelection.ts:4164-4190` and `app/node_modules/lexical/src/LexicalSelection.ts:4244-4256` — read]
 
 `$updateDOMSelection` is called only from the inner `if (needsUpdate || pendingSelection === null || pendingSelection.dirty)` of a block that needs `editor._editable` and no `SKIP_DOM_SELECTION_TAG`; its scroll branch then also needs `SKIP_SCROLL_INTO_VIEW_TAG` absent, a collapsed selection and the root as the active element. It returns before that branch when the DOM selection already holds the next selection's points and the anchor is not an element, so Lexical itself does not scroll then.
 
@@ -511,3 +511,38 @@ A test that found such an editor through the `textbox` role finds none at this v
 **Citation:** [sub-feature-implementer_2: `app/node_modules/lexical/dist/LexicalNode.d.ts:933` — `getParentOrThrow(): ElementNode;`]
 
 A caller that needs the parent as a subclass such as `ListNode` narrows it with a guard such as `$isListNode`.
+
+## A function a root listener returns runs before the listener's next call, and unregistering a root listener calls the listener with a null root
+
+**Verified at:** lexical 0.53.0
+**Citation:** [implement_5: `app/node_modules/lexical/dist/Lexical.dev.js:18956-18976`, `:19198-19201` and `:21015-21023` — read]
+
+`editor.registerRootListener(listener)` calls `listener` at registration. The unregister function it returns calls `listener` with a null root, which first runs what the previous call of `listener` returned, and then runs what this last call returned. A root listener that returns the removal of its own event listeners therefore needs no other cleanup.
+
+## Lexical's paste takes `application/x-lexical-editor` data only when its namespace equals the pasting editor's, and by default goes on to the `text/html` importer otherwise
+
+**Verified at:** @lexical/clipboard 0.53.0
+**Citation:** [implement_6: `app/node_modules/.pnpm/@lexical+clipboard@0.53.0_typescript@6.0.3/node_modules/@lexical/clipboard/dist/LexicalClipboard.dev.js:256-277` and `:292-304` — read]
+
+`$defaultLexicalEditorImporter` calls `$next()` for another namespace, and the default weights put `text/html` right after the Lexical type. A paste between editors with different namespaces therefore builds its nodes from the clipboard's HTML.
+
+## Lexical leaves a copy to the browser when its own selection is empty or collapsed, or when the DOM selection's anchor or focus lies outside the editor
+
+**Verified at:** @lexical/clipboard 0.53.0
+**Citation:** [implement_7: `app/node_modules/.pnpm/@lexical+clipboard@0.53.0_typescript@6.0.3/node_modules/@lexical/clipboard/dist/LexicalClipboard.dev.js:1166-1190` — read]
+
+`$copyToClipboardEvent` returns `false` before it calls `preventDefault()` in those cases, so that function writes nothing to the clipboard and does not cancel the browser's default copy.
+
+## Lexical's HTML import discards the converted children of a DOM element whose conversion yields a node that is not an `ElementNode`
+
+**Verified at:** @lexical/html 0.53.0
+**Citation:** [implement_8: `app/node_modules/.pnpm/@lexical+html@0.53.0_typescript@6.0.3/node_modules/@lexical/html/dist/LexicalHtml.dev.js:3305-3376` — read] [implement_9: ran a paste event carrying the HTML of a rendered mention, its badge element inside, into an editor of the seeded web app — observed one `mention` node and no text node holding the badge's name]
+
+`$createNodesFromDOM` converts an element's children first and appends the result only to an `ElementNode`. A `DecoratorNode` read back from the element it rendered, with the decorator's own DOM inside, therefore yields that one node.
+
+## In Chrome, a `Range.cloneContents()` from text before an element to a point inside the element's text clones the element with its attributes and only the selected characters
+
+**Verified at:** Chrome 156.0.8078.100 in the Claude browser pane, 2026-11-28
+**Citation:** [implement_10: ran a `Range` from the text before a mention to offset 3 inside its badge's name in the seeded web app — observed a clone of the mention span carrying its `data-lexical-mention-*` attributes with the text `See` of `Seed NPC`]
+
+What a real copy command writes to the clipboard for such a selection was not observed.

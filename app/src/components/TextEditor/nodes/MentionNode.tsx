@@ -27,7 +27,10 @@ const convertMentionElement = (
   if (!entityId || !entityType) return null;
 
   const adventureId = domNode.getAttribute('data-lexical-mention-adventure-id');
-  const displayName = domNode.textContent.replace(/^@/, '');
+  // A copy covering only part of the badge's name keeps the span's attributes and only the selected characters, so the text is the name only for a span without the attribute.
+  const displayName =
+    domNode.getAttribute('data-lexical-mention-display-name') ??
+    domNode.textContent.replace(/^@/, '');
   const formatsAttr = domNode.getAttribute('data-lexical-mention-formats');
   const mentionFormats = (
     formatsAttr ? formatsAttr.split(',') : []
@@ -42,6 +45,27 @@ const convertMentionElement = (
       mentionFormats,
     ),
   };
+};
+
+// Writes the attributes `convertMentionElement` reads. The rendered span needs them as much as the exported one: when a selection reaches outside the editor, the browser copies the rendered span itself, and one without them pastes as plain text.
+const writeMentionAttributes = (element: HTMLElement, node: MentionNode) => {
+  const attributes: [string, string | null][] = [
+    ['data-lexical-mention-entity-id', node.__entityId],
+    ['data-lexical-mention-entity-type', node.__entityType],
+    ['data-lexical-mention-display-name', node.__displayName],
+    ['data-lexical-mention-adventure-id', node.__adventureId],
+    [
+      'data-lexical-mention-formats',
+      node.__mentionFormats.length > 0 ? node.__mentionFormats.join(',') : null,
+    ],
+  ];
+  for (const [name, value] of attributes) {
+    if (value === null) {
+      element.removeAttribute(name);
+    } else {
+      element.setAttribute(name, value);
+    }
+  }
 };
 
 export class MentionNode extends DecoratorNode<JSX.Element> {
@@ -93,10 +117,13 @@ export class MentionNode extends DecoratorNode<JSX.Element> {
   }
 
   createDOM(): HTMLElement {
-    return document.createElement('span');
+    const element = document.createElement('span');
+    writeMentionAttributes(element, this);
+    return element;
   }
 
-  updateDOM(): boolean {
+  updateDOM(_prevNode: unknown, dom: HTMLElement): boolean {
+    writeMentionAttributes(dom, this);
     return false;
   }
 
@@ -156,20 +183,7 @@ export class MentionNode extends DecoratorNode<JSX.Element> {
 
   exportDOM(): DOMExportOutput {
     const element = document.createElement('span');
-    element.setAttribute('data-lexical-mention-entity-id', this.__entityId);
-    element.setAttribute('data-lexical-mention-entity-type', this.__entityType);
-    if (this.__adventureId !== null) {
-      element.setAttribute(
-        'data-lexical-mention-adventure-id',
-        this.__adventureId,
-      );
-    }
-    if (this.__mentionFormats.length > 0) {
-      element.setAttribute(
-        'data-lexical-mention-formats',
-        this.__mentionFormats.join(','),
-      );
-    }
+    writeMentionAttributes(element, this);
     element.textContent = this.getTextContent();
     return { element };
   }
