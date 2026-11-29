@@ -3,13 +3,9 @@ import { $getNodeByKey, $isParagraphNode } from 'lexical';
 import { $isListItemNode } from '@lexical/list';
 import type { LexicalEditor } from 'lexical';
 import { moveListUnit } from '../moveListUnit';
-import {
-  keyOf,
-  list,
-  makeEditor,
-  outlineOf,
-  paragraph,
-} from './support/editorFixtures';
+import { keyOf, makeEditor, outlineOf } from './support/editorFixtures';
+import { paragraph } from '../../../__tests__/support/toggleFixtures';
+import { list } from '../../../__tests__/support/listFixtures';
 
 const moveUnit = (
   editor: LexicalEditor,

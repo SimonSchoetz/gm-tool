@@ -110,6 +110,7 @@
 */
 
 .editor-checklist {
+  --text-editor-checkbox-border: 2px; /* no border-width token for 2px — flagged for user review */
   list-style: none;
   padding-left: var(--spacing-xl);
 }
@@ -122,6 +123,7 @@
 }
 
 /* The checkbox sits in the list's padding, the column a bullet or a number occupies, so item text starts at the same position in all three list styles; it ends a small gap before the text, as a bullet does, which leaves room between it and the block drag handle at the padding's left edge. */
+/* The padding and the border draw the box around a content box of no width: Lexical's check list takes a press between an item's left edge and that edge plus this width, so a width of 0 gives it none for a mouse or pen, and CheckListClickPlugin owns that press. Lexical's touch window pads the same stretch on both sides, and the plugin ticks a read-only editor through a window of its own that matches it only while the width is 0. */
 .editor-listitem-checked::before,
 .editor-listitem-unchecked::before {
   content: '';
@@ -129,9 +131,13 @@
   left: calc(-1 * (var(--spacing-md) + var(--spacing-sm)));
   top: 50%;
   transform: translateY(-50%);
-  width: var(--spacing-md);
-  height: var(--spacing-md);
-  border: 2px solid var(--color-text-muted); /* no border-width token for 2px — flagged for user review */
+  box-sizing: content-box;
+  width: 0;
+  height: 0;
+  padding: calc(
+    (var(--spacing-md) - 2 * var(--text-editor-checkbox-border)) / 2
+  );
+  border: var(--text-editor-checkbox-border) solid var(--color-text-muted);
   border-radius: 3px; /* no radius token for 3px — flagged for user review */
   background: transparent;
   cursor: pointer;
@@ -144,11 +150,6 @@
   background-size: 0.75rem; /* no background-size token — flagged for user review */
   background-repeat: no-repeat;
   background-position: center;
-}
-
-.editor-listitem-checked > span,
-.editor-listitem-unchecked > span {
-  opacity: 1;
 }
 
 .editor-listitem-checked > span {
@@ -215,9 +216,6 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  /*padding-top: var(
-    --spacing-xs
-  );*/
   cursor: pointer;
   user-select: none;
   background-color: transparent;

@@ -3,7 +3,8 @@ import { $getNodeByKey } from 'lexical';
 import { $createListNode, $isListItemNode } from '@lexical/list';
 import type { ListItemNode } from '@lexical/list';
 import { rebuildListUnit } from '../rebuildListUnit';
-import { keyOf, list, makeEditor } from './support/editorFixtures';
+import { keyOf, makeEditor } from './support/editorFixtures';
+import { list } from '../../../__tests__/support/listFixtures';
 
 const rebuild = (
   editor: ReturnType<typeof makeEditor>,

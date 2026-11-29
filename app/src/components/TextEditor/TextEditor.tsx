@@ -25,10 +25,10 @@ import { TablePlugin } from '@lexical/react/LexicalTablePlugin';
 import { FloatingToolbar } from './components/FloatingToolbar';
 import { BlockDragHandlePlugin } from './plugins/BlockDragHandlePlugin';
 import { MentionTypeaheadPlugin } from './plugins/MentionTypeaheadPlugin';
-import { CheckboxReadOnlyPlugin } from './plugins/CheckboxReadOnlyPlugin';
+import { CheckListClickPlugin } from './plugins/CheckListClickPlugin';
 import { EmbeddedLinkPlugin } from './plugins/EmbeddedLinkPlugin/EmbeddedLinkPlugin';
 import { EmptyNodeHintPlugin } from './plugins/EmptyNodeHintPlugin/EmptyNodeHintPlugin';
-import { ExternalValueSyncPlugin } from './plugins/ExternalValueSyncPlugin';
+import { ExternalValueSyncPlugin } from './plugins/ExternalValueSyncPlugin/ExternalValueSyncPlugin';
 import { SendOnEnterPlugin } from './plugins/SendOnEnterPlugin';
 import { ScrollPaddingCaretPlugin } from './plugins/ScrollPaddingCaretPlugin/ScrollPaddingCaretPlugin';
 import { MentionFormatPlugin } from './plugins/MentionFormatPlugin/MentionFormatPlugin';
@@ -39,12 +39,14 @@ import { ToggleGutterPlugin } from './plugins/ToggleGutterPlugin/ToggleGutterPlu
 import { ToggleHeaderGuardPlugin } from './plugins/ToggleHeaderGuardPlugin';
 import { ToggleKeyboardPlugin } from './plugins/ToggleKeyboardPlugin';
 import { TogglePastePlugin } from './plugins/TogglePastePlugin';
-import { EditorThemeClasses, EditorState, LexicalEditor } from 'lexical';
+import { EditorState, LexicalEditor } from 'lexical';
 import { parseSafeEditorState } from './helper/parseSafeEditorState';
+import { serializeEditorState } from './helper/serializeEditorState';
 import {
   EXTERNAL_SYNC_TAG,
   TEXT_EDITOR_GUTTER_WIDTH,
 } from './TextEditor.constants';
+import { textEditorTheme } from './textEditorTheme';
 import { getMarkdownTransformers } from './helper/getMarkdownTransformers';
 import { cn } from '@/util/className';
 
@@ -61,37 +63,6 @@ type Props = {
   className?: HtmlProps<'div'>['className'];
 };
 
-const theme: EditorThemeClasses = {
-  text: {
-    bold: 'text-bold',
-    italic: 'text-italic',
-    underline: 'text-underline',
-    strikethrough: 'text-strikethrough',
-  },
-  heading: {
-    h1: 'editor-heading-h1',
-    h2: 'editor-heading-h2',
-    h3: 'editor-heading-h3',
-  },
-  list: {
-    ul: 'editor-list-ul',
-    ol: 'editor-list-ol',
-    listitem: 'editor-list-item',
-    listitemChecked: 'editor-listitem-checked',
-    listitemUnchecked: 'editor-listitem-unchecked',
-    checklist: 'editor-checklist',
-    nested: {
-      listitem: 'editor-nested-list-item',
-    },
-  },
-  mention: 'editor-mention',
-  link: 'editor-link',
-  table: 'editor-table',
-  tableCellHeader: 'editor-table-header',
-  tableRow: 'editor-table-row',
-  tableCell: 'editor-table-cell',
-};
-
 export const TextEditor: FCProps<Props> = ({
   value,
   textEditorId,
@@ -101,13 +72,12 @@ export const TextEditor: FCProps<Props> = ({
   variant = 'document',
   onSubmit,
   className,
-  ...props
 }) => {
   const isDocument = variant === 'document';
   const [anchorElem, setAnchorElem] = useState<HTMLDivElement | null>(null);
   const initialConfig = {
     namespace: textEditorId,
-    theme,
+    theme: textEditorTheme,
     onError: (err: Error) => {
       console.error('Lexical error:', err);
     },
@@ -135,33 +105,26 @@ export const TextEditor: FCProps<Props> = ({
     // Skip changes the sync plugin applied — re-emitting them would save a peer's value back out and echo it to that device.
     if (tags.has(EXTERNAL_SYNC_TAG)) return;
     if (onChange) {
-      onChange(
-        editorState.isEmpty() ? '' : JSON.stringify(editorState.toJSON()),
-      );
+      onChange(serializeEditorState(editorState));
     }
   };
 
   const markdownTransformers = getMarkdownTransformers(isDocument);
 
   return (
-    <div className={cn('text-editor-container', className)}>
+    <div
+      className={cn('text-editor-container', className)}
+      style={
+        {
+          '--text-editor-gutter-width':
+            readOnly || !isDocument ? '0' : TEXT_EDITOR_GUTTER_WIDTH,
+        } as CSSProperties
+      }
+    >
       {/* key={textEditorId} forces a full remount when the caller renders a different entity's field at the same call site (e.g. TanStack Router reusing a screen component across /foe/$foeId param changes) — without it, ExternalValueSyncPlugin's focus-skip guard (correctly there to protect active typing during a same-entity peer sync) can also skip adopting the new entity's value, since a click on an in-text mention link doesn't necessarily blur the contentEditable, leaving the previous entity's content in place and then saving it over the newly-navigated entity on the next selection-driven change. */}
       {/* eslint-disable-next-line @typescript-eslint/no-deprecated -- LexicalExtensionComposer takes only extension, children and contentEditable, has no initialConfig, and re-creates the editor (losing all state) unless its extension argument is stable; the initialConfig below carries the per-instance namespace, editorState and editable, so moving to it would mean re-expressing those through defineExtension and abandoning the deliberate key={textEditorId} remount described above. */}
-      <LexicalComposer
-        key={textEditorId}
-        initialConfig={initialConfig}
-        {...props}
-      >
-        <div
-          className='text-editor'
-          style={
-            {
-              '--text-editor-gutter-width':
-                readOnly || !isDocument ? '0' : TEXT_EDITOR_GUTTER_WIDTH,
-            } as CSSProperties
-          }
-          ref={setAnchorElem}
-        >
+      <LexicalComposer key={textEditorId} initialConfig={initialConfig}>
+        <div className='text-editor' ref={setAnchorElem}>
           <RichTextPlugin
             contentEditable={<ContentEditable className='editor-content' />}
             placeholder={
@@ -199,7 +162,7 @@ export const TextEditor: FCProps<Props> = ({
           {isDocument && !readOnly && <ToggleKeyboardPlugin />}
           {isDocument && !readOnly && <ToggleHeaderGuardPlugin />}
           {isDocument && !readOnly && <TogglePastePlugin />}
-          {isDocument && readOnly && <CheckboxReadOnlyPlugin />}
+          {isDocument && <CheckListClickPlugin />}
           {!isDocument && !readOnly && onSubmit && (
             <SendOnEnterPlugin onSubmit={onSubmit} />
           )}

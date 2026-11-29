@@ -170,7 +170,7 @@ describe('InGameStepSection', () => {
     expect(await screen.findByText('Seed Strong Start content')).toBeVisible();
   });
 
-  it('saves the step content with the item checked when a checklist item of the read-only content is clicked', async () => {
+  it('saves the step content with the item checked when the checkbox of a check item in the read-only content is clicked', async () => {
     getStepsBySessionId.mockResolvedValue([
       { ...STEP, content: CHECKLIST_STATE },
     ]);
@@ -178,8 +178,8 @@ describe('InGameStepSection', () => {
 
     const item = await screen.findByRole('checkbox');
 
-    // jsdom computes no layout, so the item's box starts at 0 and a click at x 5 lies in the checkbox area the editor draws before the item.
-    fireEvent.click(item, { clientX: 5 });
+    // jsdom computes no layout, so the item's left edge is at 0 and a click at x -5 lies on the checkbox the editor draws left of the item.
+    fireEvent.click(item, { clientX: -5 });
     await act(() => vi.runOnlyPendingTimersAsync());
 
     expect(updateStep).toHaveBeenCalledTimes(1);

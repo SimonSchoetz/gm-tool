@@ -14,51 +14,33 @@ import * as encounterService from '@services/encounterService';
 import * as sessionService from '@services/sessionService';
 import * as sessionStepService from '@services/sessionStepService';
 import type { CommandContext } from '../commands';
-import { buildNestedBlocksState } from './nestedBlocksState';
+import {
+  buildNestedBlocksState,
+  editorStateOf,
+  paragraphNodeOf,
+  textNode,
+} from './nestedBlocksState';
 import { provideSeedContext } from './seedPlatform';
+import {
+  buildFantasticLocationsState,
+  buildSecretsCluesState,
+} from './sessionStepStates';
 
 // One fixture image per shape, so the seeded covers show each aspect ratio the framing dialog handles.
 const LANDSCAPE_FIXTURE = 'landscape.png';
 const PORTRAIT_FIXTURE = 'portrait.jpg';
 const SQUARE_FIXTURE = 'square.webp';
 
+const SEED_NPC_NAME = 'Seed NPC';
+const NESTED_BLOCKS_FOE_NAME = 'Nested Blocks Foe';
+
 // A name with no space or hyphen, so no browser can break it: the fit checks of a narrow column read it.
 const UNBROKEN_NAME_FOE_NAME =
   'UnbrokenNameFoeUnbrokenNameFoeUnbrokenNameFoeUnbrokenNameFoe';
 
-// A step's content is a Lexical editor state; this one holds one paragraph with the given text, in the shape the text editor saves.
+// A step's content is a Lexical editor state; this one holds one paragraph with the given text.
 const paragraphState = (text: string): string =>
-  JSON.stringify({
-    root: {
-      children: [
-        {
-          children: [
-            {
-              detail: 0,
-              format: 0,
-              mode: 'normal',
-              style: '',
-              text,
-              type: 'text',
-              version: 1,
-            },
-          ],
-          direction: 'ltr',
-          format: '',
-          indent: 0,
-          type: 'paragraph',
-          version: 1,
-          textFormat: 0,
-          textStyle: '',
-        },
-      ],
-      direction: 'ltr',
-      format: '',
-      indent: 0,
-      type: 'root',
-      version: 1,
-    },
-  });
+  editorStateOf([paragraphNodeOf([textNode(text)])]);
 
 const createNamedBaseEntity = async (
   entityType: BaseEntityType,
@@ -138,10 +120,10 @@ export const runSeed = async (context: CommandContext): Promise<void> => {
     await adventureService.updateAdventure(emptyAdventureId, { name });
   }
 
-  await createNamedBaseEntityWithImage(
+  const seedNpcId = await createNamedBaseEntityWithImage(
     'npcs',
     adventureId,
-    'Seed NPC',
+    SEED_NPC_NAME,
     portrait,
   );
   await createNamedBaseEntity('npcs', adventureId, null);
@@ -197,7 +179,7 @@ export const runSeed = async (context: CommandContext): Promise<void> => {
   const nestedBlocksFoeId = await createNamedBaseEntity(
     'foes',
     adventureId,
-    'Nested Blocks Foe',
+    NESTED_BLOCKS_FOE_NAME,
   );
   const nestedBlocksSectionId =
     await baseEntityContentSectionService.createSection(
@@ -240,6 +222,11 @@ export const runSeed = async (context: CommandContext): Promise<void> => {
     noStatBlockFoeId,
   );
   await encounterQueueService.addRandomCombatant(encounterId, 'Seed Bandit', 9);
+  await encounterQueueService.addEntityCombatant(
+    encounterId,
+    'foes',
+    nestedBlocksFoeId,
+  );
   // An add stores no `added` entry, so the seed writes one itself: it stands for an entry an earlier app version stored, which the Log tab must hide.
   const [firstQueueItem] =
     await encounterQueueService.getQueueItems(encounterId);
@@ -254,14 +241,24 @@ export const runSeed = async (context: CommandContext): Promise<void> => {
   });
   await sessionStepService.createCustomStep(sessionId);
   const contentByStepKey = new Map([
-    ['strong_start', 'Seed Strong Start content'],
-    ['potential_scenes', 'Seed Potential Scenes content'],
+    ['strong_start', paragraphState('Seed Strong Start content')],
+    ['potential_scenes', paragraphState('Seed Potential Scenes content')],
+    [
+      'secrets_clues',
+      buildSecretsCluesState({
+        adventureId,
+        seedNpc: { id: seedNpcId, name: SEED_NPC_NAME },
+        nestedBlocksFoe: {
+          id: nestedBlocksFoeId,
+          name: NESTED_BLOCKS_FOE_NAME,
+        },
+      }),
+    ],
+    ['fantastic_locations', buildFantasticLocationsState()],
   ]);
   for (const step of await sessionStepService.getStepsBySessionId(sessionId)) {
-    const text = contentByStepKey.get(step.default_step_key ?? '') ?? null;
-    if (text === null) continue;
-    await sessionStepService.updateStep(step.id, {
-      content: paragraphState(text),
-    });
+    const content = contentByStepKey.get(step.default_step_key ?? '') ?? null;
+    if (content === null) continue;
+    await sessionStepService.updateStep(step.id, { content });
   }
 };

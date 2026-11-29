@@ -12,6 +12,10 @@ import {
 import { createTempDirectory } from '../../__tests__/support/tempDirectory';
 import { readFixturePaths } from '../../fixtureCycle';
 import { runSeed } from '../seed';
+import {
+  buildFantasticLocationsState,
+  buildSecretsCluesState,
+} from '../sessionStepStates';
 
 // The seed's own Vite server aliases `@platform` to seedPlatform.ts (seedDatabase.ts); this mock gives the db code the seed reaches the same module.
 vi.mock('@platform', () => import('../seedPlatform'));
@@ -252,7 +256,7 @@ describe('runSeed', () => {
     ]);
   });
 
-  it('creates Seed Encounter whose queue holds two Single Stat Block Foes, a Two Stat Block Foe, Seed Event, a No Stat Block Foe and Seed Bandit, in that order, and whose log holds one stored added entry', async () => {
+  it('creates Seed Encounter whose queue holds two Single Stat Block Foes, a Two Stat Block Foe, Seed Event, a No Stat Block Foe, Seed Bandit and Nested Blocks Foe, in that order, and whose log holds one stored added entry', async () => {
     const encounters = await db.select<{ id: string; name: string }[]>(
       "SELECT id, name FROM encounters WHERE name = 'Seed Encounter'",
     );
@@ -260,6 +264,7 @@ describe('runSeed', () => {
     const singleId = (await baseEntityNamed('Single Stat Block Foe')).id;
     const twoId = (await baseEntityNamed('Two Stat Block Foe')).id;
     const noneId = (await baseEntityNamed('No Stat Block Foe')).id;
+    const nestedBlocksId = (await baseEntityNamed('Nested Blocks Foe')).id;
     expect(
       await db.select(
         'SELECT kind, name, base_entity_id, sequence_number, starting_max_hp FROM encounter_queue_items WHERE encounter_id = $1 ORDER BY sort_order',
@@ -308,6 +313,13 @@ describe('runSeed', () => {
         sequence_number: 1,
         starting_max_hp: 9,
       },
+      {
+        kind: 'combatant',
+        name: 'Nested Blocks Foe',
+        base_entity_id: nestedBlocksId,
+        sequence_number: 1,
+        starting_max_hp: null,
+      },
     ]);
     // The seed's one `added` entry names the first queue item, Single Stat Block Foe 1; nothing else is logged.
     const [firstQueueItem] = await db.select<{ id: string }[]>(
@@ -327,7 +339,7 @@ describe('runSeed', () => {
     ]);
   });
 
-  it('creates Seed Session in Seed Adventure, in the in-game view, with every default step unfolded, Strong Start and Potential Scenes carrying content, and an untitled step last', async () => {
+  it('creates Seed Session in Seed Adventure, in the in-game view, with every default step unfolded, Strong Start to Fantastic Locations carrying content, Secrets & Clues mentioning Seed NPC and Nested Blocks Foe, and an untitled step last', async () => {
     const sessions = await db.select<
       { id: string; name: string; active_view: string; adventure_id: string }[]
     >('SELECT id, name, active_view, adventure_id FROM sessions');
@@ -372,6 +384,26 @@ describe('runSeed', () => {
     ).toEqual([
       ['strong_start', paragraphStateOf('Seed Strong Start content')],
       ['potential_scenes', paragraphStateOf('Seed Potential Scenes content')],
+      [
+        'secrets_clues',
+        JSON.parse(
+          buildSecretsCluesState({
+            adventureId: seedAdventureId,
+            seedNpc: {
+              id: (await baseEntityNamed('Seed NPC')).id,
+              name: 'Seed NPC',
+            },
+            nestedBlocksFoe: {
+              id: (await baseEntityNamed('Nested Blocks Foe')).id,
+              name: 'Nested Blocks Foe',
+            },
+          }),
+        ) as unknown,
+      ],
+      [
+        'fantastic_locations',
+        JSON.parse(buildFantasticLocationsState()) as unknown,
+      ],
     ]);
   });
 

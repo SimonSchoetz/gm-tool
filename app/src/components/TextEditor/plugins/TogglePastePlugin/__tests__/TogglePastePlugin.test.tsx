@@ -30,22 +30,10 @@ import {
   setRootChildren,
 } from '../../__tests__/support/toggleFixtures';
 import { mountEditor, updateEditor } from '../../__tests__/support/mountEditor';
-
-// jsdom has no DragEvent and no ClipboardEvent, which Lexical's paste handler checks for, so the globals are plain events and a paste event is an instance of the second.
-class TestClipboardEvent extends Event {}
-
-// A paste event that carries the clipboard formats given, as the browser's clipboard does.
-const pasteEvent = (formats: Record<string, string>) => {
-  const event = new TestClipboardEvent('paste', { cancelable: true });
-  Object.defineProperty(event, 'clipboardData', {
-    value: {
-      types: Object.keys(formats),
-      files: [],
-      getData: (type: string) => formats[type] ?? '',
-    },
-  });
-  return event;
-};
+import {
+  pasteEvent,
+  stubClipboardEvents,
+} from '../../../__tests__/support/clipboardPaste';
 
 // What the editor puts on the clipboard for the given blocks: its lexical format, which carries the namespace of the editor that copied it.
 const lexicalFormat = (blocks: () => LexicalNode[]) => {
@@ -118,8 +106,7 @@ const expectLeftToTheEditor = (
 const twoParagraphs = () => [paragraph('A'), paragraph('B')];
 
 beforeEach(() => {
-  vi.stubGlobal('DragEvent', class extends Event {});
-  vi.stubGlobal('ClipboardEvent', TestClipboardEvent);
+  stubClipboardEvents();
 });
 
 afterEach(() => {
@@ -328,12 +315,13 @@ describe('TogglePastePlugin', () => {
       },
     });
     const withoutData = new Event('paste', { cancelable: true });
-    const withNullData = new TestClipboardEvent('paste', { cancelable: true });
+    // The stubbed class, whose instances Lexical takes for paste events.
+    const withNullData = new ClipboardEvent('paste', { cancelable: true });
     Object.defineProperty(withNullData, 'clipboardData', { value: null });
 
     act(() => {
       editor.dispatchCommand(PASTE_COMMAND, withoutData as ClipboardEvent);
-      editor.dispatchCommand(PASTE_COMMAND, withNullData as ClipboardEvent);
+      editor.dispatchCommand(PASTE_COMMAND, withNullData);
     });
 
     expect(withoutData.defaultPrevented).toBe(true);

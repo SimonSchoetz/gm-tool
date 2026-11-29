@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { $getNodeByKey } from 'lexical';
 import { $isListNode } from '@lexical/list';
 import { subListOf } from '../subListOf';
-import { keyOf, list, makeEditor, paragraph } from './support/editorFixtures';
+import { keyOf, makeEditor } from './support/editorFixtures';
+import { paragraph } from '../../../__tests__/support/toggleFixtures';
+import { list } from '../../../__tests__/support/listFixtures';
 
 describe('subListOf', () => {
   it('returns the list a nesting wrapper holds, and null for a real item, a list, a paragraph and null', () => {

@@ -24,13 +24,13 @@ import {
   ListNode,
 } from '@lexical/list';
 import { BlockDragHandlePlugin } from '../BlockDragHandlePlugin';
+import { outlineOf, toggle } from '../helper/__tests__/support/editorFixtures';
 import {
-  list,
-  outlineOf,
   paragraph,
-  toggle,
-} from '../helper/__tests__/support/editorFixtures';
+  throwOnError,
+} from '../../__tests__/support/toggleFixtures';
 import { EditorHandle } from '../../__tests__/support/EditorHandle';
+import { list } from '../../__tests__/support/listFixtures';
 
 type HarnessProps = { onEditor: (editor: LexicalEditor) => void };
 
@@ -42,9 +42,7 @@ const Harness = ({ onEditor }: HarnessProps) => {
       initialConfig={{
         namespace: 'block-drag-handle-test',
         nodes: [ToggleNode, ToggleBodyNode, ListNode, ListItemNode],
-        onError: (error: Error) => {
-          throw error;
-        },
+        onError: throwOnError,
       }}
     >
       <div ref={setAnchor}>
@@ -187,8 +185,8 @@ const undo = (editor: LexicalEditor) =>
 // Grabs the hovered block's own handle, the last of the shown handles.
 const startDragOfBlockAt = (anchor: Element, clientY: number) => {
   fireEvent.mouseMove(anchor, { clientY });
-  const handle = screen.getAllByLabelText('Drag to move block').at(-1);
-  if (handle === undefined) throw new Error('no handle shown');
+  const handle = screen.getAllByLabelText('Drag to move block').at(-1) ?? null;
+  if (handle === null) throw new Error('no handle shown');
   fireEvent.dragStart(handle, {
     dataTransfer: {
       setData: vi.fn(),
@@ -270,7 +268,7 @@ describe('BlockDragHandlePlugin', () => {
 
     fireEvent.mouseMove(anchor, { clientY: 55 });
 
-    expect(handleHeights().at(-1)).toBe('20px');
+    expect(handleHeights().at(-1) ?? null).toBe('20px');
   });
 
   it('gives the handle of a list item with sub-items the height of the item and all its sub-items, and of an item without them its own', () => {
