@@ -8,7 +8,7 @@ import {
 } from 'lexical';
 import { convertToListItem } from '../convertToListItem';
 import { keyOf, makeEditor, outlineOf } from './support/editorFixtures';
-import { paragraph } from '../../../__tests__/support/toggleFixtures';
+import { paragraph } from '../../../__tests__/support/editorBlockFixtures';
 
 describe('convertToListItem', () => {
   it('returns an item holding the paragraph’s children, text and inline formatting, and leaves the emptied paragraph to the caller', () => {

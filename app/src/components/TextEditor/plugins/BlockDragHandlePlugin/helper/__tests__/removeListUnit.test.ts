@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { $getNodeByKey } from 'lexical';
 import { removeListUnit } from '../removeListUnit';
 import { keyOf, makeEditor, outlineOf } from './support/editorFixtures';
-import { paragraph } from '../../../__tests__/support/toggleFixtures';
+import { paragraph } from '../../../__tests__/support/editorBlockFixtures';
 import { list } from '../../../__tests__/support/listFixtures';
 
 const remove = (editor: ReturnType<typeof makeEditor>, text: string) => {

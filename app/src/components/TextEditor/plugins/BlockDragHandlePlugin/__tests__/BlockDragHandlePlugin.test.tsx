@@ -28,7 +28,7 @@ import { outlineOf, toggle } from '../helper/__tests__/support/editorFixtures';
 import {
   paragraph,
   throwOnError,
-} from '../../__tests__/support/toggleFixtures';
+} from '../../__tests__/support/editorBlockFixtures';
 import { EditorHandle } from '../../__tests__/support/EditorHandle';
 import { list } from '../../__tests__/support/listFixtures';
 

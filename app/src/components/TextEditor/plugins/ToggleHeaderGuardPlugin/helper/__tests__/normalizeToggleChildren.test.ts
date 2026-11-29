@@ -17,7 +17,7 @@ import {
   outline,
   paragraph,
   setRootChildren,
-} from '../../../__tests__/support/toggleFixtures';
+} from '../../../__tests__/support/editorBlockFixtures';
 import { normalizeToggleChildren } from '../normalizeToggleChildren';
 
 const buildToggle = (editor: LexicalEditor, children: () => LexicalNode[]) => {

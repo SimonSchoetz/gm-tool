@@ -7,7 +7,7 @@ import {
   rootListKeyOf,
   toggle,
 } from '../editorFixtures';
-import { paragraph } from '../../../../../__tests__/support/toggleFixtures';
+import { paragraph } from '../../../../../__tests__/support/editorBlockFixtures';
 import { list } from '../../../../../__tests__/support/listFixtures';
 
 const makeDocument = () =>

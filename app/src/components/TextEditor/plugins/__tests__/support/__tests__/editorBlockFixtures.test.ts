@@ -13,9 +13,9 @@ import {
   rootBlockTypes,
   paragraph,
   setRootChildren,
-} from '../toggleFixtures';
+} from '../editorBlockFixtures';
 
-describe('toggle fixtures', () => {
+describe('editor block fixtures', () => {
   it('outlines a toggle with its header, its body and a toggle inside the body, and a heading by its text', () => {
     const editor = makeEditor();
     setRootChildren(editor, () => [

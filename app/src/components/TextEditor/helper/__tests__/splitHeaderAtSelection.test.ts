@@ -16,7 +16,7 @@ import {
   inEditor,
   makeEditor,
   outlineOfRoot,
-} from '../../plugins/__tests__/support/toggleFixtures';
+} from '../../plugins/__tests__/support/editorBlockFixtures';
 
 // Splits 'Hello world' after 'Hello' in the header of the toggle `makeToggle` builds around it, and returns the text of the block the split returned.
 const splitAfterHello = (

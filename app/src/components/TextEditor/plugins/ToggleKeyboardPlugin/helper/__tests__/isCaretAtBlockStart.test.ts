@@ -10,7 +10,7 @@ import {
   $caretAt,
   inEditor,
   makeEditor,
-} from '../../../__tests__/support/toggleFixtures';
+} from '../../../__tests__/support/editorBlockFixtures';
 
 describe('isCaretAtBlockStart', () => {
   it('counts offset zero of the first text as the start, and a caret after its first character as not', () => {

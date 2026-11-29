@@ -10,7 +10,7 @@ import {
   $caretAt,
   inEditor,
   makeEditor,
-} from '../../../__tests__/support/toggleFixtures';
+} from '../../../__tests__/support/editorBlockFixtures';
 
 describe('isCaretAtBlockEnd', () => {
   it('counts a caret after the last character of plain text as the end, and one before it as not', () => {

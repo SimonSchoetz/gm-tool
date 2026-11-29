@@ -4,7 +4,7 @@ import { $isListItemNode } from '@lexical/list';
 import type { LexicalEditor } from 'lexical';
 import { moveListUnit } from '../moveListUnit';
 import { keyOf, makeEditor, outlineOf } from './support/editorFixtures';
-import { paragraph } from '../../../__tests__/support/toggleFixtures';
+import { paragraph } from '../../../__tests__/support/editorBlockFixtures';
 import { list } from '../../../__tests__/support/listFixtures';
 
 const moveUnit = (

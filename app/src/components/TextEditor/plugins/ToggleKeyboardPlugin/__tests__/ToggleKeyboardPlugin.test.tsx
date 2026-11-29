@@ -27,7 +27,7 @@ import {
   caretOf,
   paragraph,
   rootBlockTypes,
-} from '../../__tests__/support/toggleFixtures';
+} from '../../__tests__/support/editorBlockFixtures';
 import { mountEditor, updateEditor } from '../../__tests__/support/mountEditor';
 
 type ToggleSetup = {

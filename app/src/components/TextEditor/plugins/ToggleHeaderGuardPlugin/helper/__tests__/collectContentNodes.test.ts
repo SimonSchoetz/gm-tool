@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical';
 import { $createListItemNode, $createListNode } from '@lexical/list';
 import { collectContentNodes } from '../collectContentNodes';
-import { makeEditor } from '../../../__tests__/support/toggleFixtures';
+import { makeEditor } from '../../../__tests__/support/editorBlockFixtures';
 
 describe('collectContentNodes', () => {
   it('returns the node wrapped in an array when it is not a list or list item node', () => {
