@@ -332,15 +332,15 @@ describe('MentionPopup header actions', () => {
     ['gives the content the stacking order of the popup', 1234, 'z-index 1234'],
     [
       'gives the content no stacking order when the popup has none',
-      undefined,
+      null,
       'z-index null',
     ],
   ])('%s', (_name, zIndex, shown) => {
-    renderConfigured(zIndex === undefined ? {} : { zIndex });
+    renderConfigured(zIndex === null ? {} : { zIndex });
 
     expect(screen.getByText(shown)).toBeInTheDocument();
     expect(popupStyleOf()?.style.zIndex ?? '').toBe(
-      zIndex === undefined ? '' : String(zIndex),
+      zIndex === null ? '' : String(zIndex),
     );
   });
 });
