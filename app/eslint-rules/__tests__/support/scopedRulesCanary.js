@@ -7,9 +7,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { ESLint } from 'eslint';
+import {
+  canaryDirectoryName,
+  sweepDeadRunCanaries,
+} from './canaryDirectories.js';
 
 const appDir = path.resolve(import.meta.dirname, '../../..');
-const canaryDirName = `__scoped-rules-canary-${String(process.pid)}__`;
+const canaryKind = 'scoped-rules';
+/** This process's canary folder name, the same under each layer directory. */
+export const canaryDirName = canaryDirectoryName(canaryKind, process.pid);
 /** @param {string} root @param {string[]} segments */
 const canaryPath = (root, ...segments) =>
   path.join(appDir, root, canaryDirName, ...segments);
@@ -431,7 +437,7 @@ const scopeCanaryFiles = [...syntaxScopes, ...layerImportScopes]
     ),
   ]);
 
-const canaryDirs = [
+const canaryRoots = [
   'src',
   'services',
   'platform',
@@ -443,10 +449,12 @@ const canaryDirs = [
   'src/data-access-layer',
   'src/screens',
   'src/types',
-].map((root) => canaryPath(root));
+].map((root) => path.join(appDir, root));
+const canaryDirs = canaryRoots.map((root) => path.join(root, canaryDirName));
 
-/** Writes every canary file under the app's layer directories. */
+/** Writes every canary file under the app's layer directories, after removing the canary folders a stopped or killed earlier run left there. */
 export const writeCanaries = () => {
+  sweepDeadRunCanaries(canaryKind, canaryRoots);
   fs.mkdirSync(path.join(srcCanaryDir, 'hooks'), { recursive: true });
   fs.mkdirSync(path.join(srcCanaryDir, '__tests__'), { recursive: true });
   fs.mkdirSync(platformCanaryDir, { recursive: true });

@@ -6,14 +6,21 @@ import path from 'node:path';
 import process from 'node:process';
 import { ESLint } from 'eslint';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+  canaryDirectoryName,
+  sweepDeadRunCanaries,
+} from './support/canaryDirectories.js';
 
 const appDir = path.resolve(import.meta.dirname, '../..');
-const canaryDirName = `__no-cycle-canary-${String(process.pid)}__`;
-const canaryDir = path.join(appDir, 'src', canaryDirName);
+const canaryKind = 'no-cycle';
+const canaryRoot = path.join(appDir, 'src');
+const canaryDirName = canaryDirectoryName(canaryKind, process.pid);
+const canaryDir = path.join(canaryRoot, canaryDirName);
 const aliasImporterPath = path.join(canaryDir, 'aliasImporter.ts');
 const relativeImporterPath = path.join(canaryDir, 'relativeImporter.ts');
 
 beforeAll(() => {
+  sweepDeadRunCanaries(canaryKind, [canaryRoot]);
   fs.mkdirSync(canaryDir);
   fs.writeFileSync(
     aliasImporterPath,

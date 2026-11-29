@@ -7,6 +7,7 @@ import {
   parseMutations,
   type MutationOutcome,
 } from '../lint-config-mutations-check.ts';
+import { canaryDirName } from '../../app/eslint-rules/__tests__/support/scopedRulesCanary.js';
 
 const appDir = path.resolve(import.meta.dirname, '../../app');
 const projectConfigPath = path.join(appDir, 'eslint.config.js');
@@ -65,7 +66,7 @@ const strayFiles = () => {
     readdirSync(directory, { withFileTypes: true }).filter(
       (entry) =>
         entry.name.includes(`mutant-${String(process.pid)}-`) ||
-        entry.name === `__scoped-rules-canary-${String(process.pid)}__`,
+        entry.name === canaryDirName,
     );
   const layerRoots = readdirSync(appDir, { withFileTypes: true }).filter(
     (entry) => entry.isDirectory() && entry.name !== 'node_modules',
