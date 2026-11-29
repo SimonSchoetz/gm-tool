@@ -8,9 +8,9 @@ import type { LexicalEditor } from 'lexical';
 import { EditorHandle } from './EditorHandle';
 import {
   TEST_NAMESPACE,
-  TOGGLE_TEST_NODES,
+  BLOCK_TEST_NODES,
   throwOnError,
-} from './toggleFixtures';
+} from './editorBlockFixtures';
 
 // Mounts the plugins under the same LexicalComposer and RichTextPlugin the text editor uses, holding the saved state `initialState` (a JSON string) or an empty one, and returns the editor so a test drives it through commands and updates.
 export const mountEditor = (
@@ -23,7 +23,7 @@ export const mountEditor = (
     <LexicalComposer
       initialConfig={{
         namespace: TEST_NAMESPACE,
-        nodes: TOGGLE_TEST_NODES,
+        nodes: BLOCK_TEST_NODES,
         editorState: initialState,
         onError: throwOnError,
       }}

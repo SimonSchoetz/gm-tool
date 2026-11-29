@@ -22,7 +22,7 @@ import {
 import {
   paragraph,
   throwOnError,
-} from '../../../../__tests__/support/toggleFixtures';
+} from '../../../../__tests__/support/editorBlockFixtures';
 
 // Fixtures for the tests of the drag handle's helpers: an editor with the nodes the text editor registers for blocks, a builder for a toggle, and a text outline of the document to assert on.
 

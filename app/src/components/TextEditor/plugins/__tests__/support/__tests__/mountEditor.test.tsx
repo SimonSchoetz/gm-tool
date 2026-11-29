@@ -8,7 +8,7 @@ import {
   outlineOfRoot,
   paragraph,
   setRootChildren,
-} from '../toggleFixtures';
+} from '../editorBlockFixtures';
 import { mountEditor, updateEditor } from '../mountEditor';
 import { $createToggleNode } from '../../../../nodes/ToggleNode';
 

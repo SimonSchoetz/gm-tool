@@ -6,7 +6,7 @@ import type { LexicalEditor } from 'lexical';
 import { $isToggleNode } from '../../../../nodes/ToggleNode';
 import { collectBlockRows } from '../collectBlockRows';
 import { keyOf, makeEditor, toggle } from './support/editorFixtures';
-import { paragraph } from '../../../__tests__/support/toggleFixtures';
+import { paragraph } from '../../../__tests__/support/editorBlockFixtures';
 import type { LexicalNode } from 'lexical';
 import { $createTableNodeWithDimensions } from '@lexical/table';
 import { list, type ItemSpec } from '../../../__tests__/support/listFixtures';

@@ -7,7 +7,7 @@ import {
   makeEditor,
   paragraph,
   setRootChildren,
-} from '../../__tests__/support/toggleFixtures';
+} from '../../__tests__/support/editorBlockFixtures';
 import { EXTERNAL_SYNC_TAG } from '../../../TextEditor.constants';
 import { ExternalValueSyncPlugin } from '../ExternalValueSyncPlugin';
 

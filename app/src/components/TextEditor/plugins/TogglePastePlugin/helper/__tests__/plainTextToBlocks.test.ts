@@ -3,7 +3,7 @@ import { plainTextToBlocks } from '../plainTextToBlocks';
 import {
   inEditor,
   makeEditor,
-} from '../../../__tests__/support/toggleFixtures';
+} from '../../../__tests__/support/editorBlockFixtures';
 
 const blocksOf = (text: string) =>
   inEditor(makeEditor(), () =>

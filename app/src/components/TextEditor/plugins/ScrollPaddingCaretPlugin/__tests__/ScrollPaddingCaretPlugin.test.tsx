@@ -6,7 +6,7 @@ import {
 } from '@lexical/react/LexicalComposerContext';
 import { $createParagraphNode, $getRoot, createEditor } from 'lexical';
 import { mountEditor, updateEditor } from '../../__tests__/support/mountEditor';
-import { throwOnError } from '../../__tests__/support/toggleFixtures';
+import { throwOnError } from '../../__tests__/support/editorBlockFixtures';
 import { revealCaretClearOfScrollPadding } from '../helper/revealCaretClearOfScrollPadding';
 import { ScrollPaddingCaretPlugin } from '../ScrollPaddingCaretPlugin';
 

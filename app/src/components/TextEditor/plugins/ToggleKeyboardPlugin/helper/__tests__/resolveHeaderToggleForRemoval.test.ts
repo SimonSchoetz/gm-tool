@@ -12,7 +12,7 @@ import {
 import { $createToggleNode } from '../../../../nodes/ToggleNode';
 import { $createToggleBodyNode } from '../../../../nodes/ToggleBodyNode';
 import { resolveHeaderToggleForRemoval } from '../resolveHeaderToggleForRemoval';
-import { makeEditor } from '../../../__tests__/support/toggleFixtures';
+import { makeEditor } from '../../../__tests__/support/editorBlockFixtures';
 
 const readResolution = (editor: LexicalEditor) =>
   editor.getEditorState().read(() => {

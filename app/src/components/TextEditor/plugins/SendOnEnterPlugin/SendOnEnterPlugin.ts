@@ -17,14 +17,14 @@ export const SendOnEnterPlugin: FCProps<Props> = ({ onSubmit }) => {
   const [editor] = useLexicalComposerContext();
 
   useEffect(() => {
-    const serializeEditorState = () =>
+    const stringifyRawEditorState = () =>
       JSON.stringify(editor.getEditorState().toJSON());
 
     const send = async () => {
-      const sent = serializeEditorState();
+      const sent = stringifyRawEditorState();
       const wasSent = await onSubmit(sent);
       // Text typed while the write was pending is kept: clearing then would swallow it.
-      if (wasSent && serializeEditorState() === sent) {
+      if (wasSent && stringifyRawEditorState() === sent) {
         editor.update(() => {
           const root = $getRoot();
           root.clear();

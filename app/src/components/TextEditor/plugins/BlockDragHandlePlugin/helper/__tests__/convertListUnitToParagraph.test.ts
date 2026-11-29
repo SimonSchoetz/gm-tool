@@ -8,7 +8,7 @@ import {
   outlineOf,
   rootListKeyOf,
 } from './support/editorFixtures';
-import { paragraph } from '../../../__tests__/support/toggleFixtures';
+import { paragraph } from '../../../__tests__/support/editorBlockFixtures';
 import { list } from '../../../__tests__/support/listFixtures';
 
 const convert = (

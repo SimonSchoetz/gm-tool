@@ -20,7 +20,7 @@ import {
   outlineOfRoot,
   paragraph,
   setRootChildren,
-} from '../../__tests__/support/toggleFixtures';
+} from '../../__tests__/support/editorBlockFixtures';
 import { mountEditor, updateEditor } from '../../__tests__/support/mountEditor';
 
 // The saved state of an editor that holds the toggle, built in an editor without the guard so the toggle is saved as given.

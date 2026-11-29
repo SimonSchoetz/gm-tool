@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { $getRoot, type LexicalNode } from 'lexical';
 import { $isListItemNode, $isListNode } from '@lexical/list';
 import { list } from '../listFixtures';
-import { makeEditor, setRootChildren } from '../toggleFixtures';
+import { makeEditor, setRootChildren } from '../editorBlockFixtures';
 
 // Every item under the node that holds text, as `<text> <depth> <checked>`, in document order: a nesting wrapper's sub-list is read where the wrapper stands.
 const itemLines = (node: LexicalNode): string[] => {

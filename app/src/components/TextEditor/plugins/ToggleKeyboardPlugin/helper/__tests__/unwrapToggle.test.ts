@@ -19,7 +19,7 @@ import {
   paragraph,
   rootBlockTypes,
   setRootChildren,
-} from '../../../__tests__/support/toggleFixtures';
+} from '../../../__tests__/support/editorBlockFixtures';
 
 const unwrapFirstToggle = (editor: LexicalEditor) =>
   inEditor(editor, () => unwrapToggle($firstToggle()));

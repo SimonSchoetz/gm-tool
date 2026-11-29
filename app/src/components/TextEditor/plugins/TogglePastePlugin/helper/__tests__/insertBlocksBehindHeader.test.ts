@@ -22,7 +22,7 @@ import {
   makeEditor,
   outlineOfRoot,
   paragraph,
-} from '../../../__tests__/support/toggleFixtures';
+} from '../../../__tests__/support/editorBlockFixtures';
 
 type Setup = {
   header?: () => ElementNode;
