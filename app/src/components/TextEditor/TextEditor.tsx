@@ -30,7 +30,7 @@ import { EmbeddedLinkPlugin } from './plugins/EmbeddedLinkPlugin/EmbeddedLinkPlu
 import { EmptyNodeHintPlugin } from './plugins/EmptyNodeHintPlugin/EmptyNodeHintPlugin';
 import { ExternalValueSyncPlugin } from './plugins/ExternalValueSyncPlugin/ExternalValueSyncPlugin';
 import { SendOnEnterPlugin } from './plugins/SendOnEnterPlugin/SendOnEnterPlugin';
-import { ScrollPaddingCaretPlugin } from './plugins/ScrollPaddingCaretPlugin/ScrollPaddingCaretPlugin';
+import { ScrollPaddingCaretPlugin } from './plugins/ScrollPaddingCaretPlugin';
 import { MentionFormatPlugin } from './plugins/MentionFormatPlugin/MentionFormatPlugin';
 import { SlashCommandPlugin } from './plugins/SlashCommandPlugin';
 import { TableCellBackgroundGuardPlugin } from './plugins/TableCellBackgroundGuardPlugin/TableCellBackgroundGuardPlugin';
