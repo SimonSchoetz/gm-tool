@@ -187,8 +187,8 @@ const undo = (editor: LexicalEditor) =>
 // Grabs the hovered block's own handle, the last of the shown handles.
 const startDragOfBlockAt = (anchor: Element, clientY: number) => {
   fireEvent.mouseMove(anchor, { clientY });
-  const handle = screen.getAllByLabelText('Drag to move block').at(-1);
-  if (handle === undefined) throw new Error('no handle shown');
+  const handle = screen.getAllByLabelText('Drag to move block').at(-1) ?? null;
+  if (handle === null) throw new Error('no handle shown');
   fireEvent.dragStart(handle, {
     dataTransfer: {
       setData: vi.fn(),

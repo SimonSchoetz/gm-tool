@@ -116,8 +116,8 @@ const itemsOutline = (listNode: ListNode): string =>
       if (!$isListItemNode(item)) return '';
       const nested = item.getFirstChild();
       if ($isListNode(nested)) return `[${itemsOutline(nested)}]`;
-      const mark =
-        item.getChecked() === undefined ? '' : item.getChecked() ? '✓' : '☐';
+      const checked = item.getChecked() ?? null;
+      const mark = checked === null ? '' : checked ? '✓' : '☐';
       return `${mark}${item.getTextContent() || '(empty)'}`;
     })
     .join(',')

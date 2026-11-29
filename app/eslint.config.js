@@ -12,6 +12,7 @@ import noExtensionlessNodeHostImport from './eslint-rules/no-extensionless-node-
 import noImportPastIndex from './eslint-rules/no-import-past-index.js';
 import noInlineJsxValues from './eslint-rules/no-inline-jsx-values.js';
 import noJsxCommentText from './eslint-rules/no-jsx-comment-text.js';
+import noUndefinedComparison from './eslint-rules/no-undefined-comparison.js';
 import noUnnormalizedLookupResult from './eslint-rules/no-unnormalized-lookup-result.js';
 import noUnusedExports from './eslint-rules/no-unused-exports.js';
 import noWrappedLineComments from './eslint-rules/no-wrapped-line-comments.js';
@@ -222,6 +223,7 @@ export default defineConfig(
           'no-import-past-index': noImportPastIndex,
           'no-inline-jsx-values': noInlineJsxValues,
           'no-jsx-comment-text': noJsxCommentText,
+          'no-undefined-comparison': noUndefinedComparison,
           'no-unnormalized-lookup-result': noUnnormalizedLookupResult,
           'no-unused-exports': noUnusedExports,
           'no-wrapped-line-comments': noWrappedLineComments,
@@ -279,6 +281,11 @@ export default defineConfig(
     // app/CLAUDE.md's `undefined` ban covers business logic, and a test helper returning `rows.at(0)` is none.
     files: ['**/__tests__/**'],
     rules: { 'local/no-unnormalized-lookup-result': 'off' },
+  },
+  {
+    // app/CLAUDE.md — TypeScript Coding Style bans branching on `undefined` in every layer, a `?:` prop or parameter excepted. A frontend test takes it as a rule of its own, since src/ takes no written-`undefined` ban to carry it.
+    files: ['src/**/__tests__/**/*.{ts,tsx}'],
+    rules: { 'local/no-undefined-comparison': 'error' },
   },
   {
     files: ['**/__tests__/**'],

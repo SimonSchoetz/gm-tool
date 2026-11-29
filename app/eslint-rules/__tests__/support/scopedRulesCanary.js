@@ -47,6 +47,15 @@ const srcToThrowTestPath = path.join(
   'toThrowMatchers.ts',
 );
 const srcInlineHandlerPath = path.join(srcCanaryDir, 'InlineHandler.tsx');
+const srcUndefinedComparisonPath = path.join(
+  srcCanaryDir,
+  'undefinedComparisons.ts',
+);
+const srcUndefinedComparisonTestPath = path.join(
+  srcCanaryDir,
+  '__tests__',
+  'undefinedComparisons.ts',
+);
 const srcInlineHandlerTestPath = path.join(
   srcCanaryDir,
   '__tests__',
@@ -61,6 +70,7 @@ const tauriImportSource = `${tauriValueImport}\n\nexport const callsTauri = (): 
 const tauriTypeImportSource = `import type { InvokeArgs } from '@tauri-apps/api/core';\n\nexport const describesArgs = (args: InvokeArgs): InvokeArgs => args;\n`;
 const toThrowMatchersSource = `import { expect } from 'vitest';\n\nconst fail = (): never => {\n  throw new Error('boom: disk full');\n};\n\nexpect(fail).toThrow(/^boom/);\nexpect(fail).toThrow(/^boom: disk full$/);\nexpect(fail).toThrow();\nexpect(fail).not.toThrow(TypeError);\n`;
 const inlineHandlerSource = `export const InlineHandler = ({ go }: { go: () => void }) => (\n  <button onClick={() => { go(); }}>x</button>\n);\n`;
+const undefinedComparisonSource = `export const isMissing = (items: string[]): boolean =>\n  items.at(-1) === undefined;\n\nexport const isOmitted = (zIndex?: number): boolean => zIndex === undefined;\n`;
 const devDataServerImportSource = `import { devDataServer } from '../../dev-data-server/vitePlugin';\nimport { DEV_DATA_SERVER_PREFIX } from '../../dev-data-server/protocol';\n\nexport const devDataServerCanary = [devDataServer, DEV_DATA_SERVER_PREFIX];\n`;
 
 const enumLine = 'export enum Canary { A }';
@@ -468,6 +478,8 @@ export const writeCanaries = () => {
   fs.writeFileSync(srcDevDataServerImportPath, devDataServerImportSource);
   fs.writeFileSync(srcToThrowTestPath, toThrowMatchersSource);
   fs.writeFileSync(srcInlineHandlerPath, inlineHandlerSource);
+  fs.writeFileSync(srcUndefinedComparisonPath, undefinedComparisonSource);
+  fs.writeFileSync(srcUndefinedComparisonTestPath, undefinedComparisonSource);
   fs.writeFileSync(srcInlineHandlerTestPath, inlineHandlerSource);
 };
 
@@ -689,6 +701,15 @@ export const canaryCases = [
     [
       [srcInlineHandlerPath, [2]],
       [srcInlineHandlerTestPath, []],
+    ],
+  ),
+  reportedLinesCase(
+    'local/no-undefined-comparison under the project eslint.config.js',
+    'reports a comparison of an .at() result with undefined in a src __tests__ file, passes one of a ?: parameter there, and reports neither in a src file outside __tests__',
+    'local/no-undefined-comparison',
+    [
+      [srcUndefinedComparisonTestPath, [2]],
+      [srcUndefinedComparisonPath, []],
     ],
   ),
 ];
