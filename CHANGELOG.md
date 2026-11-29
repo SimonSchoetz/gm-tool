@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v0.20.2] - 2026-11-29
+
+### Fixed
+
+- A mention copied with a selection that reaches past a read-only text, such as from one step into the next in a session's in-game view, pastes as a mention that still links to its entity instead of as plain text
+- Check list boxes can be ticked again by clicking them
+
 ## [v0.20.1] - 2026-11-27
 
 ### Added
