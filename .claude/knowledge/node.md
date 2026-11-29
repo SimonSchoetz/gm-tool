@@ -90,3 +90,10 @@ The result rows carry a `name` field per column.
 **Citation:** [instruction-pass_1: ran `node -e` printing `os.tmpdir()`, then setting `process.env.TMPDIR='/x/own'` and printing it again — observed the macOS default `/var/folders/…/T`, then `/x/own`]
 
 A test that sets `TMPDIR` to a directory of its own, as `vi.stubEnv('TMPDIR', …)` does, therefore moves every later `tmpdir()`-based path in the same process under that directory.
+
+## `process.kill(pid, 0)` returns for a running process of the same user, throws `ESRCH` for the id of a child that has exited and been reaped, and throws `EPERM` for root-owned pid 1
+
+**Verified at:** Node v24.21.0 on macOS, run 2026-11-29
+**Citation:** [canary-folder-cleanup_1: ran `node -e` calling `process.kill(p, 0)` for its own pid, the pid of an exited `spawnSync('true')` child and pid 1 — observed a return, `ESRCH` and `EPERM`]
+
+So a liveness check that reads any throw as an exited process misjudges a running process it may not signal; one that reads only `ESRCH` as exited does not. An exited child not yet reaped, and an id reused by a new process, were not observed.
