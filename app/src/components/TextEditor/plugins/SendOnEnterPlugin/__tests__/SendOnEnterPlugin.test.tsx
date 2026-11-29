@@ -15,7 +15,7 @@ import {
   type LexicalEditor,
 } from 'lexical';
 import { SendOnEnterPlugin } from '../SendOnEnterPlugin';
-import { EditorHandle } from './support/EditorHandle';
+import { EditorHandle } from '../../__tests__/support/EditorHandle';
 
 const mount = (onSubmit: (value: string) => Promise<boolean>) => {
   let editor: LexicalEditor | null = null;
