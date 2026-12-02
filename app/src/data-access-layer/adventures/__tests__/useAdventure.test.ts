@@ -100,6 +100,7 @@ describe('useAdventure', () => {
       result.current.updateAdventure({ description: 'kept' });
     });
     act(() => {
+      // eslint-disable-next-line local/no-written-undefined -- a patch that holds a key with `undefined` is the input under test; an omitted key does not reach the skip in mergeUpdate
       result.current.updateAdventure({ name: 'n', description: undefined });
     });
     await settle(AUTOSAVE_DELAY_MS);
@@ -159,7 +160,7 @@ describe('useAdventure data', () => {
 
   it('schedules no save and changes nothing before the adventure has loaded', async () => {
     getAdventureById.mockImplementation(
-      () => new Promise<Adventure>(() => undefined),
+      () => new Promise<Adventure>(() => null),
     );
     const { result, queryClient } = renderHookWithQueryClient(
       ({ adventureId }: { adventureId: string }) => useAdventure(adventureId),

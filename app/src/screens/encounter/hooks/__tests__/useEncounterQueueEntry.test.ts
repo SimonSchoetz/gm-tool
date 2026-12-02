@@ -68,7 +68,7 @@ describe('useEncounterQueueEntry', () => {
   });
 
   it('returns null before the reads resolve', () => {
-    getQueueItems.mockReturnValue(new Promise(() => undefined));
+    getQueueItems.mockReturnValue(new Promise(() => null));
 
     const { result } = renderEntry('a');
 

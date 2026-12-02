@@ -62,6 +62,12 @@ const srcUndefinedComparisonTestPath = path.join(
   '__tests__',
   'undefinedComparisons.ts',
 );
+const srcWrittenUndefinedPath = path.join(srcCanaryDir, 'writtenUndefined.ts');
+const srcWrittenUndefinedTestPath = path.join(
+  srcCanaryDir,
+  '__tests__',
+  'writtenUndefined.ts',
+);
 const srcInlineHandlerTestPath = path.join(
   srcCanaryDir,
   '__tests__',
@@ -77,6 +83,7 @@ const tauriTypeImportSource = `import type { InvokeArgs } from '@tauri-apps/api/
 const toThrowMatchersSource = `import { expect } from 'vitest';\n\nconst fail = (): never => {\n  throw new Error('boom: disk full');\n};\n\nexpect(fail).toThrow(/^boom/);\nexpect(fail).toThrow(/^boom: disk full$/);\nexpect(fail).toThrow();\nexpect(fail).not.toThrow(TypeError);\n`;
 const inlineHandlerSource = `export const InlineHandler = ({ go }: { go: () => void }) => (\n  <button onClick={() => { go(); }}>x</button>\n);\n`;
 const undefinedComparisonSource = `export const isMissing = (items: string[]): boolean =>\n  items.at(-1) === undefined;\n\nexport const isOmitted = (zIndex?: number): boolean => zIndex === undefined;\n`;
+const writtenUndefinedSource = `import { expect } from 'vitest';\n\nexport const sentinel = undefined;\n\nexpect(sentinel).toBe(undefined);\n`;
 const devDataServerImportSource = `import { devDataServer } from '../../dev-data-server/vitePlugin';\nimport { DEV_DATA_SERVER_PREFIX } from '../../dev-data-server/protocol';\n\nexport const devDataServerCanary = [devDataServer, DEV_DATA_SERVER_PREFIX];\n`;
 
 const enumLine = 'export enum Canary { A }';
@@ -489,6 +496,8 @@ export const writeCanaries = () => {
   fs.writeFileSync(srcUndefinedComparisonPath, undefinedComparisonSource);
   fs.writeFileSync(srcUndefinedComparisonTestPath, undefinedComparisonSource);
   fs.writeFileSync(srcInlineHandlerTestPath, inlineHandlerSource);
+  fs.writeFileSync(srcWrittenUndefinedPath, writtenUndefinedSource);
+  fs.writeFileSync(srcWrittenUndefinedTestPath, writtenUndefinedSource);
 };
 
 export const removeCanaries = () => {
@@ -718,6 +727,15 @@ export const canaryCases = [
     [
       [srcUndefinedComparisonTestPath, [2]],
       [srcUndefinedComparisonPath, []],
+    ],
+  ),
+  reportedLinesCase(
+    'local/no-written-undefined under the project eslint.config.js',
+    'reports a written undefined in a src __tests__ file, passes one as a package argument there, and reports neither in a src file outside __tests__',
+    'local/no-written-undefined',
+    [
+      [srcWrittenUndefinedTestPath, [3]],
+      [srcWrittenUndefinedPath, []],
     ],
   ),
 ];

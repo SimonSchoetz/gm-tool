@@ -97,6 +97,7 @@ describe('useSession', () => {
       result.current.updateSession({ description: 'kept' });
     });
     act(() => {
+      // eslint-disable-next-line local/no-written-undefined -- a patch that holds a key with `undefined` is the input under test; an omitted key does not reach the skip in mergeUpdate
       result.current.updateSession({ name: 'n', description: undefined });
     });
     await settle(AUTOSAVE_DELAY_MS);
@@ -180,9 +181,7 @@ describe('useSession data', () => {
   });
 
   it('schedules no save and changes nothing before the session has loaded', async () => {
-    getSessionById.mockImplementation(
-      () => new Promise<Session>(() => undefined),
-    );
+    getSessionById.mockImplementation(() => new Promise<Session>(() => null));
     const { result, queryClient } = renderHookWithQueryClient(
       ({
         sessionId,

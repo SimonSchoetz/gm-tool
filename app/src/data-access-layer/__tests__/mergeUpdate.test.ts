@@ -11,6 +11,7 @@ describe('mergeUpdate', () => {
 
   it('skips keys where patch value is undefined', () => {
     const base = { name: 'Alice', count: 1 };
+    // eslint-disable-next-line local/no-written-undefined -- a patch that holds a key with `undefined` is the input under test; an omitted key does not reach the skip in mergeUpdate
     const result = mergeUpdate(base, { name: undefined });
     expect(result.name).toBe('Alice');
   });

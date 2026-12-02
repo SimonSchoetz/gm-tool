@@ -121,7 +121,7 @@ describe('EncounterQueue', () => {
   });
 
   it('shows the loading icon and no entry until the queue has loaded', async () => {
-    let resolveQueue: (items: EncounterQueueItem[]) => void = () => undefined;
+    let resolveQueue: (items: EncounterQueueItem[]) => void = () => null;
     getQueueItems.mockReturnValue(
       new Promise<EncounterQueueItem[]>((resolve) => {
         resolveQueue = resolve;

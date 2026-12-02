@@ -109,7 +109,7 @@ describe('ScreensEntityActions in a menu that unmounts when an action is chosen'
     const user = userEvent.setup();
     getBaseEntityById
       .mockReset()
-      .mockReturnValue(new Promise<never>(() => undefined));
+      .mockReturnValue(new Promise<never>(() => null));
     render(<MenuHost />, { wrapper: Wrapper });
 
     await user.click(screen.getByRole('button', { name: 'Delete' }));

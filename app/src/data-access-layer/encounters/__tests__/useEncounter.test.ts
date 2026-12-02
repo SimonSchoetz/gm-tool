@@ -105,6 +105,7 @@ describe('useEncounter', () => {
       result.current.updateEncounter({ description: 'kept' });
     });
     act(() => {
+      // eslint-disable-next-line local/no-written-undefined -- a patch that holds a key with `undefined` is the input under test; an omitted key does not reach the skip in mergeUpdate
       result.current.updateEncounter({ name: 'n', description: undefined });
     });
     await settle(AUTOSAVE_DELAY_MS);
@@ -212,7 +213,7 @@ describe('useEncounter data', () => {
 
   it('schedules no save before the encounter has loaded', async () => {
     getEncounterById.mockImplementation(
-      () => new Promise<Encounter>(() => undefined),
+      () => new Promise<Encounter>(() => null),
     );
     const { result } = renderHookWithQueryClient(
       ({

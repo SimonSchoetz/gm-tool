@@ -7,14 +7,12 @@ const SHIFT = { shift: true, toggle: false };
 const TOGGLE = { shift: false, toggle: true };
 
 const renderSelection = (
-  encounterId = 'encounter-1',
-  shownIds = ['a', 'b', 'c'],
   middleColumnRef: { current: HTMLElement | null } = { current: null },
 ) =>
   renderHook(
     (props: { encounterId: string; shownIds: string[] }) =>
       useEncounterSelection(props.encounterId, props.shownIds, middleColumnRef),
-    { initialProps: { encounterId, shownIds } },
+    { initialProps: { encounterId: 'encounter-1', shownIds: ['a', 'b', 'c'] } },
   );
 
 const mountMiddleColumn = (innerHtml: string) => {
@@ -287,7 +285,7 @@ describe('useEncounterSelection', () => {
     const middleColumnRef = { current: null as HTMLElement | null };
     const { column } = mountMiddleColumn('<input aria-label="field" />');
     middleColumnRef.current = column;
-    const { result } = renderSelection(undefined, undefined, middleColumnRef);
+    const { result } = renderSelection(middleColumnRef);
     act(() => {
       result.current.select('a', PLAIN);
     });
@@ -333,7 +331,7 @@ describe('useEncounterSelection', () => {
     const middleColumnRef = { current: null as HTMLElement | null };
     const { column } = mountMiddleColumn('<button>button</button>');
     middleColumnRef.current = column;
-    const { result } = renderSelection(undefined, undefined, middleColumnRef);
+    const { result } = renderSelection(middleColumnRef);
     act(() => {
       result.current.select('a', PLAIN);
     });
@@ -352,7 +350,7 @@ describe('useEncounterSelection', () => {
     const middleColumnRef = { current: null as HTMLElement | null };
     const { column, outside } = mountMiddleColumn('<input />');
     middleColumnRef.current = column;
-    const { result } = renderSelection(undefined, undefined, middleColumnRef);
+    const { result } = renderSelection(middleColumnRef);
     act(() => {
       result.current.select('a', PLAIN);
     });
