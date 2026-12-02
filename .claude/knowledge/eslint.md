@@ -370,3 +370,10 @@ A disposable lint fixture therefore gives a `.tsx` file a base name no `.ts` fil
 **Citation:** [lint-config-mutations_1: `app/node_modules/eslint/lib/linter/linter.js:570` — `if (ruleFilter && !ruleFilter({ ruleId, severity }))` inside the loop that runs a file's configured rules] [lint-config-mutations_2: ran `node scripts/lint-config-mutations.ts` on text edits of `app/eslint.config.js` with a `ruleFilter` keeping only `no-restricted-syntax`, `no-restricted-imports`, `@typescript-eslint/no-restricted-imports`, `import-x/no-restricted-paths`, `local/no-unnormalized-lookup-result` and `local/no-inline-jsx-values` — observed the edit whose `@typescript-eslint/no-restricted-imports` options fail the rule's schema still rejected with `Key "rules": Key "@typescript-eslint/no-restricted-imports"`, and every other edit failing the same number of `app/eslint-rules/__tests__/scoped-rules-canary.test.js` cases as a Vitest run of that test without the filter] [lint-config-mutations_3: ran `ESLint#lintText` with `TIMING=6` and no filter on the canary's `src/data-access-layer/index.ts` text — observed `local/no-constant-argument` 82% and `local/no-unused-exports` 15% of rule time]
 
 The filter changes which rules run, not which config a file resolves to, so a check that reads only some rules' reports can leave out the costly rules it does not read: under this project's config the two type-aware local rules above took most of an unfiltered lint's rule time.
+
+## `react-hooks/immutability` reports an arrow passed to a hook that reads a `const` declared later in the same component
+
+**Verified at:** eslint-plugin-react-hooks 7.1.1, `reactHooks.configs.flat.recommended` as configured in app/eslint.config.js — 2026-12-02
+**Citation:** [implement_18: ran `npx eslint` in `app/` on a component passing `() => clampedPosition` to a hook called above the `const clampedPosition` declaration — observed `react-hooks/immutability` "Cannot access variable before it is declared"]
+
+The report appears although the receiving hook calls the arrow only from a pointer-down handler.

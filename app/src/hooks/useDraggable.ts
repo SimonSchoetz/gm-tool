@@ -8,6 +8,7 @@ type DragOrigin = {
   startY: number;
   originX: number;
   originY: number;
+  end: Position;
 };
 
 export const useDraggable = (
@@ -24,18 +25,17 @@ export const useDraggable = (
 } => {
   const [position, setPosition] = useState(initialPosition);
   const dragRef = useRef<DragOrigin | null>(null);
-  const positionRef = useRef(initialPosition);
 
   const onPointerDown = (e: React.PointerEvent) => {
     e.currentTarget.setPointerCapture(e.pointerId);
     // A caller may draw the element elsewhere than the position held here; the drag starts from where it is drawn.
     const origin = readOrigin?.() ?? position;
-    positionRef.current = origin;
     dragRef.current = {
       startX: e.clientX,
       startY: e.clientY,
       originX: origin.x,
       originY: origin.y,
+      end: origin,
     };
   };
 
@@ -47,14 +47,15 @@ export const useDraggable = (
       x: dragRef.current.originX + dx,
       y: dragRef.current.originY + dy,
     };
-    positionRef.current = newPos;
+    dragRef.current.end = newPos;
     setPosition(newPos);
   };
 
   const onPointerUp = (_e: React.PointerEvent) => {
     if (dragRef.current === null) return null;
+    const { end } = dragRef.current;
     dragRef.current = null;
-    onChange?.(positionRef.current);
+    onChange?.(end);
   };
 
   return {

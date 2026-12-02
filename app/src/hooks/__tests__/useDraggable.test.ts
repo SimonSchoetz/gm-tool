@@ -80,28 +80,24 @@ describe('useDraggable', () => {
     expect(setPointerCapture).toHaveBeenCalledWith(1);
   });
 
-  it.each([
-    ['left', -40],
-    ['right', 40],
-  ])(
-    'starts the first move %s from the drawn position, not the held one',
-    (_direction, dx) => {
-      const { result } = renderHook(() =>
-        useDraggable({ x: 700, y: 20 }, vi.fn(), () => ({ x: 500, y: 90 })),
-      );
-      act(() => {
-        result.current.draggableProps.onPointerDown(makePointerEvent(100, 100));
-      });
+  it('follows the pointer in both directions from the drawn position, not the held one', () => {
+    const { result } = renderHook(() =>
+      useDraggable({ x: 700, y: 20 }, vi.fn(), () => ({ x: 500, y: 90 })),
+    );
+    act(() => {
+      result.current.draggableProps.onPointerDown(makePointerEvent(100, 100));
+    });
 
-      act(() => {
-        result.current.draggableProps.onPointerMove(
-          makePointerEvent(100 + dx, 100),
-        );
-      });
+    act(() => {
+      result.current.draggableProps.onPointerMove(makePointerEvent(60, 100));
+    });
+    expect(result.current.position).toEqual({ x: 460, y: 90 });
 
-      expect(result.current.position).toEqual({ x: 500 + dx, y: 90 });
-    },
-  );
+    act(() => {
+      result.current.draggableProps.onPointerMove(makePointerEvent(140, 100));
+    });
+    expect(result.current.position).toEqual({ x: 540, y: 90 });
+  });
 
   it('hands the drawn position plus the movement to the change handler', () => {
     const onChange = vi.fn();
