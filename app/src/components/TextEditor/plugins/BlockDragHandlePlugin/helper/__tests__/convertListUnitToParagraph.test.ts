@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { $createParagraphNode, $getNodeByKey } from 'lexical';
-import { $createListItemNode, $isListItemNode } from '@lexical/list';
+import {
+  $createListItemNode,
+  $createListNode,
+  $isListItemNode,
+} from '@lexical/list';
 import { convertListUnitToParagraph } from '../convertListUnitToParagraph';
 import {
   keyOf,
@@ -9,7 +13,12 @@ import {
   rootListKeyOf,
 } from './support/editorFixtures';
 import { paragraph } from '../../../__tests__/support/editorBlockFixtures';
-import { list } from '../../../__tests__/support/listFixtures';
+import {
+  list,
+  listItem,
+  listOutlineOfRoot,
+  nestingWrapper,
+} from '../../../__tests__/support/listFixtures';
 
 const convert = (
   editor: ReturnType<typeof makeEditor>,
@@ -56,6 +65,31 @@ describe('convertListUnitToParagraph', () => {
     convert(editor, 'b', 't', 'before');
 
     expect(outlineOf(editor)).toEqual(['bullet(a)', 'b', 't']);
+  });
+
+  it('keeps each sub-item’s list type, nested ones too, as one list per run of one type', () => {
+    const editor = makeEditor(() => [
+      $createListNode('bullet').append(
+        listItem('a'),
+        nestingWrapper('number', [{ text: 'a1' }]),
+        nestingWrapper('check', [
+          { text: 'a2', checked: true, children: [{ text: 'a2i' }] },
+        ]),
+        nestingWrapper('check', [{ text: 'a3' }]),
+        listItem('b'),
+      ),
+      paragraph('t'),
+    ]);
+
+    convert(editor, 'a', 't', 'after');
+
+    expect(listOutlineOfRoot(editor)).toEqual([
+      'bullet(b)',
+      't',
+      'a',
+      'number(a1)',
+      'check(✓a2,[check(☐a2i)],☐a3)',
+    ]);
   });
 
   it('puts the paragraph beside the item’s own list when that is the target, though Lexical removes the list with its last item', () => {
