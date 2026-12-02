@@ -8,7 +8,7 @@ import {
 } from '@lexical/list';
 import { HeadingNode } from '@lexical/rich-text';
 import { TableCellNode, TableNode, TableRowNode } from '@lexical/table';
-import { subListOf } from '../../subListOf';
+import { subListOf } from '../../../../../helper/subListOf';
 import {
   $createToggleNode,
   $isToggleNode,

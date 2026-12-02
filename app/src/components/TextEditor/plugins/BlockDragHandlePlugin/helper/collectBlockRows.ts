@@ -4,8 +4,8 @@ import { $isListItemNode, $isListNode } from '@lexical/list';
 import type { ListNode } from '@lexical/list';
 import { $isToggleBodyNode } from '../../../nodes/ToggleBodyNode';
 import { $isToggleNode } from '../../../nodes/ToggleNode';
-import { subListOf } from './subListOf';
-import { wrappersAfter } from './wrappersAfter';
+import { subListOf } from '../../../helper/subListOf';
+import { wrappersAfter } from '../../../helper/wrappersAfter';
 
 // Where a drop lands relative to the block or list it is placed beside.
 export type DropPlacement = 'before' | 'after';

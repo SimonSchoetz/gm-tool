@@ -17,6 +17,8 @@ import {
 } from 'lexical';
 import { $isToggleNode } from '../../../../../../nodes/ToggleNode';
 import { resolveTopLevelBlock } from '../../../../../../helper/resolveTopLevelBlock';
+import { resolveCaretBlock } from '../../../../../../helper/resolveCaretBlock';
+import { getSelectedListItems } from '../../../../../../helper/getSelectedListItems';
 import { BaseBtn } from '../../../BaseBtn/BaseBtn';
 import './ListBtn.css';
 
@@ -37,16 +39,13 @@ export const ListBtn: FCProps<Props> = ({
   const [editor] = useLexicalComposerContext();
   const [isActive, setIsActive] = useState(false);
 
+  // The button is active only where the selection is list items alone, each in a list of its type; anything else converts when pressed.
   const isCurrentListType = useCallback(
-    (selection: RangeSelection): boolean => {
-      const anchorNode = selection.anchor.getNode();
-      const element = resolveTopLevelBlock(anchorNode);
-
-      if ($isListNode(element)) {
-        return element.getListType() === listType;
-      }
-      return false;
-    },
+    (selection: RangeSelection): boolean =>
+      getSelectedListItems(selection)?.every((item) => {
+        const block = resolveCaretBlock(item);
+        return $isListNode(block) && block.getListType() === listType;
+      }) ?? false,
     [listType],
   );
 

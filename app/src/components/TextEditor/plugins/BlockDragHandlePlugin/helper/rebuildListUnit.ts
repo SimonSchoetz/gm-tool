@@ -1,7 +1,7 @@
 import { $createListItemNode, $isListItemNode } from '@lexical/list';
 import type { ListItemNode } from '@lexical/list';
-import { subListOf } from './subListOf';
-import { wrappersAfter } from './wrappersAfter';
+import { subListOf } from '../../../helper/subListOf';
+import { wrappersAfter } from '../../../helper/wrappersAfter';
 
 type UnitItem = { item: ListItemNode; relativeDepth: number };
 

@@ -5,7 +5,7 @@ import { convertToListItem } from './convertToListItem';
 import type { DropPlacement } from './collectBlockRows';
 import { rebuildListUnit } from './rebuildListUnit';
 import { removeListUnit } from './removeListUnit';
-import { wrappersAfter } from './wrappersAfter';
+import { wrappersAfter } from '../../../helper/wrappersAfter';
 
 // The last node of a unit: the last nesting wrapper after the node, or the node itself when it has none.
 const unitEndOf = (node: ParagraphNode | ListItemNode): LexicalNode =>

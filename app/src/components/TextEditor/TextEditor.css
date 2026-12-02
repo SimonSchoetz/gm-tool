@@ -105,6 +105,14 @@
   list-style-type: none;
 }
 
+/* Lists that follow each other, as lists of different types do, read as one list: no block spacing between them. */
+.editor-content
+  > :is(.editor-list-ul, .editor-list-ol, .editor-checklist):has(
+    + :is(.editor-list-ul, .editor-list-ol, .editor-checklist)
+  ) {
+  margin-bottom: 0;
+}
+
 /*
     Checklist styles
 */

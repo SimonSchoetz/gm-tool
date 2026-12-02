@@ -26,6 +26,7 @@ import { FloatingToolbar } from './components/FloatingToolbar';
 import { BlockDragHandlePlugin } from './plugins/BlockDragHandlePlugin';
 import { MentionTypeaheadPlugin } from './plugins/MentionTypeaheadPlugin';
 import { CheckListClickPlugin } from './plugins/CheckListClickPlugin';
+import { ListItemTypePlugin } from './plugins/ListItemTypePlugin';
 import { EmbeddedLinkPlugin } from './plugins/EmbeddedLinkPlugin/EmbeddedLinkPlugin';
 import { EmptyNodeHintPlugin } from './plugins/EmptyNodeHintPlugin/EmptyNodeHintPlugin';
 import { ExternalValueSyncPlugin } from './plugins/ExternalValueSyncPlugin/ExternalValueSyncPlugin';
@@ -145,6 +146,7 @@ export const TextEditor: FCProps<Props> = ({
           <HistoryPlugin />
           {isDocument && <ListPlugin />}
           {isDocument && <CheckListPlugin />}
+          {isDocument && !readOnly && <ListItemTypePlugin />}
           {/* hasCellMerge disabled — insert/delete/move operations assume a regular cell grid */}
           {isDocument && <TablePlugin hasCellMerge={false} />}
           {isDocument && <TableCellBackgroundGuardPlugin />}

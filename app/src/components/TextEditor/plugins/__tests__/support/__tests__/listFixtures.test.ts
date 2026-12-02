@@ -1,8 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { $getRoot, type LexicalNode } from 'lexical';
-import { $isListItemNode, $isListNode } from '@lexical/list';
-import { list, listWithSplitSubItems } from '../listFixtures';
-import { makeEditor, setRootChildren } from '../editorBlockFixtures';
+import {
+  $getRoot,
+  $getSelection,
+  $isRangeSelection,
+  type LexicalNode,
+} from 'lexical';
+import { $createListNode, $isListItemNode, $isListNode } from '@lexical/list';
+import {
+  $selectTexts,
+  list,
+  listItem,
+  listOutlineOfRoot,
+  listWithSplitSubItems,
+} from '../listFixtures';
+import { makeEditor, paragraph, setRootChildren } from '../editorBlockFixtures';
 
 // Every item under the node that holds text, as `<text> <depth> <checked>`, in document order: a nesting wrapper's sub-list is read where the wrapper stands.
 const itemLines = (node: LexicalNode): string[] => {
@@ -72,5 +83,55 @@ describe('listWithSplitSubItems', () => {
     });
 
     expect(children).toEqual(['a', 'bullet:a1', 'number:a2', 'b']);
+  });
+});
+
+describe('listOutlineOfRoot', () => {
+  it('writes a list’s style, a start other than 1, check marks, nested lists and plain blocks', () => {
+    const editor = makeEditor();
+    setRootChildren(editor, () => [
+      $createListNode('number', 3).append(listItem('a')),
+      list('check', [{ text: 'b', checked: true, children: [{ text: 'c' }] }]),
+      paragraph('p'),
+    ]);
+
+    expect(listOutlineOfRoot(editor)).toEqual([
+      'number@3(a)',
+      'check(✓b,[check(☐c)])',
+      'p',
+    ]);
+  });
+});
+
+describe('$selectTexts', () => {
+  const selected = (from: string, to?: string) => {
+    const editor = makeEditor();
+    setRootChildren(editor, () => [
+      list('bullet', [{ text: 'ab' }, { text: 'cd' }]),
+    ]);
+    let points: [string, number, string, number] | null = null;
+    editor.update(
+      () => {
+        $selectTexts(from, to);
+        const selection = $getSelection();
+        if (!$isRangeSelection(selection)) throw new Error('no selection');
+        points = [
+          selection.anchor.getNode().getTextContent(),
+          selection.anchor.offset,
+          selection.focus.getNode().getTextContent(),
+          selection.focus.offset,
+        ];
+      },
+      { discrete: true },
+    );
+    return points;
+  };
+
+  it('selects from the start of the first text to the end of the second', () => {
+    expect(selected('ab', 'cd')).toEqual(['ab', 0, 'cd', 2]);
+  });
+
+  it('places the caret at the end of a single text', () => {
+    expect(selected('ab')).toEqual(['ab', 2, 'ab', 2]);
   });
 });

@@ -12,7 +12,7 @@ import { $isToggleBodyNode } from '../../../nodes/ToggleBodyNode';
 import type { DropPlacement } from './collectBlockRows';
 import { convertListUnitToParagraph } from './convertListUnitToParagraph';
 import { moveListUnit } from './moveListUnit';
-import { wrappersAfter } from './wrappersAfter';
+import { wrappersAfter } from '../../../helper/wrappersAfter';
 
 // The container a block stands in, the root or a toggle's body: for a list item, the one its root list stands in.
 const containerOf = (node: LexicalNode): LexicalNode | null => {

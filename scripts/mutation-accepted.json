@@ -675,6 +675,24 @@
     "reason": "the editor of a LexicalComposer never changes while the plugin is mounted, so the effect runs once whether its dependency array names the editor or not"
   },
   {
+    "file": "src/components/TextEditor/plugins/ListItemTypePlugin/helper/setListItemsType.ts",
+    "mutator": "OptionalChaining",
+    "replacement": "second.remove",
+    "lineText": "second?.remove();",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "stays: second is typed nullable, so without the optional chain the code type-checks only through a non-null assertion; the guard above returns unless second stands for a list"
+  },
+  {
+    "file": "src/components/TextEditor/plugins/ListItemTypePlugin/ListItemTypePlugin.ts",
+    "mutator": "ArrayDeclaration",
+    "replacement": "[]",
+    "lineText": "[editor],",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "the composer's editor instance never changes while the plugin is mounted, so an effect that runs only on mount registers the same commands"
+  },
+  {
     "file": "src/components/TextEditor/plugins/ScrollPaddingCaretPlugin/helper/computeCaretScrollDelta.ts",
     "mutator": "EqualityOperator",
     "replacement": "caret.top <= rangeTop",
