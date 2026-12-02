@@ -1,9 +1,5 @@
-import {
-  $isListItemNode,
-  $isListNode,
-  type ListItemNode,
-  type ListType,
-} from '@lexical/list';
+import { $isListNode, type ListItemNode, type ListType } from '@lexical/list';
+import { isNestingWrapper } from '../../../helper/isNestingWrapper';
 import { unitEndOf } from '../../../helper/unitEndOf';
 import { wrappersAfter } from '../../../helper/wrappersAfter';
 import { copyOfList } from './copyOfList';
@@ -19,7 +15,7 @@ export const setItemType = (item: ListItemNode, type: ListType): void => {
   if (list.getListType() === type) return;
 
   const holder = list.getParentOrThrow();
-  const wrapper = $isListItemNode(holder) ? holder : null;
+  const wrapper = isNestingWrapper(holder) ? holder : null;
   const wrappers = wrappersAfter(item);
   const tail = unitEndOf(item).getNextSiblings();
   const isFirst = item.getPreviousSibling() === null;

@@ -5,7 +5,12 @@ import {
   $isRangeSelection,
   type LexicalNode,
 } from 'lexical';
-import { $createListNode, $isListItemNode, $isListNode } from '@lexical/list';
+import {
+  $createListItemNode,
+  $createListNode,
+  $isListItemNode,
+  $isListNode,
+} from '@lexical/list';
 import {
   $selectTexts,
   list,
@@ -107,6 +112,22 @@ describe('listOutlineOfRoot', () => {
       'check(✓b[☐c])',
       'p',
     ]);
+  });
+});
+
+describe('listOutline', () => {
+  it('names a sub-list of its parent’s style where it starts at another number', () => {
+    const editor = makeEditor();
+    setRootChildren(editor, () => [
+      $createListNode('number').append(
+        listItem('a'),
+        $createListItemNode().append(
+          $createListNode('number', 3).append(listItem('b')),
+        ),
+      ),
+    ]);
+
+    expect(listOutlineOfRoot(editor)).toEqual(['number(a[number@3(b)])']);
   });
 });
 

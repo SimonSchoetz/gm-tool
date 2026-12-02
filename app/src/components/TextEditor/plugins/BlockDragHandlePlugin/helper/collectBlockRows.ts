@@ -4,6 +4,7 @@ import { $isListItemNode, $isListNode } from '@lexical/list';
 import type { ListNode } from '@lexical/list';
 import { $isToggleBodyNode } from '../../../nodes/ToggleBodyNode';
 import { $isToggleNode } from '../../../nodes/ToggleNode';
+import { isNestingWrapper } from '../../../helper/isNestingWrapper';
 import { subListOf } from '../../../helper/subListOf';
 import { unitEndOf } from '../../../helper/unitEndOf';
 
@@ -65,7 +66,7 @@ const listRows = (
       const parent =
         item
           .getPreviousSiblings()
-          .findLast((sibling) => subListOf(sibling) === null) ?? null;
+          .findLast((sibling) => !isNestingWrapper(sibling)) ?? null;
       return listRows(
         editor,
         subList,

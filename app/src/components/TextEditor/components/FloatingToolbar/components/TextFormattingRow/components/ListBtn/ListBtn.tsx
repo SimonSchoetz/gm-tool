@@ -1,7 +1,7 @@
 import { FCProps } from '@/types/fcProps.type';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { $getSelection, $isRangeSelection } from 'lexical';
-import { REMOVE_LIST_COMMAND, type ListType } from '@lexical/list';
+import type { ListType } from '@lexical/list';
 import { LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -11,9 +11,9 @@ import {
 } from 'lexical';
 import { $isToggleNode } from '../../../../../../nodes/ToggleNode';
 import { resolveTopLevelBlock } from '../../../../../../helper/resolveTopLevelBlock';
-import { listCommandOf } from '../../../../../../helper/listCommandOf';
 import { BaseBtn } from '../../../BaseBtn/BaseBtn';
 import { isCurrentListType } from './helper/isCurrentListType';
+import { listToggleCommandOf } from './helper/listToggleCommandOf';
 import './ListBtn.css';
 
 type Props = {
@@ -67,9 +67,7 @@ export const ListBtn: FCProps<Props> = ({
         if ($isToggleNode(element.getParent())) return;
 
         editor.dispatchCommand(
-          isCurrentListType(selection, listType)
-            ? REMOVE_LIST_COMMAND
-            : listCommandOf(listType),
+          listToggleCommandOf(selection, listType),
           undefined,
         );
       }

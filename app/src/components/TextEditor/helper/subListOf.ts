@@ -9,6 +9,7 @@ export type NestingWrapper = ListItemNode & {
   readonly [nestingWrapperBrand]: true;
 };
 
+// A function declaration, against the arrow-function convention: an arrow cannot be typed with these two overloads without a type assertion.
 export function subListOf(node: NestingWrapper): ListNode;
 export function subListOf(node: LexicalNode | null): ListNode | null;
 export function subListOf(node: LexicalNode | null): ListNode | null {

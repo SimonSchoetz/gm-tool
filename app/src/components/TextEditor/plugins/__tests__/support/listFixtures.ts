@@ -34,7 +34,7 @@ const itemsOutline = (listNode: ListNode): string =>
       }
       const nested = item.getFirstChild();
       if ($isListNode(nested)) {
-        // A sub-list of its parent's style that counts from 1 is written by its items alone.
+        // A sub-list's style is written only where it differs, so an expected string names a sub-item's type only where it departs from its parent's.
         const isLikeParent =
           nested.getListType() === listNode.getListType() &&
           nested.getStart() === 1;
@@ -55,7 +55,6 @@ export const listOutline = (listNode: ListNode): string => {
   return `${listNode.getListType()}${start}(${itemsOutline(listNode)})`;
 };
 
-// The root's blocks as text, a list as `listOutline` writes it and any other block by its text.
 export const listOutlineOfRoot = (editor: LexicalEditor): string[] =>
   editor.read(() =>
     $getRoot()
@@ -75,7 +74,6 @@ const findText = (node: LexicalNode, text: string): TextNode | null => {
   return null;
 };
 
-// The text node holding exactly the text, anywhere in the document.
 export const $textNodeOf = (text: string): TextNode => {
   const node = findText($getRoot(), text);
   if (node === null) throw new Error(`no text ${text}`);
@@ -88,7 +86,6 @@ export const $itemOf = (text: string): ListItemNode => {
   return item;
 };
 
-// Selects from the start of the text `from` to the end of the text `to`, or places the caret at the end of `from` where `to` is left out.
 export const $selectTexts = (from: string, to?: string): void => {
   if (to === undefined) {
     $textNodeOf(from).selectEnd();

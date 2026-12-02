@@ -1,6 +1,6 @@
 import type { LexicalNode } from 'lexical';
 import { wrappersAfter } from './wrappersAfter';
 
-// The last node of a unit: the last nesting wrapper after the node, or the node itself when it has none.
+// A unit is a node together with the nesting wrappers after it, which hold its sub-items.
 export const unitEndOf = (node: LexicalNode): LexicalNode =>
   wrappersAfter(node).at(-1) ?? node;

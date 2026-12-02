@@ -1,5 +1,6 @@
 import { $createListItemNode, $isListItemNode } from '@lexical/list';
 import type { ListItemNode } from '@lexical/list';
+import { isNestingWrapper } from '../../../helper/isNestingWrapper';
 import { subListOf } from '../../../helper/subListOf';
 import { wrappersAfter } from '../../../helper/wrappersAfter';
 
@@ -11,7 +12,7 @@ const unitItems = (item: ListItemNode, relativeDepth: number): UnitItem[] => [
   ...wrappersAfter(item)
     .flatMap((wrapper) => subListOf(wrapper).getChildren())
     .flatMap((child) =>
-      $isListItemNode(child) && subListOf(child) === null
+      $isListItemNode(child) && !isNestingWrapper(child)
         ? unitItems(child, relativeDepth + 1)
         : [],
     ),

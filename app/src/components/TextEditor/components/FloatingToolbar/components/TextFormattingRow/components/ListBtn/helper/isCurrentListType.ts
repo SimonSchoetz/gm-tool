@@ -3,7 +3,7 @@ import { $isListNode, type ListType } from '@lexical/list';
 import { getSelectedListItems } from '../../../../../../../helper/getSelectedListItems';
 import { resolveHoldingBlock } from '../../../../../../../helper/resolveHoldingBlock';
 
-// True only where the selection is list items alone, each in a list of the type; anything else converts when the list button is pressed.
+// False means that pressing the list button converts the selection instead of turning the list into paragraphs.
 export const isCurrentListType = (
   selection: RangeSelection,
   listType: ListType,

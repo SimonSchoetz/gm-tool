@@ -11,7 +11,6 @@ import {
   listWithSplitSubItems,
 } from '../../plugins/__tests__/support/listFixtures';
 
-// The index, among its list's children, of the node that ends the unit of the first child.
 const endIndexOfFirstUnit = (build: () => LexicalNode): number => {
   const editor = makeEditor();
   setRootChildren(editor, () => [build()]);

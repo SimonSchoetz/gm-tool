@@ -11,7 +11,6 @@ import {
   listOutlineOfRoot,
 } from '../../../__tests__/support/listFixtures';
 
-// The document after joining the root's first two blocks.
 const joinedFirstTwo = (build: () => LexicalNode[]): string[] => {
   const editor = makeEditor();
   setRootChildren(editor, build);
@@ -26,6 +25,15 @@ const joinedFirstTwo = (build: () => LexicalNode[]): string[] => {
 };
 
 describe('joinIfSameType', () => {
+  it('joins two lists of one type into the first', () => {
+    expect(
+      joinedFirstTwo(() => [
+        list('bullet', [{ text: 'a' }]),
+        list('bullet', [{ text: 'b' }]),
+      ]),
+    ).toEqual(['bullet(a,b)']);
+  });
+
   it('leaves two lists of different types apart', () => {
     expect(
       joinedFirstTwo(() => [

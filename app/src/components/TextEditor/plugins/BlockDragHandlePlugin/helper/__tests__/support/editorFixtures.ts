@@ -3,7 +3,7 @@ import type { LexicalEditor, LexicalNode } from 'lexical';
 import { $isListNode, ListItemNode, ListNode } from '@lexical/list';
 import { HeadingNode } from '@lexical/rich-text';
 import { TableCellNode, TableNode, TableRowNode } from '@lexical/table';
-import { subListOf } from '../../../../../helper/subListOf';
+import { isNestingWrapper } from '../../../../../helper/isNestingWrapper';
 import {
   $createToggleNode,
   $isToggleNode,
@@ -72,18 +72,14 @@ const blockOutline = (block: LexicalNode): string => {
   return block.getTextContent() || '(empty)';
 };
 
-// The document as text: a paragraph by its text, a toggle as `header{body, ...}`, a list as `listOutline` writes it.
+// The document as text: a paragraph by its text, a toggle as `header{body, ...}`.
 export const outlineOf = (editor: LexicalEditor): string[] =>
   editor.read('latest', () => $getRoot().getChildren().map(blockOutline));
 
 // The text a block is found by: a toggle by its header's, a list item by its own, nothing for a list, a toggle body or a nesting wrapper.
 const ownTextOf = (node: LexicalNode): string | null => {
   if ($isToggleNode(node)) return node.getFirstChildOrThrow().getTextContent();
-  if (
-    $isListNode(node) ||
-    $isToggleBodyNode(node) ||
-    subListOf(node) !== null
-  ) {
+  if ($isListNode(node) || $isToggleBodyNode(node) || isNestingWrapper(node)) {
     return null;
   }
   return node.getTextContent();
