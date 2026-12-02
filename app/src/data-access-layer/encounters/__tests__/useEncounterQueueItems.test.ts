@@ -149,7 +149,7 @@ describe('useEncounterQueueItems', () => {
       useEncounterQueueItems(QUEUE_ITEM_ENCOUNTER_ID),
     );
     await settle(0);
-    let finishRefetch: () => void = () => undefined;
+    let finishRefetch: () => void = () => null;
     invalidateQueries.mockReturnValue(
       new Promise<void>((resolve) => {
         finishRefetch = resolve;
@@ -299,7 +299,7 @@ describe('useEncounterQueueItems', () => {
   });
 
   it('exposes an empty queue while the items load', () => {
-    getQueueItems.mockReturnValue(new Promise(() => undefined));
+    getQueueItems.mockReturnValue(new Promise(() => null));
     const { result } = renderHookWithQueryClient(() =>
       useEncounterQueueItems(QUEUE_ITEM_ENCOUNTER_ID),
     );
@@ -332,7 +332,7 @@ describe('useEncounterQueueItems', () => {
   });
 
   it('writes the order without touching the cache when the queue is not loaded yet', async () => {
-    getQueueItems.mockReturnValue(new Promise(() => undefined));
+    getQueueItems.mockReturnValue(new Promise(() => null));
     const { result, queryClient } = renderHookWithQueryClient(() =>
       useEncounterQueueItems(QUEUE_ITEM_ENCOUNTER_ID),
     );
@@ -436,7 +436,7 @@ describe('useEncounterQueueItems', () => {
     });
 
     it('schedules the save without touching the cache when the queue is not loaded yet', async () => {
-      getQueueItems.mockReturnValue(new Promise(() => undefined));
+      getQueueItems.mockReturnValue(new Promise(() => null));
       const { result, queryClient } = renderHookWithQueryClient(() =>
         useEncounterQueueItems(QUEUE_ITEM_ENCOUNTER_ID),
       );

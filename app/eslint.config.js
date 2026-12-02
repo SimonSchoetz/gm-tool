@@ -16,6 +16,7 @@ import noUndefinedComparison from './eslint-rules/no-undefined-comparison.js';
 import noUnnormalizedLookupResult from './eslint-rules/no-unnormalized-lookup-result.js';
 import noUnusedExports from './eslint-rules/no-unused-exports.js';
 import noWrappedLineComments from './eslint-rules/no-wrapped-line-comments.js';
+import noWrittenUndefined from './eslint-rules/no-written-undefined.js';
 
 // `no-restricted-syntax` takes its whole selector list from the last config block that sets it for a file, so no block inherits a selector from an earlier one: the blocks below are the one place a scope's list is written, each in full through `syntaxRules`, which adds the enum selector itself.
 const asConstOverEnum = {
@@ -24,13 +25,7 @@ const asConstOverEnum = {
 };
 
 // app/CLAUDE.md — TypeScript Coding Style bans `undefined` as a value, a local variable's type and a return type in business logic. A comparison against `undefined` (`x !== undefined`, `case undefined:`) reads an optional field and stays allowed; a type member written `?: T | undefined` is not a local variable and is not matched.
-const writtenUndefined = [
-  {
-    selector:
-      "Identifier[name='undefined']:not(BinaryExpression > Identifier, SwitchCase > Identifier.test)",
-    message:
-      'Never write `undefined` as a value in this layer; `null` is "no value" (app/CLAUDE.md — TypeScript Coding Style). Comparing against `undefined` is fine.',
-  },
+const undefinedTypeBans = [
   {
     selector:
       'VariableDeclarator > Identifier.id > TSTypeAnnotation > TSUnionType > TSUndefinedKeyword',
@@ -42,6 +37,16 @@ const writtenUndefined = [
     message:
       'A function in this layer never returns `undefined`; return `null` for "no value" (app/CLAUDE.md — TypeScript Coding Style).',
   },
+];
+
+const writtenUndefined = [
+  {
+    selector:
+      "Identifier[name='undefined']:not(BinaryExpression > Identifier, SwitchCase > Identifier.test)",
+    message:
+      'Never write `undefined` as a value in this layer; `null` is "no value" (app/CLAUDE.md — TypeScript Coding Style). Comparing against `undefined` is fine.',
+  },
+  ...undefinedTypeBans,
 ];
 
 // A string, or a RegExp not anchored at its end, makes `toThrow` pass for any message that merely contains it, so a test keeps passing after the message it pins down changes.
@@ -227,6 +232,7 @@ export default defineConfig(
           'no-unnormalized-lookup-result': noUnnormalizedLookupResult,
           'no-unused-exports': noUnusedExports,
           'no-wrapped-line-comments': noWrappedLineComments,
+          'no-written-undefined': noWrittenUndefined,
         },
       },
       'import-x': importX,
@@ -283,9 +289,12 @@ export default defineConfig(
     rules: { 'local/no-unnormalized-lookup-result': 'off' },
   },
   {
-    // app/CLAUDE.md — TypeScript Coding Style bans branching on `undefined` in every layer, a `?:` prop or parameter excepted. A frontend test takes it as a rule of its own, since src/ takes no written-`undefined` ban to carry it.
+    // app/CLAUDE.md — TypeScript Coding Style bans writing `undefined` and branching on it. A frontend test takes each as a type-aware rule of its own, which passes a `?:` prop or parameter compared with `undefined`, and an `undefined` written as a third-party argument, a DOM attribute or a style-object property. The bans on `undefined` in a type annotation reach it through the `src/**/__tests__/**` block of `no-restricted-syntax` below.
     files: ['src/**/__tests__/**/*.{ts,tsx}'],
-    rules: { 'local/no-undefined-comparison': 'error' },
+    rules: {
+      'local/no-undefined-comparison': 'error',
+      'local/no-written-undefined': 'error',
+    },
   },
   {
     files: ['**/__tests__/**'],
@@ -325,7 +334,7 @@ export default defineConfig(
     rules: { 'local/no-inline-jsx-values': 'error' },
   },
   {
-    // The non-UI layers and the platform module take the class bans and the written-`undefined` ban. `src/` takes the class bans through `srcFileGroups` but not the `undefined` ban, since it may write `undefined` where a third-party argument, a DOM attribute or a style object takes it by its own contract (app/CLAUDE.md — TypeScript Coding Style).
+    // The non-UI layers and the platform module take the class bans and the written-`undefined` ban. `src/` takes the class bans through `srcFileGroups` but not the `undefined` ban (its tests take `local/no-written-undefined`), since it may write `undefined` where a third-party argument, a DOM attribute or a style object takes it by its own contract (app/CLAUDE.md — TypeScript Coding Style).
     files: [
       'db/**/*.{ts,tsx}',
       'domain/**/*.{ts,tsx}',
@@ -398,6 +407,7 @@ export default defineConfig(
         looseToThrowMatcher,
         noRawReactTypes,
         noDefaultInputType,
+        undefinedTypeBans,
       ),
     },
   },

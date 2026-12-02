@@ -45,7 +45,7 @@ const typeInto = (editor: LexicalEditor, characters: string) => {
       },
       { discrete: true },
     );
-    editor.update(() => undefined, { discrete: true });
+    editor.update(() => null, { discrete: true });
   }
 };
 

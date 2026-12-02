@@ -157,7 +157,7 @@ describe('useEncounterLogEntries', () => {
   });
 
   it('exposes an empty log while the entries load', () => {
-    getLogEntries.mockReturnValue(new Promise(() => undefined));
+    getLogEntries.mockReturnValue(new Promise(() => null));
     const { result } = renderHookWithQueryClient(() =>
       useEncounterLogEntries('encounter-1'),
     );

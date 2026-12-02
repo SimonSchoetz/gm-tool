@@ -107,6 +107,7 @@ describe('useSessionSteps', () => {
       result.current.updateStep('step-1', { content: 'kept' });
     });
     act(() => {
+      // eslint-disable-next-line local/no-written-undefined -- a patch that holds a key with `undefined` is the input under test; an omitted key does not reach the skip in mergeUpdate
       result.current.updateStep('step-1', { name: 'n', content: undefined });
     });
     await settle(AUTOSAVE_DELAY_MS);
@@ -334,7 +335,7 @@ describe('useSessionSteps data', () => {
 
   it('changes nothing in the cache before the list has loaded', () => {
     getStepsBySessionId.mockImplementation(
-      () => new Promise<SessionStep[]>(() => undefined),
+      () => new Promise<SessionStep[]>(() => null),
     );
     const { result, queryClient } = renderHookWithQueryClient(
       ({ sessionId }: { sessionId: string }) => useSessionSteps(sessionId),
