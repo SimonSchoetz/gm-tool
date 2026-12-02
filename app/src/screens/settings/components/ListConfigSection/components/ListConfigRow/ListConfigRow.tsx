@@ -25,6 +25,7 @@ export const ListConfigRow: FCProps<ListConfigRowProps> = ({
 
   const capitalizedTableName =
     config.table_name.charAt(0).toUpperCase() + config.table_name.slice(1);
+  const taggingSettingName = `${capitalizedTableName} Tagging`;
 
   return (
     <li>
@@ -47,6 +48,7 @@ export const ListConfigRow: FCProps<ListConfigRowProps> = ({
         <label className='list-config--tagging'>
           <span className='label'>Tagging:</span>
           <EnableButton
+            settingName={taggingSettingName}
             isEnabled={isTaggingEnabled}
             onClick={handleTaggingToggle}
           />
