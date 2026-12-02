@@ -56,9 +56,9 @@ A test that needs a margin which parses to no number sets `margin: auto` on the 
 
 Only this one property and value were checked, and browsers were not compared.
 
-## jsdom 31 defines no `ResizeObserver` on its window
+## jsdom 31.0.1 defines no `ResizeObserver` on its window
 
 **Verified at:** jsdom 31.0.1 — 2026-12-02
 **Citation:** [implement_15: ran `node -e` in `app/` with jsdom 31.0.1, reading `typeof new JSDOM('').window.ResizeObserver` — observed `undefined`]
 
-A test that renders a component constructing one has to stub the global.
+The check read a bare `JSDOM` window, not the globals a Vitest test sees.
