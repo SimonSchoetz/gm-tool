@@ -14,6 +14,7 @@ import {
   KEY_ENTER_COMMAND,
   type LexicalEditor,
 } from 'lexical';
+import { stubResizeObserver } from '@/__tests__/support/stubResizeObserver';
 import { $isMentionNode, MentionNode } from '../../../nodes/MentionNode';
 import { EditorHandle } from '../../__tests__/support/EditorHandle';
 import { MentionTypeaheadPlugin } from '../MentionTypeaheadPlugin';
@@ -56,12 +57,7 @@ beforeEach(() => {
     configurable: true,
     value: vi.fn(),
   });
-  vi.stubGlobal(
-    'ResizeObserver',
-    vi.fn(function () {
-      return { observe: vi.fn(), unobserve: vi.fn(), disconnect: vi.fn() };
-    }),
-  );
+  stubResizeObserver();
 });
 
 afterEach(() => {

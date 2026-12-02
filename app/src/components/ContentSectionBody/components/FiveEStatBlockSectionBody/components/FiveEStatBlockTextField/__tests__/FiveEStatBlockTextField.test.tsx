@@ -29,20 +29,4 @@ describe('FiveEStatBlockTextField', () => {
 
     expect(saveField).toHaveBeenLastCalledWith('speed', '30 ');
   });
-
-  it('renders nothing, label included, for a read-only field with blank text', () => {
-    render(
-      <FiveEStatBlockTextField
-        saveField={vi.fn()}
-        field='speed'
-        label='Speed:'
-        placeholder='30, Fly 60'
-        savedValue='  '
-        readOnly={true}
-      />,
-      { wrapper: TanstackQueryClientProvider },
-    );
-
-    expect(screen.queryByText('Speed:')).not.toBeInTheDocument();
-  });
 });

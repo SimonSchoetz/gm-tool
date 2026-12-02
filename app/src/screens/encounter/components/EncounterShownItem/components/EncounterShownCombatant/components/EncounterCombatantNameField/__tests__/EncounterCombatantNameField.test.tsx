@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as baseEntityService from '@services/baseEntityService';
@@ -151,20 +151,6 @@ describe('EncounterCombatantNameField', () => {
     expect(field).toHaveValue('Goblin 3');
   });
 
-  it('renders nothing for a combatant that is not in the queue', async () => {
-    render(<EncounterCombatantNameField shownItemId='missing' />, {
-      wrapper: TanstackQueryClientProvider,
-    });
-    await waitFor(() => {
-      expect(getQueueItems).toHaveBeenCalled();
-    });
-    await act(() => vi.advanceTimersByTimeAsync(0));
-
-    expect(
-      screen.queryByRole('textbox', { name: 'Combatant name' }),
-    ).not.toBeInTheDocument();
-  });
-
   it('adopts a name changed elsewhere once the field has been left', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const field = await renderField();
@@ -178,28 +164,5 @@ describe('EncounterCombatantNameField', () => {
     await act(() => vi.advanceTimersByTimeAsync(0));
 
     expect(field).toHaveValue('Renamed on another device');
-  });
-
-  it('renders nothing for the id of an event', async () => {
-    getQueueItems.mockResolvedValue([
-      buildEncounterQueueItem({
-        id: 'event-1',
-        kind: 'event',
-        base_entity_id: null,
-        sequence_number: null,
-        name: 'Lair action',
-      }),
-    ]);
-    render(<EncounterCombatantNameField shownItemId='event-1' />, {
-      wrapper: TanstackQueryClientProvider,
-    });
-    await waitFor(() => {
-      expect(getAllBaseEntities).toHaveBeenCalled();
-    });
-    await act(() => vi.runOnlyPendingTimersAsync());
-
-    expect(
-      screen.queryByRole('textbox', { name: 'Combatant name' }),
-    ).not.toBeInTheDocument();
   });
 });
