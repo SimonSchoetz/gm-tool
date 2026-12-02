@@ -36,6 +36,7 @@ export const BaseBtn: FCProps<Props> = ({
         className='base-btn'
         label={label}
         onClick={onClick}
+        aria-pressed={isActive}
         {...props}
       >
         <Icon />

@@ -9,8 +9,7 @@ import {
   COMMAND_PRIORITY_LOW,
   mergeRegister,
 } from 'lexical';
-import { $isToggleNode } from '../../../../../../nodes/ToggleNode';
-import { resolveTopLevelBlock } from '../../../../../../helper/resolveTopLevelBlock';
+import { isInToggle } from '../../../../../../helper/isInToggle';
 import { BaseBtn } from '../../../BaseBtn/BaseBtn';
 import { isCurrentListType } from './helper/isCurrentListType';
 import { listToggleCommandOf } from './helper/listToggleCommandOf';
@@ -22,12 +21,7 @@ type Props = {
   icon: LucideIcon;
 };
 
-export const ListBtn: FCProps<Props> = ({
-  label,
-  listType,
-  icon,
-  ...props
-}) => {
+export const ListBtn: FCProps<Props> = ({ label, listType, icon }) => {
   const [editor] = useLexicalComposerContext();
   const [isActive, setIsActive] = useState(false);
 
@@ -62,9 +56,7 @@ export const ListBtn: FCProps<Props> = ({
       const selection = $getSelection();
 
       if ($isRangeSelection(selection)) {
-        const anchorNode = selection.anchor.getNode();
-        const element = resolveTopLevelBlock(anchorNode);
-        if ($isToggleNode(element.getParent())) return;
+        if (isInToggle(selection.anchor.getNode())) return;
 
         editor.dispatchCommand(
           listToggleCommandOf(selection, listType),
@@ -80,7 +72,6 @@ export const ListBtn: FCProps<Props> = ({
       icon={icon}
       isActive={isActive}
       onClick={handleListToggle}
-      {...props}
     />
   );
 };

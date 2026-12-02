@@ -4,15 +4,13 @@ import {
   LexicalTypeaheadMenuPlugin,
   useBasicTypeaheadTriggerMatch,
 } from '@lexical/react/LexicalTypeaheadMenuPlugin';
-import { $getSelection, $isRangeSelection, TextNode } from 'lexical';
+import { TextNode } from 'lexical';
 import { AnchoredPopup } from '../../../AnchoredPopup';
 import { PopupSurface } from '../../../PopupSurface/PopupSurface';
 import { getSelectionRangeRect } from '../../helper/getSelectionRangeRect';
-import { resolveHoldingBlock } from '../../helper/resolveHoldingBlock';
-import {
-  SLASH_COMMAND_OPTIONS,
-  SlashCommandOption,
-} from './slashCommandOptions';
+import { filterSlashCommandOptions } from './helper/filterSlashCommandOptions';
+import { readActiveOptionKeys } from './helper/readActiveOptionKeys';
+import type { SlashCommandOption } from './slashCommandOptions';
 import { SlashCommandOptionList } from './components/SlashCommandOptionList/SlashCommandOptionList';
 
 export const SlashCommandPlugin = () => {
@@ -30,15 +28,7 @@ export const SlashCommandPlugin = () => {
   }, []);
 
   // Consumer: LexicalMenu lists `options` in the dependency array of its key-handler effect (`.claude/knowledge/lexical.md`).
-  const options = useMemo(() => {
-    if (query === null) {
-      return [];
-    }
-    const lowerQuery = query.toLowerCase();
-    return SLASH_COMMAND_OPTIONS.filter((option) =>
-      option.label.toLowerCase().includes(lowerQuery),
-    );
-  }, [query]);
+  const options = useMemo(() => filterSlashCommandOptions(query), [query]);
 
   // Consumer: LexicalMenu lists `onSelectOption` in the dependencies of `selectOptionAndCleanUp`, which its key-handler effect lists (`.claude/knowledge/lexical.md`).
   const onSelectOption = useCallback(
@@ -74,19 +64,7 @@ export const SlashCommandPlugin = () => {
       return null;
     }
 
-    let activeOptionKeys = new Set<string>();
-    editor.getEditorState().read(() => {
-      const selection = $getSelection();
-      if ($isRangeSelection(selection)) {
-        const anchorNode = selection.anchor.getNode();
-        const element = resolveHoldingBlock(anchorNode);
-        activeOptionKeys = new Set(
-          menuOptions
-            .filter((option) => option.isActive(element))
-            .map((option) => option.key),
-        );
-      }
-    });
+    const activeOptionKeys = readActiveOptionKeys(editor, menuOptions);
 
     const getAnchorRect = () => getSelectionRangeRect(editor);
 
