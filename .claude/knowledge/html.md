@@ -41,3 +41,17 @@ A `display` value that an author rule sets on an element carrying `hidden` can o
 **Citation:** [implement_10: ran `cloneContents()` on a `Range` from the text before a mention's `span` to offset 3 inside its badge's name in the seeded web app — observed a clone of the mention span carrying its `data-lexical-mention-*` attributes with the text `See` of `Seed NPC`]
 
 What a real copy command writes to the clipboard for such a selection was not observed.
+
+## The `autocorrect` attribute applies to `input` (not `password`, `email` or `url`), `textarea` and `contenteditable` elements, and only the form controls inside a `form` take its default from it
+
+**Verified at:** MDN, fetched 2026-12-02
+**Citation:** [architect_13: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/autocorrect — "`<input>` elements, except for `password`, `email`, and `url`", `<textarea>` and "any element that has the `contenteditable` attribute"; "When nested in a `<form>`, the following elements inherit their default value of `autocorrect` from the form if it has been set: `<button>`, `<fieldset>`, `<input>`, `<output>`, `<select>`, and `<textarea>`"; the default outside a form is `on`]
+
+The page names no inheritance from a container other than `form`, and no form inheritance for a `contenteditable` element. Set the attribute on each field or editable element.
+
+## The `autocapitalize` attribute does not affect typing on a physical keyboard
+
+**Verified at:** MDN, fetched 2026-12-02
+**Citation:** [architect_5: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/autocapitalize — "doesn't affect behavior when typing on a physical keyboard"; it affects virtual keyboards and voice input]
+
+A desktop test with a physical keyboard does not show the attribute's effect.

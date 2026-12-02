@@ -13,6 +13,7 @@ const updateQueueItem = vi.hoisted(() =>
   vi.fn<typeof queueService.updateQueueItem>(),
 );
 
+vi.mock('@db/_settings', () => ({ getSetting: () => Promise.resolve(null) }));
 vi.mock('@services/encounterQueueService', () => ({
   getQueueItems,
   updateQueueItem,

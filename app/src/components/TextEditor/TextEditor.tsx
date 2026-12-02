@@ -49,6 +49,7 @@ import {
 import { textEditorTheme } from './textEditorTheme';
 import { getMarkdownTransformers } from './helper/getMarkdownTransformers';
 import { cn } from '@/util/className';
+import { useTypingAttributes } from '@/hooks/useTypingAttributes';
 
 type Props = {
   value: string;
@@ -75,6 +76,7 @@ export const TextEditor: FCProps<Props> = ({
 }) => {
   const isDocument = variant === 'document';
   const [anchorElem, setAnchorElem] = useState<HTMLDivElement | null>(null);
+  const typingAttributes = useTypingAttributes();
   const initialConfig = {
     namespace: textEditorId,
     theme: textEditorTheme,
@@ -126,7 +128,12 @@ export const TextEditor: FCProps<Props> = ({
       <LexicalComposer key={textEditorId} initialConfig={initialConfig}>
         <div className='text-editor' ref={setAnchorElem}>
           <RichTextPlugin
-            contentEditable={<ContentEditable className='editor-content' />}
+            contentEditable={
+              <ContentEditable
+                className='editor-content'
+                {...typingAttributes}
+              />
+            }
             placeholder={
               <div className='placeholder'>
                 {!readOnly ? placeholder : null}

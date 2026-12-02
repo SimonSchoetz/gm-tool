@@ -609,3 +609,10 @@ In a check list it returns the stored state as a boolean, so an item built with 
 **Citation:** [implement_25: `app/node_modules/lexical/dist/Lexical.dev.js:18253-18259` — read]
 
 It tests `_nodeMap.size <= 1 && _selection === null`, so a node map without even a root counts as empty, and a state whose root holds an empty paragraph does not.
+
+## `@lexical/react` 0.53's `ContentEditable` defaults `spellCheck` to `true` on its div, names `autoCapitalize` as a prop, and spreads every other prop (`autoCorrect` included) onto the div
+
+**Verified at:** @lexical/react 0.53.0 — 2026-12-02
+**Citation:** [architect_16: `app/node_modules/@lexical/react/dist/LexicalContentEditable.dev.js:71-79,119,136-146,222-228` — `autoCapitalize` destructured, `spellCheck = true` defaulted, the remaining props (`...rest`) collected into `elementProps` and spread onto the rendered `div` after them; `autoCorrect` is not named anywhere in the file (`grep autoCorrect` — not found), so it reaches the div only through the spread]
+
+An editor that sets none of the three still renders `spellcheck="true"`; a caller's `spellCheck={false}` overrides it. `autoCorrect` set on `ContentEditable` lands on the div.

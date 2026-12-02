@@ -1,9 +1,16 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { queryClient, TanstackQueryClientProvider } from '@/data-access-layer';
 import { FiveEStatBlockTextField } from '../FiveEStatBlockTextField';
 
+vi.mock('@db/_settings', () => ({ getSetting: () => Promise.resolve(null) }));
+
 describe('FiveEStatBlockTextField', () => {
+  beforeEach(() => {
+    queryClient.clear();
+  });
+
   it('saves the typed text under the field key without trimming a trailing space', async () => {
     const saveField = vi.fn();
     render(
@@ -15,6 +22,7 @@ describe('FiveEStatBlockTextField', () => {
         savedValue=''
         readOnly={false}
       />,
+      { wrapper: TanstackQueryClientProvider },
     );
 
     await userEvent.setup().type(screen.getByLabelText('Speed:'), '30 ');
@@ -32,6 +40,7 @@ describe('FiveEStatBlockTextField', () => {
         savedValue='  '
         readOnly={true}
       />,
+      { wrapper: TanstackQueryClientProvider },
     );
 
     expect(screen.queryByText('Speed:')).not.toBeInTheDocument();
