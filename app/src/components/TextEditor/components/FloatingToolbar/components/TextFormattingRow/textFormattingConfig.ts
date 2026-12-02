@@ -4,10 +4,6 @@ import { TextFormatBtn } from './components/TextFormatBtn/TextFormatBtn';
 import { HeadingBtn } from './components/HeadingBtn/HeadingBtn';
 import { ListBtn } from './components/ListBtn';
 
-/**
- * Styles must be added in TextEditor.tsx
- */
-
 type TextFormatBtnConfig = ComponentProps<typeof TextFormatBtn>;
 
 export const textFormatBtns: TextFormatBtnConfig[] = [

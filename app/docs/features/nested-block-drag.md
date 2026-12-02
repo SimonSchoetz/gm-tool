@@ -60,7 +60,7 @@ Not yet registered: the native drag itself cannot be driven by a script, so thes
 ## Where to look
 
 - Handle, drop line and highlight: `BlockDragHandlePlugin` and its components `BlockDragHandle`, `BlockDropIndicator`, `BlockDropHighlight`.
-- Rows and positions: `collectBlockRows`, `resolveHoveredRow`, `handleRowsOf`, `resolveDropTarget`.
-- The move: `moveBlock`, `moveListUnit`, `convertToListItem`, `convertListUnitToParagraph`, `removeListUnit`, `subListOf`, `isNestingWrapper`, `wrappersAfter`, `unitEndOf`.
+- Rows and positions: `collectBlockRows`, `rowsOf`, `rootListRows`, `listRows`, `resolveHoveredRow`, `handleRowsOf`, `resolveDropTarget`.
+- The move: `moveBlock`, `relocate`, `containerOf`, `isInsideDragged`, `isAlreadyThere`, `unitItems`, `moveListUnit`, `convertToListItem`, `convertListUnitToParagraph`, `removeListUnit`, `subListOf`, `isNestingWrapper`, `wrappersAfter`, `unitEndOf`.
 - List alignment and the toggle body's indentation: the list and toggle rules of the text editor's stylesheet.
-- Tests: `collectBlockRows.test`, `resolveHoveredRow.test`, `handleRowsOf.test`, `handleBlockKeyOf.test`, `resolveDropTarget.test`, `moveBlock.test`, `moveListUnit.test`, `convertToListItem.test`, `convertListUnitToParagraph.test`, `removeListUnit.test`, `subListOf.test`, `isNestingWrapper.test`, `wrappersAfter.test`, `unitEndOf.test`, `BlockDragHandlePlugin.test`.
+- Tests: `collectBlockRows.test`, `rowsOf.test`, `rootListRows.test`, `listRows.test`, `marginInPixels.test`, `relocate.test`, `containerOf.test`, `isInsideDragged.test`, `isAlreadyThere.test`, `unitItems.test`, `resolveHoveredRow.test`, `handleRowsOf.test`, `handleBlockKeyOf.test`, `resolveDropTarget.test`, `moveBlock.test`, `moveListUnit.test`, `convertToListItem.test`, `convertListUnitToParagraph.test`, `removeListUnit.test`, `subListOf.test`, `isNestingWrapper.test`, `wrappersAfter.test`, `unitEndOf.test`, `BlockDragHandlePlugin.test`.

@@ -17,7 +17,11 @@ export const SettingToggleRow: FCProps<Props> = ({
   <GlassPanel intensity='bright' className='setting-toggle-row'>
     <label className='setting-toggle-row-content'>
       <span>{label}</span>
-      <EnableButton isEnabled={isEnabled} onClick={onToggle} />
+      <EnableButton
+        settingName={label}
+        isEnabled={isEnabled}
+        onClick={onToggle}
+      />
     </label>
   </GlassPanel>
 );

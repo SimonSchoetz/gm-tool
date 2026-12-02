@@ -25,6 +25,10 @@ describe('TextEditingSection', () => {
     async (label, key) => {
       render(<TextEditingSection />, { wrapper: TanstackQueryClientProvider });
 
+      expect(
+        await screen.findByRole('button', { name: `${label}: Enabled` }),
+      ).toHaveTextContent(/^Enabled$/);
+
       // A click on the row's text reaches its toggle, which the label wraps.
       await userEvent.setup().click(screen.getByText(label));
 

@@ -2,7 +2,7 @@ import type { ListItemNode } from '@lexical/list';
 import { $createParagraphNode } from 'lexical';
 import type { LexicalNode } from 'lexical';
 import { wrappersAfter } from '../../../helper/wrappersAfter';
-import type { DropPlacement } from './collectBlockRows';
+import type { DropPlacement } from '../types/blockRow.type';
 import { removeListUnit } from './removeListUnit';
 
 // Turns a list item that leaves every list into a paragraph beside `target`, taking over the item's children so its text and inline formatting stay, and removes the item. The lists holding its sub-items follow the paragraph, each one level shallower than before, so every sub-item keeps its list's type and its check state; the editor library joins neighbouring lists of one type. A check state of the item itself is dropped.

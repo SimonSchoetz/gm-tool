@@ -10,7 +10,7 @@ import {
 // The release CSP in tauri.conf.json has no 'unsafe-eval', so Application.init throws without Pixi's eval-free code paths
 import 'pixi.js/unsafe-eval';
 import { useEffect, useRef } from 'react';
-import { useSetting } from '@/data-access-layer';
+import { useAnimationSetting } from '@/hooks/useAnimationSetting';
 import { buildCompositeColor } from './helper/buildCompositeColor';
 import { createGridTileTexture } from './helper/createGridTileTexture';
 import { getColor } from './helper/getColor';
@@ -31,8 +31,7 @@ const MAX_RESOLUTION = 1.5;
 export const Backdrop = () => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const gridRef = useRef<Grid>(null);
-  const { value: backgroundSettings } = useSetting('background');
-  const animationEnabled = backgroundSettings?.animation_enabled ?? null;
+  const { storedValue: animationEnabled } = useAnimationSetting();
 
   useEffect(() => {
     if (animationEnabled === null) return;

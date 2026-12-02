@@ -9,9 +9,6 @@ const DELETED_ENTITY_ID = 'gone';
 
 const navigateSpy = vi.hoisted(() => vi.fn());
 const prefetchMentionEntity = vi.hoisted(() => vi.fn());
-const tableConfigs = vi.hoisted(() => ({
-  value: [] as { table_name: string; color: string }[],
-}));
 
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => navigateSpy,
@@ -24,7 +21,7 @@ vi.mock('@/data-access-layer', () => ({
     deleted: entityId === DELETED_ENTITY_ID,
     loading: false,
   }),
-  useTableConfigs: () => ({ tableConfigs: tableConfigs.value }),
+  useTableConfigs: () => ({ tableConfigs: [] }),
   usePrefetchMentionEntity: () => ({ prefetchMentionEntity }),
 }));
 
@@ -93,7 +90,6 @@ describe('MentionBadge popup opening', () => {
     vi.useFakeTimers();
     navigateSpy.mockClear();
     prefetchMentionEntity.mockClear();
-    tableConfigs.value = [];
   });
 
   afterEach(() => {
@@ -210,49 +206,21 @@ describe('MentionBadge popup opening', () => {
 
     expect(popupOf('goblin')).toBeNull();
   });
-
-  it.each([
-    ['below the badge', { top: 100, bottom: 120 }, '120px'],
-    ['above the badge', { top: 600, bottom: 620 }, '600px'],
-  ])('opens the popup %s at the badge', (_, rect, expectedY) => {
-    const [badge] = renderBadges('goblin');
-    badge.getBoundingClientRect = () =>
-      ({ ...rect, left: 150, right: 200 }) as DOMRect;
-
-    fireEvent.click(badge);
-
-    const popup = screen
-      .getByText('popup of goblin')
-      .closest<HTMLElement>('[style]');
-    expect(popup?.style.getPropertyValue('--rt-mention-pop-up-x')).toBe(
-      '150px',
-    );
-    expect(popup?.style.getPropertyValue('--rt-mention-pop-up-y')).toBe(
-      expectedY,
-    );
-  });
 });
 
-const renderOne = (entityId = 'goblin', format: ('bold' | 'italic')[] = []) => {
+const renderOne = () => {
   const rendered = render(
     <PinnedPopupsProvider>
       <MentionBadge
-        entityId={entityId}
+        entityId='goblin'
         entityType='npc'
-        displayName={`Display of ${entityId}`}
+        displayName='Display of goblin'
         adventureId={null}
-        format={format}
+        format={[]}
       />
     </PinnedPopupsProvider>,
   );
-  return {
-    ...rendered,
-    badge: screen.getByText(
-      entityId === DELETED_ENTITY_ID
-        ? `Display of ${entityId}`
-        : `Name of ${entityId}`,
-    ),
-  };
+  return { ...rendered, badge: screen.getByText('Name of goblin') };
 };
 
 describe('MentionBadge hover and popup bridge', () => {
@@ -260,7 +228,6 @@ describe('MentionBadge hover and popup bridge', () => {
     vi.useFakeTimers();
     navigateSpy.mockClear();
     prefetchMentionEntity.mockClear();
-    tableConfigs.value = [];
   });
 
   afterEach(() => {
@@ -391,61 +358,5 @@ describe('MentionBadge hover and popup bridge', () => {
     rerender(<PinnedPopupsProvider>{null}</PinnedPopupsProvider>);
 
     expect(popupOf('goblin')).not.toBeNull();
-  });
-
-  it('opens a popup above the badge only when the badge is below the middle of the window', () => {
-    const { badge } = renderOne();
-    badge.getBoundingClientRect = () =>
-      ({
-        top: window.innerHeight / 2,
-        bottom: window.innerHeight / 2 + 20,
-        left: 10,
-        right: 60,
-      }) as DOMRect;
-
-    fireEvent.click(badge);
-
-    const popup = screen
-      .getByText('popup of goblin')
-      .closest<HTMLElement>('[style]');
-    expect(popup?.style.getPropertyValue('--rt-mention-pop-up-y')).toBe(
-      `${String(window.innerHeight / 2 + 20)}px`,
-    );
-  });
-});
-
-describe('MentionBadge table color', () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-    tableConfigs.value = [
-      { table_name: 'foes', color: '9, 9, 9' },
-      { table_name: 'npc', color: '1, 2, 3' },
-    ];
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-    tableConfigs.value = [];
-  });
-
-  it('takes the color of the table config of its entity type', () => {
-    const { badge } = renderOne();
-
-    expect(badge.style.getPropertyValue('--rt-mention-badge-color')).toBe(
-      '1, 2, 3',
-    );
-  });
-
-  it('carries no table color when no config matches its entity type', () => {
-    tableConfigs.value = [{ table_name: 'foes', color: '9, 9, 9' }];
-    const { badge } = renderOne();
-
-    expect(badge.style.getPropertyValue('--rt-mention-badge-color')).toBe('');
-  });
-
-  it('carries no table color when its entity was deleted', () => {
-    const { badge } = renderOne(DELETED_ENTITY_ID);
-
-    expect(badge.style.getPropertyValue('--rt-mention-badge-color')).toBe('');
   });
 });

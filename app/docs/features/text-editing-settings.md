@@ -32,6 +32,7 @@ Failure: none of its own. Whether a host honours the setting is the host's behav
 | The two toggle rows sit apart by the spacing the List Configuration rows use | "having a gap is the right choice" | proposed by Claude, accepted by Simon Schötz, 2026-12-02; hand test |
 | On the Settings screen, hovering any clickable element of the panel leaves the panel's own width and position unchanged, before, during and after the hover; the hovered element's own hover effect, which scales it up, stays | "we have hover effects that transform the elements to make them bigger so the AC's phrasing is not right. It's also the only place in the app where I saw this behavior. I notice only that the panel gets bigger" | Simon Schötz, 2026-12-02; hand test |
 | The Settings scroll area always reserves the scrollbar's width, also on a window tall enough that Settings does not scroll, where an empty strip stays at the panel's right | — | Claude's call, 2026-12-02; hand test |
+| Each toggle on the Settings screen is announced by a screen reader with the setting it switches and its state, such as "Background Animation: Enabled", a list's tagging toggle with the list's name too, such as "Adventures Tagging: Enabled"; the visible text stays "Enabled" or "Disabled" | "Enabled" alone does not say which setting the button switches | proposed by Claude, accepted by Simon Schötz, 2026-12-03; `getEnableButtonName.test`, `TextEditingSection.test` |
 
 ## Open points
 
@@ -45,4 +46,4 @@ Not yet registered: hand checks in the Tauri app, since the host decides these b
 - The settings: `useTypingSetting`, the settings schema's keys `autocorrect` and `autoCapitalization`.
 - Fields and editors: `useTypingAttributes` with `buildTypingAttributes`, `Input`, `TextEditor`.
 - The panel's width: the `scroll-edge-fade` stylesheet's modifier that keeps the scrollbar.
-- Tests: `useTypingSetting.test`, `useTypingAttributes.test`, `buildTypingAttributes.test`, `TextEditingSection.test`.
+- Tests: `useTypingSetting.test`, `useTypingAttributes.test`, `buildTypingAttributes.test`, `TextEditingSection.test`, `getEnableButtonName.test`.

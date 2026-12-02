@@ -1,4 +1,4 @@
-import type { BlockRow } from './collectBlockRows';
+import type { BlockRow } from '../types/blockRow.type';
 
 // A box in the coordinates of the anchor element, the editor container that the handle, the drop line and the highlight are absolutely positioned in.
 export type AnchorBox = {

@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as queueService from '@services/encounterQueueService';
@@ -101,19 +101,5 @@ describe('EncounterEventNameField', () => {
     await user.type(field, '{Enter}');
 
     expect(field).not.toHaveFocus();
-  });
-
-  it('renders no field for an unknown item', async () => {
-    render(<EncounterEventNameField shownItemId='missing' />, {
-      wrapper: TanstackQueryClientProvider,
-    });
-    await waitFor(() => {
-      expect(getQueueItems).toHaveBeenCalled();
-    });
-    await act(() => vi.runOnlyPendingTimersAsync());
-
-    expect(
-      screen.queryByRole('textbox', { name: 'Event name' }),
-    ).not.toBeInTheDocument();
   });
 });

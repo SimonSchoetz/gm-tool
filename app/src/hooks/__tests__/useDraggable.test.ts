@@ -35,36 +35,12 @@ describe('useDraggable', () => {
     expect(result.current.position).toEqual({ x: 30, y: 50 });
   });
 
-  it('calls onChange with final position on pointer-up', () => {
-    const onChange = vi.fn();
-    const { result } = renderHook(() => useDraggable({ x: 0, y: 0 }, onChange));
-    act(() => {
-      result.current.draggableProps.onPointerDown(makePointerEvent(0, 0));
-    });
-    act(() => {
-      result.current.draggableProps.onPointerMove(makePointerEvent(40, 60));
-    });
-    act(() => {
-      result.current.draggableProps.onPointerUp(makePointerEvent(40, 60));
-    });
-    expect(onChange).toHaveBeenCalledWith({ x: 40, y: 60 });
-  });
-
   it('does not update position when pointermove fires without prior pointerdown', () => {
     const { result } = renderHook(() => useDraggable({ x: 5, y: 5 }));
     act(() => {
       result.current.draggableProps.onPointerMove(makePointerEvent(100, 100));
     });
     expect(result.current.position).toEqual({ x: 5, y: 5 });
-  });
-
-  it('does not call onChange when pointer-up fires without active drag', () => {
-    const onChange = vi.fn();
-    const { result } = renderHook(() => useDraggable({ x: 0, y: 0 }, onChange));
-    act(() => {
-      result.current.draggableProps.onPointerUp(makePointerEvent(50, 50));
-    });
-    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('captures the pointer of the press on the element that was pressed', () => {
@@ -82,7 +58,7 @@ describe('useDraggable', () => {
 
   it('follows the pointer in both directions from the drawn position, not the held one', () => {
     const { result } = renderHook(() =>
-      useDraggable({ x: 700, y: 20 }, vi.fn(), () => ({ x: 500, y: 90 })),
+      useDraggable({ x: 700, y: 20 }, () => ({ x: 500, y: 90 })),
     );
     act(() => {
       result.current.draggableProps.onPointerDown(makePointerEvent(100, 100));
@@ -99,51 +75,37 @@ describe('useDraggable', () => {
     expect(result.current.position).toEqual({ x: 540, y: 90 });
   });
 
-  it('hands the drawn position plus the movement to the change handler', () => {
-    const onChange = vi.fn();
-    const { result } = renderHook(() =>
-      useDraggable({ x: 700, y: 20 }, onChange, () => ({ x: 500, y: 90 })),
-    );
-    act(() => {
-      result.current.draggableProps.onPointerDown(makePointerEvent(0, 0));
-    });
-    act(() => {
-      result.current.draggableProps.onPointerMove(makePointerEvent(10, 5));
-    });
-
-    act(() => {
-      result.current.draggableProps.onPointerUp(makePointerEvent(10, 5));
-    });
-
-    expect(onChange).toHaveBeenCalledWith({ x: 510, y: 95 });
-  });
-
-  it('hands the drawn position to the change handler after a press without a move', () => {
-    const onChange = vi.fn();
-    const { result } = renderHook(() =>
-      useDraggable({ x: 700, y: 20 }, onChange, () => ({ x: 500, y: 90 })),
-    );
-    act(() => {
-      result.current.draggableProps.onPointerDown(makePointerEvent(0, 0));
-    });
-
-    act(() => {
-      result.current.draggableProps.onPointerUp(makePointerEvent(0, 0));
-    });
-
-    expect(onChange).toHaveBeenCalledWith({ x: 500, y: 90 });
-  });
-
-  it('ends a drag without a change handler without failing', () => {
+  it('stops following the pointer after pointer-up', () => {
     const { result } = renderHook(() => useDraggable({ x: 0, y: 0 }));
     act(() => {
       result.current.draggableProps.onPointerDown(makePointerEvent(0, 0));
     });
+    act(() => {
+      result.current.draggableProps.onPointerMove(makePointerEvent(40, 60));
+    });
 
-    expect(() => {
-      act(() => {
-        result.current.draggableProps.onPointerUp(makePointerEvent(0, 0));
-      });
-    }).not.toThrow();
+    act(() => {
+      result.current.draggableProps.onPointerUp(makePointerEvent(40, 60));
+    });
+    act(() => {
+      result.current.draggableProps.onPointerMove(makePointerEvent(90, 90));
+    });
+
+    expect(result.current.position).toEqual({ x: 40, y: 60 });
+  });
+
+  it('keeps the held position on a press without a move', () => {
+    const { result } = renderHook(() =>
+      useDraggable({ x: 700, y: 20 }, () => ({ x: 500, y: 90 })),
+    );
+
+    act(() => {
+      result.current.draggableProps.onPointerDown(makePointerEvent(0, 0));
+    });
+    act(() => {
+      result.current.draggableProps.onPointerUp(makePointerEvent(0, 0));
+    });
+
+    expect(result.current.position).toEqual({ x: 700, y: 20 });
   });
 });

@@ -1,8 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TableConfig } from '@db/table-config';
 import type * as tableConfigService from '@services/tableConfigService';
+import { stubResizeObserver } from '@/__tests__/support/stubResizeObserver';
 import { queryClient, TanstackQueryClientProvider } from '@/data-access-layer';
 import { RowActionsMenu } from '../RowActionsMenu';
 
@@ -15,12 +16,6 @@ vi.mock('@services/pinnedOrderService', () => ({
   pinEntity: vi.fn(),
   unpinEntity: vi.fn(),
 }));
-
-class ResizeObserverStub {
-  observe = vi.fn();
-  unobserve = vi.fn();
-  disconnect = vi.fn();
-}
 
 const TABLE_CONFIG: TableConfig = {
   id: 'table-config-1',
@@ -57,8 +52,12 @@ const renderMenu = () => {
 describe('RowActionsMenu', () => {
   beforeEach(() => {
     queryClient.clear();
-    vi.stubGlobal('ResizeObserver', ResizeObserverStub);
+    stubResizeObserver();
     getTableConfigById.mockReset().mockResolvedValue(TABLE_CONFIG);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it('lists the rows the render prop supplies for the row, after the Pin row', async () => {

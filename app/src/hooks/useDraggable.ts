@@ -8,12 +8,10 @@ type DragOrigin = {
   startY: number;
   originX: number;
   originY: number;
-  end: Position;
 };
 
 export const useDraggable = (
   initialPosition: Position,
-  onChange?: (position: Position) => void,
   readOrigin?: () => Position,
 ): {
   position: Position;
@@ -35,27 +33,21 @@ export const useDraggable = (
       startY: e.clientY,
       originX: origin.x,
       originY: origin.y,
-      end: origin,
     };
   };
 
   const onPointerMove = (e: React.PointerEvent) => {
-    if (dragRef.current === null) return null;
+    if (dragRef.current === null) return;
     const dx = e.clientX - dragRef.current.startX;
     const dy = e.clientY - dragRef.current.startY;
-    const newPos = {
+    setPosition({
       x: dragRef.current.originX + dx,
       y: dragRef.current.originY + dy,
-    };
-    dragRef.current.end = newPos;
-    setPosition(newPos);
+    });
   };
 
   const onPointerUp = (_e: React.PointerEvent) => {
-    if (dragRef.current === null) return null;
-    const { end } = dragRef.current;
     dragRef.current = null;
-    onChange?.(end);
   };
 
   return {

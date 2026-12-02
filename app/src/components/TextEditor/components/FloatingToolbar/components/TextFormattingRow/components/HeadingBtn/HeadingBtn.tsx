@@ -35,12 +35,7 @@ type Props = {
   icon: LucideIcon;
 };
 
-export const HeadingBtn: FCProps<Props> = ({
-  label,
-  headingType,
-  icon,
-  ...props
-}) => {
+export const HeadingBtn: FCProps<Props> = ({ label, headingType, icon }) => {
   const [editor] = useLexicalComposerContext();
   const [isActive, setIsActive] = useState(false);
 
@@ -108,7 +103,6 @@ export const HeadingBtn: FCProps<Props> = ({
       icon={icon}
       isActive={isActive}
       onClick={handleHeadingTypeChange}
-      {...props}
     />
   );
 };

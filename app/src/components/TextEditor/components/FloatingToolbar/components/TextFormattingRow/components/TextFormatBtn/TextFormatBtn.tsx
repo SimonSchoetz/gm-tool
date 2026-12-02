@@ -26,7 +26,6 @@ export const TextFormatBtn: FCProps<TextFormatBtnProps> = ({
   label,
   formatType,
   icon,
-  ...props
 }) => {
   const [editor] = useLexicalComposerContext();
   const [isActive, setIsActive] = useState(false);
@@ -84,7 +83,6 @@ export const TextFormatBtn: FCProps<TextFormatBtnProps> = ({
       icon={icon}
       isActive={isActive}
       onClick={handleFormat}
-      {...props}
     />
   );
 };

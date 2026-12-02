@@ -6,8 +6,11 @@ import type { LexicalEditor } from 'lexical';
 import { $isToggleNode } from '../../../../nodes/ToggleNode';
 import { collectBlockRows } from '../collectBlockRows';
 import { keyOf, makeEditor, toggle } from './support/editorFixtures';
+import {
+  removeRenderedEditors,
+  renderedEditor,
+} from './support/renderedEditor';
 import { paragraph } from '../../../__tests__/support/editorBlockFixtures';
-import type { LexicalNode } from 'lexical';
 import { $createTableNodeWithDimensions } from '@lexical/table';
 import {
   list,
@@ -16,20 +19,7 @@ import {
   type ItemSpec,
 } from '../../../__tests__/support/listFixtures';
 
-const rootElements: HTMLElement[] = [];
-
-afterEach(() => {
-  rootElements.splice(0).forEach((element) => {
-    element.remove();
-  });
-});
-
-const renderedEditor = (build: () => LexicalNode[]): LexicalEditor => {
-  const rootElement = document.createElement('div');
-  document.body.appendChild(rootElement);
-  rootElements.push(rootElement);
-  return makeEditor(build, rootElement);
-};
+afterEach(removeRenderedEditors);
 
 const topLevelKeys = (editor: LexicalEditor): string[] =>
   editor.read('latest', () => $getRoot().getChildrenKeys());

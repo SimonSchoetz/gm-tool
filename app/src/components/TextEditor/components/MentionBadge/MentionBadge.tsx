@@ -8,10 +8,11 @@ import {
   useTableConfigs,
   usePrefetchMentionEntity,
 } from '@/data-access-layer';
-import type { PopupPlacement } from '../../../MentionPopup';
 import { buildMentionTextDecoration } from './helper/buildMentionTextDecoration';
 import { hasPointerMoved } from './helper/hasPointerMoved';
 import { isPrimaryButtonDown } from './helper/isPrimaryButtonDown';
+import { readPopupAnchor } from './helper/readPopupAnchor';
+import { resolveMentionColor } from './helper/resolveMentionColor';
 import { resolveMentionName } from './helper/resolveMentionName';
 import './MentionBadge.css';
 
@@ -43,9 +44,7 @@ export const MentionBadge: FCProps<Props> = ({
     entityType,
   );
 
-  const tableConfig =
-    tableConfigs.find((c) => c.table_name === entityType) ?? null;
-  const resolvedColor = tableConfig?.color ?? null;
+  const resolvedColor = resolveMentionColor(tableConfigs, entityType);
   const resolvedName = resolveMentionName(loading, liveName, displayName);
 
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -53,14 +52,6 @@ export const MentionBadge: FCProps<Props> = ({
   const isMouseOnBadgeRef = useRef(false);
   const isMouseOnPopupRef = useRef(false);
   const mouseDownPositionRef = useRef<{ x: number; y: number } | null>(null);
-
-  const readPopupAnchor = (badge: HTMLElement) => {
-    const rect = badge.getBoundingClientRect();
-    const placement: PopupPlacement =
-      rect.top > window.innerHeight / 2 ? 'above' : 'below';
-    const y = placement === 'below' ? rect.bottom : rect.top;
-    return { position: { x: rect.left, y }, placement };
-  };
 
   const clearHoverTimer = () => {
     // `clearTimeout` on a null id does nothing; the guard only skips the call.

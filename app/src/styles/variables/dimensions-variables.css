@@ -5,7 +5,7 @@
   --popup-content-section-height-faded: calc(
     var(--popup-content-section-height) + 2 * var(--spacing-sm)
   ); /* the height of a box that takes `scroll-edge-fade--sm` spacing on both sides */
-  --popup-content-max-width: 450px;
+  --content-section-max-width: 450px;
   --dialog-max-width: 640px;
   --mention-popup-max-height: 14rem; /* <=7 visible rows */
   --text-editor-max-width: 680px; /*  Results in 80 characters per line on font-size base */

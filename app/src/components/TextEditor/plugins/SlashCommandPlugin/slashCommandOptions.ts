@@ -9,12 +9,7 @@ import {
 
 import { $setBlocksType } from '@lexical/selection';
 import { $createHeadingNode, $isHeadingNode } from '@lexical/rich-text';
-import {
-  $isListNode,
-  INSERT_CHECK_LIST_COMMAND,
-  INSERT_ORDERED_LIST_COMMAND,
-  INSERT_UNORDERED_LIST_COMMAND,
-} from '@lexical/list';
+import { $isListNode } from '@lexical/list';
 import { INSERT_TABLE_COMMAND } from '@lexical/table';
 import {
   Heading1Icon,
@@ -30,6 +25,8 @@ import {
 import { $createToggleNode, $isToggleNode } from '../../nodes/ToggleNode';
 import { $createToggleBodyNode } from '../../nodes/ToggleBodyNode';
 import { resolveTopLevelBlock } from '../../helper/resolveTopLevelBlock';
+import { isToggleHeader } from '../../helper/isToggleHeader';
+import { listCommandOf } from '../../helper/listCommandOf';
 
 export class SlashCommandOption extends MenuOption {
   label: string;
@@ -102,7 +99,7 @@ export const SLASH_COMMAND_OPTIONS: SlashCommandOption[] = [
     ListIcon,
     'List',
     (editor) => {
-      editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined);
+      editor.dispatchCommand(listCommandOf('bullet'), undefined);
     },
     (element) => $isListNode(element) && element.getListType() === 'bullet',
   ),
@@ -111,7 +108,7 @@ export const SLASH_COMMAND_OPTIONS: SlashCommandOption[] = [
     ListOrderedIcon,
     'List',
     (editor) => {
-      editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined);
+      editor.dispatchCommand(listCommandOf('number'), undefined);
     },
     (element) => $isListNode(element) && element.getListType() === 'number',
   ),
@@ -120,7 +117,7 @@ export const SLASH_COMMAND_OPTIONS: SlashCommandOption[] = [
     ListChecksIcon,
     'List',
     (editor) => {
-      editor.dispatchCommand(INSERT_CHECK_LIST_COMMAND, undefined);
+      editor.dispatchCommand(listCommandOf('check'), undefined);
     },
     (element) => $isListNode(element) && element.getListType() === 'check',
   ),
@@ -146,9 +143,9 @@ export const SLASH_COMMAND_OPTIONS: SlashCommandOption[] = [
         if (!$isRangeSelection(selection)) return;
 
         const anchorNode = selection.anchor.getNode();
-        const block = resolveTopLevelBlock(anchorNode);
+        if (isToggleHeader(anchorNode)) return;
 
-        if ($isToggleNode(block.getParent())) return;
+        const block = resolveTopLevelBlock(anchorNode);
 
         const toggleNode = $createToggleNode();
         const body = $createToggleBodyNode().append($createParagraphNode());

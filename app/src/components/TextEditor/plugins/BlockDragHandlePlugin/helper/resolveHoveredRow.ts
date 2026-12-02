@@ -1,4 +1,4 @@
-import type { BlockRow } from './collectBlockRows';
+import type { BlockRow } from '../types/blockRow.type';
 
 // A row's band runs from the middle of the gap above it to the middle of the gap below it, so the pointer crossing a margin between two rows always belongs to one of them. The first row's band starts at its own top and the last row's ends at its own bottom, so a pointer above or below the content belongs to no row.
 export const resolveHoveredRow = (

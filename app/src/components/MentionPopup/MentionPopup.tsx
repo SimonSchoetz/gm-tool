@@ -29,7 +29,6 @@ type Props = {
   mode: PopupMode;
   onRemove: () => void;
   onPin?: () => void;
-  onPositionChange?: (pos: PopupPosition) => void;
   onBringToFront?: () => void;
   onMouseEnterBridge?: () => void;
   onMouseLeaveBridge?: () => void;
@@ -46,7 +45,6 @@ export const MentionPopup: FCProps<Props> = ({
   mode,
   onRemove,
   onPin,
-  onPositionChange,
   onBringToFront,
   onMouseEnterBridge,
   onMouseLeaveBridge,
@@ -55,7 +53,6 @@ export const MentionPopup: FCProps<Props> = ({
 
   const { position: dragPosition, draggableProps } = useDraggable(
     position,
-    onPositionChange,
     // eslint-disable-next-line react-hooks/immutability -- read only at pointer-down, after the render that declares clampedPosition has completed; the clamp is derived from this hook's output, so it cannot be declared first
     () => clampedPosition,
   );
@@ -105,8 +102,8 @@ export const MentionPopup: FCProps<Props> = ({
       className={cn('mention-popup', `mention-popup--${placement}`)}
       style={
         {
-          '--rt-mention-pop-up-x': `${clampedPosition.x}px`,
-          '--rt-mention-pop-up-y': `${clampedPosition.y}px`,
+          '--rt-mention-popup-x': `${clampedPosition.x}px`,
+          '--rt-mention-popup-y': `${clampedPosition.y}px`,
           ...(zIndex !== undefined && { zIndex }),
         } as React.CSSProperties
       }

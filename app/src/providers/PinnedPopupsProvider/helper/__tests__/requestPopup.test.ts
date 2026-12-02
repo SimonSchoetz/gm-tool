@@ -21,7 +21,6 @@ const entry = (overrides: Partial<PopupEntry> = {}): PopupEntry => ({
   adventureId: 'adventure-1',
   name: 'Goblin',
   position: { x: 10, y: 20 },
-  anchor: { x: 10, y: 20 },
   placement: 'below',
   zIndex: 1001,
   mode: 'hover',
@@ -96,7 +95,7 @@ describe('requestPopup', () => {
   });
 
   it('promotes a hover entry to click without moving it and drops its bridges', () => {
-    const hovered = entry({ position: { x: 5, y: 5 }, anchor: { x: 7, y: 7 } });
+    const hovered = entry({ position: { x: 5, y: 5 } });
 
     const next = requestPopup(
       [hovered, other],
@@ -116,7 +115,7 @@ describe('requestPopup', () => {
     ]);
   });
 
-  it('re-anchors a click entry at a different anchor and keeps other entities', () => {
+  it('re-anchors a click entry at a different position and keeps other entities', () => {
     const clicked = entry({
       mode: 'click',
       onMouseEnterBridge: null,
@@ -133,7 +132,6 @@ describe('requestPopup', () => {
     expect(next).toEqual([
       {
         ...clicked,
-        anchor: { x: 200, y: 300 },
         position: { x: 200, y: 300 },
         placement: 'above',
         zIndex: 1002,
@@ -142,30 +140,38 @@ describe('requestPopup', () => {
     ]);
   });
 
-  it('re-anchors a click entry when only the vertical anchor differs', () => {
+  it('re-anchors a click entry when only the horizontal position differs', () => {
+    const clicked = entry({ mode: 'click' });
+    const position = { x: clicked.position.x + 40, y: clicked.position.y };
+
+    const next = requestPopup([clicked], args({ position }), 1002, 'click');
+
+    expect(next[0].position).toEqual(position);
+  });
+
+  it('re-anchors a click entry when only the vertical position differs', () => {
     const clicked = entry({ mode: 'click' });
 
     const next = requestPopup(
       [clicked],
-      args({ position: { x: clicked.anchor.x, y: clicked.anchor.y + 40 } }),
+      args({ position: { x: clicked.position.x, y: clicked.position.y + 40 } }),
       1002,
       'click',
     );
 
-    expect(next[0].anchor).toEqual({
-      x: clicked.anchor.x,
-      y: clicked.anchor.y + 40,
+    expect(next[0].position).toEqual({
+      x: clicked.position.x,
+      y: clicked.position.y + 40,
     });
   });
 
-  it('leaves a click entry as it is, dragged position and z-index included, on a click at the same anchor', () => {
-    const dragged = entry({
+  it('leaves a click entry as it is, z-index included, on a click at the same position', () => {
+    const clicked = entry({
       mode: 'click',
-      position: { x: 400, y: 500 },
       onMouseEnterBridge: null,
       onMouseLeaveBridge: null,
     });
-    const prev = [dragged, other];
+    const prev = [clicked, other];
 
     expect(requestPopup(prev, args(), 1002, 'click')).toBe(prev);
   });

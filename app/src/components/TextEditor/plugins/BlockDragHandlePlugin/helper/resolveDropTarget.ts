@@ -1,5 +1,9 @@
 import type { NodeKey } from 'lexical';
-import type { BlockRow, DropPlacement, ListRowInfo } from './collectBlockRows';
+import type {
+  BlockRow,
+  DropPlacement,
+  ListRowInfo,
+} from '../types/blockRow.type';
 import { resolveHoveredRow } from './resolveHoveredRow';
 
 export type DropTarget = {
