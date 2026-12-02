@@ -9,7 +9,7 @@ import {
   COMMAND_PRIORITY_LOW,
   mergeRegister,
 } from 'lexical';
-import { isInToggle } from '../../../../../../helper/isInToggle';
+import { isToggleHeader } from '../../../../../../helper/isToggleHeader';
 import { BaseBtn } from '../../../BaseBtn/BaseBtn';
 import { isCurrentListType } from './helper/isCurrentListType';
 import { listToggleCommandOf } from './helper/listToggleCommandOf';
@@ -56,7 +56,7 @@ export const ListBtn: FCProps<Props> = ({ label, listType, icon }) => {
       const selection = $getSelection();
 
       if ($isRangeSelection(selection)) {
-        if (isInToggle(selection.anchor.getNode())) return;
+        if (isToggleHeader(selection.anchor.getNode())) return;
 
         editor.dispatchCommand(
           listToggleCommandOf(selection, listType),

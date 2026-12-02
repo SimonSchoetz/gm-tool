@@ -1,6 +1,5 @@
 import type { PopupPlacement, PopupPosition } from '../../../../MentionPopup';
 
-// Where a badge's popup opens: from the badge's lower edge, or, for a badge below the middle of the window, upwards from its upper edge.
 export const readPopupAnchor = (
   badge: HTMLElement,
 ): { position: PopupPosition; placement: PopupPlacement } => {

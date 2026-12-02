@@ -1,6 +1,5 @@
 import type { TableConfig } from '@db/table-config';
 
-// The color of the table config of the entity type, or null where no config matches it.
 export const resolveMentionColor = (
   tableConfigs: readonly TableConfig[],
   entityType: string,

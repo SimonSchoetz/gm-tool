@@ -25,7 +25,7 @@ import {
 import { $createToggleNode, $isToggleNode } from '../../nodes/ToggleNode';
 import { $createToggleBodyNode } from '../../nodes/ToggleBodyNode';
 import { resolveTopLevelBlock } from '../../helper/resolveTopLevelBlock';
-import { isInToggle } from '../../helper/isInToggle';
+import { isToggleHeader } from '../../helper/isToggleHeader';
 import { listCommandOf } from '../../helper/listCommandOf';
 
 export class SlashCommandOption extends MenuOption {
@@ -143,7 +143,7 @@ export const SLASH_COMMAND_OPTIONS: SlashCommandOption[] = [
         if (!$isRangeSelection(selection)) return;
 
         const anchorNode = selection.anchor.getNode();
-        if (isInToggle(anchorNode)) return;
+        if (isToggleHeader(anchorNode)) return;
 
         const block = resolveTopLevelBlock(anchorNode);
 

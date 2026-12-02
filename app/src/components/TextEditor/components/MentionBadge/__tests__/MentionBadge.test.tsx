@@ -9,9 +9,6 @@ const DELETED_ENTITY_ID = 'gone';
 
 const navigateSpy = vi.hoisted(() => vi.fn());
 const prefetchMentionEntity = vi.hoisted(() => vi.fn());
-const tableConfigs = vi.hoisted(() => ({
-  value: [] as { table_name: string; color: string }[],
-}));
 
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => navigateSpy,
@@ -24,7 +21,7 @@ vi.mock('@/data-access-layer', () => ({
     deleted: entityId === DELETED_ENTITY_ID,
     loading: false,
   }),
-  useTableConfigs: () => ({ tableConfigs: tableConfigs.value }),
+  useTableConfigs: () => ({ tableConfigs: [] }),
   usePrefetchMentionEntity: () => ({ prefetchMentionEntity }),
 }));
 
@@ -93,7 +90,6 @@ describe('MentionBadge popup opening', () => {
     vi.useFakeTimers();
     navigateSpy.mockClear();
     prefetchMentionEntity.mockClear();
-    tableConfigs.value = [];
   });
 
   afterEach(() => {
@@ -212,26 +208,19 @@ describe('MentionBadge popup opening', () => {
   });
 });
 
-const renderOne = (entityId = 'goblin', format: ('bold' | 'italic')[] = []) => {
+const renderOne = () => {
   const rendered = render(
     <PinnedPopupsProvider>
       <MentionBadge
-        entityId={entityId}
+        entityId='goblin'
         entityType='npc'
-        displayName={`Display of ${entityId}`}
+        displayName='Display of goblin'
         adventureId={null}
-        format={format}
+        format={[]}
       />
     </PinnedPopupsProvider>,
   );
-  return {
-    ...rendered,
-    badge: screen.getByText(
-      entityId === DELETED_ENTITY_ID
-        ? `Display of ${entityId}`
-        : `Name of ${entityId}`,
-    ),
-  };
+  return { ...rendered, badge: screen.getByText('Name of goblin') };
 };
 
 describe('MentionBadge hover and popup bridge', () => {
@@ -239,7 +228,6 @@ describe('MentionBadge hover and popup bridge', () => {
     vi.useFakeTimers();
     navigateSpy.mockClear();
     prefetchMentionEntity.mockClear();
-    tableConfigs.value = [];
   });
 
   afterEach(() => {

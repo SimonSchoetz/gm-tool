@@ -3,7 +3,6 @@ import {
   type SlashCommandOption,
 } from '../slashCommandOptions';
 
-// The options whose label holds the typed query, in any letter case; none while no query is being typed.
 export const filterSlashCommandOptions = (
   query: string | null,
 ): SlashCommandOption[] => {

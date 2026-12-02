@@ -9,6 +9,7 @@ import {
   PinnedPopupsContextValue,
 } from '../PinnedPopupsContext';
 import type { PopupEntry, RequestedPopupMode } from './popupEntry';
+import { popupKeyOf } from './helper/popupKeyOf';
 import { requestPopup } from './helper/requestPopup';
 import './PinnedPopupsProvider.css';
 
@@ -93,8 +94,7 @@ export const PinnedPopupsProvider: FCProps<Props> = ({ children }) => {
               entry;
             return (
               <MentionPopup
-                // useDraggable copies initialPosition into state once, so the remount on a changed position is what moves a re-anchored popup; a drag changes only that state.
-                key={`${entry.entityId}-${entry.position.x}-${entry.position.y}`}
+                key={popupKeyOf(entry)}
                 {...entrySpread}
                 onRemove={() => {
                   removePopup(entry.entityId);

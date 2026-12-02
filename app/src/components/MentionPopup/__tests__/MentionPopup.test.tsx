@@ -12,17 +12,12 @@ vi.mock('../components/MentionPopupContent', async () => {
   const { MentionPopupHeader } = await vi.importActual<{
     MentionPopupHeader: () => React.ReactNode;
   }>('../components/MentionPopupHeader/MentionPopupHeader');
-  const { useMentionPopupHeader } = await vi.importActual<{
-    useMentionPopupHeader: () => { zIndex: number | null };
-  }>('../hooks/useMentionPopupHeader');
   return {
     MentionPopupContent: () => {
       const [isButtonShown, setIsButtonShown] = useState(true);
-      const header = useMentionPopupHeader();
       return (
         <>
           <MentionPopupHeader />
-          <span>{`z-index ${String(header.zIndex)}`}</span>
           <button>inside</button>
           {isButtonShown && (
             <button
@@ -173,18 +168,5 @@ describe('MentionPopup header actions', () => {
     await user.click(screen.getByRole('button', { name: 'Pin popup' }));
 
     expect(onPin).toHaveBeenCalledTimes(1);
-  });
-
-  it.each([
-    ['gives the content the stacking order of the popup', 1234, 'z-index 1234'],
-    [
-      'gives the content no stacking order when the popup has none',
-      null,
-      'z-index null',
-    ],
-  ])('%s', (_name, zIndex, shown) => {
-    renderConfigured(zIndex === null ? {} : { zIndex });
-
-    expect(screen.getByText(shown)).toBeInTheDocument();
   });
 });

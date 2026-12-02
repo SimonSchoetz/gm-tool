@@ -6,14 +6,17 @@ import {
   makeEditor,
   setRootChildren,
 } from '../../../__tests__/support/editorBlockFixtures';
-import { $selectTexts, list } from '../../../__tests__/support/listFixtures';
+import {
+  $selectTexts,
+  listWithSplitSubItems,
+} from '../../../__tests__/support/listFixtures';
 
-const editorWithCaretInNumberedList = () => {
+const editorWithCaretInNumberedSubList = () => {
   const editor = makeEditor();
-  setRootChildren(editor, () => [list('number', [{ text: 'a' }])]);
+  setRootChildren(editor, () => [listWithSplitSubItems()]);
   editor.update(
     () => {
-      $selectTexts('a');
+      $selectTexts('a2');
     },
     { discrete: true },
   );
@@ -22,7 +25,7 @@ const editorWithCaretInNumberedList = () => {
 
 describe('readActiveOptionKeys', () => {
   it('names the options active for the block that holds the selection’s anchor', () => {
-    const editor = editorWithCaretInNumberedList();
+    const editor = editorWithCaretInNumberedSubList();
 
     expect(readActiveOptionKeys(editor, SLASH_COMMAND_OPTIONS)).toEqual(
       new Set(['Numbered list']),
@@ -30,7 +33,7 @@ describe('readActiveOptionKeys', () => {
   });
 
   it('names none without a selection', () => {
-    const editor = editorWithCaretInNumberedList();
+    const editor = editorWithCaretInNumberedSubList();
     editor.update(
       () => {
         $setSelection(null);

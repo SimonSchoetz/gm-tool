@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { $createToggleNode } from '../../nodes/ToggleNode';
 import { $createToggleBodyNode } from '../../nodes/ToggleBodyNode';
-import { isInToggle } from '../isInToggle';
+import { isToggleHeader } from '../isToggleHeader';
 import {
   makeEditor,
   paragraph,
@@ -21,14 +21,17 @@ const editorWithToggle = () => {
   return editor;
 };
 
-describe('isInToggle', () => {
+describe('isToggleHeader', () => {
   it.each([
     ['header', true],
     ['body', false],
     ['outside', false],
-  ])('reads the text of the %s paragraph as %s', (text, expected) => {
-    editorWithToggle().read('latest', () => {
-      expect(isInToggle($textNodeOf(text))).toBe(expected);
-    });
-  });
+  ])(
+    'says for text in the %s paragraph whether it is in a toggle header: %s',
+    (text, expected) => {
+      editorWithToggle().read('latest', () => {
+        expect(isToggleHeader($textNodeOf(text))).toBe(expected);
+      });
+    },
+  );
 });

@@ -19,7 +19,7 @@ describe('isInsideDragged', () => {
     ['the parent of the dragged item', 'a1', 'a', false],
     ['a block beside the dragged toggle', 'T', 'b', false],
   ])(
-    'reads %s as inside: %s to %s is %s',
+    'says for %s (dragging %s over %s) that the target is inside: %s',
     (_case, dragged, target, expected) => {
       const editor = document();
       const draggedKey = keyOf(editor, dragged);

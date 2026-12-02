@@ -165,7 +165,7 @@ describe('requestPopup', () => {
     });
   });
 
-  it('leaves a click entry as it is, z-index included, on a click at the same position, so the popup stays where it was dragged', () => {
+  it('leaves a click entry as it is, z-index included, on a click at the same position', () => {
     const clicked = entry({
       mode: 'click',
       onMouseEnterBridge: null,
