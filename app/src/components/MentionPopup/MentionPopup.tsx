@@ -1,10 +1,11 @@
-import { useState, useRef, useLayoutEffect } from 'react';
+import { useRef } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { ErrorBoundary } from 'react-error-boundary';
 import { cn } from '@/util/className';
 import { buildEntityPath } from '@domain';
 import { useMentionEntityData } from '@/data-access-layer';
 import { useDraggable } from '@/hooks/useDraggable';
+import { useClampedPosition } from './hooks/useClampedPosition';
 import { useDismissClickOpened } from './hooks/useDismissClickOpened';
 import { GlassPanel } from '../GlassPanel/GlassPanel';
 import { MentionPopupHeader } from './components/MentionPopupHeader/MentionPopupHeader';
@@ -59,19 +60,7 @@ export const MentionPopup: FCProps<Props> = ({
   );
 
   const popupRef = useRef<HTMLDivElement>(null);
-  const [clampedPosition, setClampedPosition] = useState(dragPosition);
-
-  useLayoutEffect(() => {
-    // Reads popup dimensions via getBoundingClientRect to clamp position within viewport; must apply before first paint to prevent the popup appearing off-screen when spawned near a window boundary
-    if (!popupRef.current) return;
-    const { width, height } = popupRef.current.getBoundingClientRect();
-    const x = Math.max(0, Math.min(dragPosition.x, window.innerWidth - width));
-    const y =
-      placement === 'below'
-        ? Math.max(0, Math.min(dragPosition.y, window.innerHeight - height))
-        : Math.max(height, Math.min(dragPosition.y, window.innerHeight));
-    setClampedPosition({ x, y });
-  }, [dragPosition.x, dragPosition.y, placement]);
+  const clampedPosition = useClampedPosition(popupRef, dragPosition, placement);
 
   const { markInside } = useDismissClickOpened({
     isActive: mode === 'click',
