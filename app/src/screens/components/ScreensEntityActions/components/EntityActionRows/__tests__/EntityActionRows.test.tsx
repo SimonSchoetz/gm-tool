@@ -1,6 +1,7 @@
 import { render, screen, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { queryClient, TanstackQueryClientProvider } from '@/data-access-layer';
 import { DeleteDialogProvider } from '@/providers/DeleteDialogProvider';
 import { EntityActionRows, type AfterDelete } from '../EntityActionRows';
 
@@ -9,6 +10,8 @@ const navigate = vi.hoisted(() => vi.fn());
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => navigate,
 }));
+
+vi.mock('@db/_settings', () => ({ getSetting: () => Promise.resolve(null) }));
 
 const LIST_PATH = '/adventure/adventure-1/npcs';
 const COPY_PATH = '/adventure/adventure-1/npc/copy-1';
@@ -42,6 +45,7 @@ const renderRows = ({
         />
       </ul>
     </DeleteDialogProvider>,
+    { wrapper: TanstackQueryClientProvider },
   );
 };
 
@@ -58,6 +62,7 @@ const confirmDeletion = async (
 
 describe('EntityActionRows', () => {
   beforeEach(() => {
+    queryClient.clear();
     navigate.mockReset();
     onChoose.mockReset();
     duplicate.mockReset().mockResolvedValue(COPY_PATH);

@@ -5,7 +5,7 @@
   min-height: 0;
 }
 
-.settings-screen--content {
+.settings-screen-content {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-lg);

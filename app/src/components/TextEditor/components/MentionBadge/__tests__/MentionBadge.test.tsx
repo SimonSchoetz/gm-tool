@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { stubResizeObserver } from '@/__tests__/support/stubResizeObserver';
 import { PinnedPopupsProvider } from '@/providers/PinnedPopupsProvider';
 import { MentionBadge } from '../MentionBadge';
 
@@ -78,6 +79,14 @@ const advanceTimers = (ms: number) => {
     vi.advanceTimersByTime(ms);
   });
 };
+
+beforeEach(() => {
+  stubResizeObserver();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('MentionBadge popup opening', () => {
   beforeEach(() => {

@@ -4,8 +4,9 @@ import { $isListItemNode, $isListNode } from '@lexical/list';
 import type { ListNode } from '@lexical/list';
 import { $isToggleBodyNode } from '../../../nodes/ToggleBodyNode';
 import { $isToggleNode } from '../../../nodes/ToggleNode';
-import { subListOf } from './subListOf';
-import { wrapperAfter } from './wrapperAfter';
+import { isNestingWrapper } from '../../../helper/isNestingWrapper';
+import { subListOf } from '../../../helper/subListOf';
+import { unitEndOf } from '../../../helper/unitEndOf';
 
 // Where a drop lands relative to the block or list it is placed beside.
 export type DropPlacement = 'before' | 'after';
@@ -20,7 +21,7 @@ export type ListRowInfo = {
   rootMarginBottom: number;
 };
 
-// One block the pointer can pick up or drop beside, with the layout the resolvers read: client coordinates of its rectangle and its computed margins. A toggle is one row whose `top` and `bottom` are its header's, and whose key is the toggle's, so the row moves the toggle with its body; a list item is one row whose key is the item's, so the row moves the item with its sub-items. `unitBottom` is the bottom of the whole unit and `endElement` the element that ends it: the toggle, or the nesting wrapper that holds an item's sub-items; the element of every other row.
+// One block the pointer can pick up or drop beside, with the layout the resolvers read: client coordinates of its rectangle and its computed margins. A toggle is one row whose `top` and `bottom` are its header's, and whose key is the toggle's, so the row moves the toggle with its body; a list item is one row whose key is the item's, so the row moves the item with its sub-items. `unitBottom` is the bottom of the whole unit and `endElement` the element that ends it: the toggle, or the last nesting wrapper that holds an item's sub-items; the element of every other row.
 export type BlockRow = {
   key: NodeKey;
   element: HTMLElement;
@@ -59,24 +60,25 @@ const listRows = (
   ancestry: readonly NodeKey[],
 ): BlockRow[] =>
   list.getChildren().flatMap((item) => {
-    const orphanSubList = subListOf(item);
-    if (orphanSubList !== null) {
-      // A wrapper is read with the item before it, whose sub-items its list holds; one with no such item has no parent to read it with.
-      const previous = item.getPreviousSibling();
-      const hasParentItem =
-        $isListItemNode(previous) && subListOf(previous) === null;
-      return hasParentItem
-        ? []
-        : listRows(editor, orphanSubList, root, ancestry);
+    const subList = subListOf(item);
+    if (subList !== null) {
+      // A wrapper's list holds the sub-items of the closest item before it that is no wrapper; with only wrappers before it, they have no parent item.
+      const parent =
+        item
+          .getPreviousSiblings()
+          .findLast((sibling) => !isNestingWrapper(sibling)) ?? null;
+      return listRows(
+        editor,
+        subList,
+        root,
+        parent === null ? ancestry : [...ancestry, parent.getKey()],
+      );
     }
     if (!$isListItemNode(item)) return [];
     const element = editor.getElementByKey(item.getKey());
     if (element === null) return [];
-    const wrapper = wrapperAfter(item);
-    const subList = subListOf(wrapper);
-    const wrapperElement =
-      wrapper === null ? null : editor.getElementByKey(wrapper.getKey());
-    const endElement = wrapperElement ?? element;
+    const end = unitEndOf(item);
+    const endElement = editor.getElementByKey(end.getKey()) ?? element;
     const rect = element.getBoundingClientRect();
     const key = item.getKey();
     const row: BlockRow = {
@@ -101,9 +103,7 @@ const listRows = (
         rootMarginBottom: root.marginBottom,
       },
     };
-    return subList === null
-      ? [row]
-      : [row, ...listRows(editor, subList, root, [...ancestry, key])];
+    return [row];
   });
 
 // The rows of a list standing in the root or in a toggle body; none when it is not rendered.

@@ -11,6 +11,7 @@ const { updateSectionContent } = vi.hoisted(() => ({
 
 vi.mock('@/data-access-layer', () => ({
   useBaseEntityContentSections: () => ({ updateSectionContent }),
+  useSetting: () => ({ value: null, update: vi.fn() }),
 }));
 
 const section: BaseEntityContentSection = {

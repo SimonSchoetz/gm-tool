@@ -56,4 +56,7 @@ Terms the feature pages in `features/` use. The entity vocabulary grounded in th
 - **Spacing (of a scroll area)** — The distance the user sees between a scroll area's content at rest and the area's edge; the fade covers it. An edge can have none, and then fades over its reach alone.
 - **Reach** — The part of a scroll edge fade that lies inside the content: twice the spacing, growing over the first part of a scroll and gone at the start and at the end of the scroll range.
 - **Mention** — A link to an entity inside a text, made by typing @ in a text editor or by pasting, and shown as a badge with the entity's name in the entity type's colour; hovering the badge opens the entity's popup. A copied mention pastes as a mention again. See `features/mention-copying.md`.
+- **Typing settings** — The per-device "Autocorrect" and "Auto-Capitalization" toggles of the Settings section "Text Editing", which apply to every text editor and plain text field. See `features/text-editing-settings.md`.
+- **Mixed list** — List items of different types (bullet, numbered, check) that follow one another and read as one list. See `features/check-lists.md`.
+- **Content section area** — The area of one fixed width and height that shows the selected content section on an entity screen, in a mention popup and in the encounter's entity view. See `features/content-section-bodies.md`.
 - **Check item** — One item of a check list: a line with a checkbox that is ticked or not, a ticked item's text struck through and dimmed. See `features/check-lists.md`.

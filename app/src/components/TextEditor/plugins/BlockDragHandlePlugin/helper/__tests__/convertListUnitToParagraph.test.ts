@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { $createParagraphNode, $getNodeByKey } from 'lexical';
-import { $createListItemNode, $isListItemNode } from '@lexical/list';
+import { $getNodeByKey } from 'lexical';
+import { $createListNode, $isListItemNode } from '@lexical/list';
 import { convertListUnitToParagraph } from '../convertListUnitToParagraph';
 import {
   keyOf,
@@ -9,7 +9,12 @@ import {
   rootListKeyOf,
 } from './support/editorFixtures';
 import { paragraph } from '../../../__tests__/support/editorBlockFixtures';
-import { list } from '../../../__tests__/support/listFixtures';
+import {
+  list,
+  listItem,
+  listOutlineOfRoot,
+  nestingWrapper,
+} from '../../../__tests__/support/listFixtures';
 
 const convert = (
   editor: ReturnType<typeof makeEditor>,
@@ -58,6 +63,31 @@ describe('convertListUnitToParagraph', () => {
     expect(outlineOf(editor)).toEqual(['bullet(a)', 'b', 't']);
   });
 
+  it('keeps each sub-item’s list type, nested ones too, as one list per run of one type', () => {
+    const editor = makeEditor(() => [
+      $createListNode('bullet').append(
+        listItem('a'),
+        nestingWrapper('number', [{ text: 'a1' }]),
+        nestingWrapper('check', [
+          { text: 'a2', checked: true, children: [{ text: 'a2i' }] },
+        ]),
+        nestingWrapper('check', [{ text: 'a3' }]),
+        listItem('b'),
+      ),
+      paragraph('t'),
+    ]);
+
+    convert(editor, 'a', 't', 'after');
+
+    expect(listOutlineOfRoot(editor)).toEqual([
+      'bullet(b)',
+      't',
+      'a',
+      'number(a1)',
+      'check(✓a2[☐a2i],☐a3)',
+    ]);
+  });
+
   it('puts the paragraph beside the item’s own list when that is the target, though Lexical removes the list with its last item', () => {
     const editor = makeEditor(() => [
       list('bullet', [{ text: 'only', children: [{ text: 'o1' }] }]),
@@ -78,21 +108,5 @@ describe('convertListUnitToParagraph', () => {
     );
 
     expect(outlineOf(editor)).toEqual(['only', 'bullet(o1)']);
-  });
-
-  it('throws its invariant message for a list item whose parent is not a list, so a missing parent check cannot surface as a TypeError', () => {
-    const editor = makeEditor(() => [paragraph('t')]);
-
-    editor.update(
-      () => {
-        const item = $createListItemNode();
-        const parent = $createParagraphNode().append(item);
-
-        expect(() => {
-          convertListUnitToParagraph(item, parent, 'after');
-        }).toThrow(/^A list item must have a list as its parent$/);
-      },
-      { discrete: true },
-    );
   });
 });

@@ -38,7 +38,7 @@
   {
     "file": "src/components/TextEditor/plugins/BlockDragHandlePlugin/helper/moveBlock.ts",
     "mutator": "LogicalOperator",
-    "replacement": "dragged.isParentOf(target) && $isListItemNode(dragged) && wrapperAfter(dragged)?.isParentOf(target) === true",
+    "replacement": "dragged.isParentOf(target) && $isListItemNode(dragged) && wrappersAfter(dragged).some(wrapper => wrapper.isParentOf(target))",
     "lineText": "dragged.isParentOf(target) ||",
     "occurrence": 0,
     "lines": 3,

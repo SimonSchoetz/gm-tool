@@ -1,0 +1,18 @@
+/* Fills the section body over both edges of its fade spacing, and starts the placeholder where the text starts (`scroll-edge-fade.css`, header comment). */
+.text-section-body-editor {
+  margin-block: calc(-1 * var(--scroll-edge-fade-inset-top))
+    calc(-1 * var(--scroll-edge-fade-inset-bottom));
+  min-height: calc(
+    100% + var(--scroll-edge-fade-inset-top) +
+      var(--scroll-edge-fade-inset-bottom)
+  );
+}
+
+.text-section-body-editor .editor-content {
+  padding-block: var(--scroll-edge-fade-inset-top)
+    var(--scroll-edge-fade-inset-bottom);
+}
+
+.text-section-body-editor .placeholder {
+  top: var(--scroll-edge-fade-inset-top);
+}

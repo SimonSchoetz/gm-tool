@@ -2,10 +2,6 @@
 
 ## Closed Beta Ready
 
-- Fix (UX): Text editor height in summary fields
-- Text editor:
-  - turn of auto correct
-  - Lists: Mixed lists should be possible
 - Feature: Syncing in progress indicator in Header
 - Feature: right click context menu with inspect mode
 - Feature: Shrinkable main nav menu

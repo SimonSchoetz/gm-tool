@@ -6,15 +6,22 @@
 
 **Citation:** [spec-writer_30: ran `npx eslint src/scratch-typographic-probe.ts` from `app/` against a disposable hook that declares `useRef<HTMLInputElement | null>(null)` plus a second `useRef<number | null>(null)`, reads both `.current` values at the top of a dependency-array-less `useLayoutEffect`, writes one of them, and calls `input.setSelectionRange(...)` — observed exit code 0, no diagnostics; `npx tsc --noEmit` over the same file reported nothing under `strict`, `noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly`, and `exactOptionalPropertyTypes`]
 
-`react-hooks/refs` targets ref access during render only — reading and writing `ref.current` inside an effect callback (including `useLayoutEffect`) is not flagged. This is distinct from `react-hooks/set-state-in-effect`, which does fire on a `setState` call at an effect's top level; a `useLayoutEffect` that only performs imperative DOM work (caret placement via `setSelectionRange`, focus, scroll) triggers neither rule and needs no suppression. A `useLayoutEffect` with no dependency array — intentionally running after every render — is likewise not flagged by `react-hooks/exhaustive-deps`.
+Reading and writing `ref.current` inside that callback was not flagged. The same run, which calls `input.setSelectionRange(...)` there, reported no `react-hooks/set-state-in-effect` either and needed no suppression. A `useLayoutEffect` with no dependency array — intentionally running after every render — is likewise not flagged by `react-hooks/exhaustive-deps`.
 
-## `react-hooks/set-state-in-effect` fires on a `setState` call written directly at a `useEffect` callback's top level, but not on one nested inside a listener/subscription callback registered within that effect
+## `react-hooks/set-state-in-effect` fires on a `setState` of `editor.getRootElement()` written directly at a `useEffect` callback's top level, but not on one inside a callback passed to `editor.registerRootListener` within that effect
 
 **Verified at:** eslint-plugin-react-hooks 7.1.1, `reactHooks.configs.flat.recommended` as configured in app/eslint.config.js
 
 **Citation:** [spec-writer_16: ran `npx eslint` from `app/` against a disposable component calling `setAnchorElem(editor.getRootElement())` directly at a `useEffect`'s top level — observed exit code 1, `react-hooks/set-state-in-effect` error "Avoid calling setState() directly within an effect"; ran the same tool against the same component rewritten to `useEffect(() => editor.registerRootListener((root) => { setAnchorElem(root); }), [editor])` — observed exit code 0, no diagnostics; `npx tsc --noEmit` reported nothing for either version]
 
-A value with no synchronous source that must be read once and then kept current (e.g. an editor's root DOM element, only available after a sibling component's ref commits) cannot be captured via a bare `useEffect(() => { setState(getValue()); }, [dep])` — this trips `react-hooks/set-state-in-effect` regardless of the dependency array. The rule's own suggested fix (subscribe to the external system, call `setState` from inside the subscription callback) is not just style guidance — it is what the lint rule mechanically requires: wrap the read in whatever subscription API the source exposes and call `setState` inside that callback, not synchronously in the effect body. For Lexical's editor root element specifically, `editor.registerRootListener((rootElement) => { ... })` (from `lexical`, `LexicalEditor.registerRootListener`) is the source's own documented mechanism for this, called out directly in `getRootElement()`'s own doc comment ("if you need to know the current root element, or you need to attach an event listener, do it via `registerRootListener`, since this reference may not be stable").
+For Lexical's editor root element, the passing form subscribes with `editor.registerRootListener` and calls `setState` in the callback.
+
+## `react-hooks/set-state-in-effect` does not report a synchronous `setState` of a width read from a ref's element inside a `useLayoutEffect` or a `useEffect`, while it reports one of a constant in a `useLayoutEffect`
+
+**Verified at:** eslint-plugin-react-hooks 7.1.1, `reactHooks.configs.flat.recommended` as configured in app/eslint.config.js — 2026-12-02
+**Citation:** [implement_16: ran `npx eslint` in `app/` on a disposable hook calling `setWidth(element.getBoundingClientRect().width)` in a `useLayoutEffect`, `element` read from `ref.current` — observed no `react-hooks/set-state-in-effect` report; ran it on a hook calling `setWidth(1)` there — observed that error], [implement_17: ran `npx eslint` in `app/` on a disposable hook calling `setWidth(element.getBoundingClientRect().width)` in a `useEffect`, `element` read from `ref.current` — observed no `react-hooks/set-state-in-effect` report]
+
+Only these three shapes were checked, and the rule's source was not read.
 
 ## Flat config local/inline plugin rules require ESM `export default`, not CommonJS `module.exports`, in a `"type": "module"` project
 
@@ -363,3 +370,10 @@ A disposable lint fixture therefore gives a `.tsx` file a base name no `.ts` fil
 **Citation:** [lint-config-mutations_1: `app/node_modules/eslint/lib/linter/linter.js:570` — `if (ruleFilter && !ruleFilter({ ruleId, severity }))` inside the loop that runs a file's configured rules] [lint-config-mutations_2: ran `node scripts/lint-config-mutations.ts` on text edits of `app/eslint.config.js` with a `ruleFilter` keeping only `no-restricted-syntax`, `no-restricted-imports`, `@typescript-eslint/no-restricted-imports`, `import-x/no-restricted-paths`, `local/no-unnormalized-lookup-result` and `local/no-inline-jsx-values` — observed the edit whose `@typescript-eslint/no-restricted-imports` options fail the rule's schema still rejected with `Key "rules": Key "@typescript-eslint/no-restricted-imports"`, and every other edit failing the same number of `app/eslint-rules/__tests__/scoped-rules-canary.test.js` cases as a Vitest run of that test without the filter] [lint-config-mutations_3: ran `ESLint#lintText` with `TIMING=6` and no filter on the canary's `src/data-access-layer/index.ts` text — observed `local/no-constant-argument` 82% and `local/no-unused-exports` 15% of rule time]
 
 The filter changes which rules run, not which config a file resolves to, so a check that reads only some rules' reports can leave out the costly rules it does not read: under this project's config the two type-aware local rules above took most of an unfiltered lint's rule time.
+
+## `react-hooks/immutability` reports an arrow passed to a hook that reads a `const` declared later in the same component
+
+**Verified at:** eslint-plugin-react-hooks 7.1.1, `reactHooks.configs.flat.recommended` as configured in app/eslint.config.js — 2026-12-02
+**Citation:** [implement_18: ran `npx eslint` in `app/` on a component passing `() => clampedPosition` to `useDraggable`, which calls it only from its pointer-down handler, above the `const clampedPosition` declaration — observed `react-hooks/immutability` "Cannot access variable before it is declared"]
+
+The report appears although the receiving hook calls the arrow only from a pointer-down handler.
