@@ -6,6 +6,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v0.21.0] - 2026-12-03
+
+### Added
+
+- Settings has a new Text Editing section with Autocorrect and Auto-Capitalization toggles. Both are on by default, which keeps the system's own behaviour. Switching one off applies to every text editor and text field at once, and the choice is kept per device.
+- Lists can mix bullets, numbers and checkboxes: choosing a list type from the slash menu or the floating toolbar changes only the selected items, not the whole list. When a list item is dragged out of a list, its sub-items keep their own types.
+
+### Changed
+
+- A content section keeps the same width and height when you switch between sections, on an entity screen, in a mention popup and in the encounter screen's middle column. Clicking in the empty area below the text places the caret at its end.
+- The text formatting buttons in the floating toolbar tell screen readers whether they are active.
+
+### Fixed
+
+- The Settings panel no longer widens when you hover over something on it.
+- A mention popup opened near the edge of the window stays inside the window, also when its content finishes loading after it opens.
+- A mention popup that was moved back inside the window follows the pointer from the first move when you drag it.
+- Each toggle in Settings tells screen readers which setting it switches, such as "Background Animation: Enabled".
+
 ## [v0.20.2] - 2026-11-29
 
 ### Fixed
