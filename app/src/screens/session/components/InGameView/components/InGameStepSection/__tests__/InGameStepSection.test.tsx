@@ -15,6 +15,7 @@ const getStepsBySessionId = vi.hoisted(() =>
 );
 const updateStep = vi.hoisted(() => vi.fn<typeof service.updateStep>());
 
+vi.mock('@db/_settings', () => ({ getSetting: () => Promise.resolve(null) }));
 vi.mock('@services/sessionStepService', () => ({
   getStepsBySessionId,
   updateStep,

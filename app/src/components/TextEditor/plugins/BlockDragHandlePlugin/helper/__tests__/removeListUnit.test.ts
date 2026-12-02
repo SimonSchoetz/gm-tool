@@ -3,7 +3,10 @@ import { $getNodeByKey } from 'lexical';
 import { removeListUnit } from '../removeListUnit';
 import { keyOf, makeEditor, outlineOf } from './support/editorFixtures';
 import { paragraph } from '../../../__tests__/support/editorBlockFixtures';
-import { list } from '../../../__tests__/support/listFixtures';
+import {
+  list,
+  listWithSplitSubItems,
+} from '../../../__tests__/support/listFixtures';
 
 const remove = (editor: ReturnType<typeof makeEditor>, text: string) => {
   const key = keyOf(editor, text);
@@ -25,6 +28,14 @@ describe('removeListUnit', () => {
         { text: 'b' },
       ]),
     ]);
+
+    remove(editor, 'a');
+
+    expect(outlineOf(editor)).toEqual(['bullet(b)']);
+  });
+
+  it('removes the sub-items of every wrapper after the item, leaving none behind without a parent', () => {
+    const editor = makeEditor(() => [listWithSplitSubItems()]);
 
     remove(editor, 'a');
 

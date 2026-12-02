@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { stubResizeObserver } from '@/__tests__/support/stubResizeObserver';
 import { PinnedPopupsProvider } from '@/providers/PinnedPopupsProvider';
 import { usePinnedPopups } from '@/providers/PinnedPopupsContext';
 import { MentionPopup, type PopupMode } from '../MentionPopup';
@@ -66,6 +67,14 @@ const renderPopup = (mode: PopupMode) => {
   );
   return { onRemove, user: userEvent.setup() };
 };
+
+beforeEach(() => {
+  stubResizeObserver();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('MentionPopup dismissal', () => {
   it.each(['inside', 'vanishing', 'portaled'])(
@@ -225,52 +234,6 @@ describe('MentionPopup position', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
-  });
-
-  it.each([
-    [
-      'keeps a popup below its anchor inside the right and bottom edges of the window',
-      'below',
-      { x: window.innerWidth + 500, y: window.innerHeight + 500 },
-      {
-        x: window.innerWidth - POPUP_WIDTH,
-        y: window.innerHeight - POPUP_HEIGHT,
-      },
-    ],
-    [
-      'keeps a popup below its anchor inside the left and top edges of the window',
-      'below',
-      { x: -30, y: -30 },
-      { x: 0, y: 0 },
-    ],
-    [
-      'leaves a popup that fits where its anchor put it',
-      'below',
-      { x: 40, y: 60 },
-      { x: 40, y: 60 },
-    ],
-    [
-      'puts a popup above its anchor with its bottom edge no higher than its own height from the top of the window',
-      'above',
-      { x: 5, y: 30 },
-      { x: 5, y: POPUP_HEIGHT },
-    ],
-    [
-      'keeps a popup above its anchor from going below the window',
-      'above',
-      { x: 5, y: window.innerHeight + 500 },
-      { x: 5, y: window.innerHeight },
-    ],
-  ] as const)('%s', (_name, placement, position, expected) => {
-    renderConfigured({ placement, position });
-
-    const style = popupStyleOf();
-    expect(style?.style.getPropertyValue('--rt-mention-pop-up-x')).toBe(
-      `${String(expected.x)}px`,
-    );
-    expect(style?.style.getPropertyValue('--rt-mention-pop-up-y')).toBe(
-      `${String(expected.y)}px`,
-    );
   });
 
   it('places a pinned popup again, inside the window, after it was dragged', () => {

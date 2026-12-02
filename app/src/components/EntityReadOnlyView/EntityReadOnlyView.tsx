@@ -13,7 +13,7 @@ import { EntityPopupBody } from '../EntityPopupBody/EntityPopupBody';
 import type { EntitySectionHeaderLeading } from '../EntitySectionHeaderLeading/EntitySectionHeaderLeading';
 import { SlideTransition } from '../SlideTransition/SlideTransition';
 import { UpDownBtns } from '../UpDownBtns/UpDownBtns';
-import './EntityReadOnlyView.css'; // After the ContentSectionBody import: `.entity-read-only-view-body`'s `max-height` ties with `.content-section-body`'s and must win
+import './EntityReadOnlyView.css'; // After the ContentSectionBody import: `.entity-read-only-view-body`'s `height` ties with `.content-section-body`'s and must win
 
 const SECTION_BODY_CLASS =
   'entity-read-only-view-body scroll-edge-fade scroll-edge-fade--sm';

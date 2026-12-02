@@ -1,13 +1,7 @@
 import { FCProps } from '@/types/fcProps.type';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
-import { $getSelection, $isRangeSelection, RangeSelection } from 'lexical';
-import {
-  INSERT_ORDERED_LIST_COMMAND,
-  INSERT_UNORDERED_LIST_COMMAND,
-  INSERT_CHECK_LIST_COMMAND,
-  REMOVE_LIST_COMMAND,
-  $isListNode,
-} from '@lexical/list';
+import { $getSelection, $isRangeSelection } from 'lexical';
+import type { ListType } from '@lexical/list';
 import { LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -18,9 +12,9 @@ import {
 import { $isToggleNode } from '../../../../../../nodes/ToggleNode';
 import { resolveTopLevelBlock } from '../../../../../../helper/resolveTopLevelBlock';
 import { BaseBtn } from '../../../BaseBtn/BaseBtn';
+import { isCurrentListType } from './helper/isCurrentListType';
+import { listToggleCommandOf } from './helper/listToggleCommandOf';
 import './ListBtn.css';
-
-type ListType = 'bullet' | 'number' | 'check';
 
 type Props = {
   label: string;
@@ -37,25 +31,13 @@ export const ListBtn: FCProps<Props> = ({
   const [editor] = useLexicalComposerContext();
   const [isActive, setIsActive] = useState(false);
 
-  const isCurrentListType = useCallback(
-    (selection: RangeSelection): boolean => {
-      const anchorNode = selection.anchor.getNode();
-      const element = resolveTopLevelBlock(anchorNode);
-
-      if ($isListNode(element)) {
-        return element.getListType() === listType;
-      }
-      return false;
-    },
-    [listType],
-  );
-
+  // Consumer: the effect below, which lists this in its dependency array.
   const handleStateUpdate = useCallback(() => {
     const selection = $getSelection();
     if ($isRangeSelection(selection)) {
-      setIsActive(isCurrentListType(selection));
+      setIsActive(isCurrentListType(selection, listType));
     }
-  }, [isCurrentListType]);
+  }, [listType]);
 
   useEffect(() => {
     editor.getEditorState().read(handleStateUpdate);
@@ -84,17 +66,10 @@ export const ListBtn: FCProps<Props> = ({
         const element = resolveTopLevelBlock(anchorNode);
         if ($isToggleNode(element.getParent())) return;
 
-        const isCurrentlyTargetType = isCurrentListType(selection);
-
-        if (isCurrentlyTargetType) {
-          editor.dispatchCommand(REMOVE_LIST_COMMAND, undefined);
-        } else if (listType === 'bullet') {
-          editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined);
-        } else if (listType === 'number') {
-          editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined);
-        } else {
-          editor.dispatchCommand(INSERT_CHECK_LIST_COMMAND, undefined);
-        }
+        editor.dispatchCommand(
+          listToggleCommandOf(selection, listType),
+          undefined,
+        );
       }
     });
   };

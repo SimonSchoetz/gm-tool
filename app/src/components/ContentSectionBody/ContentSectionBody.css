@@ -1,7 +1,8 @@
 .content-section-body {
   display: flex;
-  align-items: flex-start; /* Not stretched to the max height, so bottom padding stays after the overflow. */
-  max-height: var(--popup-content-section-height);
-  max-width: var(--popup-content-max-width);
+  align-items: flex-start; /* Not stretched to the box's height, so bottom padding stays after the overflow. */
+  height: var(--popup-content-section-height);
+  width: var(--popup-content-max-width);
+  max-width: 100%;
   overflow-y: auto;
 }

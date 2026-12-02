@@ -1,8 +1,21 @@
-import { $createTextNode, type LexicalNode } from 'lexical';
+import {
+  $createRangeSelection,
+  $createTextNode,
+  $getRoot,
+  $isElementNode,
+  $isTextNode,
+  $setSelection,
+  type LexicalEditor,
+  type LexicalNode,
+  type TextNode,
+} from 'lexical';
 import {
   $createListItemNode,
   $createListNode,
+  $isListItemNode,
+  $isListNode,
   type ListItemNode,
+  type ListNode,
   type ListType,
 } from '@lexical/list';
 
@@ -11,6 +24,97 @@ export type ItemSpec = {
   checked?: boolean;
   children?: readonly ItemSpec[];
 };
+
+const itemsOutline = (listNode: ListNode): string =>
+  listNode
+    .getChildren()
+    .map((item) => {
+      if (!$isListItemNode(item)) {
+        throw new Error('A list holds only list items');
+      }
+      const nested = item.getFirstChild();
+      if ($isListNode(nested)) {
+        // A sub-list's style is written only where it differs, so an expected string names a sub-item's type only where it departs from its parent's.
+        const isLikeParent =
+          nested.getListType() === listNode.getListType() &&
+          nested.getStart() === 1;
+        return `[${isLikeParent ? itemsOutline(nested) : listOutline(nested)}]`;
+      }
+      const checked = item.getChecked() ?? null;
+      const mark = checked === null ? '' : checked ? '✓' : '☐';
+      return `${mark}${item.getTextContent() || '(empty)'}`;
+    })
+    .join(',')
+    // A nesting wrapper's sub-list is written inside the brackets that follow its parent item.
+    .replaceAll(',[', '[');
+
+// A list as `style(items)`, its start number after `@` where it is not 1, an item's sub-items following it in brackets and a check item carrying ✓ or ☐.
+export const listOutline = (listNode: ListNode): string => {
+  const start =
+    listNode.getStart() === 1 ? '' : `@${String(listNode.getStart())}`;
+  return `${listNode.getListType()}${start}(${itemsOutline(listNode)})`;
+};
+
+export const listOutlineOfRoot = (editor: LexicalEditor): string[] =>
+  editor.read(() =>
+    $getRoot()
+      .getChildren()
+      .map((block) =>
+        $isListNode(block) ? listOutline(block) : block.getTextContent(),
+      ),
+  );
+
+const findText = (node: LexicalNode, text: string): TextNode | null => {
+  if ($isTextNode(node)) return node.getTextContent() === text ? node : null;
+  if (!$isElementNode(node)) return null;
+  for (const child of node.getChildren()) {
+    const found = findText(child, text);
+    if (found !== null) return found;
+  }
+  return null;
+};
+
+export const $textNodeOf = (text: string): TextNode => {
+  const node = findText($getRoot(), text);
+  if (node === null) throw new Error(`no text ${text}`);
+  return node;
+};
+
+export const $itemOf = (text: string): ListItemNode => {
+  const item = $textNodeOf(text).getParent();
+  if (!$isListItemNode(item)) throw new Error(`${text} is not in a list item`);
+  return item;
+};
+
+export const $selectTexts = (from: string, to?: string): void => {
+  if (to === undefined) {
+    $textNodeOf(from).selectEnd();
+    return;
+  }
+  const start = $textNodeOf(from);
+  const end = $textNodeOf(to);
+  const selection = $createRangeSelection();
+  selection.anchor.set(start.getKey(), 0, 'text');
+  selection.focus.set(end.getKey(), end.getTextContentSize(), 'text');
+  $setSelection(selection);
+};
+
+export const listItem = (text: string): ListItemNode =>
+  $createListItemNode().append($createTextNode(text));
+
+export const nestingWrapper = (
+  style: ListType,
+  specs: readonly ItemSpec[],
+): ListItemNode => $createListItemNode().append(list(style, specs));
+
+// A bullet list whose item `a` has its sub-items in two consecutive wrappers of different styles, as changing the type of one of them leaves them.
+export const listWithSplitSubItems = (): ListNode =>
+  $createListNode('bullet').append(
+    listItem('a'),
+    nestingWrapper('bullet', [{ text: 'a1' }]),
+    nestingWrapper('number', [{ text: 'a2' }]),
+    listItem('b'),
+  );
 
 // A list of the style whose items are built flat and then indented to the depth their spec sits at, as the editor builds a nested list when the user indents.
 export const list = (

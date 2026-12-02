@@ -13,5 +13,5 @@
 
 .base-entity-content-section-panel-body {
   margin-right: var(--spacing-sm);
-  max-height: var(--popup-content-section-height-faded);
+  height: var(--popup-content-section-height-faded);
 }

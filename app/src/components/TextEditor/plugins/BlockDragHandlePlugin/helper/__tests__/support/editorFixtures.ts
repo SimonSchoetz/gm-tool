@@ -1,14 +1,9 @@
 import { $getNodeByKey, $getRoot, $isElementNode, createEditor } from 'lexical';
 import type { LexicalEditor, LexicalNode } from 'lexical';
-import {
-  $isListItemNode,
-  $isListNode,
-  ListItemNode,
-  ListNode,
-} from '@lexical/list';
+import { $isListNode, ListItemNode, ListNode } from '@lexical/list';
 import { HeadingNode } from '@lexical/rich-text';
 import { TableCellNode, TableNode, TableRowNode } from '@lexical/table';
-import { subListOf } from '../../subListOf';
+import { isNestingWrapper } from '../../../../../helper/isNestingWrapper';
 import {
   $createToggleNode,
   $isToggleNode,
@@ -23,6 +18,7 @@ import {
   paragraph,
   throwOnError,
 } from '../../../../__tests__/support/editorBlockFixtures';
+import { listOutline } from '../../../../__tests__/support/listFixtures';
 
 // Fixtures for the tests of the drag handle's helpers: an editor with the nodes the text editor registers for blocks, a builder for a toggle, and a text outline of the document to assert on.
 
@@ -64,21 +60,6 @@ export const makeEditor = (
   return editor;
 };
 
-const itemsOutline = (listNode: ListNode): string =>
-  listNode
-    .getChildren()
-    .map((item) => {
-      if (!$isListItemNode(item)) return '';
-      const nested = item.getFirstChild();
-      if ($isListNode(nested)) return `[${itemsOutline(nested)}]`;
-      const checked = item.getChecked() ?? null;
-      const mark = checked === null ? '' : checked ? '✓' : '☐';
-      return `${mark}${item.getTextContent() || '(empty)'}`;
-    })
-    .join(',')
-    // A nesting wrapper's sub-list is written inside the brackets that follow its parent item.
-    .replaceAll(',[', '[');
-
 const blockOutline = (block: LexicalNode): string => {
   if ($isToggleNode(block)) {
     const bodyBlocks = block.getLastChildOrThrow();
@@ -87,23 +68,18 @@ const blockOutline = (block: LexicalNode): string => {
       : [];
     return `${block.getFirstChildOrThrow().getTextContent()}{${inner.join(',')}}`;
   }
-  if ($isListNode(block))
-    return `${block.getListType()}(${itemsOutline(block)})`;
+  if ($isListNode(block)) return listOutline(block);
   return block.getTextContent() || '(empty)';
 };
 
-// The document as text: a paragraph by its text, a toggle as `header{body, ...}`, a list as `style(items)` where an item's sub-items follow it in brackets and a check item carries ✓ or ☐.
+// The document as text: a paragraph by its text, a toggle as `header{body, ...}`.
 export const outlineOf = (editor: LexicalEditor): string[] =>
   editor.read('latest', () => $getRoot().getChildren().map(blockOutline));
 
 // The text a block is found by: a toggle by its header's, a list item by its own, nothing for a list, a toggle body or a nesting wrapper.
 const ownTextOf = (node: LexicalNode): string | null => {
   if ($isToggleNode(node)) return node.getFirstChildOrThrow().getTextContent();
-  if (
-    $isListNode(node) ||
-    $isToggleBodyNode(node) ||
-    subListOf(node) !== null
-  ) {
+  if ($isListNode(node) || $isToggleBodyNode(node) || isNestingWrapper(node)) {
     return null;
   }
   return node.getTextContent();
