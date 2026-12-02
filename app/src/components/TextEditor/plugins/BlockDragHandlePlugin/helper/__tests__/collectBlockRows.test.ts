@@ -9,7 +9,12 @@ import { keyOf, makeEditor, toggle } from './support/editorFixtures';
 import { paragraph } from '../../../__tests__/support/editorBlockFixtures';
 import type { LexicalNode } from 'lexical';
 import { $createTableNodeWithDimensions } from '@lexical/table';
-import { list, type ItemSpec } from '../../../__tests__/support/listFixtures';
+import {
+  list,
+  listWithSplitSubItems,
+  nestingWrapper,
+  type ItemSpec,
+} from '../../../__tests__/support/listFixtures';
 
 const rootElements: HTMLElement[] = [];
 
@@ -243,6 +248,32 @@ describe('collectBlockRows', () => {
     const rowOfB = rows[rowTexts(editor).indexOf('b')];
     expect(rowOfB.endElement).toBe(editor.getElementByKey(rowOfB.key));
     expect(rowOfA.list).toMatchObject({ step: 24 });
+  });
+
+  it('gives the sub-items of every wrapper their parent item and ends the unit on the last wrapper', () => {
+    const editor = renderedEditor(() => [
+      listWithSplitSubItems().append(
+        nestingWrapper('bullet', [{ text: 'b1' }]),
+      ),
+    ]);
+    const aElement = editor.getElementByKey(keyOf(editor, 'a'));
+    const lastWrapper =
+      aElement?.nextElementSibling?.nextElementSibling ?? null;
+    if (!(lastWrapper instanceof HTMLElement)) {
+      throw new Error('item not rendered');
+    }
+    lastWrapper.getBoundingClientRect = () =>
+      ({ top: 40, bottom: 60, left: 40 }) as DOMRect;
+
+    const rows = collectBlockRows(editor);
+    const byText = (text: string) => rows[rowTexts(editor).indexOf(text)];
+
+    expect(rowTexts(editor)).toEqual(['a', 'a1', 'a2', 'b', 'b1']);
+    expect(byText('a1').ancestry).toEqual([byText('a').key]);
+    expect(byText('a2').ancestry).toEqual([byText('a').key]);
+    expect(byText('b1').ancestry).toEqual([byText('b').key]);
+    expect(byText('a').endElement).toBe(lastWrapper);
+    expect(byText('a').unitBottom).toBe(60);
   });
 
   it('makes the items of a list in an open toggle’s body rows, the toggle’s key first in their ancestry', () => {

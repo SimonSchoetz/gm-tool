@@ -5,7 +5,10 @@ import type { LexicalEditor } from 'lexical';
 import { moveListUnit } from '../moveListUnit';
 import { keyOf, makeEditor, outlineOf } from './support/editorFixtures';
 import { paragraph } from '../../../__tests__/support/editorBlockFixtures';
-import { list } from '../../../__tests__/support/listFixtures';
+import {
+  list,
+  listWithSplitSubItems,
+} from '../../../__tests__/support/listFixtures';
 
 const moveUnit = (
   editor: LexicalEditor,
@@ -86,6 +89,36 @@ describe('moveListUnit', () => {
     moveUnit(editor, 'b', 'a', 'after', 0);
 
     expect(outlineOf(editor)).toEqual(['bullet(a[a1,a2],b,c)', 'p']);
+    expect(commits).toBe(0);
+  });
+
+  it('moves a unit whose sub-items stand in several wrappers with all of them', () => {
+    const editor = makeEditor(() => [listWithSplitSubItems()]);
+
+    moveUnit(editor, 'a', 'b', 'after', 0);
+
+    expect(outlineOf(editor)).toEqual(['bullet(b,a[a1,a2])']);
+  });
+
+  it('puts the unit after every wrapper of the item it lands behind at that item’s depth', () => {
+    const editor = makeEditor(() => [listWithSplitSubItems(), paragraph('p')]);
+
+    moveUnit(editor, 'p', 'a', 'after', 0);
+
+    expect(outlineOf(editor)).toEqual(['bullet(a[a1][a2],p,b)']);
+  });
+
+  it('writes nothing for a unit already behind or before the whole of a unit with several wrappers', () => {
+    const editor = makeEditor(() => [listWithSplitSubItems()]);
+    let commits = 0;
+    editor.registerUpdateListener(() => {
+      commits += 1;
+    });
+
+    moveUnit(editor, 'b', 'a', 'after', 0);
+    moveUnit(editor, 'a', 'b', 'before', 0);
+
+    expect(outlineOf(editor)).toEqual(['bullet(a[a1][a2],b)']);
     expect(commits).toBe(0);
   });
 

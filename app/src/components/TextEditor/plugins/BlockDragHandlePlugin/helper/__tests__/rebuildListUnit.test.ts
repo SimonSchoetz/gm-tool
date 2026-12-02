@@ -4,7 +4,10 @@ import { $createListNode, $isListItemNode } from '@lexical/list';
 import type { ListItemNode } from '@lexical/list';
 import { rebuildListUnit } from '../rebuildListUnit';
 import { keyOf, makeEditor } from './support/editorFixtures';
-import { list } from '../../../__tests__/support/listFixtures';
+import {
+  list,
+  listWithSplitSubItems,
+} from '../../../__tests__/support/listFixtures';
 
 const rebuild = (
   editor: ReturnType<typeof makeEditor>,
@@ -60,6 +63,19 @@ describe('rebuildListUnit', () => {
             `${relativeDepth} ${item.getTextContent()}`,
         ),
       ).toEqual(['0 a', '1 a1', '2 a1i', '1 a2']);
+    });
+  });
+
+  it('takes the sub-items of every wrapper after the item, in document order', () => {
+    const editor = makeEditor(() => [listWithSplitSubItems()]);
+
+    rebuild(editor, 'a', (_original, rebuilt) => {
+      expect(
+        rebuilt.map(
+          ({ item, relativeDepth }) =>
+            `${relativeDepth} ${item.getTextContent()}`,
+        ),
+      ).toEqual(['0 a', '1 a1', '1 a2']);
     });
   });
 

@@ -616,3 +616,10 @@ It tests `_nodeMap.size <= 1 && _selection === null`, so a node map without even
 **Citation:** [architect_16: `app/node_modules/@lexical/react/dist/LexicalContentEditable.dev.js:71-79,119,136-146,222-228` — `autoCapitalize` destructured, `spellCheck = true` defaulted, the remaining props (`...rest`) collected into `elementProps` and spread onto the rendered `div` after them; `autoCorrect` is not named anywhere in the file (`grep autoCorrect` — not found), so it reaches the div only through the spread]
 
 An editor that sets none of the three still renders `spellcheck="true"`; a caller's `spellCheck={false}` overrides it. `autoCorrect` set on `ContentEditable` lands on the div.
+
+## `LexicalNode.getPreviousSiblings()` returns the earlier siblings in document order, the immediately previous one last
+
+**Verified at:** lexical 0.53.0
+**Citation:** [implement_4: `app/node_modules/lexical/src/LexicalNode.ts:1487-1492` — read]
+
+It collects backwards from `getPreviousSibling()` and reverses the result, so `findLast` over it gives the closest earlier sibling that matches.

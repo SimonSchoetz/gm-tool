@@ -12,7 +12,7 @@ import { $isToggleBodyNode } from '../../../nodes/ToggleBodyNode';
 import type { DropPlacement } from './collectBlockRows';
 import { convertListUnitToParagraph } from './convertListUnitToParagraph';
 import { moveListUnit } from './moveListUnit';
-import { wrapperAfter } from './wrapperAfter';
+import { wrappersAfter } from './wrappersAfter';
 
 // The container a block stands in, the root or a toggle's body: for a list item, the one its root list stands in.
 const containerOf = (node: LexicalNode): LexicalNode | null => {
@@ -26,7 +26,7 @@ const containerOf = (node: LexicalNode): LexicalNode | null => {
 const isInsideDragged = (dragged: LexicalNode, target: LexicalNode): boolean =>
   dragged.isParentOf(target) ||
   ($isListItemNode(dragged) &&
-    wrapperAfter(dragged)?.isParentOf(target) === true);
+    wrappersAfter(dragged).some((wrapper) => wrapper.isParentOf(target)));
 
 // Places the dragged block beside the target by what it is and where it lands. A landing in a list is for a paragraph or a list item beside a list item only; any other block, or target, with a depth is no position and nothing moves.
 const relocate = (
