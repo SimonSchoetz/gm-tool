@@ -1,9 +1,8 @@
-import { GlassPanel } from '@/components/GlassPanel/GlassPanel';
 import { useSetting } from '@/data-access-layer';
 import { H2 } from '../H2/H2';
 import { Section } from '../Section/Section';
-import './AppearanceSection.css';
-import { EnableButton } from '../EnableButton/EnableButton';
+import { SettingToggleRow } from '../SettingToggleRow/SettingToggleRow';
+
 export const AppearanceSection = () => {
   const { value, update } = useSetting('background');
   const isAnimationEnabled = value?.animation_enabled ?? true;
@@ -16,12 +15,11 @@ export const AppearanceSection = () => {
     <Section>
       <H2 heading='Appearance' />
 
-      <GlassPanel intensity='bright' className='appearance-item'>
-        <label className='appearance-item--content'>
-          <span>Background Animation</span>
-          <EnableButton isEnabled={isAnimationEnabled} onClick={onToggle} />
-        </label>
-      </GlassPanel>
+      <SettingToggleRow
+        label='Background Animation'
+        isEnabled={isAnimationEnabled}
+        onToggle={onToggle}
+      />
     </Section>
   );
 };
