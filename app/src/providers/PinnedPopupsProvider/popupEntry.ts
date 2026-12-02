@@ -12,7 +12,6 @@ export type PopupEntry = {
   adventureId: string | null;
   name: string;
   position: PopupPosition;
-  anchor: PopupPosition;
   placement: PopupPlacement;
   zIndex: number;
   mode: PopupMode;

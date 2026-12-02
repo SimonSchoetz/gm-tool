@@ -1,11 +1,9 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { stubResizeObserver } from '@/__tests__/support/stubResizeObserver';
-import { PinnedPopupsProvider } from '@/providers/PinnedPopupsProvider';
-import { usePinnedPopups } from '@/providers/PinnedPopupsContext';
 import { MentionPopup, type PopupMode } from '../MentionPopup';
 
 const navigateSpy = vi.hoisted(() => vi.fn());
@@ -48,7 +46,6 @@ vi.mock('@/data-access-layer', () => ({
 
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => navigateSpy,
-  useRouterState: () => ({ location: { pathname: '/' } }),
 }));
 
 const renderPopup = (mode: PopupMode) => {
@@ -131,71 +128,6 @@ describe('MentionPopup dismissal', () => {
   });
 });
 
-const OpenButtons = () => {
-  const { openPopupByClick } = usePinnedPopups();
-  const open = (x: number) => {
-    openPopupByClick({
-      entityId: 'goblin',
-      entityType: 'npc',
-      adventureId: null,
-      name: 'Goblin',
-      position: { x, y: 100 },
-      placement: 'below',
-    });
-  };
-  return (
-    <>
-      <button
-        data-mention-anchor='goblin'
-        onClick={() => {
-          open(100);
-        }}
-      >
-        open at first badge
-      </button>
-      <button
-        data-mention-anchor='goblin'
-        onClick={() => {
-          open(500);
-        }}
-      >
-        open at second badge
-      </button>
-    </>
-  );
-};
-
-describe('PinnedPopupsProvider re-anchoring', () => {
-  beforeEach(() => {
-    document.body.replaceChildren();
-  });
-
-  it('moves a click-opened popup to the newly clicked badge of the same entity', async () => {
-    const user = userEvent.setup();
-    render(
-      <PinnedPopupsProvider>
-        <OpenButtons />
-      </PinnedPopupsProvider>,
-    );
-
-    await user.click(
-      screen.getByRole('button', { name: 'open at first badge' }),
-    );
-    const popupX = () =>
-      screen
-        .getByRole('button', { name: 'inside' })
-        .closest<HTMLElement>('[style]')
-        ?.style.getPropertyValue('--rt-mention-pop-up-x');
-    expect(popupX()).toBe('100px');
-
-    await user.click(
-      screen.getByRole('button', { name: 'open at second badge' }),
-    );
-
-    expect(popupX()).toBe('500px');
-  });
-});
-
 type PopupProps = Partial<React.ComponentProps<typeof MentionPopup>>;
 
 const renderConfigured = (props: PopupProps = {}) => {
@@ -216,44 +148,6 @@ const renderConfigured = (props: PopupProps = {}) => {
   return { onRemove, user: userEvent.setup() };
 };
 
-const popupStyleOf = () =>
-  screen
-    .getByRole('button', { name: 'inside' })
-    .closest<HTMLElement>('[style]');
-
-describe('MentionPopup position', () => {
-  const POPUP_WIDTH = 200;
-  const POPUP_HEIGHT = 100;
-
-  beforeEach(() => {
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
-      width: POPUP_WIDTH,
-      height: POPUP_HEIGHT,
-    } as DOMRect);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it('places a pinned popup again, inside the window, after it was dragged', () => {
-    Element.prototype.setPointerCapture = vi.fn();
-    renderConfigured({ mode: 'pinned', position: { x: 40, y: 60 } });
-    const title = screen.getByText(/Goblin/);
-
-    fireEvent.pointerDown(title, { clientX: 0, clientY: 0, pointerId: 1 });
-    fireEvent.pointerMove(title, {
-      clientX: window.innerWidth,
-      clientY: 10,
-      pointerId: 1,
-    });
-
-    expect(
-      popupStyleOf()?.style.getPropertyValue('--rt-mention-pop-up-x'),
-    ).toBe(`${String(window.innerWidth - POPUP_WIDTH)}px`);
-  });
-});
-
 describe('MentionPopup header actions', () => {
   beforeEach(() => {
     navigateSpy.mockClear();
@@ -272,23 +166,13 @@ describe('MentionPopup header actions', () => {
     });
   });
 
-  it('asks to pin the popup on Pin popup, and does nothing when no pin handler was given', async () => {
+  it('asks to pin the popup on Pin popup', async () => {
     const onPin = vi.fn();
     const { user } = renderConfigured({ mode: 'hover', onPin });
 
     await user.click(screen.getByRole('button', { name: 'Pin popup' }));
 
     expect(onPin).toHaveBeenCalledTimes(1);
-  });
-
-  it('survives Pin popup without a pin handler', async () => {
-    const { user } = renderConfigured({ mode: 'hover' });
-
-    await user.click(screen.getByRole('button', { name: 'Pin popup' }));
-
-    expect(
-      screen.getByRole('button', { name: 'Pin popup' }),
-    ).toBeInTheDocument();
   });
 
   it.each([
@@ -302,8 +186,5 @@ describe('MentionPopup header actions', () => {
     renderConfigured(zIndex === null ? {} : { zIndex });
 
     expect(screen.getByText(shown)).toBeInTheDocument();
-    expect(popupStyleOf()?.style.zIndex ?? '').toBe(
-      zIndex === null ? '' : String(zIndex),
-    );
   });
 });

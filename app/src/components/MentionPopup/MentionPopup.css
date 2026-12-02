@@ -1,6 +1,6 @@
 .mention-popup {
   position: fixed;
-  left: var(--rt-mention-pop-up-x);
+  left: var(--rt-mention-popup-x);
   border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
@@ -8,15 +8,15 @@
   box-shadow: var(--shadow-md);
   z-index: var(--most-front);
   max-width: calc(
-    var(--popup-content-max-width) + var(--popup-content-section-height) +
+    var(--content-section-max-width) + var(--popup-content-section-height) +
       var(--spacing-sm)
   );
 }
 
 .mention-popup--below {
-  top: var(--rt-mention-pop-up-y);
+  top: var(--rt-mention-popup-y);
 }
 
 .mention-popup--above {
-  bottom: calc(100vh - var(--rt-mention-pop-up-y));
+  bottom: calc(100vh - var(--rt-mention-popup-y));
 }

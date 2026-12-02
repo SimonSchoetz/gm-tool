@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { useRouterState } from '@tanstack/react-router';
 import { FCProps } from '@/types/fcProps.type';
 import { MentionPopup } from '@/components/MentionPopup';
-import type { PopupPosition } from '@/components/MentionPopup';
 import {
   PinnedPopupsContext,
   ShowPopupArgs,
@@ -77,12 +76,6 @@ export const PinnedPopupsProvider: FCProps<Props> = ({ children }) => {
     );
   };
 
-  const updatePopupPosition = (entityId: string, position: PopupPosition) => {
-    setPopups((prev) =>
-      prev.map((p) => (p.entityId === entityId ? { ...p, position } : p)),
-    );
-  };
-
   const contextValue: PinnedPopupsContextValue = {
     showPopup,
     openPopupByClick,
@@ -96,25 +89,18 @@ export const PinnedPopupsProvider: FCProps<Props> = ({ children }) => {
       {createPortal(
         <div className='pinned-popups-stack'>
           {popups.map((entry) => {
-            const {
-              anchor,
-              onMouseEnterBridge,
-              onMouseLeaveBridge,
-              ...entrySpread
-            } = entry;
+            const { onMouseEnterBridge, onMouseLeaveBridge, ...entrySpread } =
+              entry;
             return (
               <MentionPopup
-                // useDraggable copies initialPosition into state once, so the remount on a changed anchor is what moves a re-anchored popup; keying on position would remount on every drag.
-                key={`${entry.entityId}-${anchor.x}-${anchor.y}`}
+                // useDraggable copies initialPosition into state once, so the remount on a changed position is what moves a re-anchored popup; a drag changes only that state.
+                key={`${entry.entityId}-${entry.position.x}-${entry.position.y}`}
                 {...entrySpread}
                 onRemove={() => {
                   removePopup(entry.entityId);
                 }}
                 onPin={() => {
                   pinPopup(entry.entityId);
-                }}
-                onPositionChange={(pos) => {
-                  updatePopupPosition(entry.entityId, pos);
                 }}
                 onBringToFront={() => {
                   topZRef.current += 1;

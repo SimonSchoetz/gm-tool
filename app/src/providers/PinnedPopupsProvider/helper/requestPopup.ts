@@ -11,7 +11,6 @@ export const requestPopup = (
   const isHover = mode === 'hover';
   const requested: PopupEntry = {
     ...entry,
-    anchor: args.position,
     zIndex,
     mode,
     onMouseEnterBridge: isHover ? (onMouseEnterBridge ?? null) : null,
@@ -40,15 +39,14 @@ export const requestPopup = (
     );
   }
 
-  const isSameAnchor =
-    existing.anchor.x === args.position.x &&
-    existing.anchor.y === args.position.y;
-  if (isSameAnchor) return prev;
+  const isSamePosition =
+    existing.position.x === args.position.x &&
+    existing.position.y === args.position.y;
+  if (isSamePosition) return prev;
   return prev.map((p) =>
     p === existing
       ? {
           ...p,
-          anchor: args.position,
           position: args.position,
           placement: args.placement,
           zIndex,
