@@ -18,7 +18,6 @@ export const BaseBtn: FCProps<Props> = ({
   onClick,
   label,
   icon: Icon,
-  ...props
 }) => {
   const intensity = getBtnIntensity(isActive);
 
@@ -37,7 +36,6 @@ export const BaseBtn: FCProps<Props> = ({
         label={label}
         onClick={onClick}
         aria-pressed={isActive}
-        {...props}
       >
         <Icon />
       </ActionContainer>
