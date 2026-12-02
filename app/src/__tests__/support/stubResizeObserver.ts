@@ -5,36 +5,33 @@ type ResizeObserverStub = {
   observingCount: () => number;
 };
 
-// Stands in for `ResizeObserver`, which jsdom lacks: `fireResize` reports a size change to every observer that still observes something. Undone by `vi.unstubAllGlobals`.
+// Undone by `vi.unstubAllGlobals`, which the caller runs.
 export const stubResizeObserver = (): ResizeObserverStub => {
-  const observing = new Set<StubObserver>();
+  const observing = new Map<ResizeObserver, ResizeObserverCallback>();
 
-  class StubObserver implements ResizeObserver {
-    readonly callback: ResizeObserverCallback;
-
-    constructor(callback: ResizeObserverCallback) {
-      this.callback = callback;
-    }
-
-    observe() {
-      observing.add(this);
-    }
-
-    unobserve() {
-      observing.delete(this);
-    }
-
-    disconnect() {
-      observing.delete(this);
-    }
-  }
-
-  vi.stubGlobal('ResizeObserver', StubObserver);
+  vi.stubGlobal(
+    'ResizeObserver',
+    // A function expression, since an arrow function cannot be constructed.
+    vi.fn(function (callback: ResizeObserverCallback): ResizeObserver {
+      const observer: ResizeObserver = {
+        observe: () => {
+          observing.set(observer, callback);
+        },
+        unobserve: () => {
+          observing.delete(observer);
+        },
+        disconnect: () => {
+          observing.delete(observer);
+        },
+      };
+      return observer;
+    }),
+  );
 
   return {
     fireResize: () => {
-      observing.forEach((observer) => {
-        observer.callback([], observer);
+      observing.forEach((callback, observer) => {
+        callback([], observer);
       });
     },
     observingCount: () => observing.size,

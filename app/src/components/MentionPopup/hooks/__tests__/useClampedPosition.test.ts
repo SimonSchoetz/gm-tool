@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { stubResizeObserver } from '@/__tests__/support/stubResizeObserver';
-import type { PopupPlacement, PopupPosition } from '../../MentionPopup';
+import type { PopupPlacement, PopupPosition } from '../../types/popup.type';
 import { useClampedPosition } from '../useClampedPosition';
 
 const size = { width: 0, height: 0 };
@@ -28,10 +28,10 @@ const renderClamp = (
 };
 
 describe('useClampedPosition', () => {
-  let observer: ReturnType<typeof stubResizeObserver>;
+  let stub: ReturnType<typeof stubResizeObserver>;
 
   beforeEach(() => {
-    observer = stubResizeObserver();
+    stub = stubResizeObserver();
     size.width = 100;
     size.height = 50;
   });
@@ -45,7 +45,7 @@ describe('useClampedPosition', () => {
     size.width = 400;
     size.height = 300;
     act(() => {
-      observer.fireResize();
+      stub.fireResize();
     });
   };
 
@@ -71,6 +71,21 @@ describe('useClampedPosition', () => {
     grow();
 
     expect(result.current).toEqual({ x: 5, y: size.height });
+  });
+
+  it('keeps a popup below its anchor from starting above the window', () => {
+    const { result } = renderClamp({ x: 5, y: -30 }, 'below');
+
+    expect(result.current).toEqual({ x: 5, y: 0 });
+  });
+
+  it('keeps a popup above its anchor from going below the window', () => {
+    const { result } = renderClamp(
+      { x: 5, y: window.innerHeight + 500 },
+      'above',
+    );
+
+    expect(result.current).toEqual({ x: 5, y: window.innerHeight });
   });
 
   it('keeps the same position object where a size change moves nothing', () => {
@@ -100,13 +115,13 @@ describe('useClampedPosition', () => {
 
     unmount();
 
-    expect(observer.observingCount()).toBe(0);
+    expect(stub.observingCount()).toBe(0);
   });
 
   it('returns the given position and observes nothing without an element', () => {
     const { result } = renderClamp({ x: -20, y: -20 }, 'below', null);
 
     expect(result.current).toEqual({ x: -20, y: -20 });
-    expect(observer.observingCount()).toBe(0);
+    expect(stub.observingCount()).toBe(0);
   });
 });

@@ -13,10 +13,9 @@ import { MentionPopupHeaderContext } from './MentionPopupHeaderContext';
 import { MentionPopupContent } from './components/MentionPopupContent';
 import { DeletedMentionContent } from './components/DeletedMentionContent/DeletedMentionContent';
 import { FCProps } from '@/types/fcProps.type';
+import type { PopupPlacement, PopupPosition } from './types/popup.type';
 import './MentionPopup.css';
 
-export type PopupPosition = { x: number; y: number };
-export type PopupPlacement = 'above' | 'below';
 export type PopupMode = 'hover' | 'click' | 'pinned';
 
 type Props = {
