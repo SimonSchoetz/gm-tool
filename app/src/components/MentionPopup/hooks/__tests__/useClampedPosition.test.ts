@@ -20,11 +20,15 @@ const renderClamp = (
   element: HTMLElement | null = popupElement(),
 ) => {
   const popupRef = { current: element };
-  return renderHook(
-    (props: { position: PopupPosition; placement: PopupPlacement }) =>
-      useClampedPosition(popupRef, props.position, props.placement),
+  const onRender = vi.fn();
+  const hook = renderHook(
+    (props: { position: PopupPosition; placement: PopupPlacement }) => {
+      onRender();
+      return useClampedPosition(popupRef, props.position, props.placement);
+    },
     { initialProps: { position, placement } },
   );
+  return { ...hook, onRender };
 };
 
 describe('useClampedPosition', () => {
@@ -88,13 +92,13 @@ describe('useClampedPosition', () => {
     expect(result.current).toEqual({ x: 5, y: window.innerHeight });
   });
 
-  it('keeps the same position object where a size change moves nothing', () => {
-    const { result } = renderClamp({ x: 5, y: 8 }, 'below');
-    const before = result.current;
+  it('does not render again on a size change that moves nothing', () => {
+    const { onRender } = renderClamp({ x: 5, y: 8 }, 'below');
+    const renders = onRender.mock.calls.length;
 
     grow();
 
-    expect(result.current).toBe(before);
+    expect(onRender).toHaveBeenCalledTimes(renders);
   });
 
   it('clamps again for a new position and for a new placement', () => {

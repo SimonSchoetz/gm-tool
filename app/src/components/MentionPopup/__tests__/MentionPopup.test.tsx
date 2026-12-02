@@ -236,52 +236,6 @@ describe('MentionPopup position', () => {
     vi.restoreAllMocks();
   });
 
-  it.each([
-    [
-      'keeps a popup below its anchor inside the right and bottom edges of the window',
-      'below',
-      { x: window.innerWidth + 500, y: window.innerHeight + 500 },
-      {
-        x: window.innerWidth - POPUP_WIDTH,
-        y: window.innerHeight - POPUP_HEIGHT,
-      },
-    ],
-    [
-      'keeps a popup below its anchor inside the left and top edges of the window',
-      'below',
-      { x: -30, y: -30 },
-      { x: 0, y: 0 },
-    ],
-    [
-      'leaves a popup that fits where its anchor put it',
-      'below',
-      { x: 40, y: 60 },
-      { x: 40, y: 60 },
-    ],
-    [
-      'puts a popup above its anchor with its bottom edge no higher than its own height from the top of the window',
-      'above',
-      { x: 5, y: 30 },
-      { x: 5, y: POPUP_HEIGHT },
-    ],
-    [
-      'keeps a popup above its anchor from going below the window',
-      'above',
-      { x: 5, y: window.innerHeight + 500 },
-      { x: 5, y: window.innerHeight },
-    ],
-  ] as const)('%s', (_name, placement, position, expected) => {
-    renderConfigured({ placement, position });
-
-    const style = popupStyleOf();
-    expect(style?.style.getPropertyValue('--rt-mention-pop-up-x')).toBe(
-      `${String(expected.x)}px`,
-    );
-    expect(style?.style.getPropertyValue('--rt-mention-pop-up-y')).toBe(
-      `${String(expected.y)}px`,
-    );
-  });
-
   it('places a pinned popup again, inside the window, after it was dragged', () => {
     Element.prototype.setPointerCapture = vi.fn();
     renderConfigured({ mode: 'pinned', position: { x: 40, y: 60 } });

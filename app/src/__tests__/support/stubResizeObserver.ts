@@ -9,24 +9,21 @@ type ResizeObserverStub = {
 export const stubResizeObserver = (): ResizeObserverStub => {
   const observing = new Map<ResizeObserver, ResizeObserverCallback>();
 
-  vi.stubGlobal(
-    'ResizeObserver',
-    // A function expression, since an arrow function cannot be constructed.
-    vi.fn(function (callback: ResizeObserverCallback): ResizeObserver {
-      const observer: ResizeObserver = {
-        observe: () => {
-          observing.set(observer, callback);
-        },
-        unobserve: () => {
-          observing.delete(observer);
-        },
-        disconnect: () => {
-          observing.delete(observer);
-        },
-      };
-      return observer;
-    }),
-  );
+  // A function expression, since an arrow function cannot be constructed.
+  vi.stubGlobal('ResizeObserver', function (callback: ResizeObserverCallback) {
+    const observer: ResizeObserver = {
+      observe: () => {
+        observing.set(observer, callback);
+      },
+      unobserve: () => {
+        observing.delete(observer);
+      },
+      disconnect: () => {
+        observing.delete(observer);
+      },
+    };
+    return observer;
+  });
 
   return {
     fireResize: () => {

@@ -8,20 +8,20 @@
 
 `react-hooks/refs` targets ref access during render only — reading and writing `ref.current` inside an effect callback (including `useLayoutEffect`) is not flagged. A `useLayoutEffect` that only performs imperative DOM work (caret placement via `setSelectionRange`, focus, scroll) triggers neither this rule nor `react-hooks/set-state-in-effect` and needs no suppression. A `useLayoutEffect` with no dependency array — intentionally running after every render — is likewise not flagged by `react-hooks/exhaustive-deps`.
 
-## `react-hooks/set-state-in-effect` fires on a `setState` of an external getter's value written directly at a `useEffect` callback's top level, but not on one nested inside a listener/subscription callback registered within that effect
+## `react-hooks/set-state-in-effect` fires on a `setState` of `editor.getRootElement()` written directly at a `useEffect` callback's top level, but not on one nested inside a listener/subscription callback registered within that effect
 
 **Verified at:** eslint-plugin-react-hooks 7.1.1, `reactHooks.configs.flat.recommended` as configured in app/eslint.config.js
 
 **Citation:** [spec-writer_16: ran `npx eslint` from `app/` against a disposable component calling `setAnchorElem(editor.getRootElement())` directly at a `useEffect`'s top level — observed exit code 1, `react-hooks/set-state-in-effect` error "Avoid calling setState() directly within an effect"; ran the same tool against the same component rewritten to `useEffect(() => editor.registerRootListener((root) => { setAnchorElem(root); }), [editor])` — observed exit code 0, no diagnostics; `npx tsc --noEmit` reported nothing for either version]
 
-A value with no synchronous source that must be read once and then kept current cannot be captured via a bare `useEffect(() => { setState(getValue()); }, [dep])`, whatever the dependency array: subscribe to the external system and call `setState` inside the callback. For Lexical's editor root element that is `editor.registerRootListener`, which the doc comment of `getRootElement()` names.
+A value with no synchronous source is captured by subscribing to the external system and calling `setState` inside the callback. For Lexical's editor root element that is `editor.registerRootListener`, which the doc comment of `getRootElement()` names.
 
-## `react-hooks/set-state-in-effect` does not report a synchronous `setState` of a width read from a ref's element inside a `useLayoutEffect`, while it reports one of a constant
+## `react-hooks/set-state-in-effect` does not report a synchronous `setState` of a width read from a ref's element inside a `useLayoutEffect` or a `useEffect`, while it reports one of a constant in a `useLayoutEffect`
 
 **Verified at:** eslint-plugin-react-hooks 7.1.1, `reactHooks.configs.flat.recommended` as configured in app/eslint.config.js — 2026-12-02
-**Citation:** [implement_16: ran `npx eslint` in `app/` on a disposable hook calling `setWidth(element.getBoundingClientRect().width)` in a `useLayoutEffect`, `element` read from `ref.current` — observed no `react-hooks/set-state-in-effect` report; ran it on a hook calling `setWidth(1)` there — observed that error]
+**Citation:** [implement_16: ran `npx eslint` in `app/` on a disposable hook calling `setWidth(element.getBoundingClientRect().width)` in a `useLayoutEffect`, `element` read from `ref.current` — observed no `react-hooks/set-state-in-effect` report; ran it on a hook calling `setWidth(1)` there — observed that error], [implement_17: ran the same on the geometry hook with `useEffect` in place of `useLayoutEffect` — observed no `react-hooks/set-state-in-effect` report]
 
-Only these two shapes were checked, and the rule's source was not read.
+Only these three shapes were checked, and the rule's source was not read.
 
 ## Flat config local/inline plugin rules require ESM `export default`, not CommonJS `module.exports`, in a `"type": "module"` project
 
