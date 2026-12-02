@@ -80,6 +80,64 @@ describe('useDraggable', () => {
     expect(setPointerCapture).toHaveBeenCalledWith(1);
   });
 
+  it.each([
+    ['left', -40],
+    ['right', 40],
+  ])(
+    'starts the first move %s from the drawn position, not the held one',
+    (_direction, dx) => {
+      const { result } = renderHook(() =>
+        useDraggable({ x: 700, y: 20 }, vi.fn(), () => ({ x: 500, y: 90 })),
+      );
+      act(() => {
+        result.current.draggableProps.onPointerDown(makePointerEvent(100, 100));
+      });
+
+      act(() => {
+        result.current.draggableProps.onPointerMove(
+          makePointerEvent(100 + dx, 100),
+        );
+      });
+
+      expect(result.current.position).toEqual({ x: 500 + dx, y: 90 });
+    },
+  );
+
+  it('hands the drawn position plus the movement to the change handler', () => {
+    const onChange = vi.fn();
+    const { result } = renderHook(() =>
+      useDraggable({ x: 700, y: 20 }, onChange, () => ({ x: 500, y: 90 })),
+    );
+    act(() => {
+      result.current.draggableProps.onPointerDown(makePointerEvent(0, 0));
+    });
+    act(() => {
+      result.current.draggableProps.onPointerMove(makePointerEvent(10, 5));
+    });
+
+    act(() => {
+      result.current.draggableProps.onPointerUp(makePointerEvent(10, 5));
+    });
+
+    expect(onChange).toHaveBeenCalledWith({ x: 510, y: 95 });
+  });
+
+  it('hands the drawn position to the change handler after a press without a move', () => {
+    const onChange = vi.fn();
+    const { result } = renderHook(() =>
+      useDraggable({ x: 700, y: 20 }, onChange, () => ({ x: 500, y: 90 })),
+    );
+    act(() => {
+      result.current.draggableProps.onPointerDown(makePointerEvent(0, 0));
+    });
+
+    act(() => {
+      result.current.draggableProps.onPointerUp(makePointerEvent(0, 0));
+    });
+
+    expect(onChange).toHaveBeenCalledWith({ x: 500, y: 90 });
+  });
+
   it('ends a drag without a change handler without failing', () => {
     const { result } = renderHook(() => useDraggable({ x: 0, y: 0 }));
     act(() => {

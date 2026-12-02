@@ -13,6 +13,7 @@ type DragOrigin = {
 export const useDraggable = (
   initialPosition: Position,
   onChange?: (position: Position) => void,
+  readOrigin?: () => Position,
 ): {
   position: Position;
   draggableProps: {
@@ -27,11 +28,14 @@ export const useDraggable = (
 
   const onPointerDown = (e: React.PointerEvent) => {
     e.currentTarget.setPointerCapture(e.pointerId);
+    // A caller may draw the element elsewhere than the position held here; the drag starts from where it is drawn.
+    const origin = readOrigin?.() ?? position;
+    positionRef.current = origin;
     dragRef.current = {
       startX: e.clientX,
       startY: e.clientY,
-      originX: position.x,
-      originY: position.y,
+      originX: origin.x,
+      originY: origin.y,
     };
   };
 

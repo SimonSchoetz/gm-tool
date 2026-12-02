@@ -56,6 +56,8 @@ export const MentionPopup: FCProps<Props> = ({
   const { position: dragPosition, draggableProps } = useDraggable(
     position,
     onPositionChange,
+    // eslint-disable-next-line react-hooks/immutability -- read only at pointer-down, after the render that declares clampedPosition has completed; the clamp is derived from this hook's output, so it cannot be declared first
+    () => clampedPosition,
   );
 
   const popupRef = useRef<HTMLDivElement>(null);
