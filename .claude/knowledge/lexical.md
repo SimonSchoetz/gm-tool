@@ -362,7 +362,7 @@ The one-argument form `read(callback)` is `'force-commit'`, so it flushes a queu
 **Verified at:** @lexical/list 0.53.0
 **Citation:** [implement_11: ran a scratch `npx vitest run` test that appended items a to e to a bullet, a numbered and a check list, called `setIndent(1)` on b, `setIndent(2)` on c and `setIndent(1)` on d, and wrote `editor.getEditorState().toJSON()` — observed in each list `indent` 0, 1, 2, 1, 0, each nested sub-list the only child of a wrapper list item after the item before it, the wrapper's `indent` the depth of the list it stands in, and `checked: false` on every item and wrapper of the check list and none elsewhere], [implement_14: ran a scratch `npx vitest run` test building the same indented lists and reading `value` from `editor.getEditorState().toJSON()` — observed in each list a 1, the wrapper after it 2, b 1, the wrapper after b 2, c 1, d 2, e 2]
 
-A wrapper in a check list carries `checked: false`. An item's `value` is its position among the real items of its list, and the wrapper after it holds the number the next real item takes (a is 1, its wrapper 2, e 2).
+A wrapper in a check list carries `checked: false`. An item's `value` is its position among the real items of its list, and a wrapper that follows it holds the number the next real item takes (a is 1, its wrapper 2, e 2).
 
 ## `HISTORY_PUSH_TAG` (`'history-push'`) is exported from `lexical`, and `@lexical/history` skips both of its merge branches for an update that carries it
 
@@ -629,7 +629,7 @@ It collects backwards from `getPreviousSibling()` and reverses the result, so `f
 **Verified at:** @lexical/list 0.53.0
 **Citation:** [implement_12: `app/node_modules/@lexical/list/src/formatList.ts:438-446` and `app/node_modules/@lexical/list/src/LexicalListNode.ts:53-65,123-153` — read]
 
-Only `listType` is compared (`mergeAdjacent: {by: ['listType']}`), and nested lists in separate wrapper items are no siblings of each other. Where `NodeStructureExtension` enforces structure, the transform leaves the merge to `mergeAdjacent`, which also joins the nested lists at the seam.
+Only `listType` is compared (`mergeAdjacent: {by: ['listType']}`), and nested lists in separate wrapper items are no siblings of each other. Where `NodeStructureExtension` enforces structure, the transform leaves the merge to that `mergeAdjacent` declaration, which also joins the nested lists at the seam.
 
 ## `@lexical/list` registers its three list insert commands at `COMMAND_PRIORITY_LOW`
 
