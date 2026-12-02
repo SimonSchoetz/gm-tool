@@ -6,20 +6,20 @@
 
 **Citation:** [spec-writer_30: ran `npx eslint src/scratch-typographic-probe.ts` from `app/` against a disposable hook that declares `useRef<HTMLInputElement | null>(null)` plus a second `useRef<number | null>(null)`, reads both `.current` values at the top of a dependency-array-less `useLayoutEffect`, writes one of them, and calls `input.setSelectionRange(...)` — observed exit code 0, no diagnostics; `npx tsc --noEmit` over the same file reported nothing under `strict`, `noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly`, and `exactOptionalPropertyTypes`]
 
-`react-hooks/refs` targets ref access during render only — reading and writing `ref.current` inside an effect callback (including `useLayoutEffect`) is not flagged. A `useLayoutEffect` that only performs imperative DOM work (caret placement via `setSelectionRange`, focus, scroll) triggers neither this rule nor `react-hooks/set-state-in-effect` and needs no suppression. A `useLayoutEffect` with no dependency array — intentionally running after every render — is likewise not flagged by `react-hooks/exhaustive-deps`.
+Reading and writing `ref.current` inside that callback was not flagged. The same run, which calls `input.setSelectionRange(...)` there, reported no `react-hooks/set-state-in-effect` either and needed no suppression. A `useLayoutEffect` with no dependency array — intentionally running after every render — is likewise not flagged by `react-hooks/exhaustive-deps`.
 
-## `react-hooks/set-state-in-effect` fires on a `setState` of `editor.getRootElement()` written directly at a `useEffect` callback's top level, but not on one nested inside a listener/subscription callback registered within that effect
+## `react-hooks/set-state-in-effect` fires on a `setState` of `editor.getRootElement()` written directly at a `useEffect` callback's top level, but not on one inside a callback passed to `editor.registerRootListener` within that effect
 
 **Verified at:** eslint-plugin-react-hooks 7.1.1, `reactHooks.configs.flat.recommended` as configured in app/eslint.config.js
 
 **Citation:** [spec-writer_16: ran `npx eslint` from `app/` against a disposable component calling `setAnchorElem(editor.getRootElement())` directly at a `useEffect`'s top level — observed exit code 1, `react-hooks/set-state-in-effect` error "Avoid calling setState() directly within an effect"; ran the same tool against the same component rewritten to `useEffect(() => editor.registerRootListener((root) => { setAnchorElem(root); }), [editor])` — observed exit code 0, no diagnostics; `npx tsc --noEmit` reported nothing for either version]
 
-A value with no synchronous source is captured by subscribing to the external system and calling `setState` inside the callback. For Lexical's editor root element that is `editor.registerRootListener`, which the doc comment of `getRootElement()` names.
+For Lexical's editor root element, the passing form subscribes with `editor.registerRootListener` and calls `setState` in the callback.
 
 ## `react-hooks/set-state-in-effect` does not report a synchronous `setState` of a width read from a ref's element inside a `useLayoutEffect` or a `useEffect`, while it reports one of a constant in a `useLayoutEffect`
 
 **Verified at:** eslint-plugin-react-hooks 7.1.1, `reactHooks.configs.flat.recommended` as configured in app/eslint.config.js — 2026-12-02
-**Citation:** [implement_16: ran `npx eslint` in `app/` on a disposable hook calling `setWidth(element.getBoundingClientRect().width)` in a `useLayoutEffect`, `element` read from `ref.current` — observed no `react-hooks/set-state-in-effect` report; ran it on a hook calling `setWidth(1)` there — observed that error], [implement_17: ran the same on the geometry hook with `useEffect` in place of `useLayoutEffect` — observed no `react-hooks/set-state-in-effect` report]
+**Citation:** [implement_16: ran `npx eslint` in `app/` on a disposable hook calling `setWidth(element.getBoundingClientRect().width)` in a `useLayoutEffect`, `element` read from `ref.current` — observed no `react-hooks/set-state-in-effect` report; ran it on a hook calling `setWidth(1)` there — observed that error], [implement_17: ran `npx eslint` in `app/` on a disposable hook calling `setWidth(element.getBoundingClientRect().width)` in a `useEffect`, `element` read from `ref.current` — observed no `react-hooks/set-state-in-effect` report]
 
 Only these three shapes were checked, and the rule's source was not read.
 
@@ -374,6 +374,6 @@ The filter changes which rules run, not which config a file resolves to, so a ch
 ## `react-hooks/immutability` reports an arrow passed to a hook that reads a `const` declared later in the same component
 
 **Verified at:** eslint-plugin-react-hooks 7.1.1, `reactHooks.configs.flat.recommended` as configured in app/eslint.config.js — 2026-12-02
-**Citation:** [implement_18: ran `npx eslint` in `app/` on a component passing `() => clampedPosition` to a hook called above the `const clampedPosition` declaration — observed `react-hooks/immutability` "Cannot access variable before it is declared"]
+**Citation:** [implement_18: ran `npx eslint` in `app/` on a component passing `() => clampedPosition` to `useDraggable`, which calls it only from its pointer-down handler, above the `const clampedPosition` declaration — observed `react-hooks/immutability` "Cannot access variable before it is declared"]
 
 The report appears although the receiving hook calls the arrow only from a pointer-down handler.
