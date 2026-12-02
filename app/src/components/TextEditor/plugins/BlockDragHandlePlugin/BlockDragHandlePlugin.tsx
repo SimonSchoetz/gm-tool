@@ -10,7 +10,8 @@ import {
 import { BlockDragHandle } from './components/BlockDragHandle/BlockDragHandle';
 import { BlockDropHighlight } from './components/BlockDropHighlight/BlockDropHighlight';
 import { BlockDropIndicator } from './components/BlockDropIndicator/BlockDropIndicator';
-import { collectBlockRows, type BlockRow } from './helper/collectBlockRows';
+import { collectBlockRows } from './helper/collectBlockRows';
+import type { BlockRow } from './types/blockRow.type';
 import { createMarginPush } from './helper/createMarginPush';
 import {
   dropFeedbackPosition,

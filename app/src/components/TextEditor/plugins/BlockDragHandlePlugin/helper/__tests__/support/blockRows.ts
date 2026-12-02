@@ -1,4 +1,4 @@
-import type { BlockRow, ListRowInfo } from '../../collectBlockRows';
+import type { BlockRow, ListRowInfo } from '../../../types/blockRow.type';
 
 // A row for a test of the resolvers, which read only the numbers and keys of a row: the geometry the test gives, and for the rest a root paragraph's values.
 export const makeRow = (
