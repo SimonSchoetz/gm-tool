@@ -1,4 +1,4 @@
-/* A consumer gives up its own margin on the faded sides (removes or negates it), since this class's padding takes that spacing. The box's in-flow children must take their content's height: a child stretched to a capped box height lets its content overflow it, and the bottom padding then sits inside that overflow instead of after it. The scrollbar's unmasked strip is `var(--spacing-sm)` wide because `::-webkit-scrollbar` in `scrollbar.css` is 0.5rem. The `scroll-padding-block` keeps a row that `scrollIntoView` or keyboard focus brings in clear of the fade. A box whose spacing is its own padding takes `--own-padding`: a scrollbar track spans the padding box, so it keeps that length only with no track inset. An edge with no spacing takes `--no-top` or `--no-bottom`: it has no padding and no track margin, and fades over the scroll-driven reach alone, twice the box's spacing. A box whose faded edges keep a `--spacing-xs` gutter, so that a hover shadow is not clipped, takes `--shadow-gutter`: the gutter is the padding of an edge with no spacing and part of the padding of one with, and its track inset is the spacing minus that gutter. The track insets are plain custom properties, since a registered one that does not inherit never reaches the scrollbar's pseudo-element. */
+/* A consumer gives up its own margin on the faded sides (removes or negates it), since this class's padding takes that spacing. The box's in-flow children must take their content's height: a child stretched to a capped box height lets its content overflow it, and the bottom padding then sits inside that overflow instead of after it. The scrollbar's unmasked strip is `var(--spacing-sm)` wide because `::-webkit-scrollbar` in `scrollbar.css` is 0.5rem. The `scroll-padding-block` keeps a row that `scrollIntoView` or keyboard focus brings in clear of the fade. A box whose spacing is its own padding takes `--own-padding`: a scrollbar track spans the padding box, so it keeps that length only with no track inset. An edge with no spacing takes `--no-top` or `--no-bottom`: it has no padding and no track margin, and fades over the scroll-driven reach alone, twice the box's spacing. A box whose faded edges keep a `--spacing-xs` gutter, so that a hover shadow is not clipped, takes `--shadow-gutter`: the gutter is the padding of an edge with no spacing and part of the padding of one with, and its track inset is the spacing minus that gutter. The track insets are plain custom properties, since a registered one that does not inherit never reaches the scrollbar's pseudo-element. A box inside a panel sized to its content (`width: fit-content`) takes `--keep-scrollbar`: it always reserves the scrollbar's width, which WebKit can leave out of the panel's width until a later layout, so that the panel widens when something in it is hovered. */
 
 @property --scroll-edge-fade-reach-top {
   syntax: '<length>';
@@ -66,6 +66,10 @@
 
 .scroll-edge-fade--sm {
   --scroll-edge-fade-inset: var(--spacing-sm);
+}
+
+.scroll-edge-fade--keep-scrollbar {
+  overflow-y: scroll;
 }
 
 .scroll-edge-fade--own-padding {
