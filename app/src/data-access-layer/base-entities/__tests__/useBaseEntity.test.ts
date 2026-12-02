@@ -129,6 +129,7 @@ describe('useBaseEntity', () => {
       result.current.updateBaseEntity({ description: 'kept' });
     });
     act(() => {
+      // eslint-disable-next-line local/no-written-undefined -- a patch that holds a key with `undefined` is the input under test; an omitted key does not reach the skip in mergeUpdate
       result.current.updateBaseEntity({ name: 'n', description: undefined });
     });
     await settle(AUTOSAVE_DELAY_MS);
@@ -196,7 +197,7 @@ describe('useBaseEntity data', () => {
 
   it('schedules no save and changes nothing before the entity has loaded', async () => {
     getBaseEntityById.mockImplementation(
-      () => new Promise<BaseEntity>(() => undefined),
+      () => new Promise<BaseEntity>(() => null),
     );
     const { result, queryClient } = renderHookWithQueryClient(
       ({ entityType, baseEntityId, adventureId }: Props) =>

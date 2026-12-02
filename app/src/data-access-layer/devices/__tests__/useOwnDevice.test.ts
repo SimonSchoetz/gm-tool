@@ -106,7 +106,7 @@ describe('useOwnDevice data', () => {
   });
 
   it('leaves the cache empty when a rename comes before the device has loaded', () => {
-    getOwnDevice.mockImplementation(() => new Promise(() => undefined));
+    getOwnDevice.mockImplementation(() => new Promise(() => null));
     const { result, queryClient } = renderHookWithQueryClient(() =>
       useOwnDevice(),
     );

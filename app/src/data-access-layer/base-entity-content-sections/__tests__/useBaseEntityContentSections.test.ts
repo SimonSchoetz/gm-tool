@@ -101,6 +101,7 @@ describe('useBaseEntityContentSections', () => {
     act(() => {
       result.current.updateSection('section-1', {
         name: 'n',
+        // eslint-disable-next-line local/no-written-undefined -- a patch that holds a key with `undefined` is the input under test; an omitted key does not reach the skip in mergeUpdate
         content: undefined,
       });
     });
@@ -336,7 +337,7 @@ describe('useBaseEntityContentSections data', () => {
 
   it('changes nothing in the cache before the list has loaded and composes no content', () => {
     getSectionsByBaseEntityId.mockImplementation(
-      () => new Promise<BaseEntityContentSection[]>(() => undefined),
+      () => new Promise<BaseEntityContentSection[]>(() => null),
     );
     const { result, queryClient } = renderHookWithQueryClient(
       ({ baseEntityId }: { baseEntityId: string }) =>

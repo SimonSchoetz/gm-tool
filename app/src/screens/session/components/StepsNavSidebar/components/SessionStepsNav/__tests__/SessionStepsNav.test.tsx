@@ -141,7 +141,7 @@ describe('SessionStepsNav', () => {
 
   it('only scrolls to a folded step clicked before the session has loaded', async () => {
     await clickStepInNav(
-      new Promise<Session>(() => undefined),
+      new Promise<Session>(() => null),
       buildStep({ collapsed: 1 }),
     );
 
@@ -190,7 +190,7 @@ describe('SessionStepsNav', () => {
 
   it.each([
     ['the in-game view', Promise.resolve(buildSession('ingame'))],
-    ['a session that has not loaded', new Promise<Session>(() => undefined)],
+    ['a session that has not loaded', new Promise<Session>(() => null)],
   ])('offers no Add step button in %s', async (_name, session) => {
     getSessionById.mockReturnValue(session);
     getStepsBySessionId.mockResolvedValue([buildStep({})]);

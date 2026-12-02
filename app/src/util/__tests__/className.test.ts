@@ -7,6 +7,7 @@ describe('cn utility', () => {
   });
 
   it('should filter out falsy values', () => {
+    // eslint-disable-next-line local/no-written-undefined -- `undefined` among the class values is the input under test
     expect(cn('class1', false, 'class2', null, 'class3', undefined)).toBe(
       'class1 class2 class3',
     );
@@ -17,6 +18,7 @@ describe('cn utility', () => {
   });
 
   it('should handle only falsy values', () => {
+    // eslint-disable-next-line local/no-written-undefined -- `undefined` among the class values is the input under test
     expect(cn(false, null, undefined, '')).toBe('');
   });
 
