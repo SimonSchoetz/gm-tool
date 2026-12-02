@@ -97,3 +97,10 @@ WebKit and WebView2 were not observed.
 **Citation:** [implement_19: ran real mouse clicks on the `::before` box of a list item, positioned left of the item, in the seeded web app — a click listener that acts only on an `li` target with `clientX` left of the item's edge ran for each]
 
 Such a listener can tell a click on that box from a click on the item by the pointer position alone.
+
+## In Chromium, a child that takes back a scroll box's block padding with negative margins and adds the same padding itself leaves the box's scroll height as it was
+
+**Verified at:** the Claude desktop app's browser pane on macOS (Chromium), 2026-12-02
+**Citation:** [implement_9: ran `scrollHeight` and `getBoundingClientRect` reads on a content section body with 8 px block padding holding a long text, its editor given `margin-block: -8px`, `min-height: calc(100% + 16px)` and 8 px padding — observed scroll height 836 before and after, and the last block ending 12 px (8 px padding plus its 4 px margin) above the box's bottom at the end of the scroll]
+
+The child then covers the box from edge to edge, so a click in the padding strips reaches it.

@@ -55,3 +55,10 @@ The page names no inheritance from a container other than `form`, and no form in
 **Citation:** [architect_5: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/autocapitalize — "doesn't affect behavior when typing on a physical keyboard"; it affects virtual keyboards and voice input]
 
 A desktop test with a physical keyboard does not show the attribute's effect.
+
+## In Chromium on macOS, a click in a `contenteditable`'s padding below its last line puts the caret at the text's end, and one in its padding above the first line at the text's start
+
+**Verified at:** the Claude desktop app's browser pane on macOS (Chromium), 2026-12-02
+**Citation:** [implement_8: ran real clicks in a Lexical editor holding one line, with 8 px block padding, in the seeded web app, reading `getSelection()` after each — observed offset 11 of `Hello world` for the padding and empty space below the line and offset 0 for the padding above it]
+
+What Windows or WebKit do for the same clicks was not observed.
