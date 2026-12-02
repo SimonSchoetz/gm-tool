@@ -9,7 +9,7 @@ Happy path:
 1. On an entity screen with two or more content sections, two chevron buttons (up, down) sit between the burger icon and the section name in the content panel's menu bar, styled like the step move buttons on the sessions screen. Down shows the next section in order, up the previous one; the switch is a vertical slide: going to a later section the current content moves up and out while the new one comes in from below, going to an earlier section the reverse. Picking a section from the burger menu, creating a section and deleting the shown section slide too, in the direction the section order gives. With no content section the panel's title reads "Popup Content".
 2. In an entity's mention popup, two or more sections show the same buttons: the popup's menu bar reads entity name, burger and up/down buttons, then the section name in the label style. Stepping slides only the section region; the image stays. With one section the popup shows neither buttons nor section name.
 3. Clicking a mention badge opens that entity's popup at the badge and does not navigate. The popup stays open while the pointer is elsewhere and closes on a click anywhere outside it or on Escape. A click inside it — its buttons, its burger menu and the section list that menu opens, its content — does not close it. Clicking the same badge again leaves it open; clicking another badge of the same entity moves the popup to that badge; clicking a badge of another entity closes the open popup and opens that one.
-4. The popup's Navigate button goes to the entity screen. Pin on a click-opened popup turns it into a pinned popup. Hovering a badge opens the popup after the delay and closes it on leave; clicking a badge whose hover popup is showing keeps that popup open as a click-opened one.
+4. The popup's Navigate button goes to the entity screen. Pin on a click-opened popup turns it into a pinned popup. Hovering a badge opens the popup after the delay and closes it on leave; clicking a badge whose hover popup is showing keeps that popup open as a click-opened one. A popup stays fully inside the window, also when its content loads after it opens and makes it larger. A pinned popup is dragged by its name in the menu bar, from where it is drawn.
 5. While text is selected by dragging in a text editor, passing over a mention badge opens no popup, and releasing the mouse on a badge at the end of a drag opens none either; the selection is not interrupted.
 
 Failure:
@@ -50,6 +50,9 @@ Where the user waits: the popup shows only its header until the entity's section
 | From a badge, the entity screen is reached only through the popup's Navigate button; no modifier-click | The popup already carries a Navigate button, so no second path is needed | proposed by Claude, accepted by Simon Schötz, 2026-10-24; no test |
 | Hovering a badge opens the popup after the delay and closes it on leave; clicking a badge whose hover popup is showing keeps it open as a click-opened one | — | Simon Schötz, 2026-10-24; MentionBadge.test, requestPopup.test |
 | While text is being selected, passing over a badge opens no popup, and releasing on a badge at the end of a drag opens none; the selection is not interrupted | — | Simon Schötz, 2026-10-24; MentionBadge.test, hasPointerMoved.test, isPrimaryButtonDown.test, hand test |
+| A mention popup stays fully inside the window on its first open, also when its content loads after it opens and makes it larger; a popup that fits stays where its anchor put it | — | Simon Schötz, 2026-12-02; `useClampedPosition.test`, hand test |
+| A popup that is already open is not placed again when only the window is resized | — | Claude's call, 2026-12-02; no test |
+| Dragging a mention popup that was moved back inside the window starts from where it is drawn: the popup follows the pointer from the first move, in every direction, and a press without a move leaves it where it is | — | Simon Schötz, 2026-12-02; `useDraggable.test`, hand test |
 
 ## Open points
 
@@ -67,5 +70,6 @@ Not yet registered; the user decides:
 - Shared pieces: `UpDownBtns` (the button pair, also used by the sessions screen's step move buttons), `SlideTransition`, `useListNavigation` (stepping, end flags and the recorded transition), the slide-direction type.
 - Entity screen: `BaseEntityContentSectionPanel`, rendering its sections through `ContentSectionBody`.
 - Popup: `BaseEntityPopupContent`, `EntityReadOnlyView` (the popup's body, shared with the encounter's middle column, with `EntitySectionHeaderLeading`), `EntityPopupBody` and `EntityPopupBodyText`, `ContentSectionBody`, `MentionPopupHeader`, `MentionPopup` and its `useDismissClickOpened` hook.
+- Placing and dragging: `useClampedPosition`, `useDraggable`.
 - Click-open and selection suppression: `MentionBadge` with its `hasPointerMoved` and `isPrimaryButtonDown` helpers; the popups provider with `requestPopup` and the popup entry type.
-- Tests: `useListNavigation.test`, `requestPopup.test`, `useDismissClickOpened.test`, `MentionPopup.test`, `MentionBadge.test`, `hasPointerMoved.test`, `isPrimaryButtonDown.test`.
+- Tests: `useListNavigation.test`, `requestPopup.test`, `useDismissClickOpened.test`, `MentionPopup.test`, `MentionBadge.test`, `hasPointerMoved.test`, `isPrimaryButtonDown.test`, `useClampedPosition.test`, `useDraggable.test`.
