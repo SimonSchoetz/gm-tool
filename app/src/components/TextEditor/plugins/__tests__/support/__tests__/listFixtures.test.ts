@@ -87,6 +87,13 @@ describe('listWithSplitSubItems', () => {
 });
 
 describe('listOutlineOfRoot', () => {
+  it('names a sub-list’s style only where it differs from its parent list’s', () => {
+    const editor = makeEditor();
+    setRootChildren(editor, () => [listWithSplitSubItems()]);
+
+    expect(listOutlineOfRoot(editor)).toEqual(['bullet(a[a1][number(a2)],b)']);
+  });
+
   it('writes a list’s style, a start other than 1, check marks, nested lists and plain blocks', () => {
     const editor = makeEditor();
     setRootChildren(editor, () => [
@@ -97,7 +104,7 @@ describe('listOutlineOfRoot', () => {
 
     expect(listOutlineOfRoot(editor)).toEqual([
       'number@3(a)',
-      'check(✓b,[check(☐c)])',
+      'check(✓b[☐c])',
       'p',
     ]);
   });

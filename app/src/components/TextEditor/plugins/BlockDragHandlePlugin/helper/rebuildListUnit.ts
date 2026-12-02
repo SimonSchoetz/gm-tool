@@ -9,7 +9,7 @@ type UnitItem = { item: ListItemNode; relativeDepth: number };
 const unitItems = (item: ListItemNode, relativeDepth: number): UnitItem[] => [
   { item, relativeDepth },
   ...wrappersAfter(item)
-    .flatMap((wrapper) => subListOf(wrapper)?.getChildren() ?? [])
+    .flatMap((wrapper) => subListOf(wrapper).getChildren())
     .flatMap((child) =>
       $isListItemNode(child) && subListOf(child) === null
         ? unitItems(child, relativeDepth + 1)

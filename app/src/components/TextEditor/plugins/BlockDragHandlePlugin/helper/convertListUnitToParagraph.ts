@@ -1,4 +1,3 @@
-import { $isListNode } from '@lexical/list';
 import type { ListItemNode } from '@lexical/list';
 import { $createParagraphNode } from 'lexical';
 import type { LexicalNode } from 'lexical';
@@ -12,9 +11,6 @@ export const convertListUnitToParagraph = (
   target: LexicalNode,
   placement: DropPlacement,
 ): void => {
-  if (!$isListNode(item.getParentOrThrow())) {
-    throw new Error('A list item must have a list as its parent');
-  }
   const subLists = wrappersAfter(item).flatMap((wrapper) =>
     wrapper.getChildren(),
   );

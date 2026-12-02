@@ -361,7 +361,7 @@ describe('moveBlock', () => {
 
     move(editor, 'a', 'a2', 'after', 2);
 
-    expect(outlineOf(editor)).toEqual(['bullet(a[a1][a2],b)']);
+    expect(outlineOf(editor)).toEqual(['bullet(a[a1][number(a2)],b)']);
   });
 
   it('moves nothing when a block that cannot join a list is given a list depth, or a paragraph is given a depth beside a block that is not a list item', () => {

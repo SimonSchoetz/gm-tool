@@ -7,7 +7,7 @@ import './SettingsScreen.css';
 
 export const SettingsScreen = () => (
   <GlassPanel className='settings-screen'>
-    <div className='settings-screen--content scroll-edge-fade scroll-edge-fade--keep-scrollbar'>
+    <div className='settings-screen-content scroll-edge-fade scroll-edge-fade--keep-scrollbar'>
       <AppearanceSection />
 
       <TextEditingSection />

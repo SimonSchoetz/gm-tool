@@ -8,7 +8,7 @@ import { $getSelection, $isRangeSelection, TextNode } from 'lexical';
 import { AnchoredPopup } from '../../../AnchoredPopup';
 import { PopupSurface } from '../../../PopupSurface/PopupSurface';
 import { getSelectionRangeRect } from '../../helper/getSelectionRangeRect';
-import { resolveCaretBlock } from '../../helper/resolveCaretBlock';
+import { resolveHoldingBlock } from '../../helper/resolveHoldingBlock';
 import {
   SLASH_COMMAND_OPTIONS,
   SlashCommandOption,
@@ -79,7 +79,7 @@ export const SlashCommandPlugin = () => {
       const selection = $getSelection();
       if ($isRangeSelection(selection)) {
         const anchorNode = selection.anchor.getNode();
-        const element = resolveCaretBlock(anchorNode);
+        const element = resolveHoldingBlock(anchorNode);
         activeOptionKeys = new Set(
           menuOptions
             .filter((option) => option.isActive(element))

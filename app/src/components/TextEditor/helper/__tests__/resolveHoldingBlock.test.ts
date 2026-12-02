@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { $getRoot } from 'lexical';
 import { $isListNode } from '@lexical/list';
-import { resolveCaretBlock } from '../resolveCaretBlock';
+import { resolveHoldingBlock } from '../resolveHoldingBlock';
 import {
   makeEditor,
   paragraph,
@@ -13,13 +13,13 @@ import {
   listWithSplitSubItems,
 } from '../../plugins/__tests__/support/listFixtures';
 
-describe('resolveCaretBlock', () => {
+describe('resolveHoldingBlock', () => {
   it('reads a node in a nested list item as the list that holds the item, not the list at the root', () => {
     const editor = makeEditor();
     setRootChildren(editor, () => [listWithSplitSubItems()]);
 
     editor.read('latest', () => {
-      const block = resolveCaretBlock($textNodeOf('a2'));
+      const block = resolveHoldingBlock($textNodeOf('a2'));
       expect($isListNode(block) && block.getListType()).toBe('number');
     });
   });
@@ -30,7 +30,9 @@ describe('resolveCaretBlock', () => {
 
     editor.read('latest', () => {
       const item = $textNodeOf('a').getParentOrThrow();
-      expect(resolveCaretBlock(item).is($getRoot().getFirstChild())).toBe(true);
+      expect(resolveHoldingBlock(item).is($getRoot().getFirstChild())).toBe(
+        true,
+      );
     });
   });
 
@@ -39,7 +41,7 @@ describe('resolveCaretBlock', () => {
     setRootChildren(editor, () => [paragraph('p')]);
 
     editor.read('latest', () => {
-      const block = resolveCaretBlock($textNodeOf('p'));
+      const block = resolveHoldingBlock($textNodeOf('p'));
       expect(block.is($getRoot().getFirstChild())).toBe(true);
     });
   });

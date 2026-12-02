@@ -8,7 +8,6 @@ import './TextSectionBody.css';
 
 type Props = SectionBodyProps;
 
-// Renders as a plain text editor; kept apart from FiveEStatBlockSectionBody, which is identical today.
 export const TextSectionBody: FCProps<Props> = ({
   section,
   baseEntityId,

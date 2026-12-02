@@ -3,13 +3,13 @@
   flex: 1;
   flex-direction: column;
   gap: var(--spacing-sm);
-  /* Reaches down to the section body's edge, over its bottom fade spacing (`scroll-edge-fade--sm`), so the editor, which takes the height the HP row leaves, gets a click anywhere below the text. */
-  margin-bottom: calc(-1 * var(--spacing-sm));
-  min-height: calc(100% + var(--spacing-sm));
+  /* Fills the section body over the bottom edge of its fade spacing only, since the HP row stands at the top; the editor takes the height that row leaves (`scroll-edge-fade.css`, header comment). */
+  margin-bottom: calc(-1 * var(--scroll-edge-fade-inset-bottom));
+  min-height: calc(100% + var(--scroll-edge-fade-inset-bottom));
 }
 
 .basic-stat-block-section-body .editor-content {
-  padding-bottom: var(--spacing-sm);
+  padding-bottom: var(--scroll-edge-fade-inset-bottom);
 }
 
 .basic-stat-block-section-body-hp {

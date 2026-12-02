@@ -1,13 +1,18 @@
-/* Fills the section body from edge to edge, over its fade spacing (`scroll-edge-fade--sm`), so a click anywhere around the text reaches the editor; the text keeps that spacing as the editable's own padding, and the placeholder starts where the text does. */
+/* Fills the section body over both edges of its fade spacing, and starts the placeholder where the text starts (`scroll-edge-fade.css`, header comment). */
 .text-section-body-editor {
-  margin-block: calc(-1 * var(--spacing-sm));
-  min-height: calc(100% + 2 * var(--spacing-sm));
+  margin-block: calc(-1 * var(--scroll-edge-fade-inset-top))
+    calc(-1 * var(--scroll-edge-fade-inset-bottom));
+  min-height: calc(
+    100% + var(--scroll-edge-fade-inset-top) +
+      var(--scroll-edge-fade-inset-bottom)
+  );
 }
 
 .text-section-body-editor .editor-content {
-  padding-block: var(--spacing-sm);
+  padding-block: var(--scroll-edge-fade-inset-top)
+    var(--scroll-edge-fade-inset-bottom);
 }
 
 .text-section-body-editor .placeholder {
-  top: var(--spacing-sm);
+  top: var(--scroll-edge-fade-inset-top);
 }

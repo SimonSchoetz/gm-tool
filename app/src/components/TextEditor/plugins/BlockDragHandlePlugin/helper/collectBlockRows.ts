@@ -5,7 +5,7 @@ import type { ListNode } from '@lexical/list';
 import { $isToggleBodyNode } from '../../../nodes/ToggleBodyNode';
 import { $isToggleNode } from '../../../nodes/ToggleNode';
 import { subListOf } from '../../../helper/subListOf';
-import { wrappersAfter } from '../../../helper/wrappersAfter';
+import { unitEndOf } from '../../../helper/unitEndOf';
 
 // Where a drop lands relative to the block or list it is placed beside.
 export type DropPlacement = 'before' | 'after';
@@ -76,12 +76,8 @@ const listRows = (
     if (!$isListItemNode(item)) return [];
     const element = editor.getElementByKey(item.getKey());
     if (element === null) return [];
-    const lastWrapper = wrappersAfter(item).at(-1) ?? null;
-    const lastWrapperElement =
-      lastWrapper === null
-        ? null
-        : editor.getElementByKey(lastWrapper.getKey());
-    const endElement = lastWrapperElement ?? element;
+    const end = unitEndOf(item);
+    const endElement = editor.getElementByKey(end.getKey()) ?? element;
     const rect = element.getBoundingClientRect();
     const key = item.getKey();
     const row: BlockRow = {

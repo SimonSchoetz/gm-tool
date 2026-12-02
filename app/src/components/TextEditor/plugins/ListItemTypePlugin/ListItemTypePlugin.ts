@@ -1,26 +1,17 @@
 import { useEffect } from 'react';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
-import {
-  INSERT_CHECK_LIST_COMMAND,
-  INSERT_ORDERED_LIST_COMMAND,
-  INSERT_UNORDERED_LIST_COMMAND,
-  type ListType,
-} from '@lexical/list';
+import type { ListType } from '@lexical/list';
 import {
   $getSelection,
   $isRangeSelection,
   COMMAND_PRIORITY_NORMAL,
   mergeRegister,
-  type LexicalCommand,
 } from 'lexical';
 import { getSelectedListItems } from '../../helper/getSelectedListItems';
+import { listCommandOf } from '../../helper/listCommandOf';
 import { $setListItemsType } from './helper/setListItemsType';
 
-const LIST_COMMANDS: [LexicalCommand<void>, ListType][] = [
-  [INSERT_UNORDERED_LIST_COMMAND, 'bullet'],
-  [INSERT_ORDERED_LIST_COMMAND, 'number'],
-  [INSERT_CHECK_LIST_COMMAND, 'check'],
-];
+const LIST_TYPES: ListType[] = ['bullet', 'number', 'check'];
 
 // Makes the list commands change only the selected list items. Where the selection covers anything else it leaves the command to the list library, which registers at a lower priority and replaces whole lists.
 export const ListItemTypePlugin = (): null => {
@@ -29,9 +20,9 @@ export const ListItemTypePlugin = (): null => {
   useEffect(
     () =>
       mergeRegister(
-        ...LIST_COMMANDS.map(([command, type]) =>
+        ...LIST_TYPES.map((type) =>
           editor.registerCommand(
-            command,
+            listCommandOf(type),
             () => {
               const selection = $getSelection();
               if (!$isRangeSelection(selection)) return false;

@@ -105,7 +105,7 @@ describe('moveListUnit', () => {
 
     moveUnit(editor, 'p', 'a', 'after', 0);
 
-    expect(outlineOf(editor)).toEqual(['bullet(a[a1][a2],p,b)']);
+    expect(outlineOf(editor)).toEqual(['bullet(a[a1][number(a2)],p,b)']);
   });
 
   it('writes nothing for a unit already behind or before the whole of a unit with several wrappers', () => {
@@ -118,7 +118,7 @@ describe('moveListUnit', () => {
     moveUnit(editor, 'b', 'a', 'after', 0);
     moveUnit(editor, 'a', 'b', 'before', 0);
 
-    expect(outlineOf(editor)).toEqual(['bullet(a[a1][a2],b)']);
+    expect(outlineOf(editor)).toEqual(['bullet(a[a1][number(a2)],b)']);
     expect(commits).toBe(0);
   });
 

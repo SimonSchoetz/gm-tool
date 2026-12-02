@@ -1,13 +1,7 @@
 import { FCProps } from '@/types/fcProps.type';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
-import { $getSelection, $isRangeSelection, RangeSelection } from 'lexical';
-import {
-  INSERT_ORDERED_LIST_COMMAND,
-  INSERT_UNORDERED_LIST_COMMAND,
-  INSERT_CHECK_LIST_COMMAND,
-  REMOVE_LIST_COMMAND,
-  $isListNode,
-} from '@lexical/list';
+import { $getSelection, $isRangeSelection } from 'lexical';
+import { REMOVE_LIST_COMMAND, type ListType } from '@lexical/list';
 import { LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -17,12 +11,10 @@ import {
 } from 'lexical';
 import { $isToggleNode } from '../../../../../../nodes/ToggleNode';
 import { resolveTopLevelBlock } from '../../../../../../helper/resolveTopLevelBlock';
-import { resolveCaretBlock } from '../../../../../../helper/resolveCaretBlock';
-import { getSelectedListItems } from '../../../../../../helper/getSelectedListItems';
+import { listCommandOf } from '../../../../../../helper/listCommandOf';
 import { BaseBtn } from '../../../BaseBtn/BaseBtn';
+import { isCurrentListType } from './helper/isCurrentListType';
 import './ListBtn.css';
-
-type ListType = 'bullet' | 'number' | 'check';
 
 type Props = {
   label: string;
@@ -39,22 +31,13 @@ export const ListBtn: FCProps<Props> = ({
   const [editor] = useLexicalComposerContext();
   const [isActive, setIsActive] = useState(false);
 
-  // The button is active only where the selection is list items alone, each in a list of its type; anything else converts when pressed.
-  const isCurrentListType = useCallback(
-    (selection: RangeSelection): boolean =>
-      getSelectedListItems(selection)?.every((item) => {
-        const block = resolveCaretBlock(item);
-        return $isListNode(block) && block.getListType() === listType;
-      }) ?? false,
-    [listType],
-  );
-
+  // Consumer: the effect below, which lists this in its dependency array.
   const handleStateUpdate = useCallback(() => {
     const selection = $getSelection();
     if ($isRangeSelection(selection)) {
-      setIsActive(isCurrentListType(selection));
+      setIsActive(isCurrentListType(selection, listType));
     }
-  }, [isCurrentListType]);
+  }, [listType]);
 
   useEffect(() => {
     editor.getEditorState().read(handleStateUpdate);
@@ -83,17 +66,12 @@ export const ListBtn: FCProps<Props> = ({
         const element = resolveTopLevelBlock(anchorNode);
         if ($isToggleNode(element.getParent())) return;
 
-        const isCurrentlyTargetType = isCurrentListType(selection);
-
-        if (isCurrentlyTargetType) {
-          editor.dispatchCommand(REMOVE_LIST_COMMAND, undefined);
-        } else if (listType === 'bullet') {
-          editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined);
-        } else if (listType === 'number') {
-          editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined);
-        } else {
-          editor.dispatchCommand(INSERT_CHECK_LIST_COMMAND, undefined);
-        }
+        editor.dispatchCommand(
+          isCurrentListType(selection, listType)
+            ? REMOVE_LIST_COMMAND
+            : listCommandOf(listType),
+          undefined,
+        );
       }
     });
   };

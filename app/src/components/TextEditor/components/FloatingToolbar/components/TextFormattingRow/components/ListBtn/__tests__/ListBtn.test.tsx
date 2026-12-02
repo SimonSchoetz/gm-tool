@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { $getRoot, type LexicalNode } from 'lexical';
+import { $createListNode } from '@lexical/list';
 import { ListPlugin } from '@lexical/react/LexicalListPlugin';
 import { ListIcon } from 'lucide-react';
 import { ListItemTypePlugin } from '../../../../../../../plugins/ListItemTypePlugin';
@@ -13,11 +14,12 @@ import {
 import {
   $selectTexts,
   list,
+  listItem,
   listOutlineOfRoot,
+  nestingWrapper,
 } from '../../../../../../../plugins/__tests__/support/listFixtures';
 import { ListBtn } from '../ListBtn';
 
-// Presses the bullet list button with the selection from `from` to `to` in the blocks.
 const pressBulletOn = async (
   blocks: () => LexicalNode[],
   from: string,
@@ -63,5 +65,20 @@ describe('ListBtn', () => {
     );
 
     expect(outline).toEqual(['bullet(a,p)']);
+  });
+
+  it('turns the whole list into paragraphs when every selected item already has its type, a nested one under a list of another type included', async () => {
+    const outline = await pressBulletOn(
+      () => [
+        $createListNode('number').append(
+          listItem('p'),
+          nestingWrapper('bullet', [{ text: 'a' }]),
+        ),
+      ],
+      'a',
+      'a',
+    );
+
+    expect(outline).toEqual(['p', 'a']);
   });
 });

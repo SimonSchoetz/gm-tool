@@ -25,26 +25,45 @@ export type ItemSpec = {
   children?: readonly ItemSpec[];
 };
 
-// A list item as text: its text, marked ✓ or ☐ in a check list, or, for a nesting wrapper, its list in brackets.
-const itemOutline = (item: LexicalNode): string => {
-  if (!$isListItemNode(item)) throw new Error('A list holds only list items');
-  const first = item.getFirstChild();
-  if ($isListNode(first)) return `[${blockOutline(first)}]`;
-  const checked = item.getChecked() ?? null;
-  const mark = checked === null ? '' : checked ? '✓' : '☐';
-  return `${mark}${item.getTextContent()}`;
+const itemsOutline = (listNode: ListNode): string =>
+  listNode
+    .getChildren()
+    .map((item) => {
+      if (!$isListItemNode(item)) {
+        throw new Error('A list holds only list items');
+      }
+      const nested = item.getFirstChild();
+      if ($isListNode(nested)) {
+        // A sub-list of its parent's style that counts from 1 is written by its items alone.
+        const isLikeParent =
+          nested.getListType() === listNode.getListType() &&
+          nested.getStart() === 1;
+        return `[${isLikeParent ? itemsOutline(nested) : listOutline(nested)}]`;
+      }
+      const checked = item.getChecked() ?? null;
+      const mark = checked === null ? '' : checked ? '✓' : '☐';
+      return `${mark}${item.getTextContent() || '(empty)'}`;
+    })
+    .join(',')
+    // A nesting wrapper's sub-list is written inside the brackets that follow its parent item.
+    .replaceAll(',[', '[');
+
+// A list as `style(items)`, its start number after `@` where it is not 1, an item's sub-items following it in brackets and a check item carrying ✓ or ☐.
+export const listOutline = (listNode: ListNode): string => {
+  const start =
+    listNode.getStart() === 1 ? '' : `@${String(listNode.getStart())}`;
+  return `${listNode.getListType()}${start}(${itemsOutline(listNode)})`;
 };
 
-// A block as text: a list as `style(items)`, its start number after `@` where it is not 1, any other block by its text.
-const blockOutline = (block: LexicalNode): string => {
-  if (!$isListNode(block)) return block.getTextContent();
-  const start = block.getStart() === 1 ? '' : `@${String(block.getStart())}`;
-  return `${block.getListType()}${start}(${block.getChildren().map(itemOutline).join(',')})`;
-};
-
-// The root's blocks as text, lists with their style, nesting and check marks.
+// The root's blocks as text, a list as `listOutline` writes it and any other block by its text.
 export const listOutlineOfRoot = (editor: LexicalEditor): string[] =>
-  editor.read(() => $getRoot().getChildren().map(blockOutline));
+  editor.read(() =>
+    $getRoot()
+      .getChildren()
+      .map((block) =>
+        $isListNode(block) ? listOutline(block) : block.getTextContent(),
+      ),
+  );
 
 const findText = (node: LexicalNode, text: string): TextNode | null => {
   if ($isTextNode(node)) return node.getTextContent() === text ? node : null;
@@ -63,7 +82,6 @@ export const $textNodeOf = (text: string): TextNode => {
   return node;
 };
 
-// The list item whose own text is the text.
 export const $itemOf = (text: string): ListItemNode => {
   const item = $textNodeOf(text).getParent();
   if (!$isListItemNode(item)) throw new Error(`${text} is not in a list item`);
@@ -84,11 +102,9 @@ export const $selectTexts = (from: string, to?: string): void => {
   $setSelection(selection);
 };
 
-// A list item that holds the text and nothing else.
 export const listItem = (text: string): ListItemNode =>
   $createListItemNode().append($createTextNode(text));
 
-// The list item Lexical makes to hold a sub-list, holding a list of the style with the items.
 export const nestingWrapper = (
   style: ListType,
   specs: readonly ItemSpec[],

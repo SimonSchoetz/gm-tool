@@ -630,24 +630,6 @@
     "reason": "editor.read treats any mode text other than 'force-commit' and 'pending' as 'latest' (.claude/knowledge/lexical.md)"
   },
   {
-    "file": "src/components/TextEditor/plugins/BlockDragHandlePlugin/helper/rebuildListUnit.ts",
-    "mutator": "ArrayDeclaration",
-    "replacement": "[\"Stryker was here\"]",
-    "lineText": ".flatMap((wrapper) => subListOf(wrapper)?.getChildren() ?? [])",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "stays: subListOf returns null by its type, so without the optional chain and the empty-array fallback the code type-checks only through a non-null assertion; every node wrappersAfter returns holds a sub-list, so no input reaches either"
-  },
-  {
-    "file": "src/components/TextEditor/plugins/BlockDragHandlePlugin/helper/rebuildListUnit.ts",
-    "mutator": "OptionalChaining",
-    "replacement": "subListOf(wrapper).getChildren",
-    "lineText": ".flatMap((wrapper) => subListOf(wrapper)?.getChildren() ?? [])",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "stays: subListOf returns null by its type, so without the optional chain and the empty-array fallback the code type-checks only through a non-null assertion; every node wrappersAfter returns holds a sub-list, so no input reaches either"
-  },
-  {
     "file": "src/components/TextEditor/plugins/BlockDragHandlePlugin/helper/resolveDropTarget.ts",
     "mutator": "ConditionalExpression",
     "replacement": "true",
@@ -675,7 +657,7 @@
     "reason": "the editor of a LexicalComposer never changes while the plugin is mounted, so the effect runs once whether its dependency array names the editor or not"
   },
   {
-    "file": "src/components/TextEditor/plugins/ListItemTypePlugin/helper/setListItemsType.ts",
+    "file": "src/components/TextEditor/plugins/ListItemTypePlugin/helper/joinIfSameType.ts",
     "mutator": "OptionalChaining",
     "replacement": "second.remove",
     "lineText": "second?.remove();",
