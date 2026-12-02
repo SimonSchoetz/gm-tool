@@ -1,4 +1,4 @@
-// Node host — bundled into Vite's config with vitePlugin.ts. The seed calls the app's own services, whose imports go through the project's path aliases, which the config bundle cannot resolve, so it runs in a Vite server of its own: that server resolves the aliases the web server's config holds, with `@platform` pointed at seed/seedPlatform.ts, which answers from the given database, images folder and fixture images, and is closed once the seed has run.
+// Node host — bundled into Vite's config with vitePlugin.ts. The seed calls the app's own services, whose imports go through the project's path aliases, which the config bundle cannot resolve, so it runs in a Vite server of its own: that server resolves the aliases the web server's config holds, with `@platform` pointed at seed/seedPlatform.ts, which answers from the given database, images folder and fixture images, and `nanoid` at seed/seedNanoid.ts, which gives the seeded rows the same ids at every start; it is closed once the seed has run.
 import { join, resolve } from 'node:path';
 import { createServer, type ResolvedConfig } from 'vite';
 import type { runSeed } from './seed/seed.ts';
@@ -19,6 +19,10 @@ export const seedDatabase = async (
         {
           find: '@platform',
           replacement: resolve(import.meta.dirname, 'seed/seedPlatform.ts'),
+        },
+        {
+          find: 'nanoid',
+          replacement: resolve(import.meta.dirname, 'seed/seedNanoid.ts'),
         },
         ...webServerConfig.resolve.alias,
       ],
