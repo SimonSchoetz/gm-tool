@@ -30,6 +30,19 @@ vi.mock('vite', async (importOriginal) => {
   };
 });
 
+// Every table the seed writes; the rows the migrations create themselves are outside the seed.
+const SEEDED_TABLES = [
+  'adventures',
+  'base_entities',
+  'base_entity_content_sections',
+  'encounters',
+  'encounter_queue_items',
+  'encounter_log_entries',
+  'sessions',
+  'session_steps',
+  'images',
+] as const;
+
 const imagesDirectories: ReturnType<typeof createTempDirectory>[] = [];
 
 const seedContext = (db: SqliteDatabase) => {
@@ -48,7 +61,29 @@ afterEach(() => {
   }
 });
 
-// Each test starts the Vite server the seed runs in, and the first one runs every migration and the real seed: 2–4 seconds locally, past Vitest's 5-second default on a GitHub-hosted macOS runner.
+// Every row of a freshly migrated and seeded database with all its columns but the timestamps, so an id that moved to another row shows.
+const seededRows = async (): Promise<Record<string, unknown>[]> => {
+  const db = openTestDatabase();
+  await runMigrations(db, skipBackup);
+  await seedDatabase(seedContext(db), await resolveWebServerConfig());
+  const rows: Record<string, unknown>[] = [];
+  for (const table of SEEDED_TABLES) {
+    // `table` comes only from the fixed list above.
+    const tableRows = await db.select<Record<string, unknown>[]>(
+      `SELECT * FROM ${table} ORDER BY id`,
+    );
+    expect(tableRows).not.toHaveLength(0);
+    for (const row of tableRows) {
+      const timeless = Object.entries(row).filter(
+        ([column]) => !column.endsWith('_at'),
+      );
+      rows.push({ table, ...Object.fromEntries(timeless) });
+    }
+  }
+  return rows;
+};
+
+// Each test starts the Vite server the seed runs in and runs every migration and the real seed: 2–4 seconds locally, past Vitest's 5-second default on a GitHub-hosted macOS runner.
 describe('seedDatabase', { timeout: 30_000 }, () => {
   it('runs the seed on the given database through the app services, with `@platform` answering from that database and images folder', async () => {
     const db = openTestDatabase();
@@ -70,6 +105,13 @@ describe('seedDatabase', { timeout: 30_000 }, () => {
       ),
     ).toContainEqual({ name: 'Seed Event' });
     expect(closeSpies.at(-1)).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives every seeded row the same id at every start, so a URL to a seeded entity survives a restart', async () => {
+    const firstStart = await seededRows();
+    const secondStart = await seededRows();
+
+    expect(secondStart).toEqual(firstStart);
   });
 
   // Sharing the web server's cache folder makes each server re-optimize the other's dependencies at every start, because their configs differ.
