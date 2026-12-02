@@ -55,3 +55,10 @@ A test that needs a margin which parses to no number sets `margin: auto` on the 
 **Citation:** [dependabot-triage_4: ran `node -e` in `app/` with jsdom 31.0.0, setting `style.transform = 'translateZ(0)'` on a `div` and reading it back — observed `translateZ(0px)`]
 
 Only this one property and value were checked, and browsers were not compared.
+
+## jsdom 31.0.1 defines no `ResizeObserver` on its window
+
+**Verified at:** jsdom 31.0.1 — 2026-12-02
+**Citation:** [implement_15: ran `node -e` in `app/` with jsdom 31.0.1, reading `typeof new JSDOM('').window.ResizeObserver` — observed `undefined`]
+
+The check read a bare `JSDOM` window, not the globals a Vitest test sees.

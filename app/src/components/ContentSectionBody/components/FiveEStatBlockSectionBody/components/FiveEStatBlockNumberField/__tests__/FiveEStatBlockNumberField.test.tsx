@@ -1,7 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { queryClient, TanstackQueryClientProvider } from '@/data-access-layer';
 import { FiveEStatBlockNumberField } from '../FiveEStatBlockNumberField';
+
+vi.mock('@db/_settings', () => ({ getSetting: () => Promise.resolve(null) }));
 
 const renderField = (savedValue: number | null) => {
   const saveField = vi.fn();
@@ -14,7 +17,9 @@ const renderField = (savedValue: number | null) => {
       readOnly={false}
     />
   );
-  const { rerender } = render(fieldFor(savedValue));
+  const { rerender } = render(fieldFor(savedValue), {
+    wrapper: TanstackQueryClientProvider,
+  });
   return {
     saveField,
     input: screen.getByRole('spinbutton'),
@@ -25,6 +30,10 @@ const renderField = (savedValue: number | null) => {
 };
 
 describe('FiveEStatBlockNumberField', () => {
+  beforeEach(() => {
+    queryClient.clear();
+  });
+
   it('shows its placeholder hint in an editable field', () => {
     renderField(null);
 

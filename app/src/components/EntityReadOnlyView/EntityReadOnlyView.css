@@ -1,9 +1,10 @@
 .entity-read-only-view-region {
   flex: 1;
+  min-width: 0; /* As narrow as the popup leaves it, so the body's `max-width: 100%` keeps it whole beside an image. */
   /* Takes the popup body's block padding as the fade's spacing; the region is the slide transition's root, which clips what lies outside it. */
   margin-block: calc(-1 * var(--spacing-sm));
 }
 
 .entity-read-only-view-body {
-  max-height: var(--popup-content-section-height-faded);
+  height: var(--popup-content-section-height-faded);
 }

@@ -2,15 +2,9 @@
 
 ## Closed Beta Ready
 
-- Fix (UX): Text editor height in summary fields
-- Text editor:
-  - Auto-Correct off (?)
-  - Lists: Mixed lists should be possible
-- Feature: Data access and db location/localization
-  - encryption?
 - Feature: Syncing in progress indicator in Header
 - Feature: right click context menu with inspect mode
-- Feature: Right sidebar. Present in Screens like AdventureScreen, PCScreen, ect. Usage: Upload additional content. First step: Additional Images. Coming after: other documents types. Moreover: Different tabs with e.g. a table of content based on headings
+- Feature: Shrinkable main nav menu
 
 ## Open Beta Ready
 
@@ -21,6 +15,12 @@
       - relocate db functonality
       - chosing db/asset location functionality
 - Epic: Online community
+- Feature: Database encription?
+- Feature: Export sessions as .md (and pdf?)
+- Feature: full data export for manual backups
+- Feature: data import from manual backups
+  - needs to take care of versions of db (e.g. newer version of db schema is tried to be loaded into old version of app)
+- Feature: On-Page-Search (cmd+f) <- works natively on windows but not on mac
 
 ## v1.0.0 Ready
 
@@ -34,11 +34,6 @@
 
 ## Ideas Dump (unsorted)
 
-- Feature: On-Page-Search (cmd+f)
-- Feature: full data export for manual backups
-- Feature: data import from manual backups
-  - needs to take care of versions of db (e.g. newer version of db schema is tried to be loaded into old version of app)
-- Feature: Session export (i.e. as pdf)
 - Feature: Random Tables (see feature outline)
 - Epic: NPC Generator
   - config like lists of traits & quirks, backgrounds, ancestries, etc.
@@ -51,8 +46,6 @@
 - Epic: Loot generator
 - Epic: Monster generator
 - Epic: Combat generator
-- Epic: Combat screen
-  - displays combatants and their order, conditions, turns, and combat events. ect.
 - Feature: Source Material organization
   - Feature: Bulk import material, e. g. items
 - AI USAGES

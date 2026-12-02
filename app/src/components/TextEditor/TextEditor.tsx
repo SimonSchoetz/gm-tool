@@ -26,6 +26,7 @@ import { FloatingToolbar } from './components/FloatingToolbar';
 import { BlockDragHandlePlugin } from './plugins/BlockDragHandlePlugin';
 import { MentionTypeaheadPlugin } from './plugins/MentionTypeaheadPlugin';
 import { CheckListClickPlugin } from './plugins/CheckListClickPlugin';
+import { ListItemTypePlugin } from './plugins/ListItemTypePlugin';
 import { EmbeddedLinkPlugin } from './plugins/EmbeddedLinkPlugin/EmbeddedLinkPlugin';
 import { EmptyNodeHintPlugin } from './plugins/EmptyNodeHintPlugin/EmptyNodeHintPlugin';
 import { ExternalValueSyncPlugin } from './plugins/ExternalValueSyncPlugin/ExternalValueSyncPlugin';
@@ -49,6 +50,7 @@ import {
 import { textEditorTheme } from './textEditorTheme';
 import { getMarkdownTransformers } from './helper/getMarkdownTransformers';
 import { cn } from '@/util/className';
+import { useTypingAttributes } from '@/hooks/useTypingAttributes';
 
 type Props = {
   value: string;
@@ -75,6 +77,7 @@ export const TextEditor: FCProps<Props> = ({
 }) => {
   const isDocument = variant === 'document';
   const [anchorElem, setAnchorElem] = useState<HTMLDivElement | null>(null);
+  const typingAttributes = useTypingAttributes();
   const initialConfig = {
     namespace: textEditorId,
     theme: textEditorTheme,
@@ -126,7 +129,12 @@ export const TextEditor: FCProps<Props> = ({
       <LexicalComposer key={textEditorId} initialConfig={initialConfig}>
         <div className='text-editor' ref={setAnchorElem}>
           <RichTextPlugin
-            contentEditable={<ContentEditable className='editor-content' />}
+            contentEditable={
+              <ContentEditable
+                className='editor-content'
+                {...typingAttributes}
+              />
+            }
             placeholder={
               <div className='placeholder'>
                 {!readOnly ? placeholder : null}
@@ -138,6 +146,7 @@ export const TextEditor: FCProps<Props> = ({
           <HistoryPlugin />
           {isDocument && <ListPlugin />}
           {isDocument && <CheckListPlugin />}
+          {isDocument && !readOnly && <ListItemTypePlugin />}
           {/* hasCellMerge disabled — insert/delete/move operations assume a regular cell grid */}
           {isDocument && <TablePlugin hasCellMerge={false} />}
           {isDocument && <TableCellBackgroundGuardPlugin />}

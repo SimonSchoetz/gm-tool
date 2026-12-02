@@ -26,6 +26,7 @@ const updateQueueItem = vi.hoisted(() =>
   vi.fn<typeof queueService.updateQueueItem>(),
 );
 
+vi.mock('@db/_settings', () => ({ getSetting: () => Promise.resolve(null) }));
 vi.mock('@services/baseEntityService', () => ({ getAllBaseEntities }));
 vi.mock('@services/encounterService', () => ({ getEncounterById }));
 vi.mock('@services/encounterLogEntryService', () => ({ getLogEntries }));

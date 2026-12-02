@@ -80,6 +80,60 @@ describe('useDraggable', () => {
     expect(setPointerCapture).toHaveBeenCalledWith(1);
   });
 
+  it('follows the pointer in both directions from the drawn position, not the held one', () => {
+    const { result } = renderHook(() =>
+      useDraggable({ x: 700, y: 20 }, vi.fn(), () => ({ x: 500, y: 90 })),
+    );
+    act(() => {
+      result.current.draggableProps.onPointerDown(makePointerEvent(100, 100));
+    });
+
+    act(() => {
+      result.current.draggableProps.onPointerMove(makePointerEvent(60, 100));
+    });
+    expect(result.current.position).toEqual({ x: 460, y: 90 });
+
+    act(() => {
+      result.current.draggableProps.onPointerMove(makePointerEvent(140, 100));
+    });
+    expect(result.current.position).toEqual({ x: 540, y: 90 });
+  });
+
+  it('hands the drawn position plus the movement to the change handler', () => {
+    const onChange = vi.fn();
+    const { result } = renderHook(() =>
+      useDraggable({ x: 700, y: 20 }, onChange, () => ({ x: 500, y: 90 })),
+    );
+    act(() => {
+      result.current.draggableProps.onPointerDown(makePointerEvent(0, 0));
+    });
+    act(() => {
+      result.current.draggableProps.onPointerMove(makePointerEvent(10, 5));
+    });
+
+    act(() => {
+      result.current.draggableProps.onPointerUp(makePointerEvent(10, 5));
+    });
+
+    expect(onChange).toHaveBeenCalledWith({ x: 510, y: 95 });
+  });
+
+  it('hands the drawn position to the change handler after a press without a move', () => {
+    const onChange = vi.fn();
+    const { result } = renderHook(() =>
+      useDraggable({ x: 700, y: 20 }, onChange, () => ({ x: 500, y: 90 })),
+    );
+    act(() => {
+      result.current.draggableProps.onPointerDown(makePointerEvent(0, 0));
+    });
+
+    act(() => {
+      result.current.draggableProps.onPointerUp(makePointerEvent(0, 0));
+    });
+
+    expect(onChange).toHaveBeenCalledWith({ x: 500, y: 90 });
+  });
+
   it('ends a drag without a change handler without failing', () => {
     const { result } = renderHook(() => useDraggable({ x: 0, y: 0 }));
     act(() => {

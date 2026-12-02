@@ -12,7 +12,10 @@ import type { DropPlacement } from '../collectBlockRows';
 import { moveBlock } from '../moveBlock';
 import { keyOf, makeEditor, outlineOf, toggle } from './support/editorFixtures';
 import { paragraph } from '../../../__tests__/support/editorBlockFixtures';
-import { list } from '../../../__tests__/support/listFixtures';
+import {
+  list,
+  listWithSplitSubItems,
+} from '../../../__tests__/support/listFixtures';
 
 const move = (
   editor: LexicalEditor,
@@ -351,6 +354,14 @@ describe('moveBlock', () => {
     move(editor, 'a', 'a1', 'after', 2);
 
     expect(outlineOf(editor)).toEqual(['bullet(a[a1],b)']);
+  });
+
+  it('changes nothing when the target is among the sub-items of a later wrapper', () => {
+    const editor = makeEditor(() => [listWithSplitSubItems()]);
+
+    move(editor, 'a', 'a2', 'after', 2);
+
+    expect(outlineOf(editor)).toEqual(['bullet(a[a1][number(a2)],b)']);
   });
 
   it('moves nothing when a block that cannot join a list is given a list depth, or a paragraph is given a depth beside a block that is not a list item', () => {

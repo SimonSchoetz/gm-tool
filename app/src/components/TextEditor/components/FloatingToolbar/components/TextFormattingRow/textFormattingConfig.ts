@@ -2,7 +2,7 @@ import * as Icon from 'lucide-react';
 import { ComponentProps } from 'react';
 import { TextFormatBtn } from './components/TextFormatBtn/TextFormatBtn';
 import { HeadingBtn } from './components/HeadingBtn/HeadingBtn';
-import { ListBtn } from './components/ListBtn/ListBtn';
+import { ListBtn } from './components/ListBtn';
 
 /**
  * Styles must be added in TextEditor.tsx

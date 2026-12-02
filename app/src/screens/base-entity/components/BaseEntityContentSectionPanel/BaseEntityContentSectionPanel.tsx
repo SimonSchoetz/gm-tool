@@ -22,7 +22,7 @@ import {
 } from '@domain';
 import { ContentSectionTypeMenu } from './components/ContentSectionTypeMenu/ContentSectionTypeMenu';
 import { getIdAfterRemoval } from './helper/getIdAfterRemoval';
-import './BaseEntityContentSectionPanel.css'; // After the ContentSectionBody import: `.base-entity-content-section-panel-body`'s `max-height` ties with `.content-section-body`'s and must win
+import './BaseEntityContentSectionPanel.css'; // After the ContentSectionBody import: `.base-entity-content-section-panel-body`'s `height` ties with `.content-section-body`'s and must win
 
 export const BaseEntityContentSectionPanel = () => {
   const params = useParams({ strict: false });
