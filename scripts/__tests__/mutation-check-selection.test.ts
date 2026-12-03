@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import {
   filesFailingTheRun,
   lineRangesFor,
+  missingPaths,
   selectFiles,
 } from '../mutation-check-selection.ts';
 
@@ -45,6 +46,25 @@ describe('filesFailingTheRun', () => {
     expect(filesFailingTheRun([outOfScope, untested, mutated])).toEqual([
       outOfScope,
     ]);
+  });
+});
+
+describe('missingPaths', () => {
+  it('names each path found neither from the repository root nor under app/', () => {
+    const existing = new Set(['scripts/a.ts', 'app/util/b.ts']);
+
+    expect(
+      missingPaths({
+        givenPaths: [
+          'scripts/a.ts',
+          'util/b.ts',
+          'app/util/b.ts',
+          'util/typo.ts',
+          'app/scripts/a.ts',
+        ],
+        exists: (file) => existing.has(file),
+      }),
+    ).toEqual(['util/typo.ts', 'app/scripts/a.ts']);
   });
 });
 
