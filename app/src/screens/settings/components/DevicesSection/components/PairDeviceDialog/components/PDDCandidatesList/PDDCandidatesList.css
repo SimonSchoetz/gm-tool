@@ -13,8 +13,9 @@
   color: var(--color-fg);
   transition: var(--transition-hover-off);
   font-size: var(--font-size-xl);
-}
-.PDD-candidate:hover {
-  color: var(--color-primary);
-  transition: var(--transition-hover-on);
+
+  &:hover {
+    color: var(--color-primary);
+    transition: var(--transition-hover-on);
+  }
 }

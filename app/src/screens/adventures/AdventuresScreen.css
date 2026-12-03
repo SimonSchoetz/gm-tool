@@ -11,11 +11,11 @@
       var(--custom-scrollbar-width)
   );
   height: 100%;
-}
 
-.adventure-list-container .new-adventure-btn {
-  width: var(--adventures-screen-preview-width);
-  height: var(--adventures-screen-preview-height);
+  & .new-adventure-btn {
+    width: var(--adventures-screen-preview-width);
+    height: var(--adventures-screen-preview-height);
+  }
 }
 
 .new-adventure-btn svg {

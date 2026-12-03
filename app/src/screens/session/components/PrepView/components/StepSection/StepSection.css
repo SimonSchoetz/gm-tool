@@ -5,10 +5,10 @@
   padding: var(--spacing-xs) var(--spacing-sm);
   padding-left: 0;
   border-radius: var(--radius-lg);
-}
 
-.step-section:not(:last-child) {
-  margin-bottom: var(--spacing-md);
+  &:not(:last-child) {
+    margin-bottom: var(--spacing-md);
+  }
 }
 
 .step-section--divider {

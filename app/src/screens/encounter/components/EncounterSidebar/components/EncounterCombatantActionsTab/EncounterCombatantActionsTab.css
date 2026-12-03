@@ -17,6 +17,10 @@
   flex-direction: column;
   flex-shrink: 0;
   gap: var(--spacing-sm);
+
+  & .horizontal-divider {
+    border-top-color: var(--color-border);
+  }
 }
 
 .encounter-combatant-actions-tab-pair,
@@ -35,10 +39,6 @@
   font-size: var(--font-size-md);
 }
 
-.encounter-combatant-actions-tab-section .horizontal-divider {
-  border-top-color: var(--color-border);
-}
-
 .encounter-combatant-actions-tab-rows {
   display: flex;
   flex-direction: column;
@@ -49,9 +49,9 @@
   display: flex;
   justify-content: space-between;
   border-bottom: solid var(--border-thin) var(--color-primary-muted);
-}
 
-.encounter-combatant-actions-tab-bulk-hp .input {
-  width: calc(var(--spacing-3xl) + var(--spacing-md));
-  text-align: center;
+  & .input {
+    width: calc(var(--spacing-3xl) + var(--spacing-md));
+    text-align: center;
+  }
 }

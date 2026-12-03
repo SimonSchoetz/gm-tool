@@ -2,6 +2,10 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
+
+  &:hover .encounter-log-entry-buttons {
+    visibility: visible;
+  }
 }
 
 .encounter-log-entry--automatic,
@@ -17,6 +21,15 @@
   border-radius: var(--radius-lg);
   color: var(--color-fg);
   flex-wrap: wrap;
+
+  /* In the 200 px column a message left beside its Delete slot and time stamp gets a strip of a few characters, so the entry's row wraps (`flex-wrap` above): the text takes the whole row and the Delete icon and the time stamp sit right-aligned on a second line. */
+  & .encounter-log-entry-content {
+    flex: 1 1 100%;
+  }
+
+  & .encounter-log-entry-buttons {
+    margin-left: auto;
+  }
 }
 
 .encounter-log-entry-content {
@@ -33,22 +46,9 @@
   text-decoration: inherit;
 }
 
-/* In the 200 px column a message left beside its Delete slot and time stamp gets a strip of a few characters, so the entry's row wraps (`flex-wrap` above): the text takes the whole row and the Delete icon and the time stamp sit right-aligned on a second line. */
-.encounter-log-entry--message .encounter-log-entry-content {
-  flex: 1 1 100%;
-}
-
-.encounter-log-entry--message .encounter-log-entry-buttons {
-  margin-left: auto;
-}
-
 .encounter-log-entry-buttons {
   display: flex;
   visibility: hidden;
-}
-
-.encounter-log-entry:hover .encounter-log-entry-buttons {
-  visibility: visible;
 }
 
 .encounter-log-entry-time {

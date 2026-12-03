@@ -2,9 +2,10 @@
   border-radius: var(--radius-md);
   font-size: var(--font-size-md);
   border: none;
-}
-.enable-button > * {
-  padding: var(--spacing-sm) var(--spacing-md);
+
+  & > * {
+    padding: var(--spacing-sm) var(--spacing-md);
+  }
 }
 .enable-button-on > * {
   background-color: alpha(from var(--color-success) / 0.03);

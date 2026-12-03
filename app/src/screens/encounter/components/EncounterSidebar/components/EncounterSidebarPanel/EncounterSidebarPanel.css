@@ -8,8 +8,8 @@
   background-color: var(--color-surface);
   border: var(--border-thin) solid var(--color-border);
   border-radius: var(--radius-lg);
-}
 
-.encounter-sidebar-panel[hidden] {
-  display: none;
+  &[hidden] {
+    display: none;
+  }
 }

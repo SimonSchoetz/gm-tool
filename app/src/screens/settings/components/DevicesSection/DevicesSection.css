@@ -11,8 +11,8 @@
   /*width: 100%;
   align-self: center;*/
   border-radius: var(--radius-md);
-}
 
-.devices-section--open-dialog-btn > * {
-  border-radius: var(--radius-md);
+  & > * {
+    border-radius: var(--radius-md);
+  }
 }
