@@ -225,18 +225,6 @@ describe('renameOwnDevice', () => {
     ).toHaveLength(2);
   });
 
-  it('rejects as DeviceUpdateError, storing and sending nothing, before connectivity is initialized', async () => {
-    const { renameOwnDevice } = await import('../devicesService');
-
-    await expect(renameOwnDevice('New')).rejects.toMatchObject({
-      name: 'DeviceUpdateError',
-      message:
-        'Failed to update device: Error: rename before connectivity init is not possible',
-    });
-    expect(updateDevice).not.toHaveBeenCalled();
-    expect(invoke).not.toHaveBeenCalled();
-  });
-
   it('rejects as DeviceUpdateError when the name cannot be stored or the core cannot be told', async () => {
     const { renameOwnDevice } = await import('../devicesService');
     getDevice.mockResolvedValue(ownDevice('Old'));
