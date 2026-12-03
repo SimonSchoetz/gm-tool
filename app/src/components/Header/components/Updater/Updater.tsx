@@ -75,7 +75,7 @@ export const Updater = () => {
   return (
     <ActionContainer onClick={handleClick} label='Update' className='updater'>
       {checkedForUpdate && !isChecking && (
-        <span className='updater--positive-msg'>
+        <span className='updater-positive-msg'>
           {availableVersion ? 'Update available!' : 'Up to date!'}
         </span>
       )}
@@ -89,17 +89,14 @@ export const Updater = () => {
       {isInstalling && <LoadingIcon beamLengthPercent={100} />}
 
       {isDownloaded && !isInstalling && (
-        <span className='updater--positive-msg'>Restart Now</span>
+        <span className='updater-positive-msg'>Restart Now</span>
       )}
 
       {!isProcessing && !isDownloaded && (
         <>
-          {<span className='updater--version'>v{currentVersion}</span>}
+          {<span className='updater-version'>v{currentVersion}</span>}
           {availableVersion && (
-            <span className='updater--version'>
-              {' '}
-              &rarr; v{availableVersion}
-            </span>
+            <span className='updater-version'> &rarr; v{availableVersion}</span>
           )}
         </>
       )}

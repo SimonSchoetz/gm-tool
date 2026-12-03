@@ -40,7 +40,7 @@ export const HoloImg: FCProps<Props> = ({
 
         <HoloImgTitle
           title={title}
-          className={cn(!image_id && 'always-active')}
+          className={cn(!image_id && 'holo-img-title--always-active')}
         />
 
         {image_id && (

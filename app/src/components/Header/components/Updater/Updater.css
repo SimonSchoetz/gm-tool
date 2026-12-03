@@ -16,10 +16,10 @@
   color: var(--color-warning);
 }
 
-.updater--positive-msg {
+.updater-positive-msg {
   color: var(--color-success);
 }
 
-.updater--version {
+.updater-version {
   font-family: var(--font-family-mono);
 }
