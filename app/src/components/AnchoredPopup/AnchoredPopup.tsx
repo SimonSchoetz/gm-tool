@@ -11,7 +11,7 @@ type Props = {
   children: ReactNode;
   onDismiss?: (event: MouseEvent | KeyboardEvent) => void;
   zIndex?: number | null;
-  side?: 'left';
+  side?: 'left' | 'below-end';
 };
 
 export const AnchoredPopup: FCProps<Props> = ({

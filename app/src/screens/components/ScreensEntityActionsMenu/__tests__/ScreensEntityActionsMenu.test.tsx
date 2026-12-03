@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as baseEntityService from '@services/baseEntityService';
@@ -116,6 +116,20 @@ describe('ScreensEntityActionsMenu', () => {
     await openPopup(user);
 
     await user.keyboard('{Escape}');
+
+    expect(
+      screen.queryByRole('button', { name: 'Duplicate' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('closes when the window is resized, instead of staying where the gear no longer is', async () => {
+    const user = userEvent.setup();
+    renderMenu();
+    await openPopup(user);
+
+    act(() => {
+      window.dispatchEvent(new Event('resize'));
+    });
 
     expect(
       screen.queryByRole('button', { name: 'Duplicate' }),

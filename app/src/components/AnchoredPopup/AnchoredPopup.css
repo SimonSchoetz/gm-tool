@@ -33,6 +33,13 @@
   margin-right: var(--spacing-xs);
 }
 
+/* Below the anchor with its right edge on the anchor's, appearing at once. No side insets: they would move that edge. */
+.anchored-popup--below-end {
+  position-area: bottom span-left;
+  margin-top: var(--spacing-xs);
+  animation: none;
+}
+
 @keyframes editorPopupFadeIn {
   from {
     opacity: 0;
