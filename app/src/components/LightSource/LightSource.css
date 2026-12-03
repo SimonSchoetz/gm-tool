@@ -12,9 +12,9 @@
   background: radial-gradient(
     ellipse 120% 100% at 90% 90%,
     transparent 0%,
-    rgb(var(--color-primary-rgb), 0.15) 70%,
-    rgb(var(--color-primary-rgb), 0.25) 85%,
-    rgb(var(--color-primary-rgb), 0.35) 99%
+    alpha(from var(--color-primary) / 0.15) 70%,
+    alpha(from var(--color-primary) / 0.25) 85%,
+    alpha(from var(--color-primary) / 0.35) 99%
   );
 }
 
@@ -22,8 +22,8 @@
   background: radial-gradient(
     ellipse 280% 240% at 100% 100%,
     transparent 0%,
-    rgb(var(--color-primary-rgb), 0.05) 70%,
-    rgb(var(--color-primary-rgb), 0.15) 85%,
-    rgb(var(--color-primary-rgb), 0.25) 99%
+    alpha(from var(--color-primary) / 0.05) 70%,
+    alpha(from var(--color-primary) / 0.15) 85%,
+    alpha(from var(--color-primary) / 0.25) 99%
   );
 }

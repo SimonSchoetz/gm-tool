@@ -13,7 +13,7 @@
 }
 
 .encounter-queue-entry-temp-frame-edge {
-  stroke: rgb(var(--color-bg-rgb), 0.85);
+  stroke: alpha(from var(--color-bg) / 0.85);
 }
 
 .encounter-queue-entry-temp-frame-stroke {

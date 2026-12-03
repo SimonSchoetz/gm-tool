@@ -5,7 +5,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgb(var(--color-bg-rgb), 0.5);
+  background: alpha(from var(--color-bg) / 0.5);
   backdrop-filter: blur(var(--blur));
   -webkit-backdrop-filter: blur(var(--blur));
   transition: opacity var(--transition-base) ease;

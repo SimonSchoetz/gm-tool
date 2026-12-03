@@ -57,7 +57,7 @@
   right: 0;
   bottom: 0;
   height: calc(var(--rt-encounter-queue-entry-hp-lost) * 100%);
-  background-color: rgb(var(--color-danger-rgb), 0.5);
+  background-color: alpha(from var(--color-danger) / 0.5);
 }
 
 .encounter-queue-entry-name {

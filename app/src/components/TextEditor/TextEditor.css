@@ -195,18 +195,18 @@
   text-align: left;
 }
 .editor-table-cell {
-  background-color: rgb(var(--color-primary-rgb), 0.03);
+  background-color: alpha(from var(--color-primary) / 0.03);
   transition: background-color var(--transition-hover-on);
   padding: var(--spacing-xs) var(--spacing-sm);
 }
 
 .editor-table-cell:hover {
-  background-color: rgb(var(--color-primary-rgb), 0.2);
+  background-color: alpha(from var(--color-primary) / 0.2);
   transition: background-color var(--transition-hover-off);
 }
 
 .editor-table-header {
-  background-color: rgb(var(--color-primary-rgb), 0.1);
+  background-color: alpha(from var(--color-primary) / 0.1);
 }
 
 /*
@@ -233,7 +233,7 @@
 .toggle-gutter:hover {
   background: linear-gradient(
     90deg,
-    rgb(var(--color-primary-rgb), 0.2) 0%,
+    alpha(from var(--color-primary) / 0.2) 0%,
     transparent 100%
   );
 }

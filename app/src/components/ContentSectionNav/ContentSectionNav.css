@@ -1,4 +1,4 @@
 .content-section-nav {
-  background-color: rgb(var(--color-surface-rgb), 0.5);
+  background-color: alpha(from var(--color-surface) / 0.5);
   border-radius: var(--radius-xl);
 }

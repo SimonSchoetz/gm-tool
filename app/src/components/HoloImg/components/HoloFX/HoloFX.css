@@ -39,8 +39,8 @@
 
   background: radial-gradient(
     var(--glare-form) at var(--glare-position),
-    rgb(var(--color-fg-rgb), 1) 0%,
-    rgb(var(--color-fg-rgb), 0.2) 30%,
+    alpha(from var(--color-fg) / 1) 0%,
+    alpha(from var(--color-fg) / 0.2) 30%,
     transparent 100%
   );
 

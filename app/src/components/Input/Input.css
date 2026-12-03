@@ -17,7 +17,7 @@
 .input:hover:not(:read-only)::placeholder {
   color: var(--color-primary);
   transition: var(--transition-fast);
-  background-color: rgb(var(--color-bg-rgb), 0.1); /* one-off */
+  background-color: alpha(from var(--color-bg) / 0.1); /* one-off */
   box-shadow: var(--shadow-sm);
 }
 

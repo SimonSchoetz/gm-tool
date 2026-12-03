@@ -19,12 +19,12 @@
 
 .tilt-fx-container:hover .tilt-fx {
   transition: transform 0s;
-  outline: var(--border-thin) solid rgb(var(--color-primary-rgb), 0.4);
-  box-shadow: 0 0 10px 1px rgb(var(--color-primary-rgb), 0.4);
+  outline: var(--border-thin) solid alpha(from var(--color-primary) / 0.4);
+  box-shadow: 0 0 10px 1px alpha(from var(--color-primary) / 0.4);
 }
 
 .tilt-fx:hover {
-  background: rgb(var(--color-bg-rgb), 0.5);
+  background: alpha(from var(--color-bg) / 0.5);
 }
 
 .holo-img {
