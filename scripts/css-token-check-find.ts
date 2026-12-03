@@ -1,5 +1,7 @@
 // Finds raw values in a stylesheet that equal what a design token resolves to, comparing canonical forms: colours as `r,g,b,a` whether written as hex, `rgb()` or `alpha(from … / …)`, lengths as px at a 16px root.
 // A value is compared only with the token family its property belongs to, so `border-radius: 8px` matches `--radius-md` and never `--spacing-sm`: an exact match inside a family is a real duplicate, one across families a numeric coincidence. A property in no family is not checked. A token in no family, or whose value is compound (a shadow, a `calc()`), is skipped.
+// Also finds each custom property a component stylesheet uses without the prefix of its component or of one above it in the same module.
+import path from 'path';
 
 type TokenIndex = Map<string, string[]>;
 
@@ -8,6 +10,13 @@ type RawValueHit = {
   column: number;
   value: string;
   tokens: string[];
+};
+
+type PrefixHit = {
+  line: number;
+  column: number;
+  name: string;
+  owners: string[];
 };
 
 const ROOT_FONT_SIZE_PX = 16;
@@ -182,7 +191,7 @@ const resolveVarReferences = (
 const keyInFamily = (tokenPrefix: string, key: string) =>
   `${tokenPrefix}|${key}`;
 
-export const buildTokenIndex = (variableSheets: string[]): TokenIndex => {
+const tokenDefinitionsOf = (variableSheets: string[]) => {
   const definitions = new Map<string, string>();
   for (const sheet of variableSheets) {
     for (const { property, value } of declarationsOf(
@@ -191,6 +200,14 @@ export const buildTokenIndex = (variableSheets: string[]): TokenIndex => {
       definitions.set(property, value.trim());
     }
   }
+  return definitions;
+};
+
+export const tokenNamesOf = (variableSheets: string[]) =>
+  new Set(tokenDefinitionsOf(variableSheets).keys());
+
+export const buildTokenIndex = (variableSheets: string[]): TokenIndex => {
+  const definitions = tokenDefinitionsOf(variableSheets);
   const index: TokenIndex = new Map();
   for (const [name, definition] of definitions) {
     const resolved = resolveVarReferences(
@@ -239,4 +256,69 @@ export const findRawValueHits = (
       return [{ line, column: columnAt(text, position), value: raw, tokens }];
     }),
   );
+};
+
+// The `scroll-edge-fade` class declares these for the elements inside it to read.
+const SCROLL_EDGE_FADE_INSETS = new Set([
+  '--scroll-edge-fade-inset-top',
+  '--scroll-edge-fade-inset-bottom',
+]);
+// An anchor name is a dashed identifier too, but it is neither inside `var()` nor followed by a colon, so it never matches.
+const CUSTOM_PROPERTY_USE =
+  /var\(\s*(--[-\w]+)|(?<=[;{}]\s*)(--[-\w]+)(?=\s*:)/g;
+const COMPONENTS_FOLDER = 'components';
+
+const kebabCase = (componentName: string) =>
+  componentName
+    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .replace(/([A-Z])([A-Z][a-z])/g, '$1-$2')
+    .toLowerCase();
+
+// The source root is no module and a `components/` folder groups siblings, so a component file directly in either is above no other stylesheet.
+const isAboveInModule = (componentFile: string, stylesheet: string) => {
+  const directory = `${path.posix.dirname(componentFile)}/`;
+  return (
+    directory !== STYLESHEETS_ROOT &&
+    path.posix.basename(directory) !== COMPONENTS_FOLDER &&
+    stylesheet.startsWith(directory)
+  );
+};
+
+const ownersOf = (stylesheet: string, componentFiles: string[]) => {
+  const ownerFiles = componentFiles.filter((file) =>
+    isAboveInModule(file, stylesheet),
+  );
+  return [
+    ...new Set(
+      [stylesheet, ...ownerFiles].map((file) =>
+        kebabCase(path.posix.parse(file).name),
+      ),
+    ),
+  ];
+};
+
+const hasOwnerPrefix = (name: string, owners: string[]) =>
+  owners.some(
+    (owner) =>
+      name.startsWith(`--${owner}-`) || name.startsWith(`--rt-${owner}-`),
+  );
+
+export const findPrefixHits = (
+  css: string,
+  stylesheet: string,
+  componentFiles: string[],
+  tokenNames: Set<string>,
+): PrefixHit[] => {
+  const owners = ownersOf(stylesheet, componentFiles);
+  const { text } = blankNonDeclarationText(css);
+  return [...text.matchAll(CUSTOM_PROPERTY_USE)].flatMap((match) => {
+    const isRead = match[0].startsWith('var(');
+    const name = isRead ? match[1] : match[2];
+    const isGlobalRead =
+      isRead && (tokenNames.has(name) || SCROLL_EDGE_FADE_INSETS.has(name));
+    if (isGlobalRead || hasOwnerPrefix(name, owners)) return [];
+    const position = match.index + match[0].length - name.length;
+    const line = lineAt(text, position);
+    return [{ line, column: columnAt(text, position), name, owners }];
+  });
 };
