@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from '@tanstack/react-router';
 import { SettingsIcon } from 'lucide-react';
 import { entityTypeLabel, type EntityType } from '@domain';
@@ -12,23 +12,29 @@ type Props = { entityType: EntityType };
 export const ScreensEntityActionsMenu: FCProps<Props> = ({ entityType }) => {
   const params = useParams({ strict: false });
   const gearRef = useRef<HTMLButtonElement | null>(null);
-  const [anchor, setAnchor] = useState<{ top: number; right: number } | null>(
-    null,
-  );
+  const [isOpen, setIsOpen] = useState(false);
+
+  // The popup is placed from the gear's rect as read at its last render, which a window resize leaves stale.
+  useEffect(() => {
+    if (!isOpen) return;
+    const closeOnResize = () => {
+      setIsOpen(false);
+    };
+    window.addEventListener('resize', closeOnResize);
+    return () => {
+      window.removeEventListener('resize', closeOnResize);
+    };
+  }, [isOpen]);
 
   const onGearClick = () => {
-    if (anchor) {
-      setAnchor(null);
-      return;
-    }
-    const rect = gearRef.current?.getBoundingClientRect() ?? null;
-    if (!rect) return;
-    setAnchor({ top: rect.bottom, right: window.innerWidth - rect.right });
+    setIsOpen((prev) => !prev);
   };
 
   const onClose = () => {
-    setAnchor(null);
+    setIsOpen(false);
   };
+
+  const getAnchorRect = () => gearRef.current?.getBoundingClientRect() ?? null;
 
   const entityId = getEntityRouteId(entityType, params);
   const adventureId = params.adventureId ?? '';
@@ -42,13 +48,13 @@ export const ScreensEntityActionsMenu: FCProps<Props> = ({ entityType }) => {
         label={gearLabel}
         onClick={onGearClick}
       />
-      {anchor && (
+      {isOpen && (
         <EntityActionsPopup
           entityType={entityType}
           entityId={entityId}
           adventureId={adventureId}
-          anchor={anchor}
-          gearRef={gearRef}
+          getAnchorRect={getAnchorRect}
+          openerRef={gearRef}
           onClose={onClose}
         />
       )}

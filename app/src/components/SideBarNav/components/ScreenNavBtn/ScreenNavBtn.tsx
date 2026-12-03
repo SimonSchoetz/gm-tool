@@ -35,7 +35,9 @@ export const ScreenNavBtn: FCProps<Props> = ({
       )}
       style={
         {
-          '--rt-screen-nav-btn-color': configColor ?? 'var(--color-fg-rgb)',
+          '--rt-screen-nav-btn-color': configColor
+            ? `rgb(${configColor})`
+            : 'var(--color-fg)',
         } as CSSProperties
       }
     >

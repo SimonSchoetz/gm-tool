@@ -9,7 +9,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgb(var(--color-primary-rgb), 0.5);
+  background: alpha(from var(--color-primary) / 0.5);
   border-radius: 1rem;
   /*border: 0.5rem solid transparent;*/
 }

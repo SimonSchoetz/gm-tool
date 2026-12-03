@@ -5,8 +5,8 @@
   flex-direction: column;
   gap: var(--spacing-md);
   flex-shrink: 0;
-}
 
-.screens-sidebar > * {
-  flex-shrink: 0;
+  & > * {
+    flex-shrink: 0;
+  }
 }

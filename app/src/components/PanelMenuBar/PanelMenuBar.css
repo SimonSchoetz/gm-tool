@@ -5,11 +5,11 @@
   color: var(--color-primary);
   background-color: var(--color-bg-muted);
   border-radius: inherit;
-}
 
-.panel-menu-bar:hover {
-  color: var(--color-fg);
-  background-color: transparent;
+  &:hover {
+    color: var(--color-fg);
+    background-color: transparent;
+  }
 }
 
 .panel-menu-bar-title {

@@ -8,8 +8,8 @@
   font-family: var(--font-family-mono);
   text-transform: uppercase;
   flex-wrap: wrap;
-}
 
-.breadcrumb-list svg {
-  color: var(--color-fg-muted);
+  & svg {
+    color: var(--color-fg-muted);
+  }
 }

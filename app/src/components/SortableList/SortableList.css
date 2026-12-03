@@ -25,10 +25,10 @@
   flex-direction: column;
   gap: var(--spacing-xs);
   padding-inline: var(--spacing-xs); /* preserves btn hover shadow*/
-}
 
-.sortable-list--table li {
-  list-style: none;
+  & li {
+    list-style: none;
+  }
 }
 
 .sortable-list--divider-li {

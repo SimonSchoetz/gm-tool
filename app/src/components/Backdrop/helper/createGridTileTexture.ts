@@ -3,11 +3,9 @@ import { getColor } from './getColor';
 
 export const createGridTileTexture = (app: Application, squareSize: number) => {
   const parentSize = squareSize;
-  const bgRgb = getColor('--color-bg-rgb');
-  const primaryRgb = getColor('--color-primary-rgb');
   const childSize = parentSize / 2;
-  const bgColor = new Color(`rgb(${bgRgb})`);
-  const primaryColor = new Color(`rgb(${primaryRgb})`);
+  const bgColor = new Color(getColor('--color-bg'));
+  const primaryColor = new Color(getColor('--color-primary'));
 
   const g = new Graphics();
 

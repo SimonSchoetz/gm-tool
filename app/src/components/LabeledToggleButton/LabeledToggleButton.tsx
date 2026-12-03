@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/util/className';
 import { ActionContainer } from '../ActionContainer/ActionContainer';
 import { GlassPanel } from '../GlassPanel/GlassPanel';
@@ -26,7 +26,6 @@ export const LabeledToggleButton = <T extends string>({
   const [prevActiveIndex, setPrevActiveIndex] = useState(activeIndex);
 
   const sliderRef = useRef<HTMLDivElement>(null);
-  const labelRefs = useRef<(HTMLSpanElement | null)[]>([null, null]);
   const pendingTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Sync display index when value is changed externally by the parent.
@@ -41,15 +40,6 @@ export const LabeledToggleButton = <T extends string>({
       if (pendingTimeout.current) clearTimeout(pendingTimeout.current);
     };
   }, []);
-
-  // Reads offsetLeft/offsetWidth to match slider position and width to the active label — must run before paint to avoid the slider appearing at a stale position.
-  useLayoutEffect(() => {
-    const activeLabel = labelRefs.current[displayIndex];
-    const slider = sliderRef.current;
-    if (!activeLabel || !slider) return;
-    slider.style.left = `${activeLabel.offsetLeft}px`;
-    slider.style.width = `${activeLabel.offsetWidth}px`;
-  }, [displayIndex]);
 
   const handleClick = () => {
     const nextIndex = 1 - displayIndex;
@@ -78,9 +68,6 @@ export const LabeledToggleButton = <T extends string>({
         {options.map((option, index) => (
           <span
             key={option.value}
-            ref={(el) => {
-              labelRefs.current[index] = el;
-            }}
             className={cn(
               'labeled-toggle-label',
               displayIndex === index && 'labeled-toggle-label--active',

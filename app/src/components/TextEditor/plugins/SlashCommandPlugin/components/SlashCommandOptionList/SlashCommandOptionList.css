@@ -1,9 +1,9 @@
 .slash-command-option-list {
   max-height: 150px; /* one-off - simulates exact hight of title + first three items */
-}
 
-.slash-command-option-list li {
-  list-style: none;
+  & li {
+    list-style: none;
+  }
 }
 
 .slash-command-option-list-section-heading {

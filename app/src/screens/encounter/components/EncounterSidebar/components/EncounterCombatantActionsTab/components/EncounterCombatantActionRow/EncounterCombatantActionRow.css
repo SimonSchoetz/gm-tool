@@ -2,6 +2,12 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
+
+  & .encounter-combatant-action-row-amount {
+    width: calc(var(--spacing-3xl) + var(--spacing-md));
+    flex-shrink: 0;
+    text-align: center;
+  }
 }
 
 .encounter-combatant-action-row-text {
@@ -17,10 +23,4 @@
 
 .encounter-combatant-action-row-temp {
   color: var(--color-primary);
-}
-
-.encounter-combatant-action-row .encounter-combatant-action-row-amount {
-  width: calc(var(--spacing-3xl) + var(--spacing-md));
-  flex-shrink: 0;
-  text-align: center;
 }

@@ -19,10 +19,10 @@
   border-radius: var(--radius-md) var(--radius-md) 0 0;
   background-color: var(--color-bg-muted);
   color: var(--color-fg-muted);
-}
 
-.encounter-sidebar-tabs-tab:hover {
-  color: var(--color-fg);
+  &:hover {
+    color: var(--color-fg);
+  }
 }
 
 /* Written after the inactive rules and for :hover as well, so the active tab keeps its joined border when hovered. */

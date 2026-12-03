@@ -6,25 +6,25 @@
 }
 
 .glass-fx {
-  border: var(--border-thin) solid rgb(var(--color-primary-rgb), 0.1);
-  border-top-color: rgb(var(--color-fg-rgb), 0.2);
-  border-left-color: rgb(var(--color-fg-rgb), 0.2);
-  box-shadow: 0px 0px 2px 1px rgb(var(--color-bg-rgb), 0.3) inset;
+  border: var(--border-thin) solid alpha(from var(--color-primary) / 0.1);
+  border-top-color: alpha(from var(--color-fg) / 0.2);
+  border-left-color: alpha(from var(--color-fg) / 0.2);
+  box-shadow: 0px 0px 2px 1px alpha(from var(--color-bg) / 0.3) inset;
   backdrop-filter: blur(var(--blur));
-}
 
-.glass-fx:focus {
-  background: rgb(var(--color-bg-rgb), 0.5);
-  box-shadow: 0px 0px 2px 1px rgb(var(--color-fg-rgb), 0.2) inset;
-  filter: drop-shadow(0 0 1rem var(--color-fg));
-}
+  &:focus {
+    background: alpha(from var(--color-bg) / 0.5);
+    box-shadow: 0px 0px 2px 1px alpha(from var(--color-fg) / 0.2) inset;
+    filter: drop-shadow(0 0 1rem var(--color-fg));
+  }
 
-.glass-fx:disabled {
-  background: repeating-linear-gradient(
-    50deg,
-    var(--color-error),
-    var(--color-error) 10px,
-    transparent 10px,
-    transparent 20px
-  );
+  &:disabled {
+    background: repeating-linear-gradient(
+      50deg,
+      var(--color-error),
+      var(--color-error) 10px,
+      transparent 10px,
+      transparent 20px
+    );
+  }
 }

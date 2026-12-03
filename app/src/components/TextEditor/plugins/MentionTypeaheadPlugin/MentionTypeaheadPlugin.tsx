@@ -11,7 +11,7 @@ import * as mentionSearchService from '@services/mentionSearchService';
 import { MentionNode } from '../../nodes/MentionNode';
 import './MentionTypeaheadPlugin.css';
 import { GlassPanel } from '../../../GlassPanel/GlassPanel';
-import { AnchoredPopup } from '../../../AnchoredPopup';
+import { AnchoredPopup } from '../../../AnchoredPopup/AnchoredPopup';
 import { getSelectionRangeRect } from '../../helper/getSelectionRangeRect';
 import { MentionMenuOption } from './mentionMenuOption';
 import { MentionOptionList } from './components/MentionOptionList/MentionOptionList';

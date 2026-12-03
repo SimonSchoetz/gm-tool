@@ -11,6 +11,10 @@
   cursor: pointer;
   user-select: none;
   min-height: var(--spacing-lg);
+
+  &:hover .in-game-step-section-chevron {
+    color: var(--color-fg);
+  }
 }
 
 .in-game-step-section-chevron {
@@ -20,10 +24,6 @@
   color: var(--color-primary);
   transform: rotate(90deg);
   transition: transform var(--transition-fast);
-}
-
-.in-game-step-section-header:hover .in-game-step-section-chevron {
-  color: var(--color-fg);
 }
 
 .in-game-step-section--collapsed .in-game-step-section-chevron {

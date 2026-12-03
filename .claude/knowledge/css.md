@@ -111,3 +111,101 @@ The observation covers the scroll height and the last block’s position, not cl
 **Citation:** [code-reviewer_2: `https://www.w3.org/TR/css-syntax-3/` — "consume a declaration" discards leading and trailing whitespace] [code-reviewer_3: `https://www.w3.org/TR/css-variables-1/` — "the leading whitespace on the value is automatically trimmed by the CSS parser"]
 
 This is the specified parsing; what a particular WebKit or Chromium build returns from `getPropertyValue` was not observed.
+
+## Safari supports `anchor-name`, `position-anchor`, `position-area` and `position-try-fallbacks: flip-block` from version 26
+
+**Verified at:** MDN browser-compat-data `main`, fetched 2026-12-03
+**Citation:** [lead_1: `https://raw.githubusercontent.com/mdn/browser-compat-data/main/css/properties/` — `safari` `version_added` `26` in `anchor-name.json`, `position-anchor.json`, `position-area.json` and, for `flip-block`, `position-try-fallbacks.json`]
+
+This is MDN's compatibility data, not an observation in the app's webview.
+
+## In WKWebView on macOS 27.2 and Chrome 158, an anchored 200 by 150 px box with `position-area: top`, `justify-self: anchor-center` and `position-try-fallbacks: flip-block` flips below its anchor near the window's top and stays inside its side insets
+
+**Verified at:** WKWebView on macOS 27.2.1 and Chrome 158, 2026-12-03
+**Citation:** [lead_2: ran a page with a `position: fixed` 200px by 150px box, `left` and `right` 12px, and a 2px wide fixed anchor, in a `swiftc`-built WKWebView and in headless Chrome — observed the same `getBoundingClientRect` values in both for an anchor mid-window, at the top, at each side and in a corner] [lead_3: ran the same page with a 500px tall box and the anchor mid-window, in a 600px high WKWebView and a 513px high Chrome window — observed the box at top 4px, bottom 504px in both]
+
+A box too tall for both sides was moved over its anchor, so that it stayed inside the window.
+
+## CSS `alpha()` takes `alpha(from <color> / <alpha>)` and is supported from Safari 27 and Chrome 152
+
+**Verified at:** MDN browser-compat-data `main`, WKWebView on macOS 27.2.1 and Chrome 158, 2026-12-03
+**Citation:** [lead_3: `https://raw.githubusercontent.com/mdn/browser-compat-data/main/css/types/color.json` — `alpha` `version_added` `27` for `safari`, `152` for `chrome`] [lead_4: ran `CSS.supports` and `getComputedStyle` in a `swiftc`-built WKWebView and headless Chrome — observed half-transparent colour from `alpha(from var(--c) / .5)`, and `alpha(red, .5)` unsupported] [lead_5: ran `transform` of lightningcss 1.33.0 with `minify: true` on `.a{color:alpha(from var(--c) / .5)}` — observed the declaration unchanged]
+
+Lightning CSS 1.33.0 kept `alpha(from var(--c) / .5)` unchanged when minifying.
+
+## In WKWebView on macOS 27.2.1 and Chrome 158, fixed 100 by 40 boxes with `position-area: top`, `left` and `bottom span-left` each sit at the same coordinates in both engines for a fixed 50 by 20 anchor at (400, 300)
+
+**Verified at:** WKWebView on macOS 27.2.1 and Chrome 158.0.8127.108, 2026-12-03
+**Citation:** [architect_1: ran a page with a `position: fixed` 50 by 20 anchor at left 400px, top 300px with `anchor-name`, and three `position: fixed` 100 by 40 boxes with `position-anchor` on it and no `left` or `right`, in an 800 by 600 `swiftc`-built WKWebView and in headless Chrome — observed the same `getBoundingClientRect` left, top, right, bottom in both: `position-area: top` with `justify-self: anchor-center` and `margin-bottom: 4px` at 375, 256, 475, 296; `position-area: left` with `align-self: anchor-center` and `margin-right: 4px` at 296, 290, 396, 330; `position-area: bottom span-left` at 350, 320, 450, 360]
+
+The `top` box is centred on the anchor and ends 4 px above it, the `left` box is centred on the anchor's vertical middle and ends 4 px before its left edge, and the `bottom span-left` box starts at the anchor's bottom edge and ends on its right edge. This was observed for one anchor position away from every window edge.
+
+## In WKWebView on macOS 27.2.1 and Chrome 158, a 12 px inset on a fixed box with `position-area: left` or `bottom span-left` moved it 12 px away from its anchor and did not move a centred `top` box
+
+**Verified at:** WKWebView on macOS 27.2.1 and Chrome 158.0.8127.108, 2026-12-03
+**Citation:** [architect_2: ran a `position: fixed` 50 by 20 anchor at (400, 300) with three `position: fixed` 100 by 40 anchored boxes once without insets and once with `left: 12px; right: 12px` (the `bottom span-left` box with `right: 12px`) in a `swiftc`-built WKWebView and headless Chrome — observed the same `getBoundingClientRect` in both: `left` box 296, 290, 396, 330 without and 284, 290, 384, 330 with; `bottom span-left` box 350, 320, 450, 360 without and 338, 320, 438, 360 with; `top` box 375, 256, 475, 296 both ways]
+
+This run observed only the shifts at one anchor position.
+
+## In Chrome 156, `max-width: 100%` on a `position-area: top` box with 12 px side insets let a wider box fill the whole viewport width
+
+**Verified at:** Chrome 156.0.8078.100, 2026-12-03
+**Citation:** [implement_1: ran `getBoundingClientRect` in the browser pane on a `position: fixed; position-area: top; width: max-content` box with `left: 12px; right: 12px` holding a 2000 px child in a 1200 px viewport — observed left 0 and right 1200 with `max-width: 100%`, and 12 and 1188 with `max-width: calc(100% - 24px)`]
+
+Keeping such a box inside its insets took a `max-width` that subtracts both of them.
+
+## In WKWebView on macOS 27.2.1 and Chrome 158, a slider with `left: anchor(left)` and `width: anchor-size(width)` took the box of the label carrying `anchor-name` in each of two panels with `anchor-scope`
+
+**Verified at:** WKWebView on macOS 27.2.1 and Chrome 158.0.8127.108, 2026-12-03
+**Citation:** [architect_3: ran two 400 px wide, 40 px high panels built by script, each with `position: relative; anchor-scope: --on`, a 60 px and a 140 px wide label, and a child slider `position: absolute; position-anchor: --on; left: anchor(left); width: anchor-size(width)`, with `anchor-name: --on` on the 60 px label in panel A and on the 140 px label in panel B, in a `swiftc`-built WKWebView and headless Chrome — observed in both: slider left and width 0 and 60 px in A and 60 and 140 px in B, the boxes of their labels]
+
+The labels had unequal widths, which show that `width`, not only `left`, follows the anchor.
+
+## In WKWebView on macOS 27.2.1 and Chrome 158, adding `transition: left .4s, width .4s` to an anchored slider created no transition, and moving `anchor-name` to another label created a `left` and a `width` transition on that panel's slider only
+
+**Verified at:** WKWebView on macOS 27.2.1 and Chrome 158.0.8127.108, 2026-12-03
+**Citation:** [architect_4: ran two 400 px wide panels, each with `position: relative; anchor-scope: --on`, a 60 px and a 140 px wide label and an absolutely positioned slider with `left: anchor(left); width: anchor-size(width)`, and then added `transition: left .4s, width .4s` to both sliders, in a `swiftc`-built WKWebView and headless Chrome — observed in both: `document.getAnimations()` held 0 animations after the transition was added, then a `left` and a `width` transition on panel A's slider and none on B's after `anchor-name` moved from A's 60 px label to its 140 px label; after 900 ms the WKWebView slider was at 60, 140 px, while in Chrome `--virtual-time-budget` the slider was still at 0, 60 px, so the end of the transition was not observed there]
+
+Completion of the transition was observed only in WKWebView.
+
+## In Chrome 156, `calc()` with `abs()`, `hypot()`, `min()` and `max()` over unitless custom properties set on an ancestor gave, at one pointer position on one image, the same computed transform, gradient, opacity and text shadow as computing the values in JavaScript
+
+**Verified at:** Chrome 156.0.8078.100, 2026-12-03
+**Citation:** [implement_2: ran `getComputedStyle` in the browser pane on a 200 by 350 tilting image under the same real pointer position before and after moving the arithmetic from JavaScript into the stylesheets — observed identical `transform`, `background-image`, glare `opacity` and `text-shadow` strings]
+
+The pointer position was written as unitless numbers and every length or angle was made by multiplying by `1%`, `2deg` or `2px`, so no division of one length by another was needed. WKWebView was not probed.
+
+## In Chrome 156, a shrink-to-fit grid dialog whose image has percentage `max-width` and `max-height` takes the width of the image's natural size, not of the shrunk image
+
+**Verified at:** Chrome 156.0.8078.100, 2026-12-03
+**Citation:** [implement_3: ran `getBoundingClientRect` in the browser pane on a dialog with `display: grid; grid-template-rows: auto minmax(0, 1fr)`, viewport-based `max-width` and `max-height` and an image with `max-width: 100%; max-height: 100%`, in a 1200 by 800 viewport — observed a 1000 by 4000 image drawn 177.5 by 710 inside a 1002 px wide dialog, and a 3000 by 3000 image drawn 710 by 710 inside a 1168 px wide dialog]
+
+The dialog still kept to its own `max-width`, so the larger image gave 1168 px.
+
+## In WKWebView on macOS 27.2.1 and Chrome 158, `alpha(from var(--c) / calc(var(--i) / 2))` with `--c: rgb(57, 156, 187)` and `--i: .6` computes the same colour as `alpha(from var(--c) / .3)`
+
+**Verified at:** WKWebView on macOS 27.2.1 and Chrome 158.0.8127.108, 2026-12-03
+**Citation:** [architect_5: ran `getComputedStyle(el).color` on `:root { --c: rgb(57, 156, 187); --i: .6 }` elements with `alpha(from var(--c) / calc(var(--i) / 2))`, `alpha(from var(--c) / .3)`, `rgb(57 156 187 / .3)`, `alpha(from var(--c) / calc(var(--i) * .5))` and `alpha(from var(--c) / calc(.6 / 2))` in a `swiftc`-built WKWebView and headless Chrome — observed WKWebView `rgba(57, 156, 187, 0.3)` for all five; Chrome `color(srgb 0.223529 0.611765 0.733333 / 0.3)` for the four `alpha()` forms and `rgba(57, 156, 187, 0.3)` for the `rgb()` form]
+
+The two other `calc()` forms tested gave the same colour. Chrome serialises an `alpha()` colour as `color(srgb …)` and an `rgb()` colour as `rgba(…)`, so a comparison of computed strings differs from WKWebView and between the forms. Expressions other than these three were not tried.
+
+## In Chrome 156, a box anchored to a name two elements share took the second of the two in document order
+
+**Verified at:** Chrome 156.0.8078.100, 2026-12-03
+**Citation:** [implement_6: ran two `position: fixed` 10 px boxes at left 100px and 500px, both with `anchor-name: --same`, and a `position: fixed` 40 px box with `position-anchor: --same; position-area: top; justify-self: anchor-center` in the browser pane — observed the third box's left at 485, centred on the second]
+
+The second element was also the one further right, so order and position were not told apart.
+
+## In WKWebView on macOS 27.2.1, `document.elementFromPoint` does not return a button while a view transition runs, also with `pointer-events: none` on `::view-transition`
+
+**Verified at:** WKWebView on macOS 27.2.1, 2026-12-03
+**Citation:** [lead_1: ran `document.startViewTransition` with a 1s animation in a visible `swiftc`-built WKWebView window and read `document.elementFromPoint` over a fixed button — observed the `html` element during the transition, with and without `pointer-events: none`, and the button before and after]
+
+The whole page took part in the transition; naming only one element for it was not tried.
+
+## In WKWebView on macOS 27.2.1, `transition: opacity, transform .5s linear` gives `opacity` a duration of 0s
+
+**Verified at:** WKWebView on macOS 27.2.1, 2026-12-03
+**Citation:** [lead_2: ran `getComputedStyle(a).transitionDuration` on an element with that `transition` in a `swiftc`-built WKWebView — observed `0s, 0.5s`]
+
+The duration in the list applied to `transform` only.

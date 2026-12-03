@@ -5,35 +5,32 @@
     0 0 0 transparent
   ); /* needed to display title when image is available -> not sure why */
   transition: filter var(--transition-base);
+
+  &:hover .tilt-fx {
+    transition: transform 0s;
+    outline: var(--border-thin) solid alpha(from var(--color-primary) / 0.4);
+    box-shadow: 0 0 10px 1px alpha(from var(--color-primary) / 0.4);
+  }
+
+  &:hover .holo-img {
+    filter: brightness(1.05) contrast(1.2) saturate(1.4);
+  }
 }
 
-.tilt-fx-container:has(.tilt-fx.active) {
-  transition: filter var(--transition-base);
-}
-
+/* Tilts away from the pointer by up to 2deg on each axis; `--holo-img-cursor-*` run from 0 to 100 across the container. */
 .tilt-fx {
   position: relative;
-  transform: rotateY(var(--tilt-fx-rotation-y-degrees))
-    rotateX(var(--tilt-fx-rotation-x-degrees));
+  transform: rotateY(calc((var(--holo-img-cursor-x) - 50) / 50 * 2deg))
+    rotateX(calc((var(--holo-img-cursor-y) - 50) / 50 * -2deg));
   transition: var(--transition-base);
   outline: 1px solid transparent;
   box-shadow: 0 0 5px 1px transparent;
-}
 
-.tilt-fx.active {
-  transition: transform 0s;
-  outline: var(--border-thin) solid rgb(var(--color-primary-rgb), 0.4);
-  box-shadow: 0 0 10px 1px rgb(var(--color-primary-rgb), 0.4);
-}
-
-.tilt-fx:hover {
-  background: rgb(var(--color-bg-rgb), 0.5);
+  &:hover {
+    background: alpha(from var(--color-bg) / 0.5);
+  }
 }
 
 .holo-img {
   filter: brightness(1) contrast(1) saturate(1);
-}
-
-.holo-img.active {
-  filter: brightness(1.05) contrast(1.2) saturate(1.4);
 }

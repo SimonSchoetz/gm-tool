@@ -5,6 +5,7 @@ import { cn } from '@/util/className';
 import { ImageById } from '../ImageById';
 import './HoloImg.css';
 import ImagePlaceholderFrame from '../ImagePlaceholderFrame/ImagePlaceholderFrame';
+import { NEUTRAL_TILT_POINTER } from './HoloImg.constants';
 import { useTiltFX } from './hooks/useTiltFX';
 import { HoloFX } from './components/HoloFX/HoloFX';
 import { HoloImgTitle } from './components/HoloImgTitle/HoloImgTitle';
@@ -23,37 +24,27 @@ export const HoloImg: FCProps<Props> = ({
   ...props
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const tiltFX = useTiltFX(containerRef);
+  useTiltFX(containerRef);
   return (
     <div
       ref={containerRef}
-      style={
-        {
-          '--tilt-fx-rotation-x-degrees': `${tiltFX.rotationX}deg`,
-          '--tilt-fx-rotation-y-degrees': `${tiltFX.rotationY}deg`,
-        } as CSSProperties
-      }
+      style={NEUTRAL_TILT_POINTER as CSSProperties}
       className='tilt-fx-container'
       {...props}
     >
       <ImagePlaceholderFrame
         dimensions={dimensions}
-        className={cn('tilt-fx', tiltFX.isActive && 'active', className)}
+        className={cn('tilt-fx', className)}
       >
-        <HoloFX tiltFX={tiltFX} />
+        <HoloFX />
 
         <HoloImgTitle
           title={title}
-          tiltFX={tiltFX}
           className={cn(!image_id && 'always-active')}
         />
 
         {image_id && (
-          <ImageById
-            imageId={image_id}
-            alt={title}
-            className={cn('holo-img', tiltFX.isActive && 'active')}
-          />
+          <ImageById imageId={image_id} alt={title} className='holo-img' />
         )}
       </ImagePlaceholderFrame>
     </div>

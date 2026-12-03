@@ -4,6 +4,23 @@
   border-radius: var(--radius-md);
   border: none;
   flex-shrink: 0;
+
+  &:has(.checkbox:hover) {
+    background-color: var(--color-hover-bg);
+    box-shadow: var(--box-shadow-active);
+  }
+
+  &:has(.checkbox:checked, .checkbox:hover) .checkbox-indicator {
+    transform: scale(1);
+  }
+
+  &:has(.checkbox:checked) .checkbox-icon {
+    visibility: visible;
+  }
+
+  &:has(.checkbox:checked) .checkbox-indicator-bg {
+    background-color: var(--color-success);
+  }
 }
 
 .checkbox {
@@ -16,23 +33,12 @@
   cursor: pointer;
 }
 
-.checkbox-container:has(.checkbox:hover) {
-  background-color: var(--color-hover-bg);
-  box-shadow: var(--box-shadow-active);
-}
-
 .checkbox-indicator {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   transform: scale(0);
-  transition: transform var(--transition-fast);
-}
-
-.checkbox-indicator__checked,
-.checkbox-container:has(.checkbox:hover) .checkbox-indicator {
-  transform: scale(1);
   transition: transform var(--transition-fast);
 }
 
@@ -43,6 +49,7 @@
   height: 100%;
   z-index: 2;
   color: var(--color-hover-bg);
+  visibility: hidden;
 }
 
 .checkbox-indicator-bg {
@@ -54,16 +61,4 @@
   height: 70%;
   background-color: var(--color-success-hover);
   z-index: 1;
-}
-
-.checkbox-container:has(.checkbox:hover) .checkbox-indicator-bg {
-  background-color: var(--color-success-hover);
-}
-
-.checkbox-indicator-bg__checked {
-  background-color: var(--color-success);
-}
-
-.checkbox-container:has(.checkbox:hover) .checkbox-indicator-bg__checked {
-  background-color: var(--color-success);
 }

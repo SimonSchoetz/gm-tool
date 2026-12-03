@@ -11,23 +11,23 @@
   margin: 0;
   transition: var(--transition-fast);
   border-radius: var(--radius-md);
+
+  &::placeholder {
+    color: var(--color-text-muted);
+  }
+
+  &:focus {
+    outline: none;
+    color: var(--color-fg);
+  }
 }
 
 .input:hover:not(:read-only),
 .input:hover:not(:read-only)::placeholder {
   color: var(--color-primary);
   transition: var(--transition-fast);
-  background-color: rgb(var(--color-bg-rgb), 0.1); /* one-off */
+  background-color: alpha(from var(--color-bg) / 0.1); /* one-off */
   box-shadow: var(--shadow-sm);
-}
-
-.input::placeholder {
-  color: var(--color-text-muted);
-}
-
-.input:focus {
-  outline: none;
-  color: var(--color-fg);
 }
 
 .input:disabled:hover,

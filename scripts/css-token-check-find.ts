@@ -1,4 +1,4 @@
-// Finds raw values in a stylesheet that equal what a design token resolves to, comparing canonical forms: colours as `r,g,b,a` whether written as hex, `rgb()` or a bare `r, g, b` triplet, lengths as px at a 16px root.
+// Finds raw values in a stylesheet that equal what a design token resolves to, comparing canonical forms: colours as `r,g,b,a` whether written as hex, `rgb()` or `alpha(from … / …)`, lengths as px at a 16px root.
 // A value is compared only with the token family its property belongs to, so `border-radius: 8px` matches `--radius-md` and never `--spacing-sm`: an exact match inside a family is a real duplicate, one across families a numeric coincidence. A property in no family is not checked. A token in no family, or whose value is compound (a shadow, a `calc()`), is skipped.
 
 type TokenIndex = Map<string, string[]>;
@@ -65,24 +65,27 @@ const DECLARATION = /(?:^|[;{}])\s*([-\w]+)\s*:\s*([^;{}]*)(?=[;}])/g;
 // No value is read right after `-`: a negative length has no token of its own.
 const RAW_VALUE =
   /(?<![-\w.#])(?:#[0-9a-f]{3,8}\b|rgba?\([^()]*\)|\d*\.?\d+(?:px|rem)\b)/gi;
-const TRIPLET = /^\d+\s*,\s*\d+\s*,\s*\d+$/;
 const HEX = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const RGB_FUNCTION = /^rgba?\(([^()]*)\)$/i;
+// The colour is read greedily, since it may hold a `/` of its own, as `rgb(0 0 0 / 1)` does.
+const ALPHA_FUNCTION = /^alpha\(\s*from\s+(.*\S)\s*\/\s*([\d.]+%?)\s*\)$/i;
 const CHANNEL_SEPARATOR = /[\s,/]+/;
 const LENGTH = /^(\d*\.?\d+)(px|rem)$/i;
 const INTEGER = /^\d+$/;
 const VAR_REFERENCE = /var\(\s*(--[-\w]+)\s*\)/g;
 
-const colourKey = (red: number, green: number, blue: number, alpha: number) =>
+type Colour = [red: number, green: number, blue: number, alpha: number];
+
+const colourKey = ([red, green, blue, alpha]: Colour) =>
   `colour:${red},${green},${blue},${Number(alpha.toFixed(2))}`;
 
-const hexColourKey = (hex: string) => {
+const hexColour = (hex: string): Colour => {
   const digits = hex.slice(1);
   const fullDigits = digits.length <= 4 ? digits.replace(/./g, '$&$&') : digits;
   const channel = (index: number) =>
     parseInt(fullDigits.slice(index, index + 2), 16);
   const alpha = fullDigits.length === 8 ? channel(6) / 255 : OPAQUE_ALPHA;
-  return colourKey(channel(0), channel(2), channel(4), alpha);
+  return [channel(0), channel(2), channel(4), alpha];
 };
 
 const parseAlpha = (alpha: string | undefined) => {
@@ -90,22 +93,34 @@ const parseAlpha = (alpha: string | undefined) => {
   return alpha.endsWith('%') ? parseFloat(alpha) / 100 : parseFloat(alpha);
 };
 
-const rgbFunctionKey = (args: string) => {
+const rgbFunctionColour = (args: string): Colour | null => {
   const parts = args.trim().split(CHANNEL_SEPARATOR);
   if (parts.length < 3 || parts.length > 4) return null;
   const channels = parts.slice(0, 3).map(Number);
   const alpha = parseAlpha(parts[3]);
   if (channels.some(Number.isNaN) || Number.isNaN(alpha)) return null;
-  return colourKey(channels[0], channels[1], channels[2], alpha);
+  return [channels[0], channels[1], channels[2], alpha];
+};
+
+const alphaFunctionColour = (colour: string, alpha: string): Colour | null => {
+  const base = colourOf(colour);
+  if (!base) return null;
+  return [base[0], base[1], base[2], parseAlpha(alpha)];
+};
+
+const colourOf = (colour: string): Colour | null => {
+  const alphaArgs = ALPHA_FUNCTION.exec(colour);
+  if (alphaArgs) return alphaFunctionColour(alphaArgs[1], alphaArgs[2]);
+  if (HEX.test(colour)) return hexColour(colour);
+  const rgbArgs = RGB_FUNCTION.exec(colour)?.[1];
+  return rgbArgs === undefined ? null : rgbFunctionColour(rgbArgs);
 };
 
 const canonicalKey = (value: string) => {
   const trimmed = value.trim();
   if (INTEGER.test(trimmed)) return `integer:${Number(trimmed)}`;
-  if (HEX.test(trimmed)) return hexColourKey(trimmed);
-  if (TRIPLET.test(trimmed)) return rgbFunctionKey(trimmed);
-  const rgbArgs = RGB_FUNCTION.exec(trimmed)?.[1];
-  if (rgbArgs !== undefined) return rgbFunctionKey(rgbArgs);
+  const colour = colourOf(trimmed);
+  if (colour) return colourKey(colour);
   const length = LENGTH.exec(trimmed);
   if (!length) return null;
   const px =

@@ -9,56 +9,41 @@
   pointer-events: none;
 }
 
-.slide-transition-incoming--forward {
-  animation: slide-transition-in-forward var(--transition-fast) ease-out;
-}
-
+/* Forward slides upwards and backward downwards; the sign turns the one pair of keyframes around. */
+.slide-transition-incoming--forward,
 .slide-transition-outgoing--forward {
-  animation: slide-transition-out-forward var(--transition-fast) ease-out
-    forwards;
+  --slide-transition-sign: 1;
 }
 
-.slide-transition-incoming--backward {
-  animation: slide-transition-in-backward var(--transition-fast) ease-out;
-}
-
+.slide-transition-incoming--backward,
 .slide-transition-outgoing--backward {
-  animation: slide-transition-out-backward var(--transition-fast) ease-out
-    forwards;
+  --slide-transition-sign: -1;
 }
 
-@keyframes slide-transition-in-forward {
+.slide-transition-incoming--forward,
+.slide-transition-incoming--backward {
+  animation: slide-transition-in var(--transition-fast) ease-out;
+}
+
+.slide-transition-outgoing--forward,
+.slide-transition-outgoing--backward {
+  animation: slide-transition-out var(--transition-fast) ease-out forwards;
+}
+
+@keyframes slide-transition-in {
   from {
-    transform: translateY(100%);
+    transform: translateY(calc(100% * var(--slide-transition-sign)));
   }
   to {
     transform: translateY(0);
   }
 }
 
-@keyframes slide-transition-out-forward {
+@keyframes slide-transition-out {
   from {
     transform: translateY(0);
   }
   to {
-    transform: translateY(-100%);
-  }
-}
-
-@keyframes slide-transition-in-backward {
-  from {
-    transform: translateY(-100%);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-
-@keyframes slide-transition-out-backward {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(100%);
+    transform: translateY(calc(-100% * var(--slide-transition-sign)));
   }
 }

@@ -1,17 +1,43 @@
+.anchored-popup-anchor {
+  position: fixed;
+  pointer-events: none;
+  anchor-name: var(--anchored-popup-anchor);
+}
+
 .anchored-popup {
   position: fixed;
-  transform: translateX(-50%) translateY(calc(-100% - var(--spacing-xs)));
+  position-anchor: var(--anchored-popup-anchor);
+  width: max-content;
   z-index: var(--most-front);
   animation: editorPopupFadeIn var(--transition-fast) ease-in-out;
 }
 
-.anchored-popup--below {
-  transform: translateX(-50%) translateY(var(--spacing-xs));
+/* Above the anchor and centered on it, moved sideways to keep its inset to the window's sides, and below the anchor when it does not fit above. */
+.anchored-popup--above {
+  --anchored-popup-edge-inset: 12px;
+
+  position-area: top;
+  position-try-fallbacks: flip-block;
+  justify-self: anchor-center;
+  left: var(--anchored-popup-edge-inset);
+  right: var(--anchored-popup-edge-inset);
+  /* A percentage here is of the whole area, insets included. */
+  max-width: calc(100% - 2 * var(--anchored-popup-edge-inset));
+  margin-bottom: var(--spacing-xs);
 }
 
-/* Left of the anchor and vertically centered on it; placed from the anchor's left edge and vertical middle. */
+/* Left of the anchor and vertically centered on it. No side insets: on this side they would push the popup away from its anchor. */
 .anchored-popup--left {
-  transform: translateX(calc(-100% - var(--spacing-xs))) translateY(-50%);
+  position-area: left;
+  align-self: anchor-center;
+  margin-right: var(--spacing-xs);
+}
+
+/* Below the anchor with its right edge on the anchor's. No side insets: they would move that edge. */
+.anchored-popup--below-end {
+  position-area: bottom span-left;
+  margin-top: var(--spacing-xs);
+  animation: none;
 }
 
 @keyframes editorPopupFadeIn {

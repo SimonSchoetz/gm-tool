@@ -5,13 +5,14 @@
   align-items: center;
   color: var(--color-primary);
   text-decoration: none;
-}
-.screen-nav-btn-content:hover {
-  color: rgb(var(--rt-screen-nav-btn-color));
-}
 
-.screen-nav-btn-content.active {
-  cursor: default;
-  pointer-events: none;
-  color: var(--color-fg);
+  &:hover {
+    color: var(--rt-screen-nav-btn-color);
+  }
+
+  &.active {
+    cursor: default;
+    pointer-events: none;
+    color: var(--color-fg);
+  }
 }

@@ -2,19 +2,19 @@
   color: var(--color-primary);
   transition: color var(--transition-fast);
   flex-shrink: 0;
-}
 
-.clickable-icon:hover {
-  color: var(--color-fg);
-  scale: 1.1;
+  &:hover {
+    color: var(--color-fg);
+    scale: 1.1;
+  }
 }
 
 .clickable-icon--active {
   color: var(--color-fg);
-}
 
-.clickable-icon--active:hover {
-  color: var(--color-fg-hover);
+  &:hover {
+    color: var(--color-fg-hover);
+  }
 }
 
 .clickable-icon--danger:hover {

@@ -19,7 +19,7 @@ import { openUrl } from '@platform';
 import { ExternalLinkIcon } from 'lucide-react';
 import { GlassPanel } from '../../../GlassPanel/GlassPanel';
 import { ClickableIcon } from '../../../ClickableIcon/ClickableIcon';
-import { AnchoredPopup } from '../../../AnchoredPopup';
+import { AnchoredPopup } from '../../../AnchoredPopup/AnchoredPopup';
 
 import './EmbeddedLinkPlugin.css';
 

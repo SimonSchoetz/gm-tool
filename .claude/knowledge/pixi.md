@@ -27,3 +27,10 @@
 **Citation:** [claude_1: file read `node_modules/pixi.js/lib/utils/browser/unsafeEvalSupported.mjs:1-14` — `new Function(...)` in a try/catch, `false` when it throws; file read `node_modules/pixi.js/lib/rendering/renderers/shared/system/AbstractRenderer.mjs:284-288` — `_unsafeEvalCheck()` throws "Current environment does not allow unsafe-eval, please use pixi.js/unsafe-eval module to enable support."; file read `node_modules/pixi.js/lib/unsafe-eval/init.mjs` — `selfInstall()` overrides `_unsafeEvalCheck` and the shader, uniform, UBO and particle sync generators with eval-free polyfills; claude_2: ran a Vite-built page served with `Content-Security-Policy: script-src 'self'` in the Browser pane — `Application.init` rejected with that error without the import, and with `await import('pixi.js/unsafe-eval')` before it a `TilingSprite` + additive `Sprite` over a `RenderTexture` + `Graphics` drew with no console error]
 
 `Application.init` runs `_unsafeEvalCheck()`, which attempts `new Function(...)`; a CSP whose `script-src` omits `'unsafe-eval'` makes that fail, and the init promise rejects. A side-effect `import 'pixi.js/unsafe-eval'` replaces the eval-based generators on the renderer prototypes with polyfills, so the app needs no loosened CSP.
+
+## In pixi.js 8.23.0, `new Color()` reads a comma-form `rgb(r, g, b)` string and `toUint8RgbArray()` gives its channels as integers from 0 to 255
+
+**Verified at:** pixi.js 8.23.0, Chrome 156.0.8078.100, 2026-12-03
+**Citation:** [implement_4: file read `app/node_modules/pixi.js/lib/color/Color.d.ts:385`] [implement_5: ran `buildCompositeColor` in the browser pane with channels taken from `new Color('rgb(3, 19, 34)')` and `new Color('rgb(57, 156, 187)')` — observed `rgb(9, 35, 53)`, the result the same calculation gave with the channels written as numbers]
+
+Without an output array the method returns a cached array, so its values are read before the same instance is asked again.

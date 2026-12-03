@@ -3,18 +3,18 @@
   min-height: 0;
   /* Takes the screen body's bottom padding as the fade's spacing. */
   margin-bottom: calc(-1 * var(--spacing-md));
-}
 
-.encounter-shown-item > * + * {
-  margin-top: var(--spacing-md);
+  & > * + * {
+    margin-top: var(--spacing-md);
+  }
+
+  /* One home for the declarations of both name fields (combatant and event). A descendant compound out-ranks `.input`'s `font-size` whatever the stylesheet load order. */
+  & .encounter-shown-item-name-field {
+    font-size: var(--font-size-heading);
+    font-weight: var(--font-weight-medium);
+  }
 }
 
 .encounter-shown-item-hint {
   color: var(--color-text-muted);
-}
-
-/* One home for the declarations of both name fields (combatant and event). A descendant compound out-ranks `.input`'s `font-size` whatever the stylesheet load order. */
-.encounter-shown-item .encounter-shown-item-name-field {
-  font-size: var(--font-size-heading);
-  font-weight: var(--font-weight-medium);
 }

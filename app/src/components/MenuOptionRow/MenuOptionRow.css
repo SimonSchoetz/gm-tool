@@ -23,6 +23,10 @@
 
 .menu-option-row--active {
   color: var(--color-fg);
+
+  & .menu-option-row-icon {
+    background-color: var(--color-bg);
+  }
 }
 
 .menu-option-row--danger,
@@ -34,15 +38,11 @@
 .menu-option-row-icon {
   padding: var(--spacing-xs);
   border-radius: var(--radius-sm);
-}
 
-.menu-option-row--active .menu-option-row-icon {
-  background-color: var(--color-bg);
-}
-
-.menu-option-row-icon svg {
-  width: var(--font-size-lg);
-  height: var(--font-size-lg);
+  & svg {
+    width: var(--font-size-lg);
+    height: var(--font-size-lg);
+  }
 }
 
 .menu-option-row:hover .menu-option-row-icon,

@@ -6,7 +6,7 @@ import {
   getTableObserverFromTableElement,
   TableCellHeaderStates,
 } from '@lexical/table';
-import { AnchoredPopup } from '../../../AnchoredPopup';
+import { AnchoredPopup } from '../../../AnchoredPopup/AnchoredPopup';
 import { PopupSurface } from '../../../PopupSurface/PopupSurface';
 import { TableHandleMenu } from './components/TableHandleMenu';
 import { TableEdgeHint } from './components/TableEdgeHint';

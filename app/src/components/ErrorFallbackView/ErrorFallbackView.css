@@ -5,7 +5,7 @@
   max-height: 100%;
   flex-direction: column;
   gap: var(--spacing-md);
-  box-shadow: inset 0 -5px 10px rgb(var(--color-danger-hover-rgb), 0.8);
+  box-shadow: inset 0 -5px 10px alpha(from var(--color-danger-hover) / 0.8);
   background: var(--background-danger);
 }
 
@@ -29,22 +29,22 @@
   min-height: 0;
   border: var(--border-thin) solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgb(var(--color-bg-rgb), 0.5);
+  background: alpha(from var(--color-bg) / 0.5);
 }
 
 .error-fallback-view-details {
   padding-inline: var(--spacing-sm);
-}
 
-.error-fallback-view-details summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-  user-select: none;
-}
+  & summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    user-select: none;
 
-.error-fallback-view-details summary:hover {
-  color: var(--color-text);
+    &:hover {
+      color: var(--color-text);
+    }
+  }
 }
 
 .error-fallback-view-stack {
