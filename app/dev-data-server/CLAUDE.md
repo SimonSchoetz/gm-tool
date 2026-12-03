@@ -4,7 +4,7 @@
 
 ## Hosts
 
-- The folder has no `index.ts`. Its public files serve two module hosts, Vite's config loader (`vitePlugin.ts`) and the browser bundle (`protocol.ts`): a barrel exporting both would pull `node:sqlite` and `node:fs` into the browser graph, and a barrel exporting one would make the other import reach past it (`local/no-import-past-index`). `seed/seed.ts` and `seed/seedPlatform.ts` run in a third host, the short-lived Vite server `seedDatabase.ts` creates, which resolves the project aliases that neither of the other two hosts does.
+- The folder has no `index.ts`. Its public files serve two module hosts, Vite's config loader (`vitePlugin.ts`) and the browser bundle (`protocol.ts`): a barrel exporting both would pull `node:sqlite` and `node:fs` into the browser graph, and a barrel exporting one would make the other import reach past it (`local/no-import-past-index`). `seed/seed.ts`, `seed/seedPlatform.ts` and `seed/seedNanoid.ts` run in a third host, the short-lived Vite server `seedDatabase.ts` creates, which resolves the project aliases that neither of the other two hosts does.
 - App and browser code import only `protocol.ts` from this folder, which `import-x/no-restricted-paths` in `app/eslint.config.js` enforces.
 - A file's top-of-file comment starts with its host: `Node host`, or `Browser host` for `protocol.ts`. It never names the files that import it, because the lint above fixes who may import and a list of importers goes stale when a file splits.
 
