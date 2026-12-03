@@ -5,7 +5,6 @@
     "command": "node $MUTATION_CHECK_RUNNER"
   },
   "coverageAnalysis": "off",
-  "mutator": { "excludedMutations": ["StringLiteral"] },
   "reporters": ["progress", "json"],
   "jsonReporter": { "fileName": "reports/mutation/mutation.json" },
   "ignorePatterns": ["/src-tauri/target"],

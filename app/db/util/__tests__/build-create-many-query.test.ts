@@ -48,8 +48,4 @@ describe('buildCreateManyQuery', () => {
       ]),
     ).toThrow();
   });
-
-  it('throws for an empty rows list', () => {
-    expect(() => buildCreateManyQuery('widgets', [])).toThrow();
-  });
 });

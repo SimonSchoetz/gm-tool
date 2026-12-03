@@ -2,7 +2,9 @@ import { describe, it, expect } from 'vitest';
 import {
   entryFor,
   matchLedger,
+  mutantsOf,
   type MutatedRanges,
+  type MutationReport,
   type SourceLines,
   type LocatedMutant,
 } from '../mutation-check-ledger.ts';
@@ -44,6 +46,32 @@ const ACCEPTED = entryFor(
 
 const ranges = (value: { start: number; end: number }[]): MutatedRanges =>
   new Map([['src/NameField.tsx', value]]);
+
+describe('mutantsOf', () => {
+  it('judges no StringLiteral mutant, survived or timed out, so wording asks for no test', () => {
+    const mutant = (mutatorName: string, status: 'Survived' | 'Timeout') => ({
+      mutatorName,
+      status,
+      location: { start: { line: 1, column: 1 }, end: { line: 1, column: 2 } },
+    });
+    const report: MutationReport = {
+      files: {
+        'util/a.ts': {
+          mutants: [
+            mutant('StringLiteral', 'Survived'),
+            mutant('StringLiteral', 'Timeout'),
+            mutant('CallExpression', 'Survived'),
+          ],
+        },
+      },
+    };
+
+    expect(mutantsOf(report, 'Survived').map(({ mutator }) => mutator)).toEqual(
+      ['CallExpression'],
+    );
+    expect(mutantsOf(report, 'Timeout')).toEqual([]);
+  });
+});
 
 describe('matchLedger', () => {
   it('accepts a survivor its entry names and reports nothing', () => {

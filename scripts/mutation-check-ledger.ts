@@ -162,7 +162,11 @@ export const mutantsOf = (
 ): LocatedMutant[] =>
   Object.entries(report.files).flatMap(([file, { mutants }]) =>
     mutants
-      .filter(({ status }) => status === wanted)
+      // StringLiteral mutants are still generated, since excluding them would create call-removal mutants on their lines, and none is judged, because wording is not tested.
+      .filter(
+        ({ mutatorName, status }) =>
+          status === wanted && mutatorName !== 'StringLiteral',
+      )
       .map(({ mutatorName, replacement, location }) => ({
         file,
         line: location.start.line,
