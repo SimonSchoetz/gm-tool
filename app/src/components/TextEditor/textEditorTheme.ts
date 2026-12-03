@@ -1,6 +1,6 @@
 import type { EditorThemeClasses } from 'lexical';
 
-// The classes Lexical puts on the elements it renders, by node and text format, for TextEditor.css to style: a class without a rule there, or a format or heading level the floating toolbar offers without an entry here, draws unstyled.
+// The classes Lexical puts on the elements it renders, by node and text format, for TextEditor.css to style. Every format and heading level the floating toolbar offers needs an entry here.
 export const textEditorTheme: EditorThemeClasses = {
   text: {
     bold: 'text-bold',

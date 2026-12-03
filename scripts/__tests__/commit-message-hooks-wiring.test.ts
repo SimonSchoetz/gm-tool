@@ -35,7 +35,7 @@ describe('the commit-msg hook command of package.json', () => {
     rmSync(checkout, { recursive: true, force: true });
   });
 
-  const addCheckScript = () => {
+  it('refuses a subject outside the form through the check script of the checkout', () => {
     mkdirSync(path.join(checkout, 'scripts'));
     for (const script of [
       'commit-msg-check.ts',
@@ -47,23 +47,16 @@ describe('the commit-msg hook command of package.json', () => {
       );
     }
     writeFileSync(path.join(checkout, 'package.json'), '{"type":"module"}');
-  };
-
-  // Git passes the hook the path of the message file as its first argument. The folder name holds a space, as a path to a git directory can.
-  const runHook = (message: string) => {
+    // Git passes the hook the path of the message file as its first argument. The folder name holds a space, as a path to a git directory can.
     const gitDirectory = path.join(checkout, 'git directory');
-    mkdirSync(gitDirectory, { recursive: true });
-    const file = writeMessageFile(gitDirectory, message);
-    return spawnSync('sh', ['-c', hooks['commit-msg'], 'commit-msg', file], {
-      cwd: checkout,
-      encoding: 'utf8',
-    });
-  };
+    mkdirSync(gitDirectory);
+    const file = writeMessageFile(gitDirectory, 'update backlog\n');
 
-  it('refuses a subject outside the form once the check script is in the checkout', () => {
-    addCheckScript();
-
-    const { status, stderr } = runHook('update backlog\n');
+    const { status, stderr } = spawnSync(
+      'sh',
+      ['-c', hooks['commit-msg'], 'commit-msg', file],
+      { cwd: checkout, encoding: 'utf8' },
+    );
 
     expect(status).toBe(1);
     expect(stderr).toContain('update backlog');

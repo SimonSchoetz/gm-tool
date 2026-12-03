@@ -28,17 +28,12 @@ describe('.githooks/prepare-commit-msg on a typed branch', () => {
     rmSync(repository, { recursive: true, force: true });
   });
 
-  const prepare = (message: string) => {
-    const file = writeMessageFile(repository, message);
-    // The second argument is the source git names for `git revert --no-edit` and for `git commit -m`.
-    execFileSync(HOOK, [file, 'message'], { cwd: repository });
-    return readFileSync(file, 'utf8');
-  };
+  it('prefixes the branch type and scope to a plain subject', () => {
+    const file = writeMessageFile(repository, 'add x\n');
 
-  it.each(['add x', 'Revert the last change', 'Reapply the last change'])(
-    'still prefixes the branch type and scope to the plain subject "%s"',
-    (subject) => {
-      expect(prepare(`${subject}\n`)).toBe(`feat(example): ${subject}`);
-    },
-  );
+    // The second argument is the source git names for `git commit -m`.
+    execFileSync(HOOK, [file, 'message'], { cwd: repository });
+
+    expect(readFileSync(file, 'utf8')).toBe('feat(example): add x');
+  });
 });

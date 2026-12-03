@@ -55,4 +55,4 @@ None in the open-questions register.
 - Data access: `useSessionSteps` (`updateStep` writes the cache at once and saves through the autosave queue).
 - Database: the `session-step` module (the `collapsed` column and `duplicateBySession`) and the `add_session_step_collapsed` migration.
 - Seed: Seed Session in the seeded web mode (`web-dev-mode.md`), whose last step has no title.
-- Tests: `InGameStepSection.test`, `SessionStepsNav.test`, and the `session-step` db tests `create.test`, `update.test` and `duplicate-by-session.test`; `seed.test` for the Seed Session.
+- Tests: `InGameStepSection.test`, `SessionStepsNav.test`, and the `session-step` db tests `create.test`, `update.test` and `duplicate-by-session.test`.

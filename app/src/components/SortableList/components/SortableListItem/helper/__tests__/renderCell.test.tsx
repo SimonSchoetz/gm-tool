@@ -3,8 +3,8 @@ import { render } from '@testing-library/react';
 import { renderCell } from '../renderCell';
 
 vi.mock('../../components/CoverCell/CoverCell', () => ({
-  CoverCell: ({ imageId }: { imageId: string | null }) => (
-    <div data-testid='cover-cell' data-image-id={imageId ?? ''} />
+  CoverCell: ({ imageId }: { imageId: string }) => (
+    <div data-testid='cover-cell' data-image-id={imageId} />
   ),
 }));
 

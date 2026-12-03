@@ -1,6 +1,6 @@
-import { readdirSync, readFileSync, rmSync } from 'fs';
+import { readdirSync, readFileSync } from 'fs';
 import path from 'path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   checkMutations,
   parseMutations,
@@ -17,7 +17,7 @@ type ConfigMutation = ReturnType<typeof parseMutations>[number];
 const mutation = (
   original: string,
   replacement: string,
-  label = original,
+  label: string,
 ): ConfigMutation => ({ label, original, replacement });
 
 // The mutants sit beside the config and each canary directory directly under a layer root (`src/` or one of its directories), so two levels below app/ hold them all.
@@ -45,15 +45,6 @@ const strayFiles = () => {
 };
 
 describe('checkMutations against the project eslint.config.js', () => {
-  const brokenConfigPath = path.join(
-    appDir,
-    `eslint.config.unmutated-${String(process.pid)}.js`,
-  );
-
-  afterEach(() => {
-    rmSync(brokenConfigPath, { force: true });
-  });
-
   it('reports a mutation a case fails on as caught, one every case passes as missed and a config ESLint rejects as invalid, leaving the config and no mutant or canary behind', async () => {
     const outcomes: MutationOutcome[] = [];
     await checkMutations(

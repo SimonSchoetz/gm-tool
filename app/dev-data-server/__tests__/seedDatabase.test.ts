@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { readdirSync } from 'node:fs';
-import { afterEach, describe, expect, it, vi, type MockInstance } from 'vitest';
+import { describe, expect, it, vi, type MockInstance } from 'vitest';
 import { runMigrations } from '../../db/_migrations';
 import {
   openTestDatabase,
@@ -8,7 +8,6 @@ import {
 } from '../../db/__tests__/support/sqlite-test-database';
 import { readFixturePaths } from '../fixtureCycle';
 import { seedDatabase } from '../seedDatabase';
-import type { SqliteDatabase } from '../sqliteDatabase';
 import { createTempDirectory } from './support/tempDirectory';
 import { resolveWebServerConfig } from './support/webServerConfig';
 
@@ -26,30 +25,17 @@ vi.mock('vite', async (importOriginal) => {
   };
 });
 
-const imagesDirectories: ReturnType<typeof createTempDirectory>[] = [];
-
-const seedContext = (db: SqliteDatabase) => {
-  const imagesDirectory = createTempDirectory();
-  imagesDirectories.push(imagesDirectory);
-  return {
-    db,
-    imagesDir: imagesDirectory.dir,
-    fixturePaths: readFixturePaths(),
-  };
-};
-
-afterEach(() => {
-  for (const imagesDirectory of imagesDirectories.splice(0)) {
-    imagesDirectory.remove();
-  }
-});
-
-// Each test starts the Vite server the seed runs in and runs every migration and the real seed: 2–4 seconds locally, past Vitest's 5-second default on a GitHub-hosted macOS runner.
+// The test starts the Vite server the seed runs in and runs every migration and the real seed: 2–4 seconds locally, past Vitest's 5-second default on a GitHub-hosted macOS runner.
 describe('seedDatabase', { timeout: 30_000 }, () => {
   it('runs the seed on the given database through the app services, with `@platform` answering from that database and images folder', async () => {
     const db = openTestDatabase();
     await runMigrations(db, skipBackup);
-    const context = seedContext(db);
+    const imagesDirectory = createTempDirectory();
+    const context = {
+      db,
+      imagesDir: imagesDirectory.dir,
+      fixturePaths: readFixturePaths(),
+    };
 
     await seedDatabase(context, await resolveWebServerConfig());
 
@@ -66,5 +52,6 @@ describe('seedDatabase', { timeout: 30_000 }, () => {
       ),
     ).toContainEqual({ name: 'Seed Event' });
     expect(closeSpies.at(-1)).toHaveBeenCalledTimes(1);
+    imagesDirectory.remove();
   });
 });

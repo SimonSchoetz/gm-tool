@@ -26,8 +26,7 @@ export type MutationReport = {
   files: Record<string, { mutants: ReportedMutant[] }>;
 };
 
-// eslint-disable-next-line local/no-unused-exports -- tests type the ledger entries they build
-export type LedgerEntry = {
+type LedgerEntry = {
   file: string;
   mutator: string;
   replacement: string;

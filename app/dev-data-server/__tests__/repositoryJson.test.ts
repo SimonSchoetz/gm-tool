@@ -7,12 +7,14 @@ import { readRepositoryJson } from '../repositoryJson';
 
 const identifierSchema = z.object({ identifier: z.string() });
 
-const readFileJson = <T>(pathFromApp: string, schema: z.ZodType<T>): T =>
-  schema.parse(
-    JSON.parse(
-      readFileSync(resolve(import.meta.dirname, '../..', pathFromApp), 'utf8'),
+const tauriConfig = identifierSchema.parse(
+  JSON.parse(
+    readFileSync(
+      resolve(import.meta.dirname, '../../src-tauri/tauri.conf.json'),
+      'utf8',
     ),
-  );
+  ),
+);
 
 describe('readRepositoryJson', () => {
   it('reads the file named relative to the dev data server folder, not to the working directory', () => {
@@ -22,8 +24,6 @@ describe('readRepositoryJson', () => {
       identifierSchema,
     );
 
-    expect(identifier).toBe(
-      readFileJson('src-tauri/tauri.conf.json', identifierSchema).identifier,
-    );
+    expect(identifier).toBe(tauriConfig.identifier);
   });
 });

@@ -1,21 +1,15 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { openSqliteDatabase } from '../../sqliteDatabase';
-
-const seedContext = () => ({
-  db: openSqliteDatabase(':memory:'),
-  imagesDir: '/seed/images',
-  fixturePaths: [],
-});
+import { invoke, provideSeedContext } from '../seedPlatform';
 
 describe('seedPlatform', () => {
-  beforeEach(() => {
-    vi.resetModules();
-  });
-
   it("invoke answers from the dev data server's command table with the provided context", async () => {
-    const { invoke, provideSeedContext } = await import('../seedPlatform');
-    provideSeedContext(seedContext());
+    provideSeedContext({
+      db: openSqliteDatabase(':memory:'),
+      imagesDir: '/seed/images',
+      fixturePaths: [],
+    });
 
     await expect(
       invoke('get_image_url', { id: 'a', extension: 'png' }),

@@ -25,18 +25,14 @@ describe('commit-msg-check', () => {
     rmSync(repository, { recursive: true, force: true });
   });
 
-  const check = (message: string) => {
-    const file = writeMessageFile(repository, message);
+  it('exits 1 with the refusal on standard error, judged against the current branch, and leaves the message file as it was', () => {
+    const file = writeMessageFile(repository, 'feat(other): add x\n');
+
     const { status, stdout, stderr } = spawnSync(
       process.execPath,
       [SCRIPT, file],
       { cwd: repository, encoding: 'utf8' },
     );
-    return { status, stdout, stderr, file };
-  };
-
-  it('exits 1 with the refusal on standard error, judged against the current branch, and leaves the message file as it was', () => {
-    const { status, stdout, stderr, file } = check('feat(other): add x\n');
 
     expect(status).toBe(1);
     expect(stderr).toContain('example');

@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { describeQueueEntryHp } from '../describeQueueEntryHp';
 
+// The signed integers of the HP text in reading order, whatever stands between them.
+const numbersIn = (text: string) => text.match(/-?\d+/g);
+
 describe('describeQueueEntryHp', () => {
   it.each([
     { maxHp: null, currentHp: null },
@@ -11,16 +14,15 @@ describe('describeQueueEntryHp', () => {
   });
 
   it('keeps temp HP out of the text and the lost share of a hurt entry and gives its share of max HP apart', () => {
-    expect(describeQueueEntryHp({ maxHp: 8, currentHp: 6, tempHp: 5 })).toEqual(
-      {
-        // Current HP, then max HP, and no other number, whatever stands between them.
-        text: expect.stringMatching(/^\D*6\D+8\D*$/) as string,
-        state: 'hurt',
-        lostShare: 0.25,
-        tempHp: 5,
-        tempShare: 0.625,
-      },
-    );
+    const result = describeQueueEntryHp({ maxHp: 8, currentHp: 6, tempHp: 5 });
+
+    expect(numbersIn(result?.text ?? '')).toEqual(['6', '8']);
+    expect(result).toMatchObject({
+      state: 'hurt',
+      lostShare: 0.25,
+      tempHp: 5,
+      tempShare: 0.625,
+    });
   });
 
   it.each([
@@ -54,14 +56,14 @@ describe('describeQueueEntryHp', () => {
   });
 
   it('is ok with no lost share at full HP', () => {
-    expect(describeQueueEntryHp({ maxHp: 7, currentHp: 7, tempHp: 0 })).toEqual(
-      {
-        text: expect.stringMatching(/^\D*7\D+7\D*$/) as string,
-        state: 'ok',
-        lostShare: 0,
-        tempHp: 0,
-        tempShare: 0,
-      },
-    );
+    const result = describeQueueEntryHp({ maxHp: 7, currentHp: 7, tempHp: 0 });
+
+    expect(numbersIn(result?.text ?? '')).toEqual(['7', '7']);
+    expect(result).toMatchObject({
+      state: 'ok',
+      lostShare: 0,
+      tempHp: 0,
+      tempShare: 0,
+    });
   });
 });

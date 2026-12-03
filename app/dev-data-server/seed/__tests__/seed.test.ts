@@ -1,10 +1,9 @@
 // @vitest-environment node
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { runMigrations } from '../../../db/_migrations';
 import {
   openTestDatabase,
   skipBackup,
-  type TestDatabase,
 } from '../../../db/__tests__/support/sqlite-test-database';
 import { createTempDirectory } from '../../__tests__/support/tempDirectory';
 import { readFixturePaths } from '../../fixtureCycle';
@@ -13,27 +12,19 @@ import { runSeed } from '../seed';
 // The seed's own Vite server aliases `@platform` to seedPlatform.ts (seedDatabase.ts); this mock gives the db code the seed reaches the same module.
 vi.mock('@platform', () => import('../seedPlatform'));
 
-let db: TestDatabase;
-let imagesDirectory: ReturnType<typeof createTempDirectory>;
-
-// The seed runs once, on a fresh database migrated the way vitePlugin.ts migrates it, because db/database.ts caches the first database it loads.
-beforeAll(async () => {
-  db = openTestDatabase();
-  imagesDirectory = createTempDirectory();
-  await runMigrations(db, skipBackup);
-  await runSeed({
-    db,
-    imagesDir: imagesDirectory.dir,
-    fixturePaths: readFixturePaths(),
-  });
-});
-
-afterAll(() => {
-  imagesDirectory.remove();
-});
-
 describe('runSeed', () => {
   it('creates Seed Adventure, holding every seeded base entity, and three empty adventures', async () => {
+    // A fresh database migrated the way vitePlugin.ts migrates it.
+    const db = openTestDatabase();
+    const imagesDirectory = createTempDirectory();
+    await runMigrations(db, skipBackup);
+    await runSeed({
+      db,
+      imagesDir: imagesDirectory.dir,
+      fixturePaths: readFixturePaths(),
+    });
+    imagesDirectory.remove();
+
     const adventures = await db.select<{ id: string; name: string }[]>(
       'SELECT id, name FROM adventures',
     );

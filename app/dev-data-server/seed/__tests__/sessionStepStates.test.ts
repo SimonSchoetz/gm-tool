@@ -2,16 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildSecretsCluesState } from '../sessionStepStates';
 
-type SavedBlock = {
-  type: string;
-  listType?: string;
-  children: {
-    checked?: boolean;
-    indent?: number;
-    value?: number;
-    children?: { text?: string }[];
-  }[];
-};
+type SavedBlock = { type: string; children: unknown[] };
 
 const blocksOf = (state: string) =>
   (JSON.parse(state) as { root: { children: SavedBlock[] } }).root.children;

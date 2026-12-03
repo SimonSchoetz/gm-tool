@@ -27,7 +27,7 @@ export const tickBeams = ({
 }: TickBeamsArgs): void => {
   const brt = beamRenderTexture;
 
-  // Neither render clears the texture: each frame darkens what earlier frames drew, which leaves a beam its trail.
+  // Earlier frames stay on the texture, so the translucent black fade leaves each beam a trail.
   fadeGraphics
     .clear()
     .rect(0, 0, window.innerWidth, window.innerHeight)
