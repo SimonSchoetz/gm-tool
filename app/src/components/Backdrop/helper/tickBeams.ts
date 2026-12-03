@@ -2,8 +2,7 @@ import { Application, Color, Graphics, RenderTexture } from 'pixi.js';
 import { getPositionOnPath } from './getPositionOnPath';
 import type { Beam } from '../types/beam.type';
 
-// eslint-disable-next-line local/no-unused-exports -- tests assert the fade alpha through this constant
-export const BEAM_TAIL_ALPHA = 0.08;
+const BEAM_TAIL_ALPHA = 0.08;
 
 type TickBeamsArgs = {
   beams: Beam[];
@@ -28,6 +27,7 @@ export const tickBeams = ({
 }: TickBeamsArgs): void => {
   const brt = beamRenderTexture;
 
+  // Neither render clears the texture: each frame darkens what earlier frames drew, which leaves a beam its trail.
   fadeGraphics
     .clear()
     .rect(0, 0, window.innerWidth, window.innerHeight)

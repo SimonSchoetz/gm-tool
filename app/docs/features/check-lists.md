@@ -20,7 +20,7 @@ Each check item in a text field's saved content holds whether it is ticked. A mi
 
 | Rule | Why | Source |
 | --- | --- | --- |
-| A click on a check item's box ticks it and the next one unticks it, at every depth, in editable and read-only document text editors; a ticked item's box is filled and its text struck through and dimmed | The GM tracks in a check list what is done | Simon Schötz, 2026-11-28; `CheckListClickPlugin.test`, `findPressedCheckItem.test`, `textEditorTheme.test`, hand test |
+| A click on a check item's box ticks it and the next one unticks it, at every depth, in editable and read-only document text editors; a ticked item's box is filled and its text struck through and dimmed | The GM tracks in a check list what is done | Simon Schötz, 2026-11-28; `CheckListClickPlugin.test`, `findPressedCheckItem.test`, hand test |
 | A tick in an editable text editor or in a session's in-game view is saved and is still there after the screen is reloaded; in a mention popup and in an entity's read-only sections it changes only what is shown and is not saved | — | Simon Schötz, 2026-11-28; `InGameStepSection.test`, hand test |
 | With a mouse or pen only a click on the drawn box ticks: a click anywhere on the item right of the box, on its text's first characters or its empty area included, places the caret there and leaves the box as it was | The box is the control | Simon Schötz, 2026-11-28; `CheckListClickPlugin.test`, `findPressedCheckItem.test`, hand test |
 | On a touch screen a tap on the box, or on a bare part of a left-to-right item within 32 px of its left edge, ticks or unticks the item once, in editable and read-only document text editors; a tap on the item's text does not tick it | The editor library widens its touch target on purpose, and editable and read-only editors then tick in the same place | Simon Schötz, 2026-11-28; `findTouchedCheckItem.test`, `CheckListClickPlugin.test`, hand test |
@@ -47,4 +47,4 @@ None.
 - Changing an item's type: `ListItemTypePlugin` with `setListItemsType` and `setItemType`, `getSelectedListItems`, `listCommandOf`; the toolbar's `ListBtn` with `isCurrentListType` and `listToggleCommandOf`; the slash menu's `SlashCommandPlugin`.
 - Look: the checkbox and list rules in `TextEditor.css`.
 - Saving in the in-game view: `InGameStepSection`.
-- Tests: `CheckListClickPlugin.test`, `findCheckItem.test`, `findPressedCheckItem.test`, `findTouchedCheckItem.test`, `textEditorTheme.test`, `InGameStepSection.test`, `ListItemTypePlugin.test`, `setListItemsType.test`, `setItemType.test`, `getSelectedListItems.test`, `isCurrentListType.test`, `listToggleCommandOf.test`, `ListBtn.test`.
+- Tests: `CheckListClickPlugin.test`, `findCheckItem.test`, `findPressedCheckItem.test`, `findTouchedCheckItem.test`, `InGameStepSection.test`, `ListItemTypePlugin.test`, `setListItemsType.test`, `setItemType.test`, `getSelectedListItems.test`, `isCurrentListType.test`, `listToggleCommandOf.test`, `ListBtn.test`.
