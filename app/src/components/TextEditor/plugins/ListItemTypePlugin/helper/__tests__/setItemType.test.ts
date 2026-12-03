@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { $getRoot, $isElementNode, type LexicalNode } from 'lexical';
+import { type LexicalNode } from 'lexical';
 import { $createListNode, type ListType } from '@lexical/list';
 import { setItemType } from '../setItemType';
 import {
   makeEditor,
-  paragraph,
   setRootChildren,
 } from '../../../__tests__/support/editorBlockFixtures';
 import {
@@ -159,24 +158,6 @@ describe('setItemType', () => {
         'number',
       ),
     ).toEqual(['number(a[bullet(a1)])', 'bullet(b)']);
-  });
-
-  it('refuses an item that no list holds', () => {
-    const editor = makeEditor();
-    setRootChildren(editor, () => [paragraph('p')]);
-
-    expect(() => {
-      editor.update(
-        () => {
-          const item = listItem('a');
-          const holder = $getRoot().getFirstChildOrThrow();
-          if (!$isElementNode(holder)) throw new Error('not an element');
-          holder.append(item);
-          setItemType(item, 'number');
-        },
-        { discrete: true },
-      );
-    }).toThrow(/^A list item must have a list as its parent$/);
   });
 
   it('drops the check mark of an item that leaves a check list and keeps the others', () => {

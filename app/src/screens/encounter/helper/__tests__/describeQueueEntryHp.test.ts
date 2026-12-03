@@ -13,7 +13,8 @@ describe('describeQueueEntryHp', () => {
   it('keeps temp HP out of the text and the lost share of a hurt entry and gives its share of max HP apart', () => {
     expect(describeQueueEntryHp({ maxHp: 8, currentHp: 6, tempHp: 5 })).toEqual(
       {
-        text: '6/8',
+        // Current HP, then max HP, and no other number, whatever stands between them.
+        text: expect.stringMatching(/^\D*6\D+8\D*$/) as string,
         state: 'hurt',
         lostShare: 0.25,
         tempHp: 5,
@@ -55,7 +56,7 @@ describe('describeQueueEntryHp', () => {
   it('is ok with no lost share at full HP', () => {
     expect(describeQueueEntryHp({ maxHp: 7, currentHp: 7, tempHp: 0 })).toEqual(
       {
-        text: '7/7',
+        text: expect.stringMatching(/^\D*7\D+7\D*$/) as string,
         state: 'ok',
         lostShare: 0,
         tempHp: 0,

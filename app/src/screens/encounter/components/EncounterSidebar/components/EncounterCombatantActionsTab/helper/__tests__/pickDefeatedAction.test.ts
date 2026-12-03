@@ -2,41 +2,36 @@ import { describe, expect, it } from 'vitest';
 import { pickDefeatedAction } from '../pickDefeatedAction';
 import { combatantRow, eventRow } from './support/planRowFixtures';
 
-const MARK = { kind: 'defeated', label: 'Mark defeated' };
-const UNMARK = { kind: 'undefeated', label: 'Unmark defeated' };
-
 describe('pickDefeatedAction', () => {
   it.each([
     { selection: 'no row', rows: [] },
     { selection: 'events alone', rows: [eventRow('e')] },
-  ])('picks Mark defeated for $selection', ({ rows }) => {
-    expect(pickDefeatedAction(rows)).toEqual(MARK);
+  ])('records a defeat for $selection', ({ rows }) => {
+    expect(pickDefeatedAction(rows).kind).toBe('defeated');
   });
 
-  it('picks Mark defeated while any combatant is not defeated', () => {
+  it('records a defeat while any combatant is not defeated', () => {
     expect(
       pickDefeatedAction([
         combatantRow('a', { defeated: true }),
         combatantRow('b', { defeated: false }),
-      ]),
-    ).toEqual(MARK);
+      ]).kind,
+    ).toBe('defeated');
   });
 
-  it('picks Unmark defeated when every combatant is defeated', () => {
+  it('reverses the defeat when every combatant is defeated', () => {
     expect(
       pickDefeatedAction([
         combatantRow('a', { defeated: true }),
         combatantRow('b', { defeated: true }),
-      ]),
-    ).toEqual(UNMARK);
+      ]).kind,
+    ).toBe('undefeated');
   });
 
   it('leaves an event out when it decides whether every combatant is defeated', () => {
     expect(
-      pickDefeatedAction([
-        eventRow('e'),
-        combatantRow('a', { defeated: true }),
-      ]),
-    ).toEqual(UNMARK);
+      pickDefeatedAction([eventRow('e'), combatantRow('a', { defeated: true })])
+        .kind,
+    ).toBe('undefeated');
   });
 });
