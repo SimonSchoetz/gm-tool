@@ -34,7 +34,7 @@ export const isTestFile = (posixPath) => posixPath.includes('/__tests__/');
  * @param {(specifier: string, importerPath: string) => string | null} resolve maps a module specifier to the absolute path of the file it names, or `null` for an external or unresolved module
  * @returns {UsageIndex}
  */
-export const buildUsageIndex = (sourceFiles, resolve) => {
+const buildUsageIndex = (sourceFiles, resolve) => {
   /** @type {UsageIndex} */
   const index = { imported: new Map(), reexports: new Map() };
 
@@ -201,12 +201,7 @@ const nameAtBarrelOf = (reexport, exportName) => {
  * @param {Set<string>} [visited] barrel-and-name pairs already followed, so a re-export cycle ends
  * @returns {boolean} whether some file imports the export, directly or through any chain of barrels
  */
-export const isExportUsed = (
-  filePath,
-  exportName,
-  index,
-  visited = new Set(),
-) => {
+const isExportUsed = (filePath, exportName, index, visited = new Set()) => {
   const direct = index.imported.get(filePath);
   if (
     direct !== undefined &&
@@ -276,7 +271,7 @@ const declaredIdentifiersOf = (declaration) => {
  * @param {(localName: string) => boolean} isImportBinding whether a module-scope name is bound by an import declaration
  * @returns {{ name: string, node: AstNode }[]} every export the file declares itself; re-exports (`export … from` and `export { importedName }`) are left out, since the symbol they forward is reported in its own file
  */
-export const localExportsOf = (program, isImportBinding) => {
+const localExportsOf = (program, isImportBinding) => {
   /** @type {{ name: string, node: AstNode }[]} */
   const exports = [];
   for (const statement of program.body) {
@@ -322,7 +317,7 @@ export const localExportsOf = (program, isImportBinding) => {
  * @param {(specifier: string, importerPath: string) => string | null} resolve as for `buildUsageIndex`
  * @returns {UsageIndexes}
  */
-export const buildUsageIndexes = (sourceFiles, resolve) => ({
+const buildUsageIndexes = (sourceFiles, resolve) => ({
   production: buildUsageIndex(
     sourceFiles.filter(
       (sourceFile) => !isTestFile(toPosix(sourceFile.fileName)),
@@ -337,7 +332,7 @@ export const buildUsageIndexes = (sourceFiles, resolve) => ({
  * @param {UsageIndexes} indexes
  * @returns {UsageIndex} the index whose imports count as uses of the file's exports: a test file's imports count only for an export a file under `__tests__/` declares, so a production export that only tests import is reported
  */
-export const usageIndexFor = (filePath, indexes) =>
+const usageIndexFor = (filePath, indexes) =>
   isTestFile(filePath) ? indexes.all : indexes.production;
 
 /** @type {WeakMap<import('typescript').Program, UsageIndexes>} one pair of indexes per program, so a run over the whole project walks every file at most twice */

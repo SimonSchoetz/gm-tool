@@ -513,7 +513,7 @@ const roleOf = (name) => {
  * @param {import('typescript').Program} program
  * @returns {Map<string, Finding[]>} findings keyed by posix file path
  */
-export const findConstantArguments = (program) => {
+const findConstantArguments = (program) => {
   const checker = program.getTypeChecker();
   const sourceFiles = program
     .getSourceFiles()

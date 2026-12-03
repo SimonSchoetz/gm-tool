@@ -7,8 +7,7 @@ const COMMENT_START_AT_LINE_START = /^\s*\/[/*]/m;
  * @param {string} jsxText the raw source of a JSXText node
  * @returns {boolean} true when any line of the text starts, after whitespace, with `//` or `/*`
  */
-export const readsAsComment = (jsxText) =>
-  COMMENT_START_AT_LINE_START.test(jsxText);
+const readsAsComment = (jsxText) => COMMENT_START_AT_LINE_START.test(jsxText);
 
 /** @type {import('eslint').Rule.RuleModule} */
 export default {

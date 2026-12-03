@@ -18,7 +18,7 @@ const isRelative = (specifier) =>
  * @param {import('typescript').SourceFile} sourceFile
  * @returns {ImportedSpecifier[]} every specifier of an import declaration, an `export … from` and a dynamic `import()` with a string argument
  */
-export const importedSpecifiersOf = (sourceFile) => {
+const importedSpecifiersOf = (sourceFile) => {
   /** @type {ImportedSpecifier[]} */
   const specifiers = [];
   /** @param {import('typescript').Node} node */
@@ -60,7 +60,7 @@ export const importedSpecifiersOf = (sourceFile) => {
  * @param {{ entries: string[], readSourceFile: (filePath: string) => import('typescript').SourceFile | null, resolve: (specifier: string, importerPath: string) => string | null }} args `resolve` maps a relative specifier to the absolute path of the file it names, or `null` when it names none
  * @returns {Set<string>} the posix paths of the entries and of every file they reach
  */
-export const collectLoadedFiles = ({ entries, readSourceFile, resolve }) => {
+const collectLoadedFiles = ({ entries, readSourceFile, resolve }) => {
   /** @type {Set<string>} */
   const loaded = new Set();
   const pending = entries.map((entry) => {
@@ -94,11 +94,7 @@ export const collectLoadedFiles = ({ entries, readSourceFile, resolve }) => {
  * @param {{ importerPath: string, specifier: string, resolve: (specifier: string, importerPath: string) => string | null }} args `importerPath` is posix, and `resolve` returns a posix path
  * @returns {string | null} the specifier naming, with its extension, the file a relative `specifier` resolves to — `null` when `specifier` already names it, is not relative, or resolves to no file
  */
-export const specifierWithExtension = ({
-  importerPath,
-  specifier,
-  resolve,
-}) => {
+const specifierWithExtension = ({ importerPath, specifier, resolve }) => {
   const targetPath = isRelative(specifier)
     ? resolve(specifier, importerPath)
     : null;
