@@ -56,7 +56,7 @@ export const selectFiles = ({
   };
 };
 
-// For each file argument, whether the run mutates it and, when not, why: `outOfScope` for a file that is no candidate, which fails the run before anything is mutated, and `untested` for a candidate without its own test file, which the run skips.
+// For each file argument, whether the run mutates it and, when not, why: `outOfScope` for a file that is no candidate (filesFailingTheRun says when that fails the run), and `untested` for a candidate without its own test file, which the run skips.
 export const scopeOfRequestedFiles = ({
   all,
   baseBranch,
@@ -97,6 +97,14 @@ export const scopeOfRequestedFiles = ({
       };
     return { file, status: 'mutated' as const, reason: null };
   });
+
+// The given files that fail the run before anything is mutated: the out-of-scope ones, when another given file is mutated. A run given only files it skips has nothing to fail on.
+export const filesFailingTheRun = (
+  requestedScope: ReturnType<typeof scopeOfRequestedFiles>,
+) =>
+  requestedScope.some(({ status }) => status === 'mutated')
+    ? requestedScope.filter(({ status }) => status === 'outOfScope')
+    : [];
 
 type LineRange = { start: number; end: number };
 

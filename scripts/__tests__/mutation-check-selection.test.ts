@@ -1,5 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
-import { lineRangesFor, selectFiles } from '../mutation-check-selection.ts';
+import {
+  filesFailingTheRun,
+  lineRangesFor,
+  selectFiles,
+} from '../mutation-check-selection.ts';
 
 describe('selectFiles', () => {
   const changedPaths = ['util/b.ts', 'util/a.ts', 'util/__tests__/a.test.ts'];
@@ -16,6 +20,31 @@ describe('selectFiles', () => {
 
     expect(selected).toEqual(['util/a.ts', 'util/b.ts']);
     expect(listTrackedPaths).not.toHaveBeenCalled();
+  });
+});
+
+describe('filesFailingTheRun', () => {
+  it('fails an out-of-scope file only when another given file is mutated', () => {
+    const outOfScope = {
+      file: 'src/a.tsx',
+      status: 'outOfScope' as const,
+      reason: 'not a production source',
+    };
+    const untested = {
+      file: 'util/b.ts',
+      status: 'untested' as const,
+      reason: 'no own test file',
+    };
+    const mutated = {
+      file: 'util/c.ts',
+      status: 'mutated' as const,
+      reason: null,
+    };
+
+    expect(filesFailingTheRun([outOfScope, untested])).toEqual([]);
+    expect(filesFailingTheRun([outOfScope, untested, mutated])).toEqual([
+      outOfScope,
+    ]);
   });
 });
 

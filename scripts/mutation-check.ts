@@ -4,7 +4,7 @@
 // A file moved with git (`git mv`, staged or committed) counts only the lines changed after the move (scripts/mutation-check-diff.ts); a moved file git has not seen yet is untracked, and so new as a whole.
 // Each mutant runs the Vitest tests related to its file through Stryker's command runner (scripts/mutation-check-related.ts): Stryker's Vitest runner 10.0.0 runs no test per mutant under Vitest 5, so it reports every mutant as surviving.
 // Only files with their own test file (`<dir>/__tests__/<name>.test.ts(x)`) are mutated; the others are listed as skipped.
-// With file arguments (`pnpm run mutation-check -- <file>…`, repository-root- or app-relative), only those files are mutated, among the changed ones or, with `--all`, among all production sources, so a fix loop re-runs the files that had survivors; a run without arguments is the gate. Before anything runs, it prints for each given file whether it mutates it or, if not, why: no such file, not a production source, not changed against main (`--all` mutates it as a whole), or no own test file. A given file of any of the first three kinds exits 2 before anything is mutated, listing the files a run would mutate; one without its own test file is skipped. `--accept "<reason>"`, `--accept-hang "<reason>"` and their file forms `--accept-from <file>` and `--accept-hang-from <file>`, with or without files, are described below.
+// With file arguments (`pnpm run mutation-check -- <file>…`, repository-root- or app-relative), only those files are mutated, among the changed ones or, with `--all`, among all production sources, so a fix loop re-runs the files that had survivors; a run without arguments is the gate. Before anything runs, it prints for each given file whether it mutates it or, if not, why: no such file, not a production source, not changed against main (`--all` mutates it as a whole), or no own test file. Every file it does not mutate is skipped, so a run given no file it mutates exits 0 unless something else fails it; given beside a file it mutates, a file of any of the first three kinds exits 2 before anything is mutated, listing the files a run would mutate. `--accept "<reason>"`, `--accept-hang "<reason>"` and their file forms `--accept-from <file>` and `--accept-hang-from <file>`, with or without files, are described below.
 // Exits non-zero when a mutant of any other mutator survives in one of them and scripts/mutation-accepted.json holds no entry for it: a test that passes with its target logic mutated catches no regression there.
 // A survivor no test can kill (an equivalent mutant) is accepted by an entry of that ledger, which names one mutant by its file, mutator, replacement and the text of the line it starts on (scripts/mutation-check-ledger.ts); a survivor matches one entry, so each of two identical mutants needs its own.
 // An accepted mutant still runs: an entry whose whole span this run mutated and whose mutant did not survive fails the run as stale, because a test now kills it or the code changed; remove it. Since every entry in a file the branch changed is mutated, a change on any line of that file that makes an entry's mutant killable, or another mutant on its lines observable, fails the run; only an entry in a file the branch did not change waits for an `--all` audit. On every run, before Stryker starts, an entry whose file or line no longer exists fails the run too, and so does a `Stryker disable` or `Stryker restore` comment anywhere under app/ outside app/docs/ and Markdown files.
@@ -36,6 +36,7 @@ import {
 } from './mutation-check-ledger.ts';
 import { changedLinesAgainst } from './mutation-check-diff.ts';
 import {
+  filesFailingTheRun,
   lineRangesFor,
   scopeOfRequestedFiles,
   selectFiles,
@@ -276,9 +277,7 @@ if (requestedFiles.length > 0) {
   console.log(
     `mutation-check: of the ${requestedFiles.length} given file(s):\n  ${requestedScope.map(({ file, status, reason }) => (status === 'mutated' ? `mutates  ${file}` : `skips    ${file} — ${reason}`)).join('\n  ')}`,
   );
-  const outOfScope = requestedScope.filter(
-    ({ status }) => status === 'outOfScope',
-  );
+  const outOfScope = filesFailingTheRun(requestedScope);
   if (outOfScope.length > 0) {
     const mutable = candidates.filter(hasOwnTestFile);
     console.error(
