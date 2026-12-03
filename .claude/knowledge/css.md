@@ -108,6 +108,6 @@ The observation covers the scroll height and the last block’s position, not cl
 ## The CSS Syntax and CSS Variables specifications trim leading and trailing whitespace from a custom property's value
 
 **Verified at:** <https://www.w3.org/TR/css-syntax-3/> and <https://www.w3.org/TR/css-variables-1/> — 2026-12-03
-**Citation:** [code-reviewer_2: `https://www.w3.org/TR/css-syntax-3/` — "consume a declaration" discards leading and trailing whitespace; `https://www.w3.org/TR/css-variables-1/` — "the leading whitespace on the value is automatically trimmed by the CSS parser"]
+**Citation:** [code-reviewer_2: `https://www.w3.org/TR/css-syntax-3/` — "consume a declaration" discards leading and trailing whitespace] [code-reviewer_3: `https://www.w3.org/TR/css-variables-1/` — "the leading whitespace on the value is automatically trimmed by the CSS parser"]
 
 This is the specified parsing; what a particular WebKit or Chromium build returns from `getPropertyValue` was not observed.

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { runMigrations } from '../../../db/_migrations';
 import {
   openTestDatabase,
@@ -14,16 +14,15 @@ vi.mock('@platform', () => import('../seedPlatform'));
 
 describe('runSeed', () => {
   it('creates Seed Adventure, holding every seeded base entity, and three empty adventures', async () => {
-    // A fresh database migrated the way vitePlugin.ts migrates it.
     const db = openTestDatabase();
     const imagesDirectory = createTempDirectory();
+    onTestFinished(imagesDirectory.remove);
     await runMigrations(db, skipBackup);
     await runSeed({
       db,
       imagesDir: imagesDirectory.dir,
       fixturePaths: readFixturePaths(),
     });
-    imagesDirectory.remove();
 
     const adventures = await db.select<{ id: string; name: string }[]>(
       'SELECT id, name FROM adventures',

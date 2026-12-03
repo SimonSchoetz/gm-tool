@@ -49,7 +49,7 @@ const writtenUndefined = [
   ...undefinedTypeBans,
 ];
 
-// A rejection test asserts the bare `toThrow()`, since wording is not tested. Where the message itself is the outcome, a string, or a RegExp not anchored at its end, makes `toThrow` pass for any message that merely contains it, so a test keeps passing after the message it pins down changes.
+// Past the bare `toThrow()` of a rejection test, where the message itself is the outcome, a string, or a RegExp not anchored at its end, makes `toThrow` pass for any message that merely contains it, so a test keeps passing after the message it pins down changes.
 const looseToThrowMatcher = [
   {
     selector:

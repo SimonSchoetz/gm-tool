@@ -3,20 +3,19 @@ import { lineRangesFor, selectFiles } from '../mutation-check-selection.ts';
 
 describe('selectFiles', () => {
   const changedPaths = ['util/b.ts', 'util/a.ts', 'util/__tests__/a.test.ts'];
-  const lists = () => ({
-    all: false,
-    listChangedPaths: vi.fn(() => changedPaths),
-    listTrackedPaths: vi.fn((): string[] => []),
-  });
 
   it('without all, selects only the changed production sources, sorted, and never lists the tracked ones', () => {
-    const input = lists();
+    const listTrackedPaths = vi.fn((): string[] => []);
 
-    expect(selectFiles({ ...input, requestedFiles: [] }).selected).toEqual([
-      'util/a.ts',
-      'util/b.ts',
-    ]);
-    expect(input.listTrackedPaths).not.toHaveBeenCalled();
+    const { selected } = selectFiles({
+      all: false,
+      listChangedPaths: () => changedPaths,
+      listTrackedPaths,
+      requestedFiles: [],
+    });
+
+    expect(selected).toEqual(['util/a.ts', 'util/b.ts']);
+    expect(listTrackedPaths).not.toHaveBeenCalled();
   });
 });
 

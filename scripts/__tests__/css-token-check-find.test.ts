@@ -9,7 +9,6 @@ const VARIABLES = `:root {
 }`;
 
 const index = buildTokenIndex([VARIABLES]);
-const inRule = (declaration: string) => `.a { ${declaration}; }`;
 
 describe('colour comparison', () => {
   it.each([
@@ -21,7 +20,7 @@ describe('colour comparison', () => {
     'rgb(57 156 187)',
     'rgb(57 156 187 / 100%)',
   ])('reports %s as equal to the primary colour', (raw) => {
-    const [hit] = findRawValueHits(inRule(`color: ${raw}`), index);
+    const [hit] = findRawValueHits(`.a { color: ${raw}; }`, index);
     expect(hit.value).toBe(raw);
     expect(hit.tokens).toEqual([
       '--color-primary-rgb',

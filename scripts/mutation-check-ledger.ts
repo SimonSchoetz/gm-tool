@@ -162,7 +162,7 @@ export const mutantsOf = (
 ): LocatedMutant[] =>
   Object.entries(report.files).flatMap(([file, { mutants }]) =>
     mutants
-      // StringLiteral mutants are still generated, since excluding them would create call-removal mutants on their lines, and none is judged, because wording is not tested.
+      // StringLiteral mutants are dropped here rather than excluded in the Stryker config, since excluding them would create call-removal mutants on their lines.
       .filter(
         ({ mutatorName, status }) =>
           status === wanted && mutatorName !== 'StringLiteral',

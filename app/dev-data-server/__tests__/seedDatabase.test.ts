@@ -1,6 +1,13 @@
 // @vitest-environment node
 import { readdirSync } from 'node:fs';
-import { describe, expect, it, vi, type MockInstance } from 'vitest';
+import {
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+  type MockInstance,
+} from 'vitest';
 import { runMigrations } from '../../db/_migrations';
 import {
   openTestDatabase,
@@ -31,6 +38,7 @@ describe('seedDatabase', { timeout: 30_000 }, () => {
     const db = openTestDatabase();
     await runMigrations(db, skipBackup);
     const imagesDirectory = createTempDirectory();
+    onTestFinished(imagesDirectory.remove);
     const context = {
       db,
       imagesDir: imagesDirectory.dir,
@@ -39,7 +47,6 @@ describe('seedDatabase', { timeout: 30_000 }, () => {
 
     await seedDatabase(context, await resolveWebServerConfig());
 
-    // Shows that the seed wrote to this database.
     expect(await db.select('SELECT name FROM adventures')).toContainEqual({
       name: 'Seed Adventure',
     });
@@ -51,7 +58,7 @@ describe('seedDatabase', { timeout: 30_000 }, () => {
         "SELECT name FROM encounter_queue_items WHERE kind = 'event'",
       ),
     ).toContainEqual({ name: 'Seed Event' });
-    expect(closeSpies.at(-1)).toHaveBeenCalledTimes(1);
-    imagesDirectory.remove();
+    expect(closeSpies).toHaveLength(1);
+    expect(closeSpies[0]).toHaveBeenCalledTimes(1);
   });
 });
