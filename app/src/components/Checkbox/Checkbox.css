@@ -30,10 +30,9 @@
   transition: transform var(--transition-fast);
 }
 
-.checkbox-indicator__checked,
-.checkbox-container:has(.checkbox:hover) .checkbox-indicator {
+.checkbox-container:has(.checkbox:checked, .checkbox:hover)
+  .checkbox-indicator {
   transform: scale(1);
-  transition: transform var(--transition-fast);
 }
 
 .checkbox-icon {
@@ -43,6 +42,11 @@
   height: 100%;
   z-index: 2;
   color: var(--color-hover-bg);
+  visibility: hidden;
+}
+
+.checkbox-container:has(.checkbox:checked) .checkbox-icon {
+  visibility: visible;
 }
 
 .checkbox-indicator-bg {
@@ -56,14 +60,6 @@
   z-index: 1;
 }
 
-.checkbox-container:has(.checkbox:hover) .checkbox-indicator-bg {
-  background-color: var(--color-success-hover);
-}
-
-.checkbox-indicator-bg__checked {
-  background-color: var(--color-success);
-}
-
-.checkbox-container:has(.checkbox:hover) .checkbox-indicator-bg__checked {
+.checkbox-container:has(.checkbox:checked) .checkbox-indicator-bg {
   background-color: var(--color-success);
 }

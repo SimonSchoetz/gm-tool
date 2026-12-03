@@ -10,7 +10,6 @@ import { CheckIcon } from 'lucide-react';
  */
 export const Checkbox: FCProps<HtmlProps<'input'>> = ({
   className,
-  checked,
   ...props
 }) => {
   return (
@@ -18,27 +17,12 @@ export const Checkbox: FCProps<HtmlProps<'input'>> = ({
       intensity='bright'
       className={cn('checkbox-container', className)}
     >
-      <input
-        type='checkbox'
-        className={cn('checkbox')}
-        checked={checked}
-        {...props}
-      />
+      <input type='checkbox' className='checkbox' {...props} />
 
-      <div
-        className={cn(
-          'checkbox-indicator',
-          checked && 'checkbox-indicator__checked',
-        )}
-      >
-        {checked && <CheckIcon className='checkbox-icon' />}
+      <div className='checkbox-indicator'>
+        <CheckIcon className='checkbox-icon' />
 
-        <div
-          className={cn(
-            'checkbox-indicator-bg',
-            checked && 'checkbox-indicator-bg__checked',
-          )}
-        ></div>
+        <div className='checkbox-indicator-bg'></div>
       </div>
     </GlassPanel>
   );
