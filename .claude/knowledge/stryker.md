@@ -142,3 +142,17 @@ The sandbox copy keeps the layout of the working directory; a `node_modules` sym
 **Citation:** [implement_1: `app/node_modules/@stryker-mutator/core/dist/src/stryker-cli.js:127`]
 
 The CLI parses the value with `parseInt` and describes the option as the absolute timeout used to wait for a test runner to complete.
+
+## Stryker's `mutator.excludedMutations` option, set to `["StringLiteral"]`, gives a string literal's and a template literal's StringLiteral mutants the status `Ignored` and leaves every other mutator's mutants with the status they get without the option
+
+**Verified at:** `@stryker-mutator/core` 10.1.1 — 2026-12-03
+**Citation:** [architect_1: ran `stryker run` with `{"testRunner":"command","commandRunner":{"command":"node check.js"},"coverageAnalysis":"off","mutate":["src.js"]}` and `"mutator":{"excludedMutations":["StringLiteral"]}` on a one-file scratch project in a `mktemp -d` directory, with `check.js` exiting 1 on a wrong result of `src.js`, and the same run without the `mutator` option — observed with the option the 4 StringLiteral mutants (a plain string `'plain'`, `'neg'`, a template `` `tpl` `` and a template `` `x${a}y` ``) `Ignored` with `statusReason` `Ignored because of excluded mutation "StringLiteral"`, against `Killed` without it, and 8 other mutants `Killed` and 1 `Survived` (`EqualityOperator` `a >= b`) in both runs] [architect_2: `app/node_modules/.pnpm/node_modules/@stryker-mutator/instrumenter/dist/src/mutators/string-literal-mutator.js:1-17` — the mutator named `StringLiteral` yields a mutant for a `TemplateLiteral` and for a `StringLiteral` node]
+
+The scratch run was one CommonJS file under the `command` runner, so it shows no string that is a JSX attribute value or an object property value, which create no mutant at all (the entries above). Under this option the string mutants appear in `mutation.json` as `Ignored`, so a gate that counts only `Survived` mutants never asks for a test of a string.
+
+## Stryker's `CallExpression` mutator removes a call statement and a `throw new …` statement, and replaces a call used as a value with `void 0`
+
+**Verified at:** `@stryker-mutator/core` 10.1.1 — 2026-12-03
+**Citation:** [implement_2: `app/node_modules/.pnpm/@stryker-mutator+instrumenter@10.1.1/node_modules/@stryker-mutator/instrumenter/dist/src/mutators/empty-expression-mutator.js` — `name: 'CallExpression'`] [implement_3: ran `pnpm run mutation-check -- --all app/db/encounter/get.ts` — observed a `CallExpression` mutant `Killed` on the line `assertValidId(id, 'Encounter');`]
+
+A change that touches the line of a guard call therefore asks for a test or a ledger entry for removing that call.
