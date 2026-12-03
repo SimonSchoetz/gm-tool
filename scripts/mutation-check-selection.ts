@@ -98,7 +98,7 @@ export const scopeOfRequestedFiles = ({
     return { file, status: 'mutated' as const, reason: null };
   });
 
-// The given paths that name nothing, which fail the run so a mistyped path never reads as a passed check; a file argument is repository-root- or app-relative, and `exists` takes a repository-root-relative or absolute path.
+// The given paths that name nothing, which fail the run so a mistyped path never reads as a passed check; a file argument is repository-root- or app-relative, and `exists` takes a repository-root-relative path.
 export const missingPaths = ({
   givenPaths,
   exists,

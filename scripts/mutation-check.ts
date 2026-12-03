@@ -4,7 +4,7 @@
 // A file moved with git (`git mv`, staged or committed) counts only the lines changed after the move (scripts/mutation-check-diff.ts); a moved file git has not seen yet is untracked, and so new as a whole.
 // Each mutant runs the Vitest tests related to its file through Stryker's command runner (scripts/mutation-check-related.ts): Stryker's Vitest runner 10.0.0 runs no test per mutant under Vitest 5, so it reports every mutant as surviving.
 // Only files with their own test file (`<dir>/__tests__/<name>.test.ts(x)`) are mutated; the others are listed as skipped.
-// With file arguments (`pnpm run mutation-check -- <file>…`, repository-root- or app-relative), only those files are mutated, among the changed ones or, with `--all`, among all production sources, so a fix loop re-runs the files that had survivors; a run without arguments is the gate. Before anything runs, it prints for each given file whether it mutates it or, if not, why: no such file, not a production source, not changed against main (`--all` mutates it as a whole), or no own test file. A given path that exists neither from the repository root nor under app/ exits 2 and is named, alone or with others. Every existing file it does not mutate is skipped, so a run given only such files exits 0 unless something else fails it; given beside a file it mutates, a file of any of the first three kinds exits 2 before anything is mutated, listing the files a run would mutate. `--accept "<reason>"`, `--accept-hang "<reason>"` and their file forms `--accept-from <file>` and `--accept-hang-from <file>`, with or without files, are described below.
+// With file arguments (`pnpm run mutation-check -- <file>…`, repository-root- or app-relative), only those files are mutated, among the changed ones or, with `--all`, among all production sources, so a fix loop re-runs the files that had survivors; a run without arguments is the gate. Before anything runs, it prints for each given file whether it mutates it or, if not, why: no such file, not a production source, not changed against main (`--all` mutates it as a whole), or no own test file. A given path that names no file relative to the repository root or app/ (a mistyped, absolute or folder path) exits 2 and is named, alone or with others. Every existing file it does not mutate is skipped, so a run given only such files exits 0 unless something else fails it; given beside a file it mutates, a file of any of the first three kinds exits 2 before anything is mutated, listing the files a run would mutate. `--accept "<reason>"`, `--accept-hang "<reason>"` and their file forms `--accept-from <file>` and `--accept-hang-from <file>`, with or without files, are described below.
 // Exits non-zero when a mutant of any other mutator survives in one of them and scripts/mutation-accepted.json holds no entry for it: a test that passes with its target logic mutated catches no regression there.
 // A survivor no test can kill (an equivalent mutant) is accepted by an entry of that ledger, which names one mutant by its file, mutator, replacement and the text of the line it starts on (scripts/mutation-check-ledger.ts); a survivor matches one entry, so each of two identical mutants needs its own.
 // An accepted mutant still runs: an entry whose whole span this run mutated and whose mutant did not survive fails the run as stale, because a test now kills it or the code changed; remove it. Since every entry in a file the branch changed is mutated, a change on any line of that file that makes an entry's mutant killable, or another mutant on its lines observable, fails the run; only an entry in a file the branch did not change waits for an `--all` audit. On every run, before Stryker starts, an entry whose file or line no longer exists fails the run too, and so does a `Stryker disable` or `Stryker restore` comment anywhere under app/ outside app/docs/ and Markdown files.
@@ -12,7 +12,7 @@
 // `--accept "<reason>"` adds an entry with that reason for every survivor no entry matches, and prints each; run once without it first, and run it last, once every survivor still unmatched is known to be equivalent, since it accepts them all. Each entry it adds carries the one reason given, so where the mutants differ, edit each entry's reason in the ledger afterwards. Before Stryker starts, it runs the whole Vitest suite (`npx vitest run` in app/, the `test-app` and `test-node-tooling` rows together) and exits non-zero without writing an entry when a test fails (scripts/mutation-check-test-row.ts). `--accept` and `--accept-hang` first format app/ with Prettier (`pnpm run prettier-fix`), so each entry records its line as formatted and a later format run leaves it matching. After editing an accepted line by hand, remove its entry and re-run with `--accept`.
 // `--accept-from <file>` (relative to the repository root, or absolute) is `--accept` with a reason per mutant, and excludes it; `--accept-hang-from <file>` is the same for `--accept-hang`, and excludes that. The file is a JSON object from each mutant's key to the one-line reason its entry records. A TypeScript mutant's key is the text the run prints for it before `on "`, such as `"app/util/a.ts:12:5  ConditionalExpression  → true"`; a Rust one's is the whole line the run prints for it, such as `"app/src-tauri/src/lib.rs:10:5  replace run with () (occurrence 1)"`; whitespace in a key need not match. One file covers both languages, so `--accept-from` takes the TypeScript survivors and the missed Rust mutants, and `--accept-hang-from` the timeouts of both. A mutant with no key in the file, or a key that names no mutant of the run, fails the run with no entry written to any ledger, the Rust ones included; since Prettier runs first and can move a line, take the keys from a run after the code is formatted, and since a run with file arguments mutates no Rust, a Rust key fails such a run. Two identical TypeScript survivors share a key and its reason.
 import { execFileSync, spawnSync } from 'child_process';
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from 'fs';
 import path from 'path';
 import {
   assignReasons,
@@ -281,11 +281,15 @@ if (requestedFiles.length > 0) {
   );
   const missing = missingPaths({
     givenPaths,
-    exists: (file) => existsSync(path.resolve(repositoryRoot, file)),
+    exists: (file) =>
+      !path.isAbsolute(file) &&
+      statSync(path.join(repositoryRoot, file), {
+        throwIfNoEntry: false,
+      })?.isFile() === true,
   });
   if (missing.length > 0) {
     console.error(
-      `mutation-check: ${missing.length} given path(s) do not exist, neither from the repository root nor under app/:\n  ${missing.join('\n  ')}`,
+      `mutation-check: ${missing.length} given path(s) name no file relative to the repository root or app/:\n  ${missing.join('\n  ')}`,
     );
     process.exit(2);
   }
