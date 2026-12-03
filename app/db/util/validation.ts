@@ -1,4 +1,5 @@
 export const assertValidId = (id: string, entityName: string): void => {
+  // The string check comes before `.trim()`, so a value of another type is rejected here rather than failing on a missing method.
   if (!id || typeof id !== 'string' || id.trim() === '') {
     throw new Error(`Valid ${entityName} ID is required`);
   }

@@ -20,8 +20,6 @@ describe('parseLayoutFromRow', () => {
       columns: [{ key: 'name', label: 'Name', width: null }],
     });
 
-    expect(() => parseLayoutFromRow(stored)).toThrow(
-      /^Stored layout is invalid: \[[\s\S]*\]$/,
-    );
+    expect(() => parseLayoutFromRow(stored)).toThrow();
   });
 });

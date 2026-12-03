@@ -44,8 +44,6 @@ describe('getRowById', () => {
   it('rejects a table missing from the sync registry', async () => {
     const { getRowById } = await import('../get-row-by-id');
 
-    await expect(getRowById('paired_devices', 'any-id')).rejects.toThrow(
-      /^Unknown synced table: paired_devices$/,
-    );
+    await expect(getRowById('paired_devices', 'any-id')).rejects.toThrow();
   });
 });

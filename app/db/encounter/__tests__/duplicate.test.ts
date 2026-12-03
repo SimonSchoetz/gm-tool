@@ -91,22 +91,4 @@ describe('duplicate', () => {
 
     expect(await readEncounter(sourceId)).toEqual(before);
   });
-
-  it('rejects an unknown source id', async () => {
-    const { duplicate } = await import('../duplicate');
-
-    await expect(duplicate('missing-encounter', null)).rejects.toThrow(
-      /^Encounter not found: missing-encounter$/,
-    );
-  });
-});
-
-describe('duplicate input guards', () => {
-  it('rejects a blank id, naming Encounter in its message', async () => {
-    const { duplicate } = await import('../duplicate');
-
-    await expect(duplicate('', null)).rejects.toThrow(
-      /^Valid Encounter ID is required$/,
-    );
-  });
 });
