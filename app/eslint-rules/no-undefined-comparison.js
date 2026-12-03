@@ -14,7 +14,7 @@ const isUndefinedIdentifier = (node) =>
  * @param {{ operator: string, left: { type: string, name?: string }, right: { type: string, name?: string } }} node an ESTree `BinaryExpression`
  * @returns {{ type: string } | null} the operand compared with `undefined` by `===`, `!==`, `==` or `!=`, or `null` when `node` is no such comparison
  */
-export const comparedWithUndefined = (node) => {
+const comparedWithUndefined = (node) => {
   if (!COMPARISON_OPERATORS.has(node.operator)) {
     return null;
   }

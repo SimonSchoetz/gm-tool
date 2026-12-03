@@ -19,7 +19,7 @@ const LOOKUP_METHODS = new Set([
  * @param {AstNode} node
  * @returns {string | null} the method name when `node` is a direct `.at()`, `.find()`, `.findLast()`, `.pop()`, `.shift()` or `.get()` call, else `null`
  */
-export const lookupMethodOf = (node) => {
+const lookupMethodOf = (node) => {
   if (node.type !== 'CallExpression') {
     return null;
   }
@@ -38,7 +38,7 @@ export const lookupMethodOf = (node) => {
  * @param {{ flags: number, isUnion: () => boolean, types?: readonly { flags: number }[] }} type a `ts.Type`
  * @returns {boolean} whether `undefined` is the type itself or one of its union members
  */
-export const typeMayBeUndefined = (type) => {
+const typeMayBeUndefined = (type) => {
   if (type.isUnion()) {
     return (type.types ?? []).some(
       (member) => (member.flags & ts.TypeFlags.Undefined) !== 0,
@@ -52,7 +52,7 @@ export const typeMayBeUndefined = (type) => {
  * @param {AstNode} node
  * @returns {AstNode} the outermost expression that still carries the possibly-undefined value
  */
-export const findValueCarrier = (node) => {
+const findValueCarrier = (node) => {
   let carrier = node;
   for (;;) {
     const parent = carrier.parent;
@@ -78,7 +78,7 @@ export const findValueCarrier = (node) => {
  * @param {AstNode} carrier the node `findValueCarrier` returned
  * @returns {'stored' | 'returned' | 'passed' | null} how the value leaves the expression, or `null` when it is discarded, compared, branched on, or the left operand of `??`
  */
-export const classifyEscape = (carrier) => {
+const classifyEscape = (carrier) => {
   const parent = carrier.parent;
   if (!parent) {
     return null;

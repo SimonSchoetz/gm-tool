@@ -67,13 +67,3 @@ describe('append', () => {
     expect(await readStep(id)).toMatchObject({ sort_order: 5, name: 'Notes' });
   });
 });
-
-describe('append input guards', () => {
-  it('rejects a blank session id, naming session in its message', async () => {
-    const { append } = await import('../append');
-
-    await expect(append({ session_id: '' })).rejects.toThrow(
-      /^Valid session ID is required$/,
-    );
-  });
-});

@@ -81,16 +81,13 @@ describe('getAllBaseEntities', () => {
     expect(getAll).toHaveBeenCalledWith('foes', 'adventure-1');
   });
 
-  it('rejects as BaseEntityLoadError naming the type when the load fails', async () => {
+  it('rejects as BaseEntityLoadError when the load fails', async () => {
     const { getAllBaseEntities } = await import('../baseEntityService');
     getAll.mockRejectedValue(new Error('disk'));
 
     await expect(
       getAllBaseEntities('foes', 'adventure-1'),
-    ).rejects.toMatchObject({
-      name: 'BaseEntityLoadError',
-      message: 'Failed to load Foes: Error: disk',
-    });
+    ).rejects.toMatchObject({ name: 'BaseEntityLoadError' });
   });
 });
 

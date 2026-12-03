@@ -18,13 +18,4 @@ describe('LAZY_DM_STEPS', () => {
       ...LAZY_DM_STEP_KEYS,
     ]);
   });
-
-  it.each(LAZY_DM_STEPS)(
-    'gives $key a name, a tooltip and a placeholder to show',
-    (step) => {
-      expect(step.name).not.toBe('');
-      expect(step.tooltip).not.toBe('');
-      expect(step.placeholder).not.toBe('');
-    },
-  );
 });

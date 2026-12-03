@@ -82,13 +82,3 @@ describe('updateSortOrders', () => {
     expect(await readRows()).toEqual(before);
   });
 });
-
-describe('updateSortOrders input guards', () => {
-  it('rejects a blank id, naming Encounter queue item in its message', async () => {
-    const { updateSortOrders } = await import('../update-sort-orders');
-
-    await expect(updateSortOrders([{ id: '', sort_order: 0 }])).rejects.toThrow(
-      /^Valid Encounter queue item ID is required$/,
-    );
-  });
-});

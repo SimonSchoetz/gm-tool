@@ -142,3 +142,10 @@ The sandbox copy keeps the layout of the working directory; a `node_modules` sym
 **Citation:** [implement_1: `app/node_modules/@stryker-mutator/core/dist/src/stryker-cli.js:127`]
 
 The CLI parses the value with `parseInt` and describes the option as the absolute timeout used to wait for a test runner to complete.
+
+## Stryker's `CallExpression` mutator removes a call statement or a `throw new …` statement, or replaces a call used as a value with `void 0`, only where no other non-ignored mutant is in its scope
+
+**Verified at:** `@stryker-mutator/core` 10.1.1 — 2026-12-03
+**Citation:** [implement_2: `app/node_modules/.pnpm/@stryker-mutator+instrumenter@10.1.1/node_modules/@stryker-mutator/instrumenter/dist/src/mutators/empty-expression-mutator.js` — `name: 'CallExpression'`, `emptyStatement` for a call expression statement and a `throw new` statement, `void 0` for a call in an expression context, `filter(mutantsInScope) { return mutantsInScope.length === 1; }`] [implement_5: `app/node_modules/.pnpm/@stryker-mutator+instrumenter@10.1.1/node_modules/@stryker-mutator/instrumenter/dist/src/transformers/babel-transformer.js:92-97` — the filter is handed the mutants without an `ignoreReason`] [implement_6: ran `pnpm run mutation-check -- --all app/db/encounter/get.ts` with and without `mutator.excludedMutations: ["StringLiteral"]` — observed on the line `assertValidId(id, 'Encounter');` only a `StringLiteral` mutant without the option, and that mutant `Ignored` plus a `CallExpression` mutant with it] [code-reviewer_1: ran `createInstrumenter`/`Instrumenter` of `@stryker-mutator/instrumenter` 10.1.1 on a scratch snippet with `excludedMutations` `[]` and `["StringLiteral"]` — observed `assertValidId(id, 'Encounter');` and a `throw new Error(...)` with a template literal getting no `CallExpression` mutant without the option and one each with it]
+
+Excluding `StringLiteral` through `mutator.excludedMutations` therefore creates a `CallExpression` mutant on a call or `throw new` statement whose only other mutants were string mutants, while a mutant dropped from the judged report leaves the filter as it is.

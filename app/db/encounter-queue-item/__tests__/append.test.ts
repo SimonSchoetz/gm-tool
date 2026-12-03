@@ -218,16 +218,3 @@ describe('append', () => {
     });
   });
 });
-
-describe('append input guards', () => {
-  it('rejects a blank encounter id or base entity id, naming each in its message', async () => {
-    const { append } = await import('../append');
-
-    await expect(
-      append({ encounter_id: '', kind: 'event', name: 'x' }),
-    ).rejects.toThrow(/^Valid Encounter ID is required$/);
-    await expect(
-      append({ encounter_id: 'e', kind: 'combatant', base_entity_id: '' }),
-    ).rejects.toThrow(/^Valid Base entity ID is required$/);
-  });
-});

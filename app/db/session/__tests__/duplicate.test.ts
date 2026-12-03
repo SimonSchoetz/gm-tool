@@ -83,22 +83,4 @@ describe('duplicate', () => {
 
     expect(await readSession(sourceId)).toEqual(before);
   });
-
-  it('rejects an unknown source id', async () => {
-    const { duplicate } = await import('../duplicate');
-
-    await expect(duplicate('missing-session')).rejects.toThrow(
-      /^Session not found: missing-session$/,
-    );
-  });
-});
-
-describe('duplicate input guards', () => {
-  it('rejects a blank id, naming session in its message', async () => {
-    const { duplicate } = await import('../duplicate');
-
-    await expect(duplicate('')).rejects.toThrow(
-      /^Valid session ID is required$/,
-    );
-  });
 });

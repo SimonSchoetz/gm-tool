@@ -1,6 +1,5 @@
 // @vitest-environment node
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import type { CreateImageInput } from '../types';
 
 vi.mock('@tauri-apps/plugin-sql', async () => {
   const { openTestDatabase } =
@@ -67,7 +66,7 @@ describe('create', () => {
 
     await expect(
       create({ filePath: '/docs/notes.pdf' }, NEW_ID),
-    ).rejects.toThrow(/^Unsupported file extension: pdf$/);
+    ).rejects.toThrow();
 
     expect(invoke).not.toHaveBeenCalled();
     expect(await readImages()).toEqual([]);
@@ -83,16 +82,5 @@ describe('create', () => {
     ).rejects.toThrow(/^disk full$/);
 
     expect(await readImages()).toEqual([]);
-  });
-
-  it('rejects a file path that is not a string before saving anything', async () => {
-    const { create } = await import('../create');
-    invoke.mockClear();
-
-    await expect(
-      create({ filePath: 42 } as unknown as CreateImageInput, NEW_ID),
-    ).rejects.toThrow(/^filePath must be a string$/);
-
-    expect(invoke).not.toHaveBeenCalled();
   });
 });

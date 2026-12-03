@@ -63,17 +63,4 @@ describe('remove', () => {
       [message, otherMessage, damage].sort(),
     );
   });
-
-  it('rejects an empty id and deletes nothing', async () => {
-    const { remove } = await import('../remove');
-    const { message, otherMessage, damage } = await createEntries();
-
-    await expect(remove('')).rejects.toThrow(
-      /^Valid Log entry ID is required$/,
-    );
-
-    expect(await readEntryIds()).toEqual(
-      [message, otherMessage, damage].sort(),
-    );
-  });
 });

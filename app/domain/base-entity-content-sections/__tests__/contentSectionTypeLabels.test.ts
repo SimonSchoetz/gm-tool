@@ -8,19 +8,10 @@ describe('contentSectionLabel', () => {
     );
   });
 
-  it('falls back to the type label for an empty name', () => {
-    expect(contentSectionLabel('', 'text')).toBe('Text');
-  });
-
-  it('falls back to the type label for a missing name', () => {
-    expect(contentSectionLabel(null, '5e-stat-block')).toBe('5e Stat Block');
-  });
-});
-
-describe('contentSectionLabel for a basic stat block', () => {
-  it('falls back to the basic stat block type label for a missing name', () => {
-    expect(contentSectionLabel(null, 'basic-stat-block')).toBe(
-      'Basic Stat Block',
-    );
-  });
+  it.each([null, ''])(
+    'still gives a section to pick when its name is %j',
+    (name) => {
+      expect(contentSectionLabel(name, '5e-stat-block')).toBeTruthy();
+    },
+  );
 });

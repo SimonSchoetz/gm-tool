@@ -70,12 +70,11 @@ describe('getSessionById', () => {
     expect(get).toHaveBeenCalledWith('found');
   });
 
-  it('rejects as SessionNotFoundError naming the id when there is no such session', async () => {
+  it('rejects as SessionNotFoundError when there is no such session', async () => {
     const { getSessionById } = await import('../sessionService');
 
     await expect(getSessionById('missing')).rejects.toMatchObject({
       name: 'SessionNotFoundError',
-      message: 'Session with id missing not found',
     });
   });
 

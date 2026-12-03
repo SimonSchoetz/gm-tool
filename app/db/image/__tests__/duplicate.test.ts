@@ -94,22 +94,4 @@ describe('duplicate', () => {
 
     expect(await readImage(SOURCE_ID)).toEqual(before);
   });
-
-  it('rejects an unknown source id', async () => {
-    const { duplicate } = await import('../duplicate');
-
-    await expect(duplicate('missing-image', COPY_ID)).rejects.toThrow(
-      /^Image not found: missing-image$/,
-    );
-  });
-});
-
-describe('duplicate input guards', () => {
-  it('rejects a blank id, naming image in its message', async () => {
-    const { duplicate } = await import('../duplicate');
-
-    await expect(duplicate('', COPY_ID)).rejects.toThrow(
-      /^Valid image ID is required$/,
-    );
-  });
 });

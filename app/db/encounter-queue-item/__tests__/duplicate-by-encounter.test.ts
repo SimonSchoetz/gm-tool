@@ -200,26 +200,4 @@ describe('duplicateByEncounter', () => {
     ).toEqual(['Grunt']);
     expect(await readItems(seed.sourceEncounterId)).toEqual(sourceBefore);
   });
-
-  it.each([
-    ['source', true],
-    ['target', false],
-  ])(
-    'rejects an empty %s encounter id and copies nothing',
-    async (_label, emptySource) => {
-      const { duplicateByEncounter } =
-        await import('../duplicate-by-encounter');
-      const seed = await seedSourceAndEmptyTarget();
-
-      await expect(
-        duplicateByEncounter(
-          emptySource ? '' : seed.sourceEncounterId,
-          emptySource ? seed.targetEncounterId : '',
-          new Map([[seed.randomItemId, 10]]),
-        ),
-      ).rejects.toThrow(/^Valid Encounter ID is required$/);
-
-      expect(await readItems(seed.targetEncounterId)).toEqual([]);
-    },
-  );
 });

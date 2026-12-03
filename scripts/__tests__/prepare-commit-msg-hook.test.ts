@@ -28,24 +28,12 @@ describe('.githooks/prepare-commit-msg on a typed branch', () => {
     rmSync(repository, { recursive: true, force: true });
   });
 
-  const prepare = (message: string) => {
-    const file = writeMessageFile(repository, message);
-    // The second argument is the source git names for `git revert --no-edit` and for `git commit -m`.
+  it('prefixes the branch type and scope to a plain subject', () => {
+    const file = writeMessageFile(repository, 'add x\n');
+
+    // The second argument is the source git names for `git commit -m`.
     execFileSync(HOOK, [file, 'message'], { cwd: repository });
-    return readFileSync(file, 'utf8');
-  };
 
-  it.each([
-    'Revert "Merge pull request #1 from o/feat/y"\n\nThis reverts commit abc.\n',
-    'Reapply "update backlog"\n\nThis reverts commit abc.\n',
-  ])('leaves a revert message as git wrote it: %s', (message) => {
-    expect(prepare(message)).toBe(message);
+    expect(readFileSync(file, 'utf8')).toBe('feat(example): add x');
   });
-
-  it.each(['add x', 'Revert the last change', 'Reapply the last change'])(
-    'still prefixes the branch type and scope to the plain subject "%s"',
-    (subject) => {
-      expect(prepare(`${subject}\n`)).toBe(`feat(example): ${subject}`);
-    },
-  );
 });

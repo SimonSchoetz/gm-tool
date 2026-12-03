@@ -45,7 +45,7 @@ const stripTypeWrappers = (node) => {
  * @param {AstNode} node
  * @returns {AstNode}
  */
-export const unwrapValueExpression = (node) => {
+const unwrapValueExpression = (node) => {
   const stripped = stripTypeWrappers(node);
   if (stripped.type !== 'ChainExpression') {
     return stripped;
@@ -58,7 +58,7 @@ export const unwrapValueExpression = (node) => {
  * @param {AstNode} value the braced expression of a JSX attribute
  * @returns {'handler' | 'derived' | null} `handler` for an arrow or function expression, `derived` for a call, a `?:`, an object or an array, and for a template literal one of whose embedded expressions is any of these or such a template literal itself (`` `x-${on ? 'a' : 'b'}` ``), `null` for every other expression (a bare read, a literal, a template literal embedding only such expressions, a `||`/`&&`/`??` expression, a JSX element, a `new` expression)
  */
-export const classifyJsxValue = (value) => {
+const classifyJsxValue = (value) => {
   const unwrapped = unwrapValueExpression(value);
   if (FUNCTION_TYPES.has(unwrapped.type)) {
     return 'handler';
@@ -77,7 +77,7 @@ export const classifyJsxValue = (value) => {
  * @param {AstNode} attribute a `JSXAttribute`
  * @returns {boolean} whether the attribute is named exactly `className` or `style`, whose values stay in the JSX
  */
-export const isExemptAttributeName = (attribute) =>
+const isExemptAttributeName = (attribute) =>
   attribute.name.type === 'JSXIdentifier' &&
   EXEMPT_ATTRIBUTE_NAMES.has(attribute.name.name);
 
@@ -104,7 +104,7 @@ const isItemCallback = (node) => {
  * @param {AstNode} node
  * @returns {AstNode | null} the outermost `.map(...)`/`.flatMap(...)` callback that contains `node`, or `null` when none does — the outermost one, because a variable declared in an outer callback is read by an attribute in a nested one
  */
-export const itemCallbackOf = (node) => {
+const itemCallbackOf = (node) => {
   /** @type {AstNode | null} */
   let outermost = null;
   for (let current = node.parent; current; current = current.parent) {
@@ -119,7 +119,7 @@ export const itemCallbackOf = (node) => {
  * @param {ScopeNode} scope
  * @returns {ScopeVariable[]} the variables of `scope` and of every scope nested in it
  */
-export const collectScopeVariables = (scope) => [
+const collectScopeVariables = (scope) => [
   ...scope.variables,
   ...scope.childScopes.flatMap(collectScopeVariables),
 ];
@@ -137,7 +137,7 @@ const isWithin = (inner, outer) => inner[0] >= outer[0] && inner[1] <= outer[1];
  * @param {[number, number]} expressionRange the source range of the attribute's braced expression
  * @returns {boolean} whether the expression reads a variable declared inside the callback but outside the expression itself — an inline arrow's own parameter is declared inside the expression and never counts
  */
-export const readsVariableDeclaredInside = (
+const readsVariableDeclaredInside = (
   variables,
   callbackRange,
   expressionRange,

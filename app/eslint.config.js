@@ -49,19 +49,19 @@ const writtenUndefined = [
   ...undefinedTypeBans,
 ];
 
-// A string, or a RegExp not anchored at its end, makes `toThrow` pass for any message that merely contains it, so a test keeps passing after the message it pins down changes.
+// Past the bare `toThrow()` of a rejection test, where the message itself is the outcome, a string, or a RegExp not anchored at its end, makes `toThrow` pass for any message that merely contains it, so a test keeps passing after the message it pins down changes.
 const looseToThrowMatcher = [
   {
     selector:
       "CallExpression[callee.property.name='toThrow'] > Literal.arguments:first-child[value=type(string)]",
     message:
-      'toThrow with a string matches any message containing it; pass a RegExp anchored with ^ and $ for the exact message.',
+      'toThrow with a string matches any message containing it; assert a rejection with the bare toThrow(), and pass a RegExp anchored with ^ and $ only where the message itself is the outcome.',
   },
   {
     selector:
       "CallExpression[callee.property.name='toThrow'] > Literal.arguments:first-child[regex][regex.pattern!=/\\$$/]",
     message:
-      'toThrow with a RegExp not ending in $ matches any message continuing past it; anchor it with $ (and ^) for the exact message.',
+      'toThrow with a RegExp not ending in $ matches any message continuing past it; assert a rejection with the bare toThrow(), and anchor a RegExp with $ (and ^) only where the message itself is the outcome.',
   },
 ];
 

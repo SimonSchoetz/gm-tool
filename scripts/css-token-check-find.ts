@@ -60,7 +60,9 @@ export const isComponentStylesheet = (repositoryPath: string) =>
 
 const NON_DECLARATION_TEXT =
   /\/\*[\s\S]*?\*\/|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|url\([^)]*\)/g;
+// A media query's condition is not read as a declaration, since `var()` cannot be used there.
 const DECLARATION = /(?:^|[;{}])\s*([-\w]+)\s*:\s*([^;{}]*)(?=[;}])/g;
+// No value is read right after `-`: a negative length has no token of its own.
 const RAW_VALUE =
   /(?<![-\w.#])(?:#[0-9a-f]{3,8}\b|rgba?\([^()]*\)|\d*\.?\d+(?:px|rem)\b)/gi;
 const TRIPLET = /^\d+\s*,\s*\d+\s*,\s*\d+$/;

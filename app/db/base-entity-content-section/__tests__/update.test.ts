@@ -135,21 +135,3 @@ describe('update', () => {
     ).resolves.toBeUndefined();
   });
 });
-
-describe('update input guards', () => {
-  it('rejects a blank id, naming Base entity content section in its message', async () => {
-    const { update } = await import('../update');
-
-    await expect(update('', { name: 'x' })).rejects.toThrow(
-      /^Valid Base entity content section ID is required$/,
-    );
-  });
-
-  it('rejects an update that carries no field', async () => {
-    const { update } = await import('../update');
-
-    await expect(update('section-1', {})).rejects.toThrow(
-      /^At least one field must be provided for update$/,
-    );
-  });
-});

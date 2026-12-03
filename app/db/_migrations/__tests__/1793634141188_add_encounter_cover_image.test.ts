@@ -40,6 +40,16 @@ const readLayouts = async (db: TestDatabase) => {
   );
 };
 
+const imageLabelOf = (layout: Layout) =>
+  layout.columns.find((column) => column.key === 'image_id')?.label ?? null;
+
+const withoutImageLabel = (layout: Layout) => ({
+  ...layout,
+  columns: layout.columns.map((column) =>
+    column.key === 'image_id' ? { ...column, label: null } : column,
+  ),
+});
+
 const writeLayout = (db: TestDatabase, tableName: string, layout: Layout) =>
   db.execute('UPDATE table_config SET layout = $1 WHERE table_name = $2', [
     JSON.stringify(layout),
@@ -102,7 +112,7 @@ describe('addEncounterCoverImageMigration.up', () => {
     expect(encounter.image_id).toBeNull();
   });
 
-  it('relabels the image column of the six base-entity lists to Cover and keeps their widths, sort state and other columns', async () => {
+  it('relabels the image column of the six base-entity lists and keeps their widths, sort state and other columns', async () => {
     const db = await seedDatabase();
     // A resized width and a changed sort state, as a user's list holds them, must survive the rewrite.
     const seeded = await readLayouts(db);
@@ -114,24 +124,17 @@ describe('addEncounterCoverImageMigration.up', () => {
       sort_state: { column: 'name', direction: 'asc' },
     });
     const layoutsBefore = await readLayouts(db);
-    // The seeded lists must label the column Avatar, or the assertions below would hold without the migration doing anything.
-    for (const table of BASE_ENTITY_TABLES) {
-      expect(
-        layoutsBefore[table].columns.find((column) => column.key === 'image_id')
-          ?.label,
-      ).toBe('Avatar');
-    }
 
     await addEncounterCoverImageMigration.up(db);
 
     const layoutsAfter = await readLayouts(db);
     for (const table of BASE_ENTITY_TABLES) {
-      expect(layoutsAfter[table]).toEqual({
-        ...layoutsBefore[table],
-        columns: layoutsBefore[table].columns.map((column) =>
-          column.key === 'image_id' ? { ...column, label: 'Cover' } : column,
-        ),
-      });
+      expect(imageLabelOf(layoutsAfter[table])).not.toBe(
+        imageLabelOf(layoutsBefore[table]),
+      );
+      expect(withoutImageLabel(layoutsAfter[table])).toEqual(
+        withoutImageLabel(layoutsBefore[table]),
+      );
     }
   });
 

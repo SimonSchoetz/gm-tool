@@ -22,7 +22,7 @@ const VALUE_WRAPPERS = new Set([
  * @param {any} node an ESTree node with `parent` links
  * @returns {Receiver | null} the call or JSX attribute that takes the value, or `null` when anything else does, such as a variable, an assignment, a return or a default
  */
-export const receiverOf = (node) => {
+const receiverOf = (node) => {
   let current = node;
   let inObject = false;
   while (VALUE_WRAPPERS.has(current.parent.type)) {
@@ -49,7 +49,7 @@ export const receiverOf = (node) => {
  * @param {boolean} inObject whether the value sits in an object literal inside the attribute
  * @returns {boolean} whether the value is a DOM attribute or a style-object property
  */
-export const isDomAttributeOrStyleProperty = (attribute, inObject) => {
+const isDomAttributeOrStyleProperty = (attribute, inObject) => {
   if (inObject) {
     return attribute.name.name === 'style';
   }
@@ -61,14 +61,14 @@ export const isDomAttributeOrStyleProperty = (attribute, inObject) => {
  * @param {string | null} fileName the file declaring the called signature, or `null` when the call resolves to no declaration
  * @returns {boolean} whether a package or the compiler's own libraries declare it
  */
-export const isThirdPartyFile = (fileName) =>
+const isThirdPartyFile = (fileName) =>
   fileName !== null && fileName.includes('/node_modules/');
 
 /**
  * @param {any} node the ESTree identifier `undefined`
  * @returns {boolean} whether it is written as a value, as opposed to an operand of a comparison, which `local/no-undefined-comparison` judges
  */
-export const isWrittenValue = (node) =>
+const isWrittenValue = (node) =>
   node.parent.type !== 'BinaryExpression' &&
   !(node.parent.type === 'SwitchCase' && node.parent.test === node);
 

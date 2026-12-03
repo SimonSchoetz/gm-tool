@@ -108,15 +108,6 @@
     "reason": "stays: entry values come from parsed JSON (the ledger file), so the static type may not hold at run time"
   },
   {
-    "file": "../scripts/mutation-check-ledger.ts",
-    "mutator": "StringLiteral",
-    "replacement": "\"Stryker was here!\"",
-    "lineText": "unconsumed.get(keyOf(entryFor(mutant, sourceLines, ''))) ?? [];",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "the key reads the entry's file, mutator, replacement, line text and occurrence, never its reason"
-  },
-  {
     "file": "../scripts/mutation-check-rust.ts",
     "mutator": "ConditionalExpression",
     "replacement": "false",
@@ -145,33 +136,6 @@
   },
   {
     "file": "../scripts/mutation-check-rust.ts",
-    "mutator": "StringLiteral",
-    "replacement": "\"\"",
-    "lineText": "encoding: 'utf8',",
-    "occurrence": 1,
-    "lines": 1,
-    "reason": "without an encoding the call returns a Buffer, which JSON.parse reads through its string form"
-  },
-  {
-    "file": "../scripts/mutation-check-rust.ts",
-    "mutator": "StringLiteral",
-    "replacement": "\"\"",
-    "lineText": "stdio: 'inherit',",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "the stdio setting only decides whether the cargo-mutants progress is shown, which no test reads"
-  },
-  {
-    "file": "../scripts/mutation-check-rust.ts",
-    "mutator": "StringLiteral",
-    "replacement": "\"\"",
-    "lineText": "? parseOutcomes(readFileSync(outcomesFile, 'utf8'), listed)",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "without an encoding the read returns a Buffer, which JSON.parse reads through its string form"
-  },
-  {
-    "file": "../scripts/mutation-check-rust.ts",
     "mutator": "BooleanLiteral",
     "replacement": "false",
     "lineText": "rmSync(scratch, { recursive: true, force: true });",
@@ -192,15 +156,6 @@
     "file": "../scripts/mutation-check-test-row.ts",
     "mutator": "ObjectLiteral",
     "replacement": "{}",
-    "lineText": "spawnSync(command, args, { cwd, stdio: 'inherit' }).status;",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "runShown starts the real `npx vitest run` of the whole app, which no test of the row's decision can start; the tests inject a runner instead"
-  },
-  {
-    "file": "../scripts/mutation-check-test-row.ts",
-    "mutator": "StringLiteral",
-    "replacement": "\"\"",
     "lineText": "spawnSync(command, args, { cwd, stdio: 'inherit' }).status;",
     "occurrence": 0,
     "lines": 1,
@@ -286,15 +241,6 @@
     "occurrence": 1,
     "lines": 1,
     "reason": "stays: the rows are a database query result, so the static type may not hold at run time"
-  },
-  {
-    "file": "domain/base-entity-content-sections/basicStatBlockContent.ts",
-    "mutator": "StringLiteral",
-    "replacement": "\"\"",
-    "lineText": "export const BASIC_STAT_BLOCK_HP_LABEL = 'HP';",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "a label constant whose only observable use is the text it holds, so a test could only assert the text it copies from the source"
   },
   {
     "file": "domain/base-entity-content-sections/fiveEStatBlockContent.ts",
@@ -432,96 +378,6 @@
     "reason": "when the popup edge lands exactly on the padded viewport edge, the clamp branch shifts the popup by zero and the fall-through also returns zero, so no input can tell < from <="
   },
   {
-    "file": "src/components/Backdrop/helper/generateZigzagPath.ts",
-    "mutator": "StringLiteral",
-    "replacement": "\"\"",
-    "lineText": "const startSide = Math.random() < 0.5 ? 'left' : 'right';",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "the side is compared with 'left' only, so any other text puts the path on the right side"
-  },
-  {
-    "file": "src/components/Backdrop/helper/generateZigzagPath.ts",
-    "mutator": "ArithmeticOperator",
-    "replacement": "currentRow / squareSize",
-    "lineText": "y: offsetY + currentRow * squareSize,",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "the first point is in row 0, where adding, subtracting and dividing by the square size all give the offset"
-  },
-  {
-    "file": "src/components/Backdrop/helper/generateZigzagPath.ts",
-    "mutator": "ArithmeticOperator",
-    "replacement": "offsetY - currentRow * squareSize",
-    "lineText": "y: offsetY + currentRow * squareSize,",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "the first point is in row 0, where adding, subtracting and dividing by the square size all give the offset"
-  },
-  {
-    "file": "src/components/Backdrop/helper/getPositionOnPath.ts",
-    "mutator": "ArithmeticOperator",
-    "replacement": "path.length + 1",
-    "lineText": "for (let i = 0; i < path.length - 1; i++) {",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "the extra iteration reads a segment past the end of the path, where the comparison with an undefined length is false, so it returns nothing and the loop ends"
-  },
-  {
-    "file": "src/components/Backdrop/helper/getPositionOnPath.ts",
-    "mutator": "EqualityOperator",
-    "replacement": "i <= path.length - 1",
-    "lineText": "for (let i = 0; i < path.length - 1; i++) {",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "the extra iteration reads a segment past the end of the path, where the comparison with an undefined length is false, so it returns nothing and the loop ends"
-  },
-  {
-    "file": "src/components/Backdrop/helper/getPositionOnPath.ts",
-    "mutator": "EqualityOperator",
-    "replacement": "cumulativeLengths[i + 1] > distance",
-    "lineText": "if (cumulativeLengths[i + 1] >= distance) {",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "at a segment boundary the end of one segment is the start of the next, so both give the same point"
-  },
-  {
-    "file": "src/components/Backdrop/helper/tickBeams.ts",
-    "mutator": "ConditionalExpression",
-    "replacement": "true",
-    "lineText": "if (pos && prevPos) {",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "stays: getPositionOnPath returns a position or null, so removing the test makes the reads of pos and prevPos type errors"
-  },
-  {
-    "file": "src/components/Backdrop/helper/tickBeams.ts",
-    "mutator": "LogicalOperator",
-    "replacement": "pos || prevPos",
-    "lineText": "if (pos && prevPos) {",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "stays: getPositionOnPath returns a position or null, so removing the test makes the reads of pos and prevPos type errors"
-  },
-  {
-    "file": "src/components/Backdrop/helper/tickBeams.ts",
-    "mutator": "EqualityOperator",
-    "replacement": "k <= beam.path.length",
-    "lineText": "for (let k = 1; k < beam.path.length; k++) {",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "a corner read past the end of the path is undefined, and no comparison with undefined holds"
-  },
-  {
-    "file": "src/components/HoloImg/hooks/useTiltFX.ts",
-    "mutator": "ArrayDeclaration",
-    "replacement": "[]",
-    "lineText": "}, [containerRef]);",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "containerRef is a ref object that never changes between renders, so the effect runs once either way"
-  },
-  {
     "file": "src/components/SortableList/helper/partitionPinnedItems.ts",
     "mutator": "ConditionalExpression",
     "replacement": "true",
@@ -576,15 +432,6 @@
     "reason": "the code comment at this statement states why no test can observe this change"
   },
   {
-    "file": "src/components/TextEditor/helper/splitHeaderAtSelection.ts",
-    "mutator": "StringLiteral",
-    "replacement": "\"\"",
-    "lineText": "throw new Error('splitHeaderAtSelection: the header could not be split');",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "the code comment at this statement states why no test can observe this change"
-  },
-  {
     "file": "src/components/TextEditor/plugins/BlockDragHandlePlugin/helper/listRows.ts",
     "mutator": "ArrayDeclaration",
     "replacement": "[\"Stryker was here\"]",
@@ -601,15 +448,6 @@
     "occurrence": 0,
     "lines": 1,
     "reason": "the children of a list are always list items, so the guard never meets another node"
-  },
-  {
-    "file": "src/components/TextEditor/plugins/BlockDragHandlePlugin/helper/collectBlockRows.ts",
-    "mutator": "StringLiteral",
-    "replacement": "\"\"",
-    "lineText": "editor.read('latest', () => rowsOf(editor, $getRoot(), []));",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "editor.read treats any mode text other than 'force-commit' and 'pending' as 'latest' (.claude/knowledge/lexical.md)"
   },
   {
     "file": "src/components/TextEditor/plugins/BlockDragHandlePlugin/helper/resolveDropTarget.ts",
@@ -711,15 +549,6 @@
     "reason": "the code comment at this statement states why no test can observe this change"
   },
   {
-    "file": "src/components/TextEditor/plugins/ToggleKeyboardPlugin/helper/unwrapToggle.ts",
-    "mutator": "StringLiteral",
-    "replacement": "\"\"",
-    "lineText": "throw new Error('unwrapToggle: the toggle has no header block');",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "the code comment at this statement states why no test can observe this change"
-  },
-  {
     "file": "src/components/TextEditor/plugins/TogglePastePlugin/TogglePastePlugin.ts",
     "mutator": "BooleanLiteral",
     "replacement": "true",
@@ -772,15 +601,6 @@
     "occurrence": 0,
     "lines": 1,
     "reason": "stays: `entries.get(key) ?? null` is Entry | null, so removing the test makes `entry.pending` a type error that only a non-null assertion would clear"
-  },
-  {
-    "file": "src/data-access-layer/devices/useOwnDevice.ts",
-    "mutator": "StringLiteral",
-    "replacement": "\"\"",
-    "lineText": "saveQueue.schedule('own-device', name);",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "the key only names the one pending rename, and any other text names it as well, so its text changes no result"
   },
   {
     "file": "src/data-access-layer/encounters/useEncounter.ts",

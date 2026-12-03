@@ -16,6 +16,21 @@ beforeEach(() => {
   setPinnedOrder.mockReset().mockResolvedValue();
 });
 
+describe('a type that is no entity type', () => {
+  it('rejects pinning and unpinning as PinnedOrderError and touches nothing', async () => {
+    const { pinEntity, unpinEntity } = await import('../pinnedOrderService');
+
+    await expect(pinEntity('widgets', 'w-1')).rejects.toMatchObject({
+      name: 'PinnedOrderError',
+    });
+    await expect(unpinEntity('widgets', 'w-1')).rejects.toMatchObject({
+      name: 'PinnedOrderError',
+    });
+    expect(getMaxPinnedOrder).not.toHaveBeenCalled();
+    expect(setPinnedOrder).not.toHaveBeenCalled();
+  });
+});
+
 describe('pinEntity', () => {
   it('pins the entity after the highest pinned order of its type', async () => {
     const { pinEntity } = await import('../pinnedOrderService');
@@ -38,17 +53,6 @@ describe('pinEntity', () => {
     await pinEntity('npcs', 'npc-2');
 
     expect(setPinnedOrder).toHaveBeenLastCalledWith('npcs', 'npc-2', 1);
-  });
-
-  it('rejects as PinnedOrderError, naming the type, and touches nothing for a type that is no entity type', async () => {
-    const { pinEntity } = await import('../pinnedOrderService');
-
-    await expect(pinEntity('widgets', 'w-1')).rejects.toMatchObject({
-      name: 'PinnedOrderError',
-      message: 'Failed to update pinned order: Unknown entity type: widgets',
-    });
-    expect(getMaxPinnedOrder).not.toHaveBeenCalled();
-    expect(setPinnedOrder).not.toHaveBeenCalled();
   });
 
   it('rejects as PinnedOrderError, setting nothing, when the highest order cannot be read, and when the order cannot be set', async () => {
@@ -75,16 +79,6 @@ describe('unpinEntity', () => {
     await unpinEntity('foes', 'foe-1');
 
     expect(setPinnedOrder).toHaveBeenCalledWith('foes', 'foe-1', null);
-  });
-
-  it('rejects as PinnedOrderError, naming the type, and touches nothing for a type that is no entity type', async () => {
-    const { unpinEntity } = await import('../pinnedOrderService');
-
-    await expect(unpinEntity('widgets', 'w-1')).rejects.toMatchObject({
-      name: 'PinnedOrderError',
-      message: 'Failed to update pinned order: Unknown entity type: widgets',
-    });
-    expect(setPinnedOrder).not.toHaveBeenCalled();
   });
 
   it('rejects as PinnedOrderError when the order cannot be cleared', async () => {

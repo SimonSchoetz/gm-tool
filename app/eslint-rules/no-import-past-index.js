@@ -8,7 +8,7 @@ import ts from 'typescript';
  * @param {(filePath: string) => boolean} fileExists
  * @returns {boolean} whether `dir` holds an `index.ts`, which makes it a module boundary
  */
-export const isBoundaryDir = (dir, fileExists) =>
+const isBoundaryDir = (dir, fileExists) =>
   fileExists(path.join(dir, 'index.ts'));
 
 /**
@@ -16,7 +16,7 @@ export const isBoundaryDir = (dir, fileExists) =>
  * @param {{ importerPath: string, targetPath: string, isBoundary: (dir: string) => boolean, passThroughDirs: string[] }} args all paths absolute
  * @returns {string | null} the outermost crossed boundary folder, or `null` when the import crosses none
  */
-export const findCrossedBoundary = ({
+const findCrossedBoundary = ({
   importerPath,
   targetPath,
   isBoundary,

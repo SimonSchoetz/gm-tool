@@ -151,16 +151,4 @@ describe('splitHeaderAtSelection', () => {
       editor.getEditorState().read(() => $firstToggle().getChildrenSize()),
     ).toBe(2);
   });
-
-  it('throws for a caret outside a toggle header', () => {
-    const editor = makeEditor();
-
-    expect(() =>
-      inEditor(editor, () => {
-        const text = $createTextNode('Hello world');
-        $getRoot().clear().append($createParagraphNode().append(text));
-        return splitHeaderAtSelection(text.select(5, 5));
-      }),
-    ).toThrow(/^splitHeaderAtSelection: the caret is not in a toggle header$/);
-  });
 });

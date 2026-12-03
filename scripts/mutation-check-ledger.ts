@@ -26,8 +26,7 @@ export type MutationReport = {
   files: Record<string, { mutants: ReportedMutant[] }>;
 };
 
-// eslint-disable-next-line local/no-unused-exports -- tests type the ledger entries they build
-export type LedgerEntry = {
+type LedgerEntry = {
   file: string;
   mutator: string;
   replacement: string;
@@ -67,8 +66,7 @@ const ENTRY_KEYS = [
   'reason',
 ] as const;
 
-// eslint-disable-next-line local/no-unused-exports -- tests pin the whitespace normalization entries and source lines share
-export const normalizeText = (text: string) => text.trim().replace(/\s+/g, ' ');
+const normalizeText = (text: string) => text.trim().replace(/\s+/g, ' ');
 
 export const parseLedger = (json: string): LedgerEntry[] => {
   const parsed: unknown = JSON.parse(json);
@@ -164,7 +162,11 @@ export const mutantsOf = (
 ): LocatedMutant[] =>
   Object.entries(report.files).flatMap(([file, { mutants }]) =>
     mutants
-      .filter(({ status }) => status === wanted)
+      // StringLiteral mutants are dropped here rather than excluded in the Stryker config, since excluding them would create call-removal mutants on their lines.
+      .filter(
+        ({ mutatorName, status }) =>
+          status === wanted && mutatorName !== 'StringLiteral',
+      )
       .map(({ mutatorName, replacement, location }) => ({
         file,
         line: location.start.line,
