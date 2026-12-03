@@ -1,4 +1,4 @@
-// Finds raw values in a stylesheet that equal what a design token resolves to, comparing canonical forms: colours as `r,g,b,a` whether written as hex, `rgb()` or a bare `r, g, b` triplet, lengths as px at a 16px root.
+// Finds raw values in a stylesheet that equal what a design token resolves to, comparing canonical forms: colours as `r,g,b,a` whether written as hex, `rgb()`, `alpha(from … / …)` or a bare `r, g, b` triplet, lengths as px at a 16px root.
 // A value is compared only with the token family its property belongs to, so `border-radius: 8px` matches `--radius-md` and never `--spacing-sm`: an exact match inside a family is a real duplicate, one across families a numeric coincidence. A property in no family is not checked. A token in no family, or whose value is compound (a shadow, a `calc()`), is skipped.
 
 type TokenIndex = Map<string, string[]>;
@@ -68,13 +68,17 @@ const RAW_VALUE =
 const TRIPLET = /^\d+\s*,\s*\d+\s*,\s*\d+$/;
 const HEX = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const RGB_FUNCTION = /^rgba?\(([^()]*)\)$/i;
+// The colour is read greedily, since it may hold a `/` of its own, as `rgb(0 0 0 / 1)` does.
+const ALPHA_FUNCTION = /^alpha\(\s*from\s+(.+)\/\s*([\d.]+%?)\s*\)$/i;
 const CHANNEL_SEPARATOR = /[\s,/]+/;
 const LENGTH = /^(\d*\.?\d+)(px|rem)$/i;
 const INTEGER = /^\d+$/;
 const VAR_REFERENCE = /var\(\s*(--[-\w]+)\s*\)/g;
 
+const COLOUR_KEY_PREFIX = 'colour:';
+
 const colourKey = (red: number, green: number, blue: number, alpha: number) =>
-  `colour:${red},${green},${blue},${Number(alpha.toFixed(2))}`;
+  `${COLOUR_KEY_PREFIX}${red},${green},${blue},${Number(alpha.toFixed(2))}`;
 
 const hexColourKey = (hex: string) => {
   const digits = hex.slice(1);
@@ -99,8 +103,21 @@ const rgbFunctionKey = (args: string) => {
   return colourKey(channels[0], channels[1], channels[2], alpha);
 };
 
-const canonicalKey = (value: string) => {
+// `alpha(from <colour> / <alpha>)` is the colour's channels with its alpha replaced.
+const alphaFunctionKey = (colour: string, alpha: string): string | null => {
+  const key = canonicalKey(colour);
+  if (!key?.startsWith(COLOUR_KEY_PREFIX)) return null;
+  const [red, green, blue] = key
+    .slice(COLOUR_KEY_PREFIX.length)
+    .split(',')
+    .map(Number);
+  return colourKey(red, green, blue, parseAlpha(alpha));
+};
+
+const canonicalKey = (value: string): string | null => {
   const trimmed = value.trim();
+  const alphaArgs = ALPHA_FUNCTION.exec(trimmed);
+  if (alphaArgs) return alphaFunctionKey(alphaArgs[1], alphaArgs[2]);
   if (INTEGER.test(trimmed)) return `integer:${Number(trimmed)}`;
   if (HEX.test(trimmed)) return hexColourKey(trimmed);
   if (TRIPLET.test(trimmed)) return rgbFunctionKey(trimmed);

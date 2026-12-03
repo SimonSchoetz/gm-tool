@@ -28,4 +28,20 @@ describe('colour comparison', () => {
       '--color-text',
     ]);
   });
+
+  it('reports a see-through value as equal to the token written with alpha(from …), which it would otherwise drop', () => {
+    const alphaIndex = buildTokenIndex([
+      `:root {
+  --color-base: rgb(57, 156, 187);
+  --color-base-muted: alpha(from var(--color-base) / 0.5);
+}`,
+    ]);
+
+    const [hit] = findRawValueHits(
+      '.a { color: rgba(57, 156, 187, 0.5); }',
+      alphaIndex,
+    );
+
+    expect(hit.tokens).toEqual(['--color-base-muted']);
+  });
 });
