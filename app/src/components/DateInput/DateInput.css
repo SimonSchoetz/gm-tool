@@ -3,7 +3,7 @@
   align-items: center;
 
   &:hover .date-input-icon {
-    transition: var(--transition-on);
+    transition: none;
     color: var(--color-fg);
   }
 }
@@ -39,7 +39,7 @@
   width: var(--font-size-base);
 
   &:hover {
-    transition: var(--transition-on);
+    transition: none;
     opacity: 1;
   }
 }

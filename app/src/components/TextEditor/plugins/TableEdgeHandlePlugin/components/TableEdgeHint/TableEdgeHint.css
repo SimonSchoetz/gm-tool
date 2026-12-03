@@ -3,8 +3,8 @@
   z-index: var(--most-front);
   overflow: hidden;
   cursor: grab;
-  top: var(--calculated-top);
-  left: var(--calculated-left);
+  top: var(--table-edge-hint-top);
+  left: var(--table-edge-hint-left);
 }
 
 .growing-hint {
@@ -18,7 +18,7 @@
   z-index: var(--most-front);
   position: relative;
   color: transparent;
-  min-width: var(--table-hint-width);
+  min-width: var(--table-edge-hint-width);
 }
 
 .table-edge-hint--active .table-edge-hint--icon {
@@ -27,12 +27,12 @@
 
 .table-edge-hint--horizontal {
   transform: translateY(-50%);
-  width: var(--table-hint-width);
+  width: var(--table-edge-hint-width);
 
   & .growing-hint {
     width: 100%;
-    top: calc(var(--table-hint-width) / 2);
-    height: var(--table-hint-thickness);
+    top: calc(var(--table-edge-hint-width) / 2);
+    height: var(--table-edge-hint-thickness);
     transition:
       height var(--transition-fast),
       top var(--transition-fast);
@@ -40,19 +40,19 @@
 }
 
 .table-edge-hint--active.table-edge-hint--horizontal .growing-hint {
-  top: calc(var(--table-hint-width) / 4);
-  height: calc(var(--table-hint-width) / 2);
+  top: calc(var(--table-edge-hint-width) / 4);
+  height: calc(var(--table-edge-hint-width) / 2);
 }
 
 .table-edge-hint--vertical {
   transform: translateX(-50%);
-  width: var(--table-hint-width);
+  width: var(--table-edge-hint-width);
 
   & .growing-hint {
     top: 0;
     height: 100%;
-    left: calc(var(--table-hint-width) / 2);
-    width: var(--table-hint-thickness);
+    left: calc(var(--table-edge-hint-width) / 2);
+    width: var(--table-edge-hint-thickness);
     transition:
       width var(--transition-fast),
       left var(--transition-fast);
@@ -60,6 +60,6 @@
 }
 
 .table-edge-hint--active.table-edge-hint--vertical .growing-hint {
-  left: calc(var(--table-hint-width) / 4);
-  width: calc(var(--table-hint-width) / 2);
+  left: calc(var(--table-edge-hint-width) / 4);
+  width: calc(var(--table-edge-hint-width) / 2);
 }
