@@ -87,8 +87,6 @@ All migrations must be idempotent — safe to re-run after the ledger already re
 
 ## Testing
 
-Every public function in a domain directory (`create`, `get`, `getAll`, `update`, `remove`) must have a corresponding test file in that directory's `__tests__/` subdirectory. See `db/adventure/__tests__/` and `db/session/__tests__/` for reference.
-
 A migration whose `up()` destroys or irreversibly overwrites existing data — `DROP TABLE`, `DELETE FROM`, an `UPDATE` deriving a new value from other columns with no way to recover the old one, or any statement removing or replacing rows/columns with no way to reconstruct them by re-running it — or branches on existing data state (e.g. an existence check gating which statements run) needs a test file in `db/_migrations/__tests__/`, named after the migration. See `db/_migrations/__tests__/1789304154994_add_base_entities.test.ts`. A migration using only the safe-to-reissue statement shapes the Migrations section above already enumerates is exempt — no destructive, overwriting, or conditional path exists to test.
 
 **Grandfathered:** migration files existing as of this rule's landing — see Conventions — Grandfathering above.
