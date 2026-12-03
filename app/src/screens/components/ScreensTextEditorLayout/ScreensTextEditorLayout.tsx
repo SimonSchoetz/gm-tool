@@ -21,7 +21,7 @@ export const ScreensTextEditorLayout: FCProps<Props> = ({
     <GlassPanel
       style={
         {
-          '--sidebar-inner-width': `${PREVIEW_WIDTH}px`,
+          '--screens-text-editor-layout-sidebar-inner-width': `${PREVIEW_WIDTH}px`,
         } as React.CSSProperties
       }
       className='screens-text-editor-layout'

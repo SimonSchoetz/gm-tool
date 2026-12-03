@@ -258,6 +258,8 @@ const REASON_FILE_OPTIONS = {
 
 export const parseArguments = (argv: string[]) => {
   const files: string[] = [];
+  // The file arguments as typed, since `files` drops a leading `app/` and whether a path exists depends on it.
+  const givenPaths: string[] = [];
   let all = false;
   const reasons: Record<keyof typeof REASON_OPTIONS, string | null> = {
     '--accept': null,
@@ -291,6 +293,7 @@ export const parseArguments = (argv: string[]) => {
     const takesFile = Object.hasOwn(REASON_FILE_OPTIONS, argument);
     if (!takesFile && !Object.hasOwn(REASON_OPTIONS, argument)) {
       files.push(argument.replace(/^(\.\/)?app\//, ''));
+      givenPaths.push(argument);
       continue;
     }
     const given = takesFile
@@ -317,6 +320,7 @@ export const parseArguments = (argv: string[]) => {
       );
   return {
     files,
+    givenPaths,
     all,
     acceptReason: reasons['--accept'],
     hangReason: reasons['--accept-hang'],

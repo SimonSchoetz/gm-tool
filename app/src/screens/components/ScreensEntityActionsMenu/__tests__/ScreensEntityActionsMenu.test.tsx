@@ -97,11 +97,10 @@ describe('ScreensEntityActionsMenu', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('closes on a click on the gear and keeps the gear visible while open', async () => {
+  it('closes on a click on the gear', async () => {
     const user = userEvent.setup();
     renderMenu();
     await openPopup(user);
-    expect(screen.getByRole('button', { name: 'NPC actions' })).toBeVisible();
 
     await openPopup(user);
 

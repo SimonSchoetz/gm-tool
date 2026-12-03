@@ -10,27 +10,16 @@ import {
   $isRangeSelection,
   mergeRegister,
 } from 'lexical';
-import {
-  $createLinkNode,
-  $isLinkNode,
-  TOGGLE_LINK_COMMAND,
-} from '@lexical/link';
+import { $createLinkNode, TOGGLE_LINK_COMMAND } from '@lexical/link';
 import { openUrl } from '@platform';
 import { ExternalLinkIcon } from 'lucide-react';
 import { GlassPanel } from '../../../GlassPanel/GlassPanel';
 import { ClickableIcon } from '../../../ClickableIcon/ClickableIcon';
 import { AnchoredPopup } from '../../../AnchoredPopup/AnchoredPopup';
+import { getLinkUrl } from './helper/getLinkUrl';
+import { isHttpUrl } from './helper/isHttpUrl';
 
 import './EmbeddedLinkPlugin.css';
-
-const isHttpUrl = (text: string): boolean => {
-  try {
-    const url = new URL(text);
-    return url.protocol === 'http:' || url.protocol === 'https:';
-  } catch {
-    return false;
-  }
-};
 
 export const EmbeddedLinkPlugin = () => {
   const [editor] = useLexicalComposerContext();
@@ -73,13 +62,7 @@ export const EmbeddedLinkPlugin = () => {
         (event) => {
           const node = $getNearestNodeFromDOMNode(event.target as Node);
           if (!node) return false;
-          const parent = node.getParent();
-          const linkNode = $isLinkNode(node)
-            ? node
-            : $isLinkNode(parent)
-              ? parent
-              : null;
-          const url = linkNode ? linkNode.getURL() : null;
+          const url = getLinkUrl(node);
           if (url !== null) {
             const selection = $getSelection();
             if ($isRangeSelection(selection) && !selection.isCollapsed())

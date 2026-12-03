@@ -45,10 +45,10 @@ export const IpfoBgImg: FCProps<Props> = ({
   };
 
   const bgImageStyles = {
-    '--rt-ipfo-scaled-w': `${imageWidth * coverScale}px`,
-    '--rt-ipfo-scaled-h': `${imageHeight * coverScale}px`,
-    '--rt-ipfo-bg-x-offset': `${xOffset}px`,
-    '--rt-ipfo-bg-y-offset': `${yOffset}px`,
+    '--rt-ipfo-bg-img-scaled-w': `${imageWidth * coverScale}px`,
+    '--rt-ipfo-bg-img-scaled-h': `${imageHeight * coverScale}px`,
+    '--rt-ipfo-bg-img-x-offset': `${xOffset}px`,
+    '--rt-ipfo-bg-img-y-offset': `${yOffset}px`,
   } as React.CSSProperties;
 
   return (

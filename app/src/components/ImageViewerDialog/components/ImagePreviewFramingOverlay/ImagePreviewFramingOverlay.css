@@ -15,11 +15,12 @@
 
 .ipfo-image-frame {
   position: relative;
-  width: var(--rt-ipfo-frame-w);
-  height: var(--rt-ipfo-frame-h);
+  width: var(--rt-image-preview-framing-overlay-frame-w);
+  height: var(--rt-image-preview-framing-overlay-frame-h);
   overflow: hidden;
   border-radius: var(--radius-2xl);
-  border: var(--ipfo-frame-border-width) solid var(--color-primary);
+  border: var(--image-preview-framing-overlay-frame-border-width) solid
+    var(--color-primary);
   box-sizing: content-box;
 }
 
@@ -28,9 +29,11 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(var(--rt-ipfo-zoom, 1));
-  object-position: var(--rt-ipfo-x, 50%) var(--rt-ipfo-y, 0%);
-  transform-origin: var(--rt-ipfo-x, 50%) var(--rt-ipfo-y, 0%);
+  transform: scale(var(--rt-image-preview-framing-overlay-zoom, 1));
+  object-position: var(--rt-image-preview-framing-overlay-x, 50%)
+    var(--rt-image-preview-framing-overlay-y, 0%);
+  transform-origin: var(--rt-image-preview-framing-overlay-x, 50%)
+    var(--rt-image-preview-framing-overlay-y, 0%);
   pointer-events: none;
   user-select: none;
 }

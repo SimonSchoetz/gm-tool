@@ -7,8 +7,8 @@ export const buildFrameStyles = (
 ): CSSProperties =>
   !fullImage && frame !== null
     ? ({
-        '--rt-holo-img-frame-x': `${frame.x}%`,
-        '--rt-holo-img-frame-y': `${frame.y}%`,
-        '--rt-holo-img-frame-zoom': frame.zoom,
+        '--rt-image-by-id-frame-x': `${frame.x}%`,
+        '--rt-image-by-id-frame-y': `${frame.y}%`,
+        '--rt-image-by-id-frame-zoom': frame.zoom,
       } as CSSProperties)
     : {};

@@ -27,7 +27,7 @@ import { BlockDragHandlePlugin } from './plugins/BlockDragHandlePlugin';
 import { MentionTypeaheadPlugin } from './plugins/MentionTypeaheadPlugin';
 import { CheckListClickPlugin } from './plugins/CheckListClickPlugin';
 import { ListItemTypePlugin } from './plugins/ListItemTypePlugin';
-import { EmbeddedLinkPlugin } from './plugins/EmbeddedLinkPlugin/EmbeddedLinkPlugin';
+import { EmbeddedLinkPlugin } from './plugins/EmbeddedLinkPlugin';
 import { EmptyNodeHintPlugin } from './plugins/EmptyNodeHintPlugin/EmptyNodeHintPlugin';
 import { ExternalValueSyncPlugin } from './plugins/ExternalValueSyncPlugin/ExternalValueSyncPlugin';
 import { SendOnEnterPlugin } from './plugins/SendOnEnterPlugin/SendOnEnterPlugin';
