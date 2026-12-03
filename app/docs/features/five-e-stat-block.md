@@ -4,20 +4,7 @@
 
 ## How it works
 
-Happy path:
-
-1. On an entity's screen, the GM picks "5e Stat Block" from the content-section type menu. The section shows four groups, in this order: a row of HP, AC, Initiative and Proficiency Bonus (number fields) above a row of Speed and Creature Type (text fields); an abilities grid with MOD and SAVE for STR, DEX, CON, INT, WIS and CHA (number fields); Resistances and Immunities (text fields); Senses, Skills and Languages (text fields). Empty fields show a placeholder.
-2. Each field autosaves on its own shortly after the last keystroke, and switching to another section saves a pending change at once. Edits to different fields made straight after each other are all kept.
-3. In the entity's mention popup, the same layout shows read-only. An empty number field keeps its label and shows no placeholder. A text field shows its value as plain text, and is left out together with its label when it is blank or only spaces. Speed and Creature Type keep their own columns when the other is hidden, and a row or group with nothing to show takes no space.
-4. Duplicating the entity copies its 5e sections with all fields.
-
-Failure:
-
-- Text typed in a text field is saved as typed: `--`, `->` and `<-` are rewritten while typing, and nothing is trimmed.
-- A number field takes only empty or a whole number, negatives included. While it holds anything else — a decimal, `1.` on the way to `1.5`, a lone `-` — nothing is saved, and when the field loses focus it goes back to the last saved value. A number beyond the safe-integer range of about 16 digits is not saved either, and reverts the same way.
-- A section whose stored content is old free text, Lexical editor state or anything that is not the 5e Stat Block shape reads as empty, and the first edit replaces it; nothing is kept from the old content.
-- A save written at the moment the GM switches sections shows no error if it fails.
-- Two paired devices on different sync protocol versions pause sync until both are upgraded.
+The GM picks "5e Stat Block" from the content-section type menu on an entity's screen, usually a foe's, and fills in the 5e stat fields, laid out in four groups: the core numbers with speed and creature type, an abilities grid, resistances and immunities, and senses, skills and languages. Each field saves on its own as the GM types. The entity's mention popup shows the same layout read-only, leaving out empty text fields, and duplicating the entity copies the section.
 
 Where the user waits: the panel shows nothing, and the popup only its header, until the entity's sections have loaded. Saving never holds up typing.
 
@@ -47,16 +34,9 @@ Where the user waits: the panel shows nothing, and the popup only its header, un
 | Duplicating an entity copies its 5e Stat Block sections with all field values | A duplicate copies every section field except ids and timestamps | Simon Schötz, 2026-10-24; duplicate-by-base-entity.test |
 | MOD and SAVE are independent typed values; the app calculates nothing | Matches the outline, which has no ability scores or proficiency toggles | proposed by Claude, accepted by Simon Schötz, 2026-10-24; no test |
 | Paired devices sync only when both use the same sync protocol version (`SYNC_PROTOCOL_VERSION`, 3), so a build that holds 5e Stat Block content as editor text and a build with this structured content pause sync until both are upgraded | An older build would read the structured content as editor text; a pause is better than devices silently diverging | proposed by Claude, accepted by Simon Schötz, 2026-10-24; no test |
+| Each field saves on its own shortly after the last keystroke; a save still pending when the GM switches sections is written at once, and if that write fails the GM sees no error | — | Claude's call, 2026-10-25; `useAutosaveQueue.test` (the write on unmount; the no-error part has no test) |
 | A field added to the schema later must carry a zod default | `readFiveEStatBlockContent` reads content the schema rejects as empty, so a new required key would make every stored 5e section read as empty | Claude's call, 2026-10-24; no test |
 
 ## Open points
 
-None in the open-questions register.
-
-Not yet registered: hand checks that need the native app (`pnpm run dev`) — no stepping arrows on the 16 number fields, ArrowUp and ArrowDown stepping by one, and the section's values after restarting the app. The popup's read-only layout (Creature Type alone keeps its column, empty rows collapse, plain-text values) has also not been looked at in the browser pane.
-
-## Where to look
-
-- Domain: `fiveEStatBlockContent` (the content shape, its total read and patch functions), `wholeNumberInput` (the whole-number rule), `contentSectionContentSchemas`, and the sync `messages` module (the protocol version).
-- Screens and components: `FiveEStatBlockSectionBody` with its four groups, `FiveEStatBlockNumberField` and `FiveEStatBlockTextField` with its `isHiddenTextField` helper, the shared `readSaveableWholeNumber` helper, and the `Input` component (tooltip and hover).
-- Tests: `fiveEStatBlockContent.test`, `wholeNumberInput.test`, `contentSectionContentSchemas.test`, `duplicate-by-base-entity.test`, `readSaveableWholeNumber.test`, `isHiddenTextField.test`, and the tests of the number field, the text field and the body.
+Hand checks that need the native app (`pnpm run dev`) — no stepping arrows on the 16 number fields, ArrowUp and ArrowDown stepping by one, and the section's values after restarting the app. The popup's read-only layout (Creature Type alone keeps its column, empty rows collapse, plain-text values) has also not been looked at in the browser pane.

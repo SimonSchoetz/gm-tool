@@ -4,15 +4,7 @@
 
 ## How it works
 
-Happy path:
-
-1. Settings shows the section "Text Editing" directly below Appearance, with the toggles "Autocorrect" and "Auto-Capitalization". Both are on until the device sets them.
-2. With a toggle on, the host system's own behaviour applies in every text editor, the message composer included, and every plain text field. With Autocorrect off, a typed word stays as typed after a space or punctuation, and the field is not spell checked. With Auto-Capitalization off, the first letter of a sentence or field stays as typed.
-3. A change applies to editors and fields already on screen and stays set after a restart. It applies to this device only.
-
-The Settings panel keeps its width and position while the pointer is over anything clickable on it, and the hovered element still grows as elsewhere in the app. Its scroll area always reserves the scrollbar's width, so on a window tall enough that Settings does not scroll, an empty strip stays at the panel's right.
-
-Failure: none of its own. Whether a host honours the setting is the host's behaviour.
+Settings shows a section "Text Editing" with the toggles "Autocorrect" and "Auto-Capitalization", both on until the device sets them. With a toggle on, the host system's own behaviour applies in every text editor and plain text field; with it off, typed text stays as typed. A change applies at once to editors and fields already on screen, stays set after a restart and applies to this device only. Where the user waits: nowhere.
 
 ## Data
 
@@ -36,14 +28,4 @@ Failure: none of its own. Whether a host honours the setting is the host's behav
 
 ## Open points
 
-None in the open-questions register.
-
-Not yet registered: hand checks in the Tauri app, since the host decides these behaviours: autocorrect and auto-capitalization with each setting off and on, on macOS and on Windows (there with the touch keyboard, whose runtime version has to be read first, because a physical keyboard has no autocorrect); a setting still set after a restart and unchanged on a paired device; and the Settings panel's width on hover on macOS.
-
-## Where to look
-
-- Settings screen: `SettingsScreen`, `TextEditingSection`, `SettingToggleRow`.
-- The settings: `useTypingSetting`, the settings schema's keys `autocorrect` and `autoCapitalization`.
-- Fields and editors: `useTypingAttributes` with `buildTypingAttributes`, `Input`, `TextEditor`.
-- The panel's width: the `scroll-edge-fade` stylesheet's modifier that keeps the scrollbar.
-- Tests: `useTypingSetting.test`, `useTypingAttributes.test`, `buildTypingAttributes.test`, `TextEditingSection.test`.
+Hand checks in the Tauri app, since the host decides these behaviours: autocorrect and auto-capitalization with each setting off and on, on macOS and on Windows (there with the touch keyboard, whose runtime version has to be read first, because a physical keyboard has no autocorrect); a setting still set after a restart and unchanged on a paired device; and the Settings panel's width on hover on macOS.

@@ -6,18 +6,7 @@
 
 ## How it works
 
-Happy path:
-
-1. `pnpm run dev` runs `node dev-data-server/runDevMirror.ts` and then `tauri dev --config src-tauri/tauri.dev.conf.json`, joined by `&&`. The entry reads the release identifier from `tauri.conf.json` and the dev identifier from `tauri.dev.conf.json`, so the release data is under `~/Library/Application Support/com.gm-tool/` and the dev data under `~/Library/Application Support/com.gm-tool.dev/`.
-2. When the dev app already has a database, the entry asks `Replace the dev data with a copy of the installed app's data? [y/N]`. Only `y` or `yes` (any case) mirrors; Enter or any other answer keeps the dev data and starts the dev app on it. Without a terminal to ask in (the script started by a tool), the dev data is kept and a notice says so. A dev app without a database is mirrored without asking.
-3. The mirror builds the copy in `.mirror-staging` inside the dev directory: the release database (a `-wal` file the release app left beside it is recovered in place) and the release `images/`. In the staged database it deletes the rows of the three preserved sets, then inserts the old dev database's rows of those sets for the columns both tables have.
-4. It removes the old dev `gm_tool.db`, `gm_tool.db-wal`, `gm_tool.db-shm` and `images/`, moves the staged database and images in, removes the staging folder and prints one line naming the dev directory. `connectivity/` (the device key) and the `gm_tool.db.bak-*` backups are never touched.
-5. `tauri dev` starts the dev app, which runs its pending migrations on the mirrored database. Edits made in the dev app survive the next `pnpm run dev` unless it is answered with `y`.
-
-Failure:
-
-- No installed app data, or a release directory that cannot be located (a machine that is not macOS): the entry prints a notice — naming `~/Library/Application Support/com.gm-tool/gm_tool.db`, or the macOS-only message — and exits 0, so the dev app starts on the data it already holds.
-- Any other failure — a release database lacking one of the three preserved tables (the message names the table), a file that is not a database, the source and target directories being the same one: the entry prints the error and exits non-zero. The `&&` then keeps `tauri dev` from starting, and the old dev data is intact because nothing is swapped in before the copy is complete.
+`pnpm run dev` runs `node dev-data-server/runDevMirror.ts` and then `tauri dev --config src-tauri/tauri.dev.conf.json`, joined by `&&`. When the dev app already has a database, the entry asks whether to replace the dev data with a copy of the installed app's data, and only `y` or `yes` does. The copy is built in a staging folder and swapped in once complete, and the dev app then starts on it.
 
 Where the user waits: at the prompt, when the dev app already holds data; then, before the dev app window opens, for the copy of the database and images.
 
@@ -42,16 +31,11 @@ Where the user waits: at the prompt, when the dev app already holds data; then, 
 | A second concurrent `pnpm run dev`, or a dev app left running, is not guarded against: its files are swapped by the mirror | One developer runs one dev app at a time | Claude's call, 2026-10-20; no test |
 | No code guard is added against the dev app syncing edits to real paired devices; the user pairs the dev app only with test devices | "No guard; I only pair dev with test devices" | proposed by Claude, accepted by Simon Schötz, 2026-10-20; no test |
 | The dev app's change log and sync metadata (`_sync_changes`, `_sync_meta`) are mirrored with the content, not preserved | Only the preserved set stays the dev app's; whether a paired peer's sync cursor goes stale is open (see Open points) | proposed by Claude, accepted by Simon Schötz, 2026-10-20; no test |
-| A mirror failure aborts `pnpm run dev` with a non-zero exit and the old dev data intact (the copy is built in a staging folder and swapped in only when complete); a table missing from the copy aborts and names the table | A failed mirror must never leave the developer running on stale data unknowingly | proposed by Claude, accepted by Simon Schötz, 2026-10-20; `devMirror.test`, `runDevMirror.test`, hand test |
+| A mirror failure aborts `pnpm run dev` with a non-zero exit and the old dev data intact (the copy is built in a staging folder and swapped in only when complete); a table missing from the copy aborts and names the table; a file that is not a database, or source and target directories being the same one, aborts the same way, printing the error | A failed mirror must never leave the developer running on stale data unknowingly | proposed by Claude, accepted by Simon Schötz, 2026-10-20; `devMirror.test`, `runDevMirror.test`, hand test |
+| After a mirror, the entry prints one line naming the dev directory | — | Claude's call, 2026-10-20; `startDevMirror.test` |
+| The dev app runs its pending migrations on the mirrored database when it starts | — | Claude's call, 2026-10-20; no test |
 | The mirror builds no statement from a `where` string: each preserved set has its own fixed DELETE and INSERT statements, the table names are literals in them, and only the quoted column list (the columns both tables have, which no statement can bind) and the constant schema name `dev` are built into the INSERT text; the same applies to the test-only table definition in the shared test fixture | SQL built by interpolation is an injection risk, so only what no statement can bind is built into the text | proposed by Claude, accepted by Simon Schötz, 2026-10-20; no test |
 
 ## Open points
 
-None in the open-questions register.
-
-Not yet registered: whether a paired peer's sync cursor for the dev device goes stale when the dev app's `_sync_changes` and `_sync_meta` are replaced at each mirror is unverified.
-
-## Where to look
-
-- Dev data mirror: `devMirror` (the swap and the preserved sets), `runDevMirror` (the entry and its exit codes), `startDevMirror` (whether to mirror, ask or keep, which answers mirror, and the terminal and exit code), `repositoryJson` (the identifier reader), `installedAppData` (the release copy functions), the domain module `database` (the database file name and the `_system` device key); the `dev` script in `package.json`.
-- Tests: `devMirror.test`, `runDevMirror.test`, `startDevMirror.test`, `installedAppData.test`, with `appDatabase` and its own `appDatabase.test` as their shared fixture.
+Whether a paired peer's sync cursor for the dev device goes stale when the dev app's `_sync_changes` and `_sync_meta` are replaced at each mirror is unverified.
