@@ -12,14 +12,17 @@ import { useEscapeDismiss } from '@/hooks/useEscapeDismiss';
 import { cn } from '@/util/className';
 import './AnchoredPopup.css';
 
+// A popup that closes on an outside press or Escape may name the control that opened it; one that does neither has no use for it.
+type Dismissal =
+  | { onDismiss: () => void; openerRef?: RefObject<HTMLElement | null> }
+  | { onDismiss?: never; openerRef?: never };
+
 type Props = {
   getAnchorRect: () => DOMRect | null;
   children: ReactNode;
-  onDismiss?: (event: MouseEvent | KeyboardEvent) => void;
-  openerRef?: RefObject<HTMLElement | null>;
   zIndex?: number | null;
   side?: 'above' | 'left' | 'below-end';
-};
+} & Dismissal;
 
 export const AnchoredPopup: FCProps<Props> = ({
   getAnchorRect,
@@ -42,7 +45,7 @@ export const AnchoredPopup: FCProps<Props> = ({
         popupRef.current &&
         !popupRef.current.contains(event.target as Node)
       ) {
-        onDismiss(event);
+        onDismiss();
       }
     };
     document.addEventListener('mousedown', handleMouseDown);
@@ -51,8 +54,8 @@ export const AnchoredPopup: FCProps<Props> = ({
     };
   }, [onDismiss, openerRef]);
 
-  useEscapeDismiss((event) => {
-    onDismiss?.(event);
+  useEscapeDismiss(() => {
+    onDismiss?.();
   }, onDismiss !== undefined);
 
   const rect = getAnchorRect();

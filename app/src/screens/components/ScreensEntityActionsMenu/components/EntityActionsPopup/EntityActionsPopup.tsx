@@ -1,4 +1,3 @@
-import type { RefObject } from 'react';
 import type { EntityType } from '@domain';
 import { AnchoredPopup } from '@/components/AnchoredPopup/AnchoredPopup';
 import { PopupSurface } from '@/components/PopupSurface/PopupSurface';
@@ -10,10 +9,13 @@ type Props = {
   entityType: EntityType;
   entityId: string;
   adventureId: string;
-  getAnchorRect: React.ComponentProps<typeof AnchoredPopup>['getAnchorRect'];
-  openerRef: RefObject<HTMLElement | null>;
   onClose: () => void;
-};
+} & Required<
+  Pick<
+    React.ComponentProps<typeof AnchoredPopup>,
+    'getAnchorRect' | 'openerRef'
+  >
+>;
 
 export const EntityActionsPopup: FCProps<Props> = ({
   entityType,

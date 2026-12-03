@@ -1,4 +1,6 @@
-// Every value is unitless, so the stylesheets turn it into degrees, percentages or pixels by multiplying, without dividing one length by another.
+import { TILT_POINTER_PROPERTIES } from '../HoloImg.constants';
+
+// Unitless numbers, since each stylesheet turns a value into degrees, percentages or pixels by multiplying it.
 export const writeTiltPointer = (
   element: HTMLElement,
   clientX: number,
@@ -7,10 +9,10 @@ export const writeTiltPointer = (
   const { left, top, width, height } = element.getBoundingClientRect();
   const shorterSide = Math.min(width, height);
   const pointer = {
-    '--holo-img-cursor-x': ((clientX - left) / width) * 100,
-    '--holo-img-cursor-y': ((clientY - top) / height) * 100,
-    '--holo-img-ratio-x': width / shorterSide,
-    '--holo-img-ratio-y': height / shorterSide,
+    [TILT_POINTER_PROPERTIES.cursorX]: ((clientX - left) / width) * 100,
+    [TILT_POINTER_PROPERTIES.cursorY]: ((clientY - top) / height) * 100,
+    [TILT_POINTER_PROPERTIES.ratioX]: width / shorterSide,
+    [TILT_POINTER_PROPERTIES.ratioY]: height / shorterSide,
   };
   Object.entries(pointer).forEach(([property, value]) => {
     element.style.setProperty(property, String(value));

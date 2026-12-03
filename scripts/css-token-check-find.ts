@@ -68,7 +68,7 @@ const RAW_VALUE =
 const HEX = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const RGB_FUNCTION = /^rgba?\(([^()]*)\)$/i;
 // The colour is read greedily, since it may hold a `/` of its own, as `rgb(0 0 0 / 1)` does.
-const ALPHA_FUNCTION = /^alpha\(\s*from\s+(.+)\/\s*([\d.]+%?)\s*\)$/i;
+const ALPHA_FUNCTION = /^alpha\(\s*from\s+(.*\S)\s*\/\s*([\d.]+%?)\s*\)$/i;
 const CHANNEL_SEPARATOR = /[\s,/]+/;
 const LENGTH = /^(\d*\.?\d+)(px|rem)$/i;
 const INTEGER = /^\d+$/;
@@ -102,19 +102,17 @@ const rgbFunctionColour = (args: string): Colour | null => {
   return [channels[0], channels[1], channels[2], alpha];
 };
 
-// `alpha(from <colour> / <alpha>)` is the colour's channels with its alpha replaced.
 const alphaFunctionColour = (colour: string, alpha: string): Colour | null => {
   const base = colourOf(colour);
   if (!base) return null;
   return [base[0], base[1], base[2], parseAlpha(alpha)];
 };
 
-const colourOf = (value: string): Colour | null => {
-  const trimmed = value.trim();
-  const alphaArgs = ALPHA_FUNCTION.exec(trimmed);
+const colourOf = (colour: string): Colour | null => {
+  const alphaArgs = ALPHA_FUNCTION.exec(colour);
   if (alphaArgs) return alphaFunctionColour(alphaArgs[1], alphaArgs[2]);
-  if (HEX.test(trimmed)) return hexColour(trimmed);
-  const rgbArgs = RGB_FUNCTION.exec(trimmed)?.[1];
+  if (HEX.test(colour)) return hexColour(colour);
+  const rgbArgs = RGB_FUNCTION.exec(colour)?.[1];
   return rgbArgs === undefined ? null : rgbFunctionColour(rgbArgs);
 };
 
