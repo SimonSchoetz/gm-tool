@@ -55,10 +55,10 @@ export const TableEdgeHint: FCProps<Props> = ({
       )}
       style={
         {
-          '--table-hint-width': `${TABLE_HINT_WIDTH}px`,
-          '--table-hint-thickness': `${TABLE_HINT_THICKNESS}px`,
-          '--calculated-top': `${top}px`,
-          '--calculated-left': `${left}px`,
+          '--table-edge-hint-width': `${TABLE_HINT_WIDTH}px`,
+          '--table-edge-hint-thickness': `${TABLE_HINT_THICKNESS}px`,
+          '--table-edge-hint-top': `${top}px`,
+          '--table-edge-hint-left': `${left}px`,
           display: show ? undefined : 'none',
         } as React.CSSProperties
       }

@@ -56,7 +56,7 @@ export const SessionScreen = () => {
     <GlassPanel
       style={
         {
-          '--sidebar-inner-width': `${PREVIEW_WIDTH}px`,
+          '--session-screen-sidebar-inner-width': `${PREVIEW_WIDTH}px`,
         } as React.CSSProperties
       }
       className='session-screen'

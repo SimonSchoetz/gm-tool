@@ -2,11 +2,11 @@
   height: 100%;
   width: 100%;
   object-fit: cover;
-  object-position: var(--rt-holo-img-frame-x, 50%)
-    var(--rt-holo-img-frame-y, 0%);
-  transform: scale(var(--rt-holo-img-frame-zoom, 1));
-  transform-origin: var(--rt-holo-img-frame-x, 50%)
-    var(--rt-holo-img-frame-y, 0%);
+  object-position: var(--rt-image-by-id-frame-x, 50%)
+    var(--rt-image-by-id-frame-y, 0%);
+  transform: scale(var(--rt-image-by-id-frame-zoom, 1));
+  transform-origin: var(--rt-image-by-id-frame-x, 50%)
+    var(--rt-image-by-id-frame-y, 0%);
 }
 
 .image-by-id--pending {

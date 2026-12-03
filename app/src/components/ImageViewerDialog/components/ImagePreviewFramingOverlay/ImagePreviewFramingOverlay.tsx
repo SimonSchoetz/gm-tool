@@ -93,12 +93,12 @@ export const ImagePreviewFramingOverlay: FCProps<Props> = ({
   };
 
   const overlayStyle = {
-    '--rt-ipfo-x': `${frameState.x}%`,
-    '--rt-ipfo-y': `${frameState.y}%`,
-    '--rt-ipfo-zoom': frameState.zoom,
-    '--rt-ipfo-frame-w': `${dimensions.width}px`,
-    '--rt-ipfo-frame-h': `${dimensions.height}px`,
-    '--ipfo-frame-border-width': `${IPFO_FRAME_BORDER_WIDTH}px`,
+    '--rt-image-preview-framing-overlay-x': `${frameState.x}%`,
+    '--rt-image-preview-framing-overlay-y': `${frameState.y}%`,
+    '--rt-image-preview-framing-overlay-zoom': frameState.zoom,
+    '--rt-image-preview-framing-overlay-frame-w': `${dimensions.width}px`,
+    '--rt-image-preview-framing-overlay-frame-h': `${dimensions.height}px`,
+    '--image-preview-framing-overlay-frame-border-width': `${IPFO_FRAME_BORDER_WIDTH}px`,
   } as CSSProperties;
 
   return (
