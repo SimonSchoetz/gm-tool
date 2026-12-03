@@ -2,9 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { buildTokenIndex, findRawValueHits } from '../css-token-check-find.ts';
 
 const VARIABLES = `:root {
-  --color-primary-rgb: 57, 156, 187;
-  --color-primary: rgb(var(--color-primary-rgb));
-  --color-primary-muted: rgb(var(--color-primary-rgb), 0.5);
+  --color-primary: rgb(57, 156, 187);
+  --color-primary-muted: alpha(from var(--color-primary) / 0.5);
   --color-text: var(--color-primary);
 }`;
 
@@ -22,26 +21,15 @@ describe('colour comparison', () => {
   ])('reports %s as equal to the primary colour', (raw) => {
     const [hit] = findRawValueHits(`.a { color: ${raw}; }`, index);
     expect(hit.value).toBe(raw);
-    expect(hit.tokens).toEqual([
-      '--color-primary-rgb',
-      '--color-primary',
-      '--color-text',
-    ]);
+    expect(hit.tokens).toEqual(['--color-primary', '--color-text']);
   });
 
   it('reports a see-through value as equal to the token written with alpha(from …), which it would otherwise drop', () => {
-    const alphaIndex = buildTokenIndex([
-      `:root {
-  --color-base: rgb(57, 156, 187);
-  --color-base-muted: alpha(from var(--color-base) / 0.5);
-}`,
-    ]);
-
     const [hit] = findRawValueHits(
       '.a { color: rgba(57, 156, 187, 0.5); }',
-      alphaIndex,
+      index,
     );
 
-    expect(hit.tokens).toEqual(['--color-base-muted']);
+    expect(hit.tokens).toEqual(['--color-primary-muted']);
   });
 });

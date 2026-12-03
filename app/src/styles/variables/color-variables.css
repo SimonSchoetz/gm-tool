@@ -1,50 +1,38 @@
 :root {
-  --color-primary-rgb: 57, 156, 187;
-  --color-primary: rgb(var(--color-primary-rgb));
-  --color-primary-muted: rgb(var(--color-primary-rgb), 0.5);
-  --color-primary-hover: rgb(var(--color-primary-rgb), 0.5);
+  --color-primary: rgb(57, 156, 187);
+  --color-primary-muted: alpha(from var(--color-primary) / 0.5);
+  --color-primary-hover: alpha(from var(--color-primary) / 0.5);
 
-  --color-secondary-rgb: 43, 77, 87;
-  --color-secondary: rgb(var(--color-secondary-rgb));
-  --color-secondary-hover: rgb(var(--color-secondary-rgb), 0.5);
+  --color-secondary: rgb(43, 77, 87);
+  --color-secondary-hover: alpha(from var(--color-secondary) / 0.5);
 
-  --color-fg-rgb: 248, 251, 251;
-  --color-fg: rgb(var(--color-fg-rgb));
-  --color-fg-hover: rgb(var(--color-fg-rgb), 0.7);
-  --color-fg-muted: rgb(var(--color-fg-rgb), 0.7);
+  --color-fg: rgb(248, 251, 251);
+  --color-fg-hover: alpha(from var(--color-fg) / 0.7);
+  --color-fg-muted: alpha(from var(--color-fg) / 0.7);
 
-  --color-bg-rgb: 3, 19, 34;
-  --color-bg: rgb(var(--color-bg-rgb));
-  --color-bg-muted: rgb(var(--color-bg-rgb), 0.5);
-  --color-bg-hover: rgb(var(--color-bg-rgb), 0.5);
+  --color-bg: rgb(3, 19, 34);
+  --color-bg-muted: alpha(from var(--color-bg) / 0.5);
+  --color-bg-hover: alpha(from var(--color-bg) / 0.5);
 
-  --color-danger-rgb: 208, 37, 48;
-  --color-danger: rgb(var(--color-danger-rgb));
-  --color-danger-hover-rgb: 165, 29, 38;
-  --color-danger-hover: rgb(var(--color-danger-hover-rgb));
+  --color-danger: rgb(208, 37, 48);
+  --color-danger-hover: rgb(165, 29, 38);
 
-  --color-success-rgb: 119, 238, 27;
-  --color-success: rgb(var(--color-success-rgb));
-  --color-success-hover: rgb(var(--color-success-rgb), 0.5);
+  --color-success: rgb(119, 238, 27);
+  --color-success-hover: alpha(from var(--color-success) / 0.5);
 
-  --color-warning-rgb: 244, 211, 1;
-  --color-warning: rgb(var(--color-warning-rgb));
-  --color-warning-hover-rgb: 197, 169, 1;
-  --color-warning-hover: rgb(var(--color-warning-hover-rgb));
+  --color-warning: rgb(244, 211, 1);
+  --color-warning-hover: rgb(197, 169, 1);
 
   --color-text: var(--color-fg);
   --color-text-secondary: var(--color-primary);
 
-  --color-text-muted: rgb(var(--color-fg-rgb), 0.3);
+  --color-text-muted: alpha(from var(--color-fg) / 0.3);
 
-  --color-surface-rgb: 10, 31, 49;
-  --color-surface: rgb(var(--color-surface-rgb));
+  --color-surface: rgb(10, 31, 49);
 
-  --color-border-rgb: 43, 77, 87;
-  --color-border: rgb(var(--color-border-rgb));
+  --color-border: rgb(43, 77, 87);
 
-  --color-border-muted-rgb: 26, 53, 64;
-  --color-border-muted: rgb(var(--color-border-muted-rgb));
+  --color-border-muted: rgb(26, 53, 64);
 
   /* Shadows */
   --shadow-sm: 0 0.125rem 0.375rem rgb(0, 0, 0, 0.3);
@@ -52,29 +40,29 @@
   --shadow-lg: 0 0.5rem 1.5rem rgb(0, 0, 0, 0.5);
 
   /* button states */
-  --color-hover-bg: rgb(var(--color-bg-rgb), 0.5);
-  --color-highlight-bg: rgb(var(--color-primary-rgb), 0.1);
-  --color-danger-hover-bg: rgb(var(--color-danger-rgb), 0.1);
+  --color-hover-bg: alpha(from var(--color-bg) / 0.5);
+  --color-highlight-bg: alpha(from var(--color-primary) / 0.1);
+  --color-danger-hover-bg: alpha(from var(--color-danger) / 0.1);
   --box-shadow-active:
-    -1px -1px 2px rgb(var(--color-primary-rgb), 0.4),
-    2px 2px 5px rgb(var(--color-bg-rgb), 0.5);
+    -1px -1px 2px alpha(from var(--color-primary) / 0.4),
+    2px 2px 5px alpha(from var(--color-bg) / 0.5);
   --box-shadow-active-danger:
-    -1px -1px 2px rgb(var(--color-danger-rgb), 0.6),
-    2px 2px 5px rgb(var(--color-bg-rgb), 0.5);
+    -1px -1px 2px alpha(from var(--color-danger) / 0.6),
+    2px 2px 5px alpha(from var(--color-bg) / 0.5);
   --box-shadow-inset-danger: inset 0 -5px 10px
-    rgb(var(--color-danger-hover-rgb), 0.8);
+    alpha(from var(--color-danger-hover) / 0.8);
   --box-shadow-inset-success: inset 0 -5px 10px
-    rgb(var(--color-success-rgb), 0.5);
+    alpha(from var(--color-success) / 0.5);
 
   /* Backgrounds */
   --background-danger: radial-gradient(
     ellipse 50% 80% at 50% 100%,
-    rgb(var(--color-danger-hover-rgb), 0.8),
+    alpha(from var(--color-danger-hover) / 0.8),
     transparent
   );
   --background-success: radial-gradient(
     ellipse 50% 80% at 50% 100%,
-    rgb(var(--color-success-rgb), 0.5),
+    alpha(from var(--color-success) / 0.5),
     transparent
   );
 }

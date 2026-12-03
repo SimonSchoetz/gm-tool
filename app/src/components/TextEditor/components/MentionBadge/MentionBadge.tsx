@@ -179,7 +179,7 @@ export const MentionBadge: FCProps<Props> = ({
       )}
       style={
         {
-          '--rt-mention-badge-color': resolvedColor,
+          '--rt-mention-badge-color': resolvedColor && `rgb(${resolvedColor})`,
           '--mention-badge-text-decoration': buildMentionTextDecoration(format),
         } as React.CSSProperties
       }

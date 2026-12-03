@@ -1,4 +1,4 @@
-// Finds raw values in a stylesheet that equal what a design token resolves to, comparing canonical forms: colours as `r,g,b,a` whether written as hex, `rgb()`, `alpha(from … / …)` or a bare `r, g, b` triplet, lengths as px at a 16px root.
+// Finds raw values in a stylesheet that equal what a design token resolves to, comparing canonical forms: colours as `r,g,b,a` whether written as hex, `rgb()` or `alpha(from … / …)`, lengths as px at a 16px root.
 // A value is compared only with the token family its property belongs to, so `border-radius: 8px` matches `--radius-md` and never `--spacing-sm`: an exact match inside a family is a real duplicate, one across families a numeric coincidence. A property in no family is not checked. A token in no family, or whose value is compound (a shadow, a `calc()`), is skipped.
 
 type TokenIndex = Map<string, string[]>;
@@ -65,7 +65,6 @@ const DECLARATION = /(?:^|[;{}])\s*([-\w]+)\s*:\s*([^;{}]*)(?=[;}])/g;
 // No value is read right after `-`: a negative length has no token of its own.
 const RAW_VALUE =
   /(?<![-\w.#])(?:#[0-9a-f]{3,8}\b|rgba?\([^()]*\)|\d*\.?\d+(?:px|rem)\b)/gi;
-const TRIPLET = /^\d+\s*,\s*\d+\s*,\s*\d+$/;
 const HEX = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const RGB_FUNCTION = /^rgba?\(([^()]*)\)$/i;
 // The colour is read greedily, since it may hold a `/` of its own, as `rgb(0 0 0 / 1)` does.
@@ -120,7 +119,6 @@ const canonicalKey = (value: string): string | null => {
   if (alphaArgs) return alphaFunctionKey(alphaArgs[1], alphaArgs[2]);
   if (INTEGER.test(trimmed)) return `integer:${Number(trimmed)}`;
   if (HEX.test(trimmed)) return hexColourKey(trimmed);
-  if (TRIPLET.test(trimmed)) return rgbFunctionKey(trimmed);
   const rgbArgs = RGB_FUNCTION.exec(trimmed)?.[1];
   if (rgbArgs !== undefined) return rgbFunctionKey(rgbArgs);
   const length = LENGTH.exec(trimmed);

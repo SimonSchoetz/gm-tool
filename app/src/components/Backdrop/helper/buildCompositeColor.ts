@@ -1,11 +1,11 @@
+import { Color } from 'pixi.js';
 import { getColor } from './getColor';
 
 export const buildCompositeColor = () => {
-  const bgRgb = getColor('--color-bg-rgb');
-  const [bgR, bgG, bgB] = bgRgb.split(',').map(Number);
-
-  const primaryRgb = getColor('--color-primary-rgb');
-  const [primaryR, primaryG, primaryB] = primaryRgb.split(',').map(Number);
+  const [bgR, bgG, bgB] = new Color(getColor('--color-bg')).toUint8RgbArray();
+  const [primaryR, primaryG, primaryB] = new Color(
+    getColor('--color-primary'),
+  ).toUint8RgbArray();
 
   const alpha = 0.1;
 
