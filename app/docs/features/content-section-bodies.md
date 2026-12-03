@@ -4,20 +4,7 @@
 
 ## How it works
 
-Happy path:
-
-1. On a base entity's screen, the content panel shows the selected section through its type's body: a Text section as a text editor, a 5e Stat Block as its structured fields (see `five-e-stat-block.md`), a Basic Stat Block as the HP number field with the text editor underneath. Every edit autosaves.
-2. In the entity's mention popup, the selected section is shown through the same body, read-only and laid out as on the screen. A Text section shows its text, a 5e Stat Block its fields (see `five-e-stat-block.md`); a Basic Stat Block shows "HP" and its value in a read-only field, then the text, with no indent on the HP row.
-3. On the screen and in the popup the section stands in an area of one width and height, whatever its type and however much it holds; longer content scrolls inside it. In an editable Text section or Basic Stat Block, a click in the empty area below the text places the caret at the text's end.
-4. The entity's image stays beside the section region in the popup; stepping between sections (burger, up/down) slides only the section region.
-5. The Session popup shows the session's summary and the Encounter popup the encounter's description, read-only.
-
-Failure:
-
-- A section with no content shows the editor's placeholder on the screen and an empty area in the popup.
-- An entity with no sections shows the image alone in the popup.
-
-Where the user waits: the popup shows only its header until the entity's sections have loaded (see `section-carousel-mention-click.md`).
+On a base entity's screen the content panel shows the selected section through its type's body: a Text section as a text editor, a Basic Stat Block as its HP field with the text editor underneath, a 5e Stat Block as its structured fields (see `five-e-stat-block.md`), and every edit autosaves. The entity's mention popup shows the same body read-only, laid out as on the screen, with the entity's image beside the section region; the Session popup shows the session's summary and the Encounter popup the encounter's description. Where the user waits: the popup shows only its header until the entity's sections have loaded (see `section-carousel-mention-click.md`).
 
 ## Data
 
@@ -35,6 +22,7 @@ Where the user waits: the popup shows only its header until the entity's section
 | No component, file, prop, helper or CSS class name in the popup or panel code contains "summary"; the exceptions are the Session's own `summary` data field and a section the user named "Summary". The rule is about code naming, not UI labels | — | Simon Schötz, 2026-10-24; no test |
 | A section with no content shows the editor's placeholder on the screen and nothing but the empty area in the popup | A read-only text editor renders no placeholder | Simon Schötz, 2026-10-24; no test |
 | The entity image stays beside the section region in the popup, whatever the section type; stepping between sections slides only the section region | The image belongs to the entity, not to a section | Simon Schötz, 2026-10-24; no test |
+| An entity with no content sections shows its image alone in the popup | — | Claude's call, 2026-10-24; no test |
 | Session and Encounter popups show `session.summary` / `encounter.description` read-only; the Session's `summary` column stays as it is | They have no content sections | Simon Schötz, 2026-10-24; no test |
 | A section opened in the popup while the same section is open on the screen shows the screen's latest saved content | Every body renders from the shared query cache, and an unfocused editor adopts a changed value | Simon Schötz, 2026-10-24; no test |
 | Each content section type is rendered by one body component shared by the screen panel (editable) and the popup (read-only), selected by a mode | Both places render the same content; one component per type keeps them from drifting apart | proposed by Claude, accepted by Simon Schötz, 2026-10-24; no test |
@@ -49,14 +37,4 @@ Where the user waits: the popup shows only its header until the entity's section
 
 ## Open points
 
-None in the open-questions register.
-
-Not yet registered: a hand check in the browser pane (`pnpm run web`) is still open: a Basic Stat Block popup's "HP" label starts at the same left edge as its text and the row looks like the screen's apart from the input. In the Tauri app, the area's size on switching sections on macOS and the caret after a click below the text on macOS and on Windows are hand checks. The layout rules above depend on them.
-
-## Where to look
-
-- Shared bodies: `ContentSectionBody` (the dispatcher), `TextSectionBody`, `BasicStatBlockSectionBody` with the shared `readSaveableWholeNumber` helper, `FiveEStatBlockSectionBody`, and the `SectionBodyProps` type.
-- Screen: `BaseEntityContentSectionPanel`.
-- The area's size and click area: the stylesheets of `ContentSectionBody`, `TextSectionBody`, `BasicStatBlockSectionBody` and `EntityReadOnlyView`, with the `scroll-edge-fade` stylesheet.
-- Popup: `BaseEntityPopupContent`, `EntityReadOnlyView`, `EntityPopupBody`, `EntityPopupBodyText`, `SessionPopupContent`, `EncounterPopupContent`.
-- Tests: `readSaveableWholeNumber.test`, `FiveEStatBlockSectionBody.test` and its field components' tests, `EntityPopupBody.test`. The Text and Basic Stat Block bodies have no test: components carry none unless a handler alone decides an outcome.
+A hand check in the browser pane (`pnpm run web`) is still open: a Basic Stat Block popup's "HP" label starts at the same left edge as its text and the row looks like the screen's apart from the input. In the Tauri app, the area's size on switching sections on macOS and the caret after a click below the text on macOS and on Windows are hand checks. The layout rules above depend on them.
