@@ -8,6 +8,10 @@
   min-height: 0;
   flex: 1;
   max-width: var(--text-editor-max-width);
+
+  &:focus-within .placeholder {
+    display: none;
+  }
 }
 
 .editor-content {
@@ -15,10 +19,18 @@
   font-size: var(--font-size-base);
   outline: none;
   min-height: 100%;
-}
 
-.editor-content > * {
-  margin-bottom: var(--spacing-xs);
+  & > * {
+    margin-bottom: var(--spacing-xs);
+  }
+
+  /* Lists that follow each other, as lists of different types do, read as one list: no block spacing between them. */
+  &
+    > :is(.editor-list-ul, .editor-list-ol, .editor-checklist):has(
+      + :is(.editor-list-ul, .editor-list-ol, .editor-checklist)
+    ) {
+    margin-bottom: 0;
+  }
 }
 
 /* Animates the margin createMarginPush (BlockDragHandlePlugin) pushes open at the drop gap — the top margin of the row a drop is placed before, the bottom margin of the row it is placed after — so the gap it opens/closes reads as smooth, not an instant jump. Rows are the editor's blocks, the blocks of an open toggle's body and the items of a list. */
@@ -37,10 +49,6 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-base);
   pointer-events: none;
-}
-
-.text-editor:focus-within .placeholder {
-  display: none;
 }
 
 /*
@@ -103,14 +111,6 @@
 
 .editor-nested-list-item {
   list-style-type: none;
-}
-
-/* Lists that follow each other, as lists of different types do, read as one list: no block spacing between them. */
-.editor-content
-  > :is(.editor-list-ul, .editor-list-ol, .editor-checklist):has(
-    + :is(.editor-list-ul, .editor-list-ol, .editor-checklist)
-  ) {
-  margin-bottom: 0;
 }
 
 /*
@@ -179,10 +179,10 @@
   text-decoration: underline;
   text-decoration-color: var(--color-primary);
   cursor: pointer;
-}
 
-.editor-link:hover {
-  text-decoration-color: var(--color-fg);
+  &:hover {
+    text-decoration-color: var(--color-fg);
+  }
 }
 
 /*
@@ -198,11 +198,11 @@
   background-color: alpha(from var(--color-primary) / 0.03);
   transition: background-color var(--transition-hover-on);
   padding: var(--spacing-xs) var(--spacing-sm);
-}
 
-.editor-table-cell:hover {
-  background-color: alpha(from var(--color-primary) / 0.2);
-  transition: background-color var(--transition-hover-off);
+  &:hover {
+    background-color: alpha(from var(--color-primary) / 0.2);
+    transition: background-color var(--transition-hover-off);
+  }
 }
 
 .editor-table-header {
@@ -228,14 +228,18 @@
   user-select: none;
   background-color: transparent;
   transition: background-color var(--transition-fast);
-}
 
-.toggle-gutter:hover {
-  background: linear-gradient(
-    90deg,
-    alpha(from var(--color-primary) / 0.2) 0%,
-    transparent 100%
-  );
+  &:hover {
+    background: linear-gradient(
+      90deg,
+      alpha(from var(--color-primary) / 0.2) 0%,
+      transparent 100%
+    );
+
+    & .toggle-chevron {
+      background-color: var(--color-fg);
+    }
+  }
 }
 
 .toggle-content {
@@ -256,10 +260,6 @@
   transition:
     transform var(--transition-fast),
     opacity var(--transition-fast);
-}
-
-.toggle-gutter:hover .toggle-chevron {
-  background-color: var(--color-fg);
 }
 
 .toggle-node--collapsed .toggle-chevron {

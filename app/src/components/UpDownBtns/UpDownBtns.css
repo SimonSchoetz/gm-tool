@@ -5,32 +5,32 @@
   overflow-y: hidden;
   min-width: calc(var(--icon-min-width) * 2);
   flex-shrink: 0;
-}
 
-.up-down-btns:hover {
-  transition: scale var(--transition-fast);
-  scale: 1.1;
+  &:hover {
+    transition: scale var(--transition-fast);
+    scale: 1.1;
+  }
 }
 
 .up-down-btns-btn {
   cursor: pointer;
   color: var(--color-primary);
   transition: color var(--transition-fast);
-}
 
-.up-down-btns-btn:hover:not(:disabled) {
-  color: var(--color-fg);
-  background-color: var(--color-primary);
-  transition: color var(--transition-fast);
-}
+  &:hover:not(:disabled) {
+    color: var(--color-fg);
+    background-color: var(--color-primary);
+    transition: color var(--transition-fast);
+  }
 
-.up-down-btns-btn:disabled {
-  color: var(--color-primary);
-  cursor: default;
-}
+  &:disabled {
+    color: var(--color-primary);
+    cursor: default;
+  }
 
-.up-down-btns-btn:hover:disabled {
-  background-color: var(--color-primary);
-  color: var(--color-secondary);
-  cursor: default;
+  &:hover:disabled {
+    background-color: var(--color-primary);
+    color: var(--color-secondary);
+    cursor: default;
+  }
 }

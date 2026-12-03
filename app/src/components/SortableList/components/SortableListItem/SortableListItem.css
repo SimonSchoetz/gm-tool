@@ -3,6 +3,12 @@
   border-radius: var(--radius-2xl);
   transition: var(--transition-hover-off);
   color: var(--color-primary);
+
+  &:hover {
+    box-shadow: var(--box-shadow-active);
+    transition: var(--transition-hover-on);
+    color: var(--color-fg);
+  }
 }
 
 .sortable-list-item--glass-panel {
@@ -10,12 +16,6 @@
   display: flex;
   align-items: center;
   /*gap: var(--spacing-sm);*/
-}
-
-.sortable-list-item:hover {
-  box-shadow: var(--box-shadow-active);
-  transition: var(--transition-hover-on);
-  color: var(--color-fg);
 }
 
 .sortable-list-item--content {

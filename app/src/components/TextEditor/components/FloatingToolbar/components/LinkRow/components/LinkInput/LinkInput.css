@@ -13,13 +13,13 @@
 .link-input--icon {
   height: 100%;
   aspect-ratio: 1 / 1;
+
+  &:hover {
+    background-color: var(--color-primary-muted);
+  }
 }
 
 .link-input--icon,
 .link-input--icon:disabled:hover {
   background-color: var(--color-bg-muted);
-}
-
-.link-input--icon:hover {
-  background-color: var(--color-primary-muted);
 }

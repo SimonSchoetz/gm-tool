@@ -15,17 +15,17 @@
   transition: color var(--transition-fast);
   border-radius: var(--radius-md);
   border: none;
-}
 
-.block-drag-handle svg {
-  flex-shrink: 0;
-}
+  & svg {
+    flex-shrink: 0;
+  }
 
-.block-drag-handle:hover {
-  color: var(--color-fg);
-  background-color: var(--color-primary-muted);
-}
+  &:hover {
+    color: var(--color-fg);
+    background-color: var(--color-primary-muted);
+  }
 
-.block-drag-handle:active {
-  cursor: grabbing;
+  &:active {
+    cursor: grabbing;
+  }
 }

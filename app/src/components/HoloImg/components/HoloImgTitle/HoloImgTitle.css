@@ -28,11 +28,11 @@
   text-shadow: calc(var(--holo-img-x-offset) * 2px)
     calc(var(--holo-img-y-offset) * -2px)
     calc(var(--holo-img-tilt-magnitude) * 2.5px) var(--color-bg);
-}
 
-.holo-img-title:hover {
-  transition: opacity var(--transition-hover-on);
-  opacity: 1;
+  &:hover {
+    transition: opacity var(--transition-hover-on);
+    opacity: 1;
+  }
 }
 
 .always-active {

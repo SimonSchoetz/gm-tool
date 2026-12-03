@@ -5,10 +5,10 @@
   transition: color var(--transition-fast);
   display: flex;
   gap: var(--spacing-xs);
-}
 
-.updater:hover {
-  color: var(--color-fg);
+  &:hover {
+    color: var(--color-fg);
+  }
 }
 
 .updater-error {
@@ -19,11 +19,11 @@
 .updater--positive-msg {
   transition: color var(--transition-fast);
   color: var(--color-success);
-}
 
-.updater--positive-msg:hover {
-  transition: color var(--transition-fast);
-  color: var(--color-success);
+  &:hover {
+    transition: color var(--transition-fast);
+    color: var(--color-success);
+  }
 }
 
 .updater--version {

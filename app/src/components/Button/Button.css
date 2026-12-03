@@ -8,12 +8,12 @@
   padding: var(--spacing-sm);
   color: var(--color-primary);
   transition: var(--transition-hover-off);
-}
 
-.button-label:hover {
-  color: var(--color-fg);
-  box-shadow: var(--box-shadow-active);
-  transition: var(--transition-hover-on);
+  &:hover {
+    color: var(--color-fg);
+    box-shadow: var(--box-shadow-active);
+    transition: var(--transition-hover-on);
+  }
 }
 
 .button-label--danger:hover {

@@ -15,14 +15,14 @@
     alpha(from var(--color-danger-hover) / var(--delete-dialog-intensity)),
     transparent
   );
-}
 
-.delete-dialog h1 {
-  text-align: center;
-}
+  & h1 {
+    text-align: center;
+  }
 
-.delete-dialog p {
-  width: 100%;
+  & p {
+    width: 100%;
+  }
 }
 
 .delete-dialog-confirm-text {
@@ -35,11 +35,11 @@
   text-align: center;
   border: none;
   border-bottom: var(--border-thin) solid var(--color-primary);
-}
 
-.delete-dialog-input:focus {
-  color: var(--color-danger);
-  border-bottom-color: var(--color-danger);
+  &:focus {
+    color: var(--color-danger);
+    border-bottom-color: var(--color-danger);
+  }
 }
 
 .one-click-confirm-btn {

@@ -1,6 +1,11 @@
 .date-input-wrapper {
   display: flex;
   align-items: center;
+
+  &:hover .date-input-icon {
+    transition: var(--transition-on);
+    color: var(--color-fg);
+  }
 }
 
 .date-input {
@@ -12,34 +17,29 @@
   transition: var(--transition-hover-off);
   cursor: pointer;
   width: 100px; /*one-off to contain width of input type date*/
-}
 
-.date-input::-webkit-calendar-picker-indicator {
-  display: none;
-}
+  &::-webkit-calendar-picker-indicator {
+    display: none;
+  }
 
-.date-input:hover {
-  transition: var(--transition-hover-on);
-  color: var(--color-fg);
-}
+  &:hover {
+    transition: var(--transition-hover-on);
+    color: var(--color-fg);
+  }
 
-.date-input:focus {
-  outline: none;
-  color: var(--color-fg);
+  &:focus {
+    outline: none;
+    color: var(--color-fg);
+  }
 }
 
 .date-input-icon {
   opacity: 0.6;
   transition: var(--transition-hover-off);
   width: var(--font-size-base);
-}
 
-.date-input-icon:hover {
-  transition: var(--transition-on);
-  opacity: 1;
-}
-
-.date-input-wrapper:hover .date-input-icon {
-  transition: var(--transition-on);
-  color: var(--color-fg);
+  &:hover {
+    transition: var(--transition-on);
+    opacity: 1;
+  }
 }

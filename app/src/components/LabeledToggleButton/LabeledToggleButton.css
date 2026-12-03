@@ -7,12 +7,12 @@
   overflow: hidden;
   /* Keeps each button's slider bound to its own active label when several buttons are on screen. */
   anchor-scope: --labeled-toggle-active;
-}
 
-.labeled-toggle-panel:hover {
-  color: var(--color-fg);
-  box-shadow: var(--box-shadow-active);
-  transition: var(--transition-hover-on);
+  &:hover {
+    color: var(--color-fg);
+    box-shadow: var(--box-shadow-active);
+    transition: var(--transition-hover-on);
+  }
 }
 
 .labeled-toggle-slider {

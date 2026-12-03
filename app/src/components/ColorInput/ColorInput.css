@@ -18,8 +18,8 @@
   color: rgb(var(--rt-color-input-color));
   transition: transform var(--transition-fast);
   will-change: transform;
-}
 
-.color-input-label:hover {
-  transform: scale(1.1);
+  &:hover {
+    transform: scale(1.1);
+  }
 }

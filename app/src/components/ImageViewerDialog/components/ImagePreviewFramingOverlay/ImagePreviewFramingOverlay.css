@@ -7,10 +7,10 @@
   display: flex;
   justify-content: center;
   align-items: center;
-}
 
-.ipfo:active {
-  cursor: grabbing;
+  &:active {
+    cursor: grabbing;
+  }
 }
 
 .ipfo-image-frame {

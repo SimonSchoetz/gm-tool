@@ -34,17 +34,17 @@
 
 .error-fallback-view-details {
   padding-inline: var(--spacing-sm);
-}
 
-.error-fallback-view-details summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-  user-select: none;
-}
+  & summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    user-select: none;
 
-.error-fallback-view-details summary:hover {
-  color: var(--color-text);
+    &:hover {
+      color: var(--color-text);
+    }
+  }
 }
 
 .error-fallback-view-stack {

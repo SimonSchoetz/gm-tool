@@ -3,13 +3,13 @@
   background-color: transparent;
   border: none;
   color: inherit;
-}
 
-.action-container:hover {
-  border: none;
-  box-shadow: none;
-}
+  &:hover {
+    border: none;
+    box-shadow: none;
+  }
 
-.action-container:disabled {
-  cursor: auto;
+  &:disabled {
+    cursor: auto;
+  }
 }

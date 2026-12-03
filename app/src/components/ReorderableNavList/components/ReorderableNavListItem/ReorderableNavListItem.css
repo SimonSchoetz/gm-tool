@@ -3,6 +3,20 @@
   align-items: center;
   color: var(--color-primary);
   width: 100%;
+
+  &:hover {
+    color: var(--color-fg);
+
+    & .reorderable-nav-list-item-drag-handle {
+      transition: background-color var(--transition-fast);
+      background-color: var(--color-primary-hover);
+    }
+
+    & .reorderable-nav-list-item-label {
+      transition: background-color var(--transition-fast);
+      background-color: var(--color-bg-hover);
+    }
+  }
 }
 
 .reorderable-nav-list-item--checked {
@@ -13,20 +27,6 @@
   color: var(--color-fg);
 }
 
-.reorderable-nav-list-item:hover {
-  color: var(--color-fg);
-}
-
-.reorderable-nav-list-item:hover .reorderable-nav-list-item-drag-handle {
-  transition: background-color var(--transition-fast);
-  background-color: var(--color-primary-hover);
-}
-
-.reorderable-nav-list-item:hover .reorderable-nav-list-item-label {
-  transition: background-color var(--transition-fast);
-  background-color: var(--color-bg-hover);
-}
-
 .reorderable-nav-list-item-drag-handle {
   cursor: grab;
   font-size: var(--font-size-base);
@@ -34,10 +34,10 @@
   padding: var(--spacing-xs) var(--spacing-sm);
   height: 100%;
   transition: background-color var(--transition-fast);
-}
 
-.reorderable-nav-list-item-drag-handle:active {
-  cursor: grabbing;
+  &:active {
+    cursor: grabbing;
+  }
 }
 
 .reorderable-nav-list-item-label {

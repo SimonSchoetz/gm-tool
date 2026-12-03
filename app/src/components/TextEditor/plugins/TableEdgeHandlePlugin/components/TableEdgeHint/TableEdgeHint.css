@@ -28,15 +28,15 @@
 .table-edge-hint--horizontal {
   transform: translateY(-50%);
   width: var(--table-hint-width);
-}
 
-.table-edge-hint--horizontal .growing-hint {
-  width: 100%;
-  top: calc(var(--table-hint-width) / 2);
-  height: var(--table-hint-thickness);
-  transition:
-    height var(--transition-fast),
-    top var(--transition-fast);
+  & .growing-hint {
+    width: 100%;
+    top: calc(var(--table-hint-width) / 2);
+    height: var(--table-hint-thickness);
+    transition:
+      height var(--transition-fast),
+      top var(--transition-fast);
+  }
 }
 
 .table-edge-hint--active.table-edge-hint--horizontal .growing-hint {
@@ -47,16 +47,16 @@
 .table-edge-hint--vertical {
   transform: translateX(-50%);
   width: var(--table-hint-width);
-}
 
-.table-edge-hint--vertical .growing-hint {
-  top: 0;
-  height: 100%;
-  left: calc(var(--table-hint-width) / 2);
-  width: var(--table-hint-thickness);
-  transition:
-    width var(--transition-fast),
-    left var(--transition-fast);
+  & .growing-hint {
+    top: 0;
+    height: 100%;
+    left: calc(var(--table-hint-width) / 2);
+    width: var(--table-hint-thickness);
+    transition:
+      width var(--transition-fast),
+      left var(--transition-fast);
+  }
 }
 
 .table-edge-hint--active.table-edge-hint--vertical .growing-hint {

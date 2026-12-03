@@ -1,9 +1,9 @@
 .reorderable-nav-list {
   border-radius: var(--radius-xl);
-}
 
-.reorderable-nav-list:hover {
-  box-shadow: var(--box-shadow-active);
+  &:hover {
+    box-shadow: var(--box-shadow-active);
+  }
 }
 
 .reorderable-nav-list-new-item-btn:hover {
