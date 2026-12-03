@@ -37,7 +37,7 @@ UI/UX decisions that hold across the app: what the project's UI conventions leav
 
 | Rule | Why | Source |
 | --- | --- | --- |
-| A date reads with a three-letter month: the adventure's start date ("Nov 27, 2026"), the date columns of the list tables, with the time after the date ("Nov 27, 2026 3:05 PM"), and the default name of a new adventure, encounter or base entity ("New adventure Nov 27, 2026 3:05 PM"). A name that is already stored stays as it is | One date format everywhere | proposed by Claude, accepted by Simon Schötz, 2026-11-27; `getDateString.test`, `getDateTimeString.test`, `formatDateValue.test`; where each date shows: hand test |
+| A date reads with a three-letter month: the adventure's start date ("Nov 27, 2026"), the date columns of the list tables, with the time after the date ("Nov 27, 2026 3:05 PM"), and the default name of a new adventure, encounter or base entity ("New adventure Nov 27, 2026 3:05 PM"). A name that is already stored stays as it is | One date format everywhere | proposed by Claude, accepted by Simon Schötz, 2026-11-27; hand test |
 
 ## Where to look
 

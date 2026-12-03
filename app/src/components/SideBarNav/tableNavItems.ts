@@ -5,6 +5,7 @@ type TableNavItemConfig = Omit<
   'isDisabled'
 >;
 
+// Each table appears once, with the label and route of that same table: `SideBarNav` keys its list on `tableName`, and `tsc` accepts a `to` that leads to another table.
 export const TABLE_NAV_ITEMS: TableNavItemConfig[] = [
   {
     label: 'Sessions',
