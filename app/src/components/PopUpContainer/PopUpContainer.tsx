@@ -49,14 +49,21 @@ const PopUpContainer = ({
 
   return (
     <div
-      className={cn('popup-background', isClosing && 'closing')}
+      className={cn(
+        'popup-background',
+        isClosing && 'popup-background--closing',
+      )}
       onClick={handleOverlayClick}
       role='dialog'
       aria-modal='true'
       aria-label='Popup dialog'
     >
       <div
-        className={cn('popup-content', isClosing && 'closing', className)}
+        className={cn(
+          'popup-content',
+          isClosing && 'popup-content--closing',
+          className,
+        )}
         {...props}
       >
         {children}

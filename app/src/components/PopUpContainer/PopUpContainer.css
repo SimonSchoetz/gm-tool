@@ -10,7 +10,7 @@
   -webkit-backdrop-filter: blur(var(--blur));
   transition: opacity var(--transition-base) ease;
 
-  &.closing {
+  &.popup-background--closing {
     opacity: 0;
     transition: opacity var(--transition-base) ease-out;
   }
@@ -25,7 +25,7 @@
     opacity var(--transition-base) var(--pop-up-container-content-curve),
     transform var(--transition-base) var(--pop-up-container-content-curve);
 
-  &.closing {
+  &.popup-content--closing {
     opacity: 0;
     transform: scale(0);
   }

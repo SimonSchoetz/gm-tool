@@ -38,7 +38,7 @@
   }
 }
 
-.always-active {
+.holo-img-title--always-active {
   transition: opacity var(--transition-hover-on);
   opacity: 0.5;
 }
