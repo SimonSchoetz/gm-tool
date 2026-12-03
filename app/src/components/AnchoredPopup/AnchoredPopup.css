@@ -14,15 +14,13 @@
 
 /* Above the anchor and centered on it, moved sideways to keep its inset to the window's sides, and below the anchor when it does not fit above. */
 .anchored-popup--above {
-  --anchored-popup-edge-inset: 12px;
-
   position-area: top;
   position-try-fallbacks: flip-block;
   justify-self: anchor-center;
-  left: var(--anchored-popup-edge-inset);
-  right: var(--anchored-popup-edge-inset);
+  left: var(--spacing-sm);
+  right: var(--spacing-sm);
   /* A percentage here is of the whole area, insets included. */
-  max-width: calc(100% - 2 * var(--anchored-popup-edge-inset));
+  max-width: calc(100% - 2 * var(--spacing-sm));
   margin-bottom: var(--spacing-xs);
 }
 
