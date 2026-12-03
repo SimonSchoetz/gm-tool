@@ -1,4 +1,4 @@
-// Writes the pointer's position over the element as percentages of its sides, and each side as a multiple of the shorter one, all unitless.
+// Every value is unitless, so the stylesheets turn it into degrees, percentages or pixels by multiplying, without dividing one length by another.
 export const writeTiltPointer = (
   element: HTMLElement,
   clientX: number,
@@ -7,10 +7,10 @@ export const writeTiltPointer = (
   const { left, top, width, height } = element.getBoundingClientRect();
   const shorterSide = Math.min(width, height);
   const pointer = {
-    '--tilt-fx-cursor-x': ((clientX - left) / width) * 100,
-    '--tilt-fx-cursor-y': ((clientY - top) / height) * 100,
-    '--tilt-fx-ratio-x': width / shorterSide,
-    '--tilt-fx-ratio-y': height / shorterSide,
+    '--holo-img-cursor-x': ((clientX - left) / width) * 100,
+    '--holo-img-cursor-y': ((clientY - top) / height) * 100,
+    '--holo-img-ratio-x': width / shorterSide,
+    '--holo-img-ratio-y': height / shorterSide,
   };
   Object.entries(pointer).forEach(([property, value]) => {
     element.style.setProperty(property, String(value));

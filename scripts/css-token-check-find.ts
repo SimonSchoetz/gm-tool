@@ -74,18 +74,18 @@ const LENGTH = /^(\d*\.?\d+)(px|rem)$/i;
 const INTEGER = /^\d+$/;
 const VAR_REFERENCE = /var\(\s*(--[-\w]+)\s*\)/g;
 
-const COLOUR_KEY_PREFIX = 'colour:';
+type Colour = [red: number, green: number, blue: number, alpha: number];
 
-const colourKey = (red: number, green: number, blue: number, alpha: number) =>
-  `${COLOUR_KEY_PREFIX}${red},${green},${blue},${Number(alpha.toFixed(2))}`;
+const colourKey = ([red, green, blue, alpha]: Colour) =>
+  `colour:${red},${green},${blue},${Number(alpha.toFixed(2))}`;
 
-const hexColourKey = (hex: string) => {
+const hexColour = (hex: string): Colour => {
   const digits = hex.slice(1);
   const fullDigits = digits.length <= 4 ? digits.replace(/./g, '$&$&') : digits;
   const channel = (index: number) =>
     parseInt(fullDigits.slice(index, index + 2), 16);
   const alpha = fullDigits.length === 8 ? channel(6) / 255 : OPAQUE_ALPHA;
-  return colourKey(channel(0), channel(2), channel(4), alpha);
+  return [channel(0), channel(2), channel(4), alpha];
 };
 
 const parseAlpha = (alpha: string | undefined) => {
@@ -93,34 +93,36 @@ const parseAlpha = (alpha: string | undefined) => {
   return alpha.endsWith('%') ? parseFloat(alpha) / 100 : parseFloat(alpha);
 };
 
-const rgbFunctionKey = (args: string) => {
+const rgbFunctionColour = (args: string): Colour | null => {
   const parts = args.trim().split(CHANNEL_SEPARATOR);
   if (parts.length < 3 || parts.length > 4) return null;
   const channels = parts.slice(0, 3).map(Number);
   const alpha = parseAlpha(parts[3]);
   if (channels.some(Number.isNaN) || Number.isNaN(alpha)) return null;
-  return colourKey(channels[0], channels[1], channels[2], alpha);
+  return [channels[0], channels[1], channels[2], alpha];
 };
 
 // `alpha(from <colour> / <alpha>)` is the colour's channels with its alpha replaced.
-const alphaFunctionKey = (colour: string, alpha: string): string | null => {
-  const key = canonicalKey(colour);
-  if (!key?.startsWith(COLOUR_KEY_PREFIX)) return null;
-  const [red, green, blue] = key
-    .slice(COLOUR_KEY_PREFIX.length)
-    .split(',')
-    .map(Number);
-  return colourKey(red, green, blue, parseAlpha(alpha));
+const alphaFunctionColour = (colour: string, alpha: string): Colour | null => {
+  const base = colourOf(colour);
+  if (!base) return null;
+  return [base[0], base[1], base[2], parseAlpha(alpha)];
 };
 
-const canonicalKey = (value: string): string | null => {
+const colourOf = (value: string): Colour | null => {
   const trimmed = value.trim();
   const alphaArgs = ALPHA_FUNCTION.exec(trimmed);
-  if (alphaArgs) return alphaFunctionKey(alphaArgs[1], alphaArgs[2]);
-  if (INTEGER.test(trimmed)) return `integer:${Number(trimmed)}`;
-  if (HEX.test(trimmed)) return hexColourKey(trimmed);
+  if (alphaArgs) return alphaFunctionColour(alphaArgs[1], alphaArgs[2]);
+  if (HEX.test(trimmed)) return hexColour(trimmed);
   const rgbArgs = RGB_FUNCTION.exec(trimmed)?.[1];
-  if (rgbArgs !== undefined) return rgbFunctionKey(rgbArgs);
+  return rgbArgs === undefined ? null : rgbFunctionColour(rgbArgs);
+};
+
+const canonicalKey = (value: string) => {
+  const trimmed = value.trim();
+  if (INTEGER.test(trimmed)) return `integer:${Number(trimmed)}`;
+  const colour = colourOf(trimmed);
+  if (colour) return colourKey(colour);
   const length = LENGTH.exec(trimmed);
   if (!length) return null;
   const px =

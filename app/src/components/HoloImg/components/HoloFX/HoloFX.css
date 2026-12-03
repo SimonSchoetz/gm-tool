@@ -14,38 +14,39 @@
   position: absolute;
   inset: 0;
 
-  --glare-base-dimensions: 250%;
-  --glare-form: ellipse
+  --holo-fx-glare-base-dimensions: 250%;
+  --holo-fx-glare-form: ellipse
     max(
-      var(--glare-base-dimensions),
+      var(--holo-fx-glare-base-dimensions),
       calc(
-        var(--glare-base-dimensions) * var(--tilt-fx-ratio-y) *
-          abs(var(--tilt-fx-cursor-y) - 50) / 50
+        var(--holo-fx-glare-base-dimensions) * var(--holo-img-ratio-y) *
+          abs(var(--holo-img-cursor-y) - 50) / 50
       )
     )
     max(
-      var(--glare-base-dimensions),
+      var(--holo-fx-glare-base-dimensions),
       calc(
-        var(--glare-base-dimensions) * var(--tilt-fx-ratio-x) *
-          abs(var(--tilt-fx-cursor-x) - 50) / 50
+        var(--holo-fx-glare-base-dimensions) * var(--holo-img-ratio-x) *
+          abs(var(--holo-img-cursor-x) - 50) / 50
       )
     );
-  --glare-position: calc((100 - var(--tilt-fx-cursor-x)) * 1%)
-    calc((100 - var(--tilt-fx-cursor-y)) * 1%);
-  --glare-distance-from-center: min(
-    hypot(var(--tilt-fx-cursor-x) - 50, var(--tilt-fx-cursor-y) - 50) / 50,
+  --holo-fx-glare-position: calc((100 - var(--holo-img-cursor-x)) * 1%)
+    calc((100 - var(--holo-img-cursor-y)) * 1%);
+  --holo-fx-glare-distance-from-center: min(
+    hypot(var(--holo-img-cursor-x) - 50, var(--holo-img-cursor-y) - 50) / 50,
     1
   );
 
   background: radial-gradient(
-    var(--glare-form) at var(--glare-position),
-    alpha(from var(--color-fg) / 1) 0%,
+    var(--holo-fx-glare-form) at var(--holo-fx-glare-position),
+    var(--color-fg) 0%,
     alpha(from var(--color-fg) / 0.2) 30%,
     transparent 100%
   );
 
   mix-blend-mode: overlay;
   opacity: calc(
-    var(--glare-distance-from-center) * var(--glare-distance-from-center) * 0.5
+    var(--holo-fx-glare-distance-from-center) *
+      var(--holo-fx-glare-distance-from-center) * 0.5
   );
 }

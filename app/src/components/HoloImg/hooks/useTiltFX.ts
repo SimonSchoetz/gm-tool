@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from 'react';
-import { clearTiltPointer } from '../helper/clearTiltPointer';
+import { resetTiltPointer } from '../helper/resetTiltPointer';
 import { writeTiltPointer } from '../helper/writeTiltPointer';
 
 export const useTiltFX = (containerRef: RefObject<HTMLElement | null>) => {
@@ -24,7 +24,7 @@ export const useTiltFX = (containerRef: RefObject<HTMLElement | null>) => {
         cancelAnimationFrame(rafId);
         rafId = null;
       }
-      clearTiltPointer(container);
+      resetTiltPointer(container);
     };
 
     container.addEventListener('mousemove', handleMouseMove);

@@ -1,4 +1,10 @@
-import { useEffect, useId, useRef, type CSSProperties } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  type CSSProperties,
+  type RefObject,
+} from 'react';
 import { createPortal } from 'react-dom';
 import type { ReactNode } from 'react';
 import { FCProps } from '@/types/fcProps.type';
@@ -10,16 +16,18 @@ type Props = {
   getAnchorRect: () => DOMRect | null;
   children: ReactNode;
   onDismiss?: (event: MouseEvent | KeyboardEvent) => void;
+  openerRef?: RefObject<HTMLElement | null>;
   zIndex?: number | null;
-  side?: 'left' | 'below-end';
+  side?: 'above' | 'left' | 'below-end';
 };
 
 export const AnchoredPopup: FCProps<Props> = ({
   getAnchorRect,
   children,
   onDismiss,
+  openerRef,
   zIndex,
-  side,
+  side = 'above',
 }) => {
   const popupRef = useRef<HTMLDivElement | null>(null);
   // One anchor name per instance: with a shared `anchor-name`, every open popup would bind to the last anchor in tree order.
@@ -28,6 +36,8 @@ export const AnchoredPopup: FCProps<Props> = ({
   useEffect(() => {
     if (!onDismiss) return;
     const handleMouseDown = (event: MouseEvent) => {
+      // The opener's own click toggles the popup, so closing on its mousedown would reopen it on the click.
+      if (openerRef?.current?.contains(event.target as Node)) return;
       if (
         popupRef.current &&
         !popupRef.current.contains(event.target as Node)
@@ -39,7 +49,7 @@ export const AnchoredPopup: FCProps<Props> = ({
     return () => {
       document.removeEventListener('mousedown', handleMouseDown);
     };
-  }, [onDismiss]);
+  }, [onDismiss, openerRef]);
 
   useEscapeDismiss((event) => {
     onDismiss?.(event);
@@ -71,7 +81,7 @@ export const AnchoredPopup: FCProps<Props> = ({
       />
       <div
         ref={popupRef}
-        className={cn('anchored-popup', `anchored-popup--${side ?? 'above'}`)}
+        className={cn('anchored-popup', `anchored-popup--${side}`)}
         style={popupStyle}
       >
         {children}

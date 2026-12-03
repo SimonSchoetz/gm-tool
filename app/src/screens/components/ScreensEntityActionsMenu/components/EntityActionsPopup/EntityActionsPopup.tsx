@@ -1,3 +1,4 @@
+import type { RefObject } from 'react';
 import type { EntityType } from '@domain';
 import { AnchoredPopup } from '@/components/AnchoredPopup/AnchoredPopup';
 import { PopupSurface } from '@/components/PopupSurface/PopupSurface';
@@ -10,26 +11,26 @@ type Props = {
   entityId: string;
   adventureId: string;
   getAnchorRect: React.ComponentProps<typeof AnchoredPopup>['getAnchorRect'];
-  onDismiss: (event: MouseEvent | KeyboardEvent) => void;
+  openerRef: RefObject<HTMLElement | null>;
   onClose: () => void;
 };
 
-// Below the gear with its right edge on the gear's, so the gear stays visible and clickable.
 export const EntityActionsPopup: FCProps<Props> = ({
   entityType,
   entityId,
   adventureId,
   getAnchorRect,
-  onDismiss,
+  openerRef,
   onClose,
 }) => (
   <AnchoredPopup
     getAnchorRect={getAnchorRect}
-    onDismiss={onDismiss}
+    onDismiss={onClose}
+    openerRef={openerRef}
     side='below-end'
   >
     <PopupSurface>
-      <ul className='entity-actions-popup--rows'>
+      <ul className='entity-actions-popup-rows'>
         <ScreensEntityActions
           entityType={entityType}
           entityId={entityId}

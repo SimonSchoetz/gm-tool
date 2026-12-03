@@ -18,12 +18,12 @@
 
 .popup-content {
   /* Overshoots at both ends, which makes the dialog plop. */
-  --popup-content-curve: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  --pop-up-container-content-curve: cubic-bezier(0.68, -0.55, 0.265, 1.55);
 
   /* One entry per property: a comma list sharing one duration would leave `opacity` without it. */
   transition:
-    opacity var(--transition-base) var(--popup-content-curve),
-    transform var(--transition-base) var(--popup-content-curve);
+    opacity var(--transition-base) var(--pop-up-container-content-curve),
+    transform var(--transition-base) var(--pop-up-container-content-curve);
 
   &.closing {
     opacity: 0;
