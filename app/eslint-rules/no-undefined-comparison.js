@@ -37,7 +37,7 @@ const isOptionalProperty = (symbol) =>
  * @param {import('typescript').Node} expression the TypeScript node of the operand compared with `undefined`
  * @returns {boolean}
  */
-export const isOptionalAsDelivered = (checker, expression) => {
+const isOptionalAsDelivered = (checker, expression) => {
   const named = ts.isPropertyAccessExpression(expression)
     ? expression.name
     : expression;

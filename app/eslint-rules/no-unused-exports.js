@@ -18,7 +18,7 @@ import ts from 'typescript';
  */
 
 /** Marks every export of a file as used: a namespace import handed around whole, a dynamic `import()`, or an `import()` type. */
-export const EVERY_EXPORT = '*';
+const EVERY_EXPORT = '*';
 
 /** @param {string} filePath */
 export const toPosix = (filePath) => filePath.split(path.sep).join('/');
