@@ -11,6 +11,7 @@ import {
   $isTextNode,
   COMMAND_PRIORITY_LOW,
   KEY_BACKSPACE_COMMAND,
+  KEY_DELETE_COMMAND,
   KEY_ENTER_COMMAND,
   type ElementNode,
   type LexicalEditor,
@@ -100,17 +101,22 @@ const pressEnter = (
   return { handled, defaultPrevented: event?.defaultPrevented ?? false };
 };
 
-const pressBackspace = (editor: LexicalEditor) => {
-  const event = new KeyboardEvent('keydown', {
-    key: 'Backspace',
-    cancelable: true,
-  });
+const pressRemovalKey = (
+  editor: LexicalEditor,
+  key: 'Backspace' | 'Delete',
+) => {
+  const event = new KeyboardEvent('keydown', { key, cancelable: true });
+  const command =
+    key === 'Backspace' ? KEY_BACKSPACE_COMMAND : KEY_DELETE_COMMAND;
   let handled = false;
   act(() => {
-    handled = editor.dispatchCommand(KEY_BACKSPACE_COMMAND, event);
+    handled = editor.dispatchCommand(command, event);
   });
   return { handled, defaultPrevented: event.defaultPrevented };
 };
+
+const pressBackspace = (editor: LexicalEditor) =>
+  pressRemovalKey(editor, 'Backspace');
 
 // What a key leaves in the document, with the given plugins mounted.
 const outcomeOf = (
@@ -649,29 +655,6 @@ describe('ToggleKeyboardPlugin Backspace', () => {
     });
   });
 
-  it('still removes the toggle whole when Backspace is pressed over a selection that starts outside it and covers its header', () => {
-    const editor = mounted();
-    updateEditor(editor, () => {
-      const before = $createTextNode('Before');
-      const headerText = $createTextNode('Header');
-      $getRoot()
-        .clear()
-        .append(
-          $createParagraphNode().append(before),
-          $createToggleNode().append(
-            $createParagraphNode().append(headerText),
-            body('One'),
-          ),
-          paragraph('After'),
-        );
-      before.select(2, 2).focus.set(headerText.getKey(), 3, 'text');
-    });
-
-    pressBackspace(editor);
-
-    expect(outlineOfRoot(editor)).toEqual(['Before', 'After']);
-  });
-
   it('leaves a Backspace over a selection that starts inside the header to the editor', () => {
     expectBackspaceLeftToTheEditor((editor) => {
       setUp(editor, {
@@ -684,4 +667,33 @@ describe('ToggleKeyboardPlugin Backspace', () => {
       });
     });
   });
+});
+
+describe('ToggleKeyboardPlugin Backspace and Delete', () => {
+  it.each(['Backspace', 'Delete'] as const)(
+    'still removes the toggle whole when %s is pressed over a selection that starts outside it and covers its header',
+    (key) => {
+      const editor = mounted();
+      updateEditor(editor, () => {
+        const before = $createTextNode('Before');
+        const headerText = $createTextNode('Header');
+        $getRoot()
+          .clear()
+          .append(
+            $createParagraphNode().append(before),
+            $createToggleNode().append(
+              $createParagraphNode().append(headerText),
+              body('One'),
+            ),
+            paragraph('After'),
+          );
+        before.select(2, 2).focus.set(headerText.getKey(), 3, 'text');
+      });
+
+      const result = pressRemovalKey(editor, key);
+
+      expect(result.defaultPrevented).toBe(true);
+      expect(outlineOfRoot(editor)).toEqual(['Before', 'After']);
+    },
+  );
 });

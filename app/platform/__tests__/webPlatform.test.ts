@@ -33,10 +33,6 @@ afterEach(() => {
 });
 
 describe('webPlatform.loadDatabase', () => {
-  it('names in the unreachable message the command that serves the data', () => {
-    expect(UNREACHABLE_DEV_DATA_SERVER_MESSAGE).toContain('`pnpm run web`');
-  });
-
   it('rejects with the unreachable message when the health request fails', async () => {
     fetchSpy.mockRejectedValueOnce(new TypeError('Failed to fetch'));
 

@@ -95,7 +95,6 @@ Registering a new base entity type touches every layer in `app/docs/CLAUDE.md`'s
 - Add an entry to `ENTITY_SEGMENT` (`domain/entities/buildEntityPath.ts`) — the route's singular path segment.
 - Add an entry to `ENTITY_TYPE_LABELS` (`domain/entities/entityTypeLabels.ts`) — the display label shown by `entityTypeLabel`.
 - Add an entry to `BASE_ENTITY_SEARCH_HINTS` (`domain/entities/baseEntitySearchHints.ts`) — the one type-specific word the list screen's search placeholder shows.
-- Add the corresponding assertion to each accessor's test file (`entityTypes.test.ts`, `buildEntityPath.test.ts` if it asserts per-type segments, `baseEntitySearchHints.test.ts`).
 
 ### Platform
 
