@@ -32,8 +32,7 @@ const FAILURE_EXIT_CODES: Record<number, string> = {
   70: 'cargo-mutants hit an internal error',
 };
 
-// eslint-disable-next-line local/no-unused-exports -- tests type the mutants they build
-export type RustMutant = {
+type RustMutant = {
   file: string;
   line: number;
   column: number;
@@ -41,13 +40,11 @@ export type RustMutant = {
   occurrence: number;
 };
 
-// eslint-disable-next-line local/no-unused-exports -- tests type the outcomes they build
-export type RustOutcome = RustMutant & {
+type RustOutcome = RustMutant & {
   status: 'caught' | 'missed' | 'timeout' | 'unviable';
 };
 
-// eslint-disable-next-line local/no-unused-exports -- tests type the ledger entries they build
-export type RustLedgerEntry = {
+type RustLedgerEntry = {
   file: string;
   mutant: string;
   occurrence: number;
@@ -85,8 +82,7 @@ const byPosition = (
   first.column - second.column;
 
 // The mutants of `cargo mutants --list --json`, in file and source order, each numbered among the earlier ones of its file with the same change.
-// eslint-disable-next-line local/no-unused-exports -- tests pin the numbering of identical mutants apart from the cargo run
-export const parseListedMutants = (json: string): RustMutant[] => {
+const parseListedMutants = (json: string): RustMutant[] => {
   const listed = (JSON.parse(json) as JsonMutant[])
     .map(mutantOf)
     .sort(byPosition);
@@ -108,11 +104,7 @@ const STATUS_OF_SUMMARY = new Map<string, RustOutcome['status']>([
 ]);
 
 // The tested mutants of mutants.out/outcomes.json, each with the occurrence its entry in `listed` (the full list, not only the mutants a diff selected) gives it; the baseline run is no mutant.
-// eslint-disable-next-line local/no-unused-exports -- tests pin the reading of outcomes.json apart from the cargo run
-export const parseOutcomes = (
-  json: string,
-  listed: RustMutant[],
-): RustOutcome[] => {
+const parseOutcomes = (json: string, listed: RustMutant[]): RustOutcome[] => {
   const { outcomes } = JSON.parse(json) as {
     outcomes: {
       scenario: 'Baseline' | { Mutant: JsonMutant };
@@ -226,8 +218,7 @@ const describeMutant = (mutant: RustMutant) =>
   `${RUST_ROOT}/${mutant.file}:${mutant.line}:${mutant.column}  ${mutant.mutant}${mutant.occurrence > 0 ? ` (occurrence ${mutant.occurrence})` : ''}`;
 
 // Matches one ledger against the outcomes of the mutants it records with `status` (`missed` for scripts/mutation-accepted-rust.json, `timeout` for scripts/mutation-hangs-rust.json). A mutant with that status and no entry is unmatched; an entry whose mutant ran and was caught, or ended with the other of the two statuses, is stale (a test now kills it, or the code changed); an entry whose mutant is not in the full list is missing (its code is gone). An unviable mutant leaves its entry neither unmatched nor stale.
-// eslint-disable-next-line local/no-unused-exports -- tests pin the matching apart from the cargo run
-export const matchRustMutants = ({
+const matchRustMutants = ({
   ledger,
   listed,
   outcomes,
@@ -257,8 +248,7 @@ export const matchRustMutants = ({
 };
 
 // The message to fail with when `cargo mutants --version` did not exit 0 (null when a missing cargo ended it), or null when cargo-mutants runs.
-// eslint-disable-next-line local/no-unused-exports -- tests pin the install message apart from the machine they run on
-export const installFailure = (versionStatus: number | null) =>
+const installFailure = (versionStatus: number | null) =>
   versionStatus === 0
     ? null
     : `cargo-mutants is not installed, and the mutation check of ${RUST_ROOT}/src/ needs it; install it with \`${INSTALL_COMMAND}\`.`;
@@ -266,8 +256,7 @@ export const installFailure = (versionStatus: number | null) =>
 type RustMatch = ReturnType<typeof matchRustMutants>;
 
 // The failures that stop the gate, one message each; none means it passes. Only an exit status of 0, 2 or 3 says how each mutant ended, so any other status fails on its own; `accepted` is the match of the missed mutants and `hangs` that of the timed-out ones.
-// eslint-disable-next-line local/no-unused-exports -- tests pin which exit statuses fail the gate apart from the cargo run
-export const rustFailures = ({
+const rustFailures = ({
   status,
   accepted,
   hangs,
@@ -338,8 +327,7 @@ const git = (cwd: string, args: string[], okStatus = 0) => {
 };
 
 // The diff `cargo mutants --in-diff` reads: the Rust files' changes against `base` (committed, staged and unstaged) and each untracked Rust file as an added file, every path relative to app/src-tauri/, which is where cargo-mutants roots a diff's paths. Its new side is the working tree, which is the tree cargo-mutants copies.
-// eslint-disable-next-line local/no-unused-exports -- tests run it against a throwaway git repository
-export const rustDiff = ({
+const rustDiff = ({
   repositoryRoot,
   base,
 }: {

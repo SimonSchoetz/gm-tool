@@ -67,8 +67,7 @@ const ENTRY_KEYS = [
   'reason',
 ] as const;
 
-// eslint-disable-next-line local/no-unused-exports -- tests pin the whitespace normalization entries and source lines share
-export const normalizeText = (text: string) => text.trim().replace(/\s+/g, ' ');
+const normalizeText = (text: string) => text.trim().replace(/\s+/g, ' ');
 
 export const parseLedger = (json: string): LedgerEntry[] => {
   const parsed: unknown = JSON.parse(json);

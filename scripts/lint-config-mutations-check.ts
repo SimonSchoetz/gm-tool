@@ -44,9 +44,8 @@ export const parseMutations = (json: string): ConfigMutation[] => {
   );
 };
 
-/** The config text with the mutation applied; its original must occur exactly once, or the mutation would change an unintended piece or none. */
-// eslint-disable-next-line local/no-unused-exports -- the tests pin that a replacement holding `$&` or `$$` is written literally, which no outcome of checkMutations shows
-export const mutatedConfig = (config: string, mutation: ConfigMutation) => {
+/** The config text with the mutation applied; its original must occur exactly once, or the mutation would change an unintended piece or none. The replacement is handed to `replace` as a function, so `$&` or `$$` in it is written literally. */
+const mutatedConfig = (config: string, mutation: ConfigMutation) => {
   const occurrences = config.split(mutation.original).length - 1;
   if (occurrences !== 1) {
     throw new Error(

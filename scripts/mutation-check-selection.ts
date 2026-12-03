@@ -15,8 +15,7 @@ const PRODUCTION_DIRECTORIES = [
 
 type FileRanges = NonNullable<ReturnType<MutatedRanges['get']>>;
 
-// eslint-disable-next-line local/no-unused-exports -- tests pin which paths are production sources, apart from the selection that uses it
-export const isProductionSource = (appRelativePath: string) =>
+const isProductionSource = (appRelativePath: string) =>
   PRODUCTION_DIRECTORIES.some((directory) =>
     appRelativePath.startsWith(`${directory}/`),
   ) &&

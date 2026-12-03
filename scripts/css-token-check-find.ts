@@ -60,7 +60,9 @@ export const isComponentStylesheet = (repositoryPath: string) =>
 
 const NON_DECLARATION_TEXT =
   /\/\*[\s\S]*?\*\/|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|url\([^)]*\)/g;
+// A declaration starts the text or follows `;`, `{` or `}` and ends before `;` or `}`, so neither a selector's colon nor a media query's condition, where `var()` cannot be used, is read as one.
 const DECLARATION = /(?:^|[;{}])\s*([-\w]+)\s*:\s*([^;{}]*)(?=[;}])/g;
+// No raw value starts after `-`, `.`, `#` or a word character: a negative length has no token, and digits there belong to a longer number, a name or an id.
 const RAW_VALUE =
   /(?<![-\w.#])(?:#[0-9a-f]{3,8}\b|rgba?\([^()]*\)|\d*\.?\d+(?:px|rem)\b)/gi;
 const TRIPLET = /^\d+\s*,\s*\d+\s*,\s*\d+$/;

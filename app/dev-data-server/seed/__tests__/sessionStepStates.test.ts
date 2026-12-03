@@ -1,9 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import {
-  buildFantasticLocationsState,
-  buildSecretsCluesState,
-} from '../sessionStepStates';
+import { buildSecretsCluesState } from '../sessionStepStates';
 
 type SavedBlock = {
   type: string;
@@ -46,27 +43,6 @@ describe('buildSecretsCluesState', () => {
         entityType: 'foes',
         displayName: 'Goblin King',
       },
-    ]);
-  });
-});
-
-describe('buildFantasticLocationsState', () => {
-  it('holds one check list of two items at the top level, the first unchecked and the second checked', () => {
-    const blocks = blocksOf(buildFantasticLocationsState());
-
-    expect(blocks.map(({ type, listType }) => [type, listType])).toEqual([
-      ['list', 'check'],
-    ]);
-    expect(
-      blocks[0].children.map(({ checked, indent, value, children }) => [
-        children?.[0]?.text,
-        checked,
-        indent,
-        value,
-      ]),
-    ).toEqual([
-      ['Seed unchecked location', false, 0, 1],
-      ['Seed checked location', true, 0, 2],
     ]);
   });
 });

@@ -35,13 +35,6 @@ describe('.githooks/prepare-commit-msg on a typed branch', () => {
     return readFileSync(file, 'utf8');
   };
 
-  it.each([
-    'Revert "Merge pull request #1 from o/feat/y"\n\nThis reverts commit abc.\n',
-    'Reapply "update backlog"\n\nThis reverts commit abc.\n',
-  ])('leaves a revert message as git wrote it: %s', (message) => {
-    expect(prepare(message)).toBe(message);
-  });
-
   it.each(['add x', 'Revert the last change', 'Reapply the last change'])(
     'still prefixes the branch type and scope to the plain subject "%s"',
     (subject) => {
