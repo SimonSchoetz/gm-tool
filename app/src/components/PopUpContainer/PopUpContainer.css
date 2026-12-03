@@ -8,59 +8,37 @@
   background: rgb(var(--color-bg-rgb), 0.5);
   backdrop-filter: blur(var(--blur));
   -webkit-backdrop-filter: blur(var(--blur));
-  animation: popUpBackgroundFadeIn var(--transition-base);
+  transition: opacity var(--transition-base) ease;
 }
 
 .popup-background.closing {
-  animation: popUpBackgroundFadeOut var(--transition-base) ease-out;
+  opacity: 0;
+  transition: opacity var(--transition-base) ease-out;
 }
 
 .popup-content {
-  animation: popUpContentPlopIn var(--transition-base)
-    cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  /* Overshoots at both ends, which makes the dialog plop. */
+  --popup-content-curve: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+  /* One entry per property: a comma list sharing one duration would leave `opacity` without it. */
+  transition:
+    opacity var(--transition-base) var(--popup-content-curve),
+    transform var(--transition-base) var(--popup-content-curve);
 }
 
 .popup-content.closing {
-  animation: popUpContentPlopOut var(--transition-base)
-    cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  opacity: 0;
+  transform: scale(0);
 }
 
-@keyframes popUpBackgroundFadeIn {
-  from {
+/* The values a dialog opens from; kept after the rules above, which it ties with in specificity. */
+@starting-style {
+  .popup-background {
     opacity: 0;
   }
-  to {
-    opacity: 1;
-  }
-}
 
-@keyframes popUpBackgroundFadeOut {
-  from {
-    opacity: 1;
-  }
-  to {
+  .popup-content {
     opacity: 0;
-  }
-}
-
-@keyframes popUpContentPlopIn {
-  0% {
     transform: scale(0);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-@keyframes popUpContentPlopOut {
-  0% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(0);
-    opacity: 0;
   }
 }

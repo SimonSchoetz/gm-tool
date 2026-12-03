@@ -17,16 +17,14 @@ const PopUpContainer = ({
   ...props
 }: Props) => {
   const [isOpen, setIsOpen] = useState(state === 'open');
-  const [isClosing, setIsClosing] = useState(false);
+  const isClosing = state === 'closed';
 
-  // Animation state machine: isOpen/isClosing are timed states that cannot be derived from the prop alone — the closing animation must stay open for 500ms after state goes 'closed'.
+  // `isOpen` is a timed state the prop alone cannot give: the dialog stays rendered for the 500ms of its closing transition after `state` goes 'closed'.
   useEffect(() => {
     if (state === 'open') {
       setIsOpen(true); // eslint-disable-line react-hooks/set-state-in-effect
     } else {
-      setIsClosing(true);
       const timeoutId = setTimeout(() => {
-        setIsClosing(false);
         setIsOpen(false);
       }, 500);
 
@@ -36,7 +34,7 @@ const PopUpContainer = ({
     }
   }, [state]);
 
-  // Gated on `state`, not on `isOpen`, which stays true through the closing animation: a closing dialog would still be the topmost popup and swallow the next Escape.
+  // Gated on `state`, not on `isOpen`, which stays true through the closing transition: a closing dialog would still be the topmost popup and swallow the next Escape.
   useEscapeDismiss(() => {
     setState('closed');
   }, state === 'open');
