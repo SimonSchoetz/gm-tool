@@ -111,3 +111,24 @@ The observation covers the scroll height and the last block’s position, not cl
 **Citation:** [code-reviewer_2: `https://www.w3.org/TR/css-syntax-3/` — "consume a declaration" discards leading and trailing whitespace] [code-reviewer_3: `https://www.w3.org/TR/css-variables-1/` — "the leading whitespace on the value is automatically trimmed by the CSS parser"]
 
 This is the specified parsing; what a particular WebKit or Chromium build returns from `getPropertyValue` was not observed.
+
+## Safari supports `anchor-name`, `position-anchor`, `position-area` and `position-try-fallbacks: flip-block` from version 26
+
+**Verified at:** MDN browser-compat-data `main`, fetched 2026-12-03
+**Citation:** [lead_1: `https://raw.githubusercontent.com/mdn/browser-compat-data/main/css/properties/` — `safari` `version_added` `26` in `anchor-name.json`, `position-anchor.json`, `position-area.json` and, for `flip-block`, `position-try-fallbacks.json`]
+
+`position-anchor` is listed as partial until Safari 27 only because its initial value differs, which a rule that sets the property does not meet.
+
+## In WKWebView on macOS 27.2 and Chrome 158, an anchored box with `position-area: top`, `justify-self: anchor-center` and `position-try-fallbacks: flip-block` flips below its anchor near the window's top and stays inside its side insets
+
+**Verified at:** WKWebView on macOS 27.2.1 and Chrome 158, 2026-12-03
+**Citation:** [lead_2: ran a page with a `position: fixed` 200px by 150px box, `left` and `right` 12px, and a 2px wide fixed anchor, in a `swiftc`-built WKWebView and in headless Chrome — observed the same `getBoundingClientRect` values in both for an anchor mid-window, at the top, at each side and in a corner]
+
+A box too tall for both sides was moved over its anchor, so that it stayed inside the window.
+
+## CSS `alpha()` takes `alpha(from <color> / <alpha>)` and is supported from Safari 27 and Chrome 152
+
+**Verified at:** MDN browser-compat-data `main`, WKWebView on macOS 27.2.1 and Chrome 158, 2026-12-03
+**Citation:** [lead_3: `https://raw.githubusercontent.com/mdn/browser-compat-data/main/css/types/color.json` — `alpha` `version_added` `27` for `safari`, `152` for `chrome`] [lead_4: ran `CSS.supports` and `getComputedStyle` in a `swiftc`-built WKWebView and headless Chrome — observed half-transparent colour from `alpha(from var(--c) / .5)`, and `alpha(red, .5)` unsupported]
+
+Lightning CSS 1.33.0 kept `alpha(from var(--c) / .5)` unchanged when minifying.

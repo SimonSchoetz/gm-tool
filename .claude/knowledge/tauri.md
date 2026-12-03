@@ -42,6 +42,13 @@ Rust emits via the `Emitter` trait on `AppHandle`/`WebviewWindow`: `emit(event_n
 
 The `os-webview` feature flag is the default and only supported mode; the flag's own description notes it "was added in preparation of other ports like cef and servo," indicating a bundled-engine (CEF) mode was considered but is not implemented. There is no built-in mechanism to pin webview versions across Windows/macOS/Linux — each OS controls its own engine updates independently.
 
+## Tauri 3 alpha has a runtime that ships Chromium with the app (`tauri-runtime-cef`), and Tauri 2 can ship a fixed WebView2 on Windows only
+
+**Verified at:** tauri-runtime-cef 3.0.0-alpha.7 and the Tauri v2 docs, 2026-12-03
+**Citation:** [lead_1: `https://crates.io/api/v1/crates/tauri-runtime-cef` — newest version `3.0.0-alpha.7`, `max_stable_version` null] [lead_2: `https://raw.githubusercontent.com/tauri-apps/tauri-docs/v2/src/content/docs/distribute/windows-installer.mdx` — `fixedVersion` adds about 180MB] [lead_3: `https://cef-builds.spotifycdn.com/index.json` — the stable minimal CEF download is 135MB for macOS arm64 and 181MB for Windows x64]
+
+The CEF sizes are the compressed downloads; no app installer was built with that runtime.
+
 ## `app.windows[].dragDropEnabled` (default `true`) intercepts native HTML5 drag-and-drop on Windows — must be `false` for a webpage's own `draggable`/`dragover`/`drop` handling to work
 
 **Verified at:** tauri 2 (schema at `https://schema.tauri.app/config/2`, fetched 2026-08-13)
