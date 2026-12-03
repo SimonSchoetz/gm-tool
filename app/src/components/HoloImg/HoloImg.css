@@ -7,20 +7,17 @@
   transition: filter var(--transition-base);
 }
 
-.tilt-fx-container:has(.tilt-fx.active) {
-  transition: filter var(--transition-base);
-}
-
+/* Tilts away from the pointer by up to 2deg on each axis; `--tilt-fx-cursor-*` run from 0 to 100 across the container. */
 .tilt-fx {
   position: relative;
-  transform: rotateY(var(--tilt-fx-rotation-y-degrees))
-    rotateX(var(--tilt-fx-rotation-x-degrees));
+  transform: rotateY(calc((var(--tilt-fx-cursor-x) - 50) / 50 * 2deg))
+    rotateX(calc((var(--tilt-fx-cursor-y) - 50) / 50 * -2deg));
   transition: var(--transition-base);
   outline: 1px solid transparent;
   box-shadow: 0 0 5px 1px transparent;
 }
 
-.tilt-fx.active {
+.tilt-fx-container:hover .tilt-fx {
   transition: transform 0s;
   outline: var(--border-thin) solid rgb(var(--color-primary-rgb), 0.4);
   box-shadow: 0 0 10px 1px rgb(var(--color-primary-rgb), 0.4);
@@ -34,6 +31,6 @@
   filter: brightness(1) contrast(1) saturate(1);
 }
 
-.holo-img.active {
+.tilt-fx-container:hover .holo-img {
   filter: brightness(1.05) contrast(1.2) saturate(1.4);
 }

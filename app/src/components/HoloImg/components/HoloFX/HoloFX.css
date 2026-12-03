@@ -5,22 +5,37 @@
   opacity: 0;
 }
 
-.holo-fx-container.active {
-  will-change: opacity;
-  transition: opacity var(--transition-base) ease-out;
-
+.tilt-fx-container:hover .holo-fx-container {
   opacity: 1;
 }
 
+/* The glare sits opposite the pointer, stretches along each axis with the pointer's distance from the middle of it, and brightens with the distance from the middle of the image. */
 .holo-fx-glare {
   position: absolute;
   inset: 0;
 
+  --glare-base-dimensions: 250%;
   --glare-form: ellipse
-    max(var(--glare-base-dimensions), var(--glare-ellipse-y))
-    max(var(--glare-base-dimensions), var(--glare-ellipse-x));
-
-  --glare-position: var(--glare-position-x) var(--glare-position-y);
+    max(
+      var(--glare-base-dimensions),
+      calc(
+        var(--glare-base-dimensions) * var(--tilt-fx-ratio-y) *
+          abs(var(--tilt-fx-cursor-y) - 50) / 50
+      )
+    )
+    max(
+      var(--glare-base-dimensions),
+      calc(
+        var(--glare-base-dimensions) * var(--tilt-fx-ratio-x) *
+          abs(var(--tilt-fx-cursor-x) - 50) / 50
+      )
+    );
+  --glare-position: calc((100 - var(--tilt-fx-cursor-x)) * 1%)
+    calc((100 - var(--tilt-fx-cursor-y)) * 1%);
+  --glare-distance-from-center: min(
+    hypot(var(--tilt-fx-cursor-x) - 50, var(--tilt-fx-cursor-y) - 50) / 50,
+    1
+  );
 
   background: radial-gradient(
     var(--glare-form) at var(--glare-position),

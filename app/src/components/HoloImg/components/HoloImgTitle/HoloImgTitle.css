@@ -13,6 +13,18 @@
   opacity: 0;
   transition: opacity var(--transition-hover-off);
 
+  /* The title's shadow follows the image's tilt, further along the longer side. */
+  --holo-img-x-offset: calc(
+    (var(--tilt-fx-cursor-x) - 50) / 50 * 2 * var(--tilt-fx-ratio-x)
+  );
+  --holo-img-y-offset: calc(
+    (var(--tilt-fx-cursor-y) - 50) / 50 * -2 * var(--tilt-fx-ratio-y)
+  );
+  --holo-img-tilt-magnitude: calc(
+    max(abs(var(--holo-img-x-offset)), abs(var(--holo-img-y-offset))) /
+      (2 * max(var(--tilt-fx-ratio-x), var(--tilt-fx-ratio-y)))
+  );
+
   text-shadow: calc(var(--holo-img-x-offset) * 2px)
     calc(var(--holo-img-y-offset) * -2px)
     calc(var(--holo-img-tilt-magnitude) * 2.5px) var(--color-bg);
