@@ -1,4 +1,4 @@
-import { AnchoredPopup } from '@/components/AnchoredPopup';
+import { AnchoredPopup } from '@/components/AnchoredPopup/AnchoredPopup';
 import { MenuOptionRow } from '@/components/MenuOptionRow/MenuOptionRow';
 import { PopupSurface } from '@/components/PopupSurface/PopupSurface';
 import { FCProps } from '@/types/fcProps.type';

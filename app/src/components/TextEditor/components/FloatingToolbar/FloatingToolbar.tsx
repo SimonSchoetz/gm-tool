@@ -5,7 +5,7 @@ import './FloatingToolbar.css';
 import { LinkRow } from './components/LinkRow';
 import { TextFormattingRow } from './components/TextFormattingRow';
 
-import { AnchoredPopup } from '../../../AnchoredPopup';
+import { AnchoredPopup } from '../../../AnchoredPopup/AnchoredPopup';
 import { getSelectionRangeRect } from '../../helper/getSelectionRangeRect';
 
 export const FloatingToolbar = () => {

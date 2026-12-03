@@ -2,7 +2,7 @@ import type { RefObject } from 'react';
 import { useBaseEntityContentSections } from '@/data-access-layer';
 import { FCProps } from '@/types/fcProps.type';
 import { contentSectionLabel } from '@domain';
-import { AnchoredPopup } from '../AnchoredPopup';
+import { AnchoredPopup } from '../AnchoredPopup/AnchoredPopup';
 import { PopupSurface } from '../PopupSurface/PopupSurface';
 import { ReorderableNavList } from '../ReorderableNavList';
 import './ContentSectionNav.css';

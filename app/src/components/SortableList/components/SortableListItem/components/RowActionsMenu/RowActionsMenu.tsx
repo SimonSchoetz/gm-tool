@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { EllipsisVerticalIcon } from 'lucide-react';
 import { FCProps } from '@/types/fcProps.type';
 import { useTableConfig, useSetPinnedOrder } from '@/data-access-layer';
-import { AnchoredPopup } from '../../../../../AnchoredPopup';
+import { AnchoredPopup } from '../../../../../AnchoredPopup/AnchoredPopup';
 import { PopupSurface } from '../../../../../PopupSurface/PopupSurface';
 import { MenuOptionRow } from '../../../../../MenuOptionRow/MenuOptionRow';
 import { ClickableIcon } from '../../../../../ClickableIcon/ClickableIcon';

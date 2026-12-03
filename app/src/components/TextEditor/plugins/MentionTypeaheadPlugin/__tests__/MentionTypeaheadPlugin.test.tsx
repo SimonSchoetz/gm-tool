@@ -47,7 +47,7 @@ vi.mock('../../../components/MentionBadge', () => ({
   ),
 }));
 
-// The menu places itself at the caret's range, watches its own size and scrolls its selected option into view; jsdom computes no layout and has none of these APIs.
+// The menu places itself at the caret's range, observes sizes (Lexical's typeahead plugin does) and scrolls its selected option into view; jsdom computes no layout and has none of these APIs.
 beforeEach(() => {
   Object.defineProperty(Range.prototype, 'getBoundingClientRect', {
     configurable: true,

@@ -5,7 +5,7 @@ import {
   useBasicTypeaheadTriggerMatch,
 } from '@lexical/react/LexicalTypeaheadMenuPlugin';
 import { TextNode } from 'lexical';
-import { AnchoredPopup } from '../../../AnchoredPopup';
+import { AnchoredPopup } from '../../../AnchoredPopup/AnchoredPopup';
 import { PopupSurface } from '../../../PopupSurface/PopupSurface';
 import { getSelectionRangeRect } from '../../helper/getSelectionRangeRect';
 import { filterSlashCommandOptions } from './helper/filterSlashCommandOptions';

@@ -1,11 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import type { ReactNode } from 'react';
 import { FCProps } from '@/types/fcProps.type';
 import { useEscapeDismiss } from '@/hooks/useEscapeDismiss';
 import { cn } from '@/util/className';
-import { calculateHorizontalClampOffset } from './helper/calculateHorizontalClampOffset';
-import { calculateVerticalPlacement } from './helper/calculateVerticalPlacement';
 import './AnchoredPopup.css';
 
 type Props = {
@@ -24,8 +22,8 @@ export const AnchoredPopup: FCProps<Props> = ({
   side,
 }) => {
   const popupRef = useRef<HTMLDivElement | null>(null);
-  const [horizontalOffset, setHorizontalOffset] = useState(0);
-  const [placement, setPlacement] = useState<'above' | 'below'>('above');
+  // One anchor name per instance: with a shared `anchor-name`, every open popup would bind to the last anchor in tree order.
+  const anchorName = `--anchored-popup-${useId().replace(/[^A-Za-z0-9_-]/g, '')}`;
 
   useEffect(() => {
     if (!onDismiss) return;
@@ -49,59 +47,36 @@ export const AnchoredPopup: FCProps<Props> = ({
 
   const rect = getAnchorRect();
 
-  useEffect(() => {
-    if (!rect || !popupRef.current || side === 'left') return;
-    const popup = popupRef.current;
-
-    const resizeObserver = new ResizeObserver(() => {
-      const popupRect = popup.getBoundingClientRect();
-      setHorizontalOffset(
-        calculateHorizontalClampOffset({
-          anchorCenterX: rect.left + rect.width / 2,
-          popupWidth: popupRect.width,
-          viewportWidth: window.innerWidth,
-        }),
-      );
-      setPlacement(
-        calculateVerticalPlacement({
-          anchorTop: rect.top,
-          popupHeight: popupRect.height,
-        }),
-      );
-    });
-    resizeObserver.observe(popup);
-
-    return () => {
-      resizeObserver.disconnect();
-    };
-  }, [rect, side]);
-
   if (!rect) return;
 
+  const anchorStyle = {
+    '--anchored-popup-anchor': anchorName,
+    top: rect.top,
+    left: rect.left,
+    width: rect.width,
+    height: rect.height,
+  } as CSSProperties;
+  const popupStyle = {
+    '--anchored-popup-anchor': anchorName,
+    zIndex: zIndex ?? undefined,
+  } as CSSProperties;
+
+  // An anchor must be an element and a text selection is not one, so the popup is placed against an invisible box on the anchor's rect.
   return createPortal(
-    <div
-      ref={popupRef}
-      className={cn(
-        'anchored-popup',
-        placement === 'below' && 'anchored-popup--below',
-        side === 'left' && 'anchored-popup--left',
-      )}
-      style={
-        side === 'left'
-          ? {
-              top: rect.top + rect.height / 2,
-              left: rect.left,
-              zIndex: zIndex ?? undefined,
-            }
-          : {
-              top: placement === 'below' ? rect.bottom : rect.top,
-              left: rect.left + rect.width / 2 + horizontalOffset,
-              zIndex: zIndex ?? undefined,
-            }
-      }
-    >
-      {children}
-    </div>,
+    <>
+      <div
+        className='anchored-popup-anchor'
+        style={anchorStyle}
+        aria-hidden='true'
+      />
+      <div
+        ref={popupRef}
+        className={cn('anchored-popup', `anchored-popup--${side ?? 'above'}`)}
+        style={popupStyle}
+      >
+        {children}
+      </div>
+    </>,
     document.body,
   );
 };
