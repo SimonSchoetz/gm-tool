@@ -36,6 +36,8 @@ export const FiveEStatBlockTextField: FCProps<Props> = ({
         <div title={savedValue}>{savedValue}</div>
       ) : (
         <SyncedInput
+          // The stat block's columns leave no room for a field with its own border.
+          reflectsLight={false}
           initValue={savedValue}
           onCommit={onCommit}
           placeholder={placeholder}

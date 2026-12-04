@@ -15,6 +15,11 @@
   }
 }
 
+/* The border light replaces the hover shadow. */
+:root[data-border-glow='on'] .labeled-toggle-panel:hover {
+  box-shadow: none;
+}
+
 .labeled-toggle-slider {
   position: absolute;
   position-anchor: --labeled-toggle-active;

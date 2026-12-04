@@ -23,8 +23,13 @@
   }
 }
 
+/* The border light replaces the hover shadow. */
+:root[data-border-glow='on'] .ni-btn:hover {
+  box-shadow: none;
+}
+
 .ni-btn-content-container {
-  border: none;
+  border: var(--border-thin) solid transparent;
   width: 100%;
   height: 100%;
   padding: var(--spacing-sm);

@@ -4,7 +4,7 @@
   gap: var(--spacing-sm);
 
   & .encounter-combatant-action-row-amount {
-    width: calc(var(--spacing-3xl) + var(--spacing-md));
+    width: calc(var(--spacing-3xl) + var(--spacing-md) + 2 * var(--spacing-sm));
     flex-shrink: 0;
     text-align: center;
   }

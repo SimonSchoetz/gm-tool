@@ -51,7 +51,7 @@
   border-bottom: solid var(--border-thin) var(--color-primary-muted);
 
   & .input {
-    width: calc(var(--spacing-3xl) + var(--spacing-md));
+    width: calc(var(--spacing-3xl) + var(--spacing-md) + 2 * var(--spacing-sm));
     text-align: center;
   }
 }

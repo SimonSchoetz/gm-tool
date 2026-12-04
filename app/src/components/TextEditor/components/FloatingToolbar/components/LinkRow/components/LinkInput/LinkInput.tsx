@@ -34,6 +34,7 @@ export const LinkInput: FCProps<Props> = ({
     <div className='link-input'>
       <Input
         ref={inputRef}
+        reflectsLight={false}
         value={value}
         onChange={onInputChange}
         disabled={disabled}

@@ -26,6 +26,7 @@ export const ScreenNavBtn: FCProps<Props> = ({
 
   return (
     <GlassPanel
+      reflectsLight={!isDisabled}
       intensity='bright'
       className={cn(
         'global-btn-styles',

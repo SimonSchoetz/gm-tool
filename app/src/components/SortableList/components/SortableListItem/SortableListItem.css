@@ -11,8 +11,13 @@
   }
 }
 
+/* The border light replaces the hover shadow. */
+:root[data-border-glow='on'] .sortable-list-item:hover {
+  box-shadow: none;
+}
+
 .sortable-list-item--glass-panel {
-  border: none;
+  border: var(--border-thin) solid transparent;
   display: flex;
   align-items: center;
   /*gap: var(--spacing-sm);*/

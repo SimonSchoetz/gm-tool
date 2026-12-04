@@ -22,12 +22,29 @@
   }
 }
 
+/* Room between the text and the border that lights up. */
+.input--framed {
+  border: var(--border-thin) solid transparent;
+  line-height: normal;
+  padding: var(--spacing-sm);
+
+  /* `.input:focus` removes the outline; the surround of a drawn border needs this one back. */
+  &[data-border-fx]:focus {
+    outline: 16px solid transparent;
+  }
+}
+
 .input:hover:not(:read-only),
 .input:hover:not(:read-only)::placeholder {
   color: var(--color-primary);
   transition: var(--transition-fast);
   background-color: alpha(from var(--color-bg) / 0.1); /* one-off */
   box-shadow: var(--shadow-sm);
+}
+
+/* The border light replaces the hover shadow. */
+:root[data-border-glow='on'] .input[data-border-fx]:hover:not(:read-only) {
+  box-shadow: none;
 }
 
 .input:disabled:hover,
