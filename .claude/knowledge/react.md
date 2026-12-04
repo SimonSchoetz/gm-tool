@@ -80,3 +80,10 @@ A selector `[contenteditable="true"]` therefore matches an editable Lexical root
 **Citation:** [fix_1: ran `npx vitest run src/components/TextEditor` in `app/` — observed `MentionBadge`'s `[]`-dependency effect cleanup calling an Effect Event that calls `hidePopup(entityId)` closed the hover popup when the badge unmounted; ran `npx eslint src/components/TextEditor/components/MentionBadge` in `app/` — observed no finding]
 
 An Effect Event called from an effect's cleanup runs when the component unmounts, and the effect need not list it in its dependency array. This lets an empty-dependency effect's unmount cleanup call a function that is re-created on every render, such as a context value that is not memoized, without the cleanup re-running on each of those renders.
+
+## react-dom writes a changed `className` as the element's whole `class` attribute
+
+**Verified at:** react-dom 19.3.1
+**Citation:** [implement_3: `app/node_modules/react-dom/cjs/react-dom-client.development.js:21636-21637` — the `className` case calls `setValueForKnownAttribute(domElement, "class", value)`]
+
+A class added to a React-rendered element outside React, such as by `classList.add` in a ref callback, is therefore gone after the next render that changes that element's `className`.

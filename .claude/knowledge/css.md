@@ -209,3 +209,52 @@ The whole page took part in the transition; naming only one element for it was n
 **Citation:** [lead_2: ran `getComputedStyle(a).transitionDuration` on an element with that `transition` in a `swiftc`-built WKWebView — observed `0s, 0.5s`]
 
 The duration in the list applied to `transform` only.
+
+## In WKWebView on macOS 27.2.1, an SVG data-URL `border-image` with `0 fill / 0 / 16px` on a `border-radius: 12px` box draws from 16 px outside the border box and replaces the element's border, also with `border: none`
+
+**Verified at:** WKWebView on macOS 27.2.1, 2026-12-04
+**Citation:** [architect_9: ran a page in a `swiftc`-built 900 by 700 WKWebView with a `position: absolute; box-sizing: border-box` 100 by 60 px `div` at (100, 100), `border-radius: 12px` and `border-image: url("data:image/svg+xml,…") 0 fill / 0 / 16px`, the SVG 132 by 92 px and transparent except for a 6 by 6 px blue square at its top left, a 100 by 1 px green bar at (16, 16) and a 6 by 6 px magenta square at (16, 16); read pixels of a `WKWebView.takeSnapshot` at 900 px width, once with `border: 2px solid rgb(255,0,0)`, once with `border: none` and once with the red border and no image as a control — observed in both image runs: green at (150, 100), blue at pixels (84, 84) and (85, 85) and black at (83, 83), magenta at (100, 100) and (102, 102), black at the bottom edge (150, 159) and right edge (199, 130); the control showed red at the same bottom and right pixels and black at (102, 102)]
+
+The red border's pixels were black where the SVG is transparent, so the image replaces the border instead of lying over it. The magenta square showed 2 px inside the box corner where the control's rounded border was black, so the image is not clipped to `border-radius`; its pixels start 16 px outside the box and are absent 17 px outside it.
+
+## In WKWebView on macOS 27.2.1, a viewport-fixed radial gradient with `background-clip: border-area` paints the border ring of a `backdrop-filter` `div` and of a bare `<input>` and nothing outside it
+
+**Verified at:** WKWebView on macOS 27.2.1, 2026-12-04
+**Citation:** [architect_3: ran, in a `swiftc`-built WKWebView, 160 by 50 px hosts with `border: 2px solid transparent` and `border-radius: 12px` (a `div` with `backdrop-filter: blur(8px)` and `overflow: hidden`, a bare `<input>`, a plain `div`), each with a radial-gradient light with `background-attachment: fixed`, `background-clip: border-area` and `background-origin: border-box`, snapshot pixels read with the cursor 10 px above each top edge — observed 221 and 218 at the top-edge middle, 0 at 2, 6 and 12 px above it and 25 px inside, and the same 221 after the host scrolled in an `overflow: auto` container]
+
+The gradient stayed fixed to the viewport in the scrolled container.
+
+## In WKWebView on macOS 27.2.1, swapping a decoded SVG `border-image-source` every frame left the 16 px outset unpainted on 20 boxes until they had a transparent 16 px outline or box-shadow
+
+**Verified at:** WKWebView on macOS 27.2.1, 2026-12-04
+**Citation:** [lead_1: ran 20 boxes of 160 by 50 px with `border-image-slice: 0 fill`, `border-image-width: 0`, `border-image-outset: 16px`, `overflow: hidden` and `backdrop-filter`, swapping each to a new decoded SVG data URL per frame, and read 800 pixel columns from `WKWebView.takeSnapshot` — observed the halo 3 px outside the box missing in 800 of 800 without an outline, and in 0 of 800 with `outline: 16px solid transparent` and with `box-shadow: 0 0 0 16px transparent`]
+
+Frame timing stayed near 60 fps in all runs.
+
+## In WKWebView on macOS 27.2.1, a per-frame SVG `border-image-source` that was not decoded first was missing from 219 of 800 snapshot readings, and from none when `Image.decode()` ran first
+
+**Verified at:** WKWebView on macOS 27.2.1, 2026-12-04
+**Citation:** [lead_2: ran 20 boxes of 160 by 50 px with a `border-image` of `0 fill / 0 / 16px` and a transparent 16 px box-shadow, each swapped per frame, once setting the data URL directly and once after `await image.decode()` — observed 219 of 800 and 0 of 800 readings without the ring; a blob URL decoded first and revoked 100 ms after the next swap also gave 0 of 800]
+
+The reading is from snapshots, not from the display.
+
+## In WKWebView on macOS 27.2.1, six boxes swapping SVG blob images every frame for 150 s settled at 118 MB in the WebContent process when old URLs were revoked
+
+**Verified at:** WKWebView on macOS 27.2.1, 2026-12-04
+**Citation:** [lead_3: ran `ps -o rss=` on the WebContent process every 30 s — observed 84, 95, 103, 119 and 118 MB over 33216 images; with data URLs, which cannot be revoked, 173 to 378 MB over 86382 images in 240 s]
+
+One run each.
+
+## In Chrome 156, a 16 px `border-image` outset and a 16 px transparent outline on a box filling a scroll container add no scrollable overflow
+
+**Verified at:** Chrome 156.0.8078.100, 2026-12-04
+**Citation:** [implement_1: ran a 300 by 200 px `overflow: auto` container in the browser pane with a child filling it, read `scrollWidth`, `clientWidth`, `scrollHeight` and `clientHeight`, then gave the child `border-image: url(<blob SVG>) 0 fill / 0 / 16px` and `outline: 16px solid transparent` and read them again — observed 300, 300, 200 and 200 both times]
+
+WKWebView was measured only at a container's right edge and with another image kind, so it is not claimed here.
+
+## In Chrome 156, a later `border` shorthand of equal specificity resets a rule's `border-image-slice`, `border-image-width` and `border-image-outset`
+
+**Verified at:** Chrome 156.0.8078.100, 2026-12-04
+**Citation:** [implement_2: ran `getComputedStyle` in the browser pane on an element matching `[data-border-fx] { border-image-slice: 0 fill; border-image-width: 0; border-image-outset: 16px }` and a later one-class rule with `border: 1px solid …` — observed `border-image-slice: 100%`, `border-image-width: 1`, `border-image-outset: 0`; with the first rule written `:root [data-border-fx]` observed `0 fill` and `16px`]
+
+The element's `border-image-source`, set inline, stayed in place both times.

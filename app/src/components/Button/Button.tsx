@@ -17,7 +17,10 @@ export const Button: FCProps<Props> = ({
   ...props
 }) => {
   return (
-    <GlassPanel className={cn('global-btn-styles', 'button', className)}>
+    <GlassPanel
+      className={cn('global-btn-styles', 'button', className)}
+      reflectsLight={!props.disabled}
+    >
       <ActionContainer
         className={cn(
           'button-label',

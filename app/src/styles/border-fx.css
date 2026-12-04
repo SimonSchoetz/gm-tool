@@ -1,0 +1,16 @@
+/*
+ * An element that reflects the cursor carries `data-border-fx`, set only through `useBorderFx`.
+ * Its consumer never sets `border-image` on it: the border engine alone writes `border-image-source`, a `url()` of the SVG it draws or `none`.
+ * The image covers the border box and 16 px around it, replacing the element's own border while shown.
+ * `:root` makes these rules win over a host's one-class `border` shorthand (`.claude/knowledge/css.md`, on that shorthand); a rule of two classes or more must not set it on a host.
+ * The transparent outline is as wide as that surround, for WebKit to repaint it (`.claude/knowledge/css.md`, on swapping a `border-image-source` every frame). A consumer rule that sets `outline` on the element sets this outline instead of `none`.
+ */
+:root [data-border-fx] {
+  border-image-slice: 0 fill;
+  border-image-width: 0;
+  border-image-outset: 16px;
+}
+
+:root [data-border-fx]:not(:focus-visible) {
+  outline: 16px solid transparent;
+}

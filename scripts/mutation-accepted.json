@@ -612,6 +612,222 @@
     "reason": "the queue is created once by useState and never changes, so the dependency list holds one value that never differs and an empty list runs the effect as often"
   },
   {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArrowFunction",
+    "replacement": "() => undefined",
+    "lineText": "const rgb = (channels: number[]) =>",
+    "occurrence": 0,
+    "lines": 2,
+    "reason": "only looks change: the colour, width, blur, filter region or strength of the drawn light"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArrowFunction",
+    "replacement": "() => undefined",
+    "lineText": "`rgb(${channels.map((channel) => Math.round(channel)).join(',')})`;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the colour, width, blur, filter region or strength of the drawn light"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "OptionalChaining",
+    "replacement": "samples.at(index - 1).isTopLeft",
+    "lineText": "(sample, index) => sample.isTopLeft && !samples.at(index - 1)?.isTopLeft,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "stays: .at() is typed to return undefined for an index outside the array, so without the chain the code type-checks only through a non-null assertion; the index is always inside it"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "const lead = step === previous ? '' : `M${point(sample)}`;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only the path text changes: every segment then starts its own run and the same segments are drawn"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "UnaryOperator",
+    "replacement": "+IMAGE_OUTSET",
+    "lineText": "const outset = String(-IMAGE_OUTSET);",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the colour, width, blur, filter region or strength of the drawn light"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArrowFunction",
+    "replacement": "() => undefined",
+    "lineText": "({ d, level }) =>",
+    "occurrence": 0,
+    "lines": 2,
+    "reason": "only looks change: the colour, width, blur, filter region or strength of the drawn light"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArithmeticOperator",
+    "replacement": "GLOW_SIZE / 0.45",
+    "lineText": "`<path d=\"${d}\" stroke=\"${rgb(primary)}\" stroke-width=\"${String(LINE_WIDTH + GLOW_SIZE * 0.45)}\" stroke-opacity=\"${Math.min(1, level * GLOW_STRENGTH * 1.3).toFixed(3)}\"/>`,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the colour, width, blur, filter region or strength of the drawn light"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArithmeticOperator",
+    "replacement": "level * GLOW_STRENGTH / 1.3",
+    "lineText": "`<path d=\"${d}\" stroke=\"${rgb(primary)}\" stroke-width=\"${String(LINE_WIDTH + GLOW_SIZE * 0.45)}\" stroke-opacity=\"${Math.min(1, level * GLOW_STRENGTH * 1.3).toFixed(3)}\"/>`,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the colour, width, blur, filter region or strength of the drawn light"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArithmeticOperator",
+    "replacement": "level / GLOW_STRENGTH",
+    "lineText": "`<path d=\"${d}\" stroke=\"${rgb(primary)}\" stroke-width=\"${String(LINE_WIDTH + GLOW_SIZE * 0.45)}\" stroke-opacity=\"${Math.min(1, level * GLOW_STRENGTH * 1.3).toFixed(3)}\"/>`,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the colour, width, blur, filter region or strength of the drawn light"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArithmeticOperator",
+    "replacement": "LINE_WIDTH - GLOW_SIZE * 0.45",
+    "lineText": "`<path d=\"${d}\" stroke=\"${rgb(primary)}\" stroke-width=\"${String(LINE_WIDTH + GLOW_SIZE * 0.45)}\" stroke-opacity=\"${Math.min(1, level * GLOW_STRENGTH * 1.3).toFixed(3)}\"/>`,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the colour, width, blur, filter region or strength of the drawn light"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "MethodExpression",
+    "replacement": "Math.max(1, level * GLOW_STRENGTH * 1.3)",
+    "lineText": "`<path d=\"${d}\" stroke=\"${rgb(primary)}\" stroke-width=\"${String(LINE_WIDTH + GLOW_SIZE * 0.45)}\" stroke-opacity=\"${Math.min(1, level * GLOW_STRENGTH * 1.3).toFixed(3)}\"/>`,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the colour, width, blur, filter region or strength of the drawn light"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArithmeticOperator",
+    "replacement": "level * level / 0.9",
+    "lineText": "const toForeground = level * level * 0.9;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the colour, width, blur, filter region or strength of the drawn light"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArithmeticOperator",
+    "replacement": "level / level",
+    "lineText": "const toForeground = level * level * 0.9;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the colour, width, blur, filter region or strength of the drawn light"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArithmeticOperator",
+    "replacement": "(fg[index] - channel) / toForeground",
+    "lineText": "(channel, index) => channel + (fg[index] - channel) * toForeground,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the colour, width, blur, filter region or strength of the drawn light"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArithmeticOperator",
+    "replacement": "channel - (fg[index] - channel) * toForeground",
+    "lineText": "(channel, index) => channel + (fg[index] - channel) * toForeground,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the colour, width, blur, filter region or strength of the drawn light"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArithmeticOperator",
+    "replacement": "fg[index] + channel",
+    "lineText": "(channel, index) => channel + (fg[index] - channel) * toForeground,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the colour, width, blur, filter region or strength of the drawn light"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArrowFunction",
+    "replacement": "() => undefined",
+    "lineText": "(channel, index) => channel + (fg[index] - channel) * toForeground,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the colour, width, blur, filter region or strength of the drawn light"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArithmeticOperator",
+    "replacement": "GLOW_SIZE * 2.5",
+    "lineText": "return `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${String(imageWidth)}\" height=\"${String(imageHeight)}\"><g transform=\"translate(${String(IMAGE_OUTSET)} ${String(IMAGE_OUTSET)})\" fill=\"none\" stroke-linejoin=\"round\">${innerLight}${rest.width > 0 ? restPaths(samples, rest) : ''}<filter id=\"g\" filterUnits=\"userSpaceOnUse\" x=\"${outset}\" y=\"${outset}\" width=\"${String(imageWidth)}\" height=\"${String(imageHeight)}\"><feGaussianBlur stdDeviation=\"${String(GLOW_SIZE / 2.5)}\"/></filter><g filter=\"url(#g)\">${glow}</g>${line}</g></svg>`;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the colour, width, blur, filter region or strength of the drawn light"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/computeBorderLight.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "true",
+    "lineText": "if (cursor && level > LIGHT_EPSILON) {",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: a level at or below the epsilon gives every sample at most that much light, which is never drawn"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/computeBorderLight.ts",
+    "mutator": "EqualityOperator",
+    "replacement": "level >= LIGHT_EPSILON",
+    "lineText": "if (cursor && level > LIGHT_EPSILON) {",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: a level at or below the epsilon gives every sample at most that much light, which is never drawn"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/computeBorderLight.ts",
+    "mutator": "LogicalOperator",
+    "replacement": "cursor || level > LIGHT_EPSILON",
+    "lineText": "if (cursor && level > LIGHT_EPSILON) {",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "stays: the cursor is nullable, and without its test the code type-checks only through a non-null assertion"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/writeBorderImage.ts",
+    "mutator": "ObjectLiteral",
+    "replacement": "{}",
+    "lineText": "const shown = current ?? {",
+    "occurrence": 0,
+    "lines": 6,
+    "reason": "no input observes it: every field this initial value sets is assigned or read as unset before the image is shown"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/writeBorderImage.ts",
+    "mutator": "BooleanLiteral",
+    "replacement": "true",
+    "lineText": "isLoading: false,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: every field this initial value sets is assigned or read as unset before the image is shown"
+  },
+  {
+    "file": "src/hooks/useBorderFx/useBorderFx.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "if (!node) return;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "stays: React types the ref node as nullable, and without the guard the code type-checks only through a non-null assertion"
+  },
+  {
     "file": "src/hooks/useEscapeDismiss.ts",
     "mutator": "ConditionalExpression",
     "replacement": "false",
