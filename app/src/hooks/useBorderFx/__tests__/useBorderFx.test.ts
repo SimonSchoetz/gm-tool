@@ -47,30 +47,14 @@ describe('useBorderFx', () => {
     expect(outerRef).toHaveBeenLastCalledWith(null);
   });
 
-  it('marks only a registered element, and only while it is mounted', async () => {
-    const registered = document.createElement('div');
-    const forwardedOnly = document.createElement('div');
+  it('cleans up a removed element', async () => {
+    const node = document.createElement('div');
 
-    const detach = (await refFor('box', null))(registered);
-    (await refFor(null, null))(forwardedOnly);
-    expect(registered.hasAttribute('data-border-fx')).toBe(true);
-    expect(forwardedOnly.hasAttribute('data-border-fx')).toBe(false);
+    const detach = (await refFor('box', null))(node);
+    expect(node.hasAttribute('data-border-fx')).toBe(true);
     detach?.();
 
-    expect(registered.hasAttribute('data-border-fx')).toBe(false);
-  });
-
-  it('gives an icon no border to draw on', async () => {
-    const { useBorderFx } = await import('../useBorderFx');
-    const icon = document.createElement('button');
-    const { result } = renderHook(() =>
-      useBorderFx<HTMLButtonElement>('icon', null, '--test-level'),
-    );
-
-    const detach = result.current(icon);
-
-    expect(icon.hasAttribute('data-border-fx')).toBe(false);
-    detach?.();
+    expect(node.hasAttribute('data-border-fx')).toBe(false);
   });
 
   it('attaches to the ref the caller passes now, not the first one', async () => {

@@ -34,59 +34,5 @@
     "occurrence": 0,
     "lines": 4,
     "reason": "the mutant empties the body of the loop that walks up from the caret's node, so the node never changes and the loop never ends"
-  },
-  {
-    "file": "src/hooks/useBorderFx/helper/findCrossings.ts",
-    "mutator": "UpdateOperator",
-    "replacement": "step--",
-    "lineText": "for (let step = 0; step < BISECTION_STEPS; step++) {",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "the bisection counter runs away from its bound, so the loop never ends"
-  },
-  {
-    "file": "src/hooks/useBorderFx/helper/findCrossings.ts",
-    "mutator": "UpdateOperator",
-    "replacement": "step--",
-    "lineText": "for (let step = 0; step < SEARCH_STEPS; step++) {",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "the search counter runs away from its bound, so the loop never ends"
-  },
-  {
-    "file": "src/hooks/useBorderFx/helper/pickHoverSource.ts",
-    "mutator": "BlockStatement",
-    "replacement": "{}",
-    "lineText": "while (node) {",
-    "occurrence": 0,
-    "lines": 5,
-    "reason": "removing the body of the ancestor walk leaves the node unchanged, so the loop never ends"
-  },
-  {
-    "file": "src/hooks/useBorderFx/helper/stepWave.ts",
-    "mutator": "UpdateOperator",
-    "replacement": "step--",
-    "lineText": "for (let step = 0; step < steps; step++) {",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "the substep counter runs away from its bound, so the loop never ends"
-  },
-  {
-    "file": "src/hooks/useBorderFx/helper/stepWave.ts",
-    "mutator": "UpdateOperator",
-    "replacement": "i--",
-    "lineText": "for (let i = 0; i < count; i++) {",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "the velocity loop counter runs away from its bound, so the loop never ends"
-  },
-  {
-    "file": "src/hooks/useBorderFx/helper/stepWave.ts",
-    "mutator": "UpdateOperator",
-    "replacement": "i--",
-    "lineText": "for (let i = 0; i < count; i++) u[i] += v[i] * h;",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "the displacement loop counter runs away from its bound, so the loop never ends"
   }
 ]
