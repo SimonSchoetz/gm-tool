@@ -87,3 +87,10 @@ An Effect Event called from an effect's cleanup runs when the component unmounts
 **Citation:** [implement_3: `app/node_modules/react-dom/cjs/react-dom-client.development.js:21636-21637` — the `className` case calls `setValueForKnownAttribute(domElement, "class", value)`] [implement_15: `app/node_modules/react-dom/cjs/react-dom-client.development.js:1686-1699` — `setValueForKnownAttribute` calls `node.setAttribute(name, value)` for a string value]
 
 A class added to a React-rendered element outside React, such as by `classList.add` in a ref callback, is therefore gone after the next render that changes that element's `className`.
+
+## React runs a `ref` callback's returned cleanup and calls the new callback whenever a different function is passed as `ref`
+
+**Verified at:** <https://react.dev/reference/react-dom/components/common>, fetched 2026-12-04
+**Citation:** [refine-claude_1: <https://react.dev/reference/react-dom/components/common> — fetched 2026-12-04 — read, `ref` callback function: a different callback makes React run the previous one's cleanup, then call the new one with the DOM node]
+
+A callback created anew on every render is therefore cleaned up and called again on every re-render; returning a cleanup needs React 19.
