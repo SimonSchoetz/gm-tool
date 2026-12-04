@@ -612,6 +612,15 @@
     "reason": "the queue is created once by useState and never changes, so the dependency list holds one value that never differs and an empty list runs the effect as often"
   },
   {
+    "file": "src/hooks/useBorderFx/helper/advanceWave.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "if (!wave && crossings.length === 0) return null;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: without a wave or a crossing the rest of the function returns null as well, only after sampling the ring"
+  },
+  {
     "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
     "mutator": "ArrowFunction",
     "replacement": "() => undefined",
@@ -799,6 +808,60 @@
     "occurrence": 0,
     "lines": 1,
     "reason": "stays: the cursor is nullable, and without its test the code type-checks only through a non-null assertion"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/findCrossing.ts",
+    "mutator": "EqualityOperator",
+    "replacement": "distanceToRoundedRect(x, y, rect) <= 0",
+    "lineText": "distanceToRoundedRect(x, y, rect) < 0;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: a point exactly on the border counts to one side or the other, and both yield the same crossing within the bisection"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/findCrossing.ts",
+    "mutator": "EqualityOperator",
+    "replacement": "step <= BISECTION_STEPS",
+    "lineText": "for (let step = 0; step < BISECTION_STEPS; step++) {",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: one more halving moves the found point by less than a hundredth of a pixel"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/stepWave.ts",
+    "mutator": "ArithmeticOperator",
+    "replacement": "seconds * RIPPLE_SPEED * 1.3 * SAMPLE_SPACING",
+    "lineText": "Math.ceil((seconds * RIPPLE_SPEED * 1.3) / SAMPLE_SPACING),",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: more substeps give the same wave, only computed finer"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/stepWave.ts",
+    "mutator": "ArithmeticOperator",
+    "replacement": "seconds * RIPPLE_SPEED / 1.3",
+    "lineText": "Math.ceil((seconds * RIPPLE_SPEED * 1.3) / SAMPLE_SPACING),",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it within the engine's frame length: with fewer substeps the integration stays stable"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/stepWave.ts",
+    "mutator": "EqualityOperator",
+    "replacement": "Math.abs(value) <= CALM_DISPLACEMENT",
+    "lineText": "u.every((value) => Math.abs(value) < CALM_DISPLACEMENT) &&",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: it differs only for a displacement exactly at the calm threshold"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/stepWave.ts",
+    "mutator": "EqualityOperator",
+    "replacement": "Math.abs(value) <= CALM_VELOCITY",
+    "lineText": "v.every((value) => Math.abs(value) < CALM_VELOCITY);",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: it differs only for a velocity exactly at the calm threshold"
   },
   {
     "file": "src/hooks/useBorderFx/helper/writeBorderImage.ts",

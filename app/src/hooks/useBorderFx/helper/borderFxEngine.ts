@@ -4,13 +4,17 @@ import {
   LIGHT_EPSILON,
   LIGHT_REACH,
 } from '../useBorderFx.constants';
+import { addWaveLight } from './addWaveLight';
+import { advanceWave } from './advanceWave';
 import { buildBorderSvg } from './buildBorderSvg';
 import { computeBorderLight } from './computeBorderLight';
+import { displaceSamples } from './displaceSamples';
 import {
   distanceToRoundedRect,
   type RoundedRect,
 } from './distanceToRoundedRect';
 import { easeTowards } from './easeTowards';
+import type { PointerMove } from './findCrossing';
 import { gapBetweenRects } from './gapBetweenRects';
 import { lightBrightness } from './lightBrightness';
 import { measureBorderBox, type BorderBox } from './measureBorderBox';
@@ -18,6 +22,7 @@ import { parseRgb } from './parseRgb';
 import { pickActiveLayer } from './pickActiveLayer';
 import { pickHoverSource } from './pickHoverSource';
 import { sampleRing } from './sampleRing';
+import type { Wave } from './stepWave';
 import { writeBorderImage } from './writeBorderImage';
 
 type Host = {
@@ -25,6 +30,8 @@ type Host = {
   // How strongly the cursor lights the border, and how far it has gone over into the glow of a hovered element, 0 to 1.
   level: number;
   inside: number;
+  // The ripple running on the border, `null` while it is at rest.
+  wave: Wave | null;
   isDrawn: boolean;
 };
 
@@ -33,6 +40,8 @@ type MeasuredHost = BorderBox & { host: Host };
 const hosts = new Map<Element, Host>();
 let config = { glow: true, motion: true };
 let cursor: { x: number; y: number } | null = null;
+let previousPointer: { x: number; y: number; time: number } | null = null;
+let pendingMoves: PointerMove[] = [];
 let frameId: number | null = null;
 let previousFrameTime: number | null = null;
 let isListening = false;
@@ -73,11 +82,14 @@ const measureHosts = () => {
 
 const drawFrame = (seconds: number): boolean => {
   const { measured, unmeasured, colors, hovered } = measureHosts();
+  const moves = pendingMoves;
+  pendingMoves = [];
   let isUnsettled = false;
 
   unmeasured.forEach((host) => {
     host.level = 0;
     host.inside = 0;
+    host.wave = null;
     release(host);
   });
 
@@ -105,6 +117,11 @@ const drawFrame = (seconds: number): boolean => {
       .map(({ host, rect }) => ({ host, rect, inside: host.inside }));
 
   measured.forEach(({ host, rect, rest }) => {
+    host.wave = config.motion
+      ? advanceWave({ wave: host.wave, rect, moves, seconds })
+      : null;
+    isUnsettled ||= host.wave !== null;
+
     const reaching = sources.filter(
       (source) =>
         source.host !== host &&
@@ -114,13 +131,14 @@ const drawFrame = (seconds: number): boolean => {
       host.level > LIGHT_EPSILON ||
       host.inside > LIGHT_EPSILON ||
       reaching.length > 0;
-    if (!isLit) {
+    if (!isLit && !host.wave) {
       release(host);
       return;
     }
 
-    const samples = sampleRing(rect.width, rect.height, rect.radius);
-    const light = computeBorderLight({
+    const resting = sampleRing(rect.width, rect.height, rect.radius);
+    const samples = host.wave ? displaceSamples(resting, host.wave.u) : resting;
+    const steady = computeBorderLight({
       samples,
       rect,
       cursor,
@@ -128,6 +146,8 @@ const drawFrame = (seconds: number): boolean => {
       inside: host.inside,
       sources: reaching,
     });
+    const light =
+      host.wave && config.glow ? addWaveLight(steady, host.wave.u) : steady;
     const inner =
       cursor && host.inside > LIGHT_EPSILON
         ? {
@@ -173,11 +193,20 @@ const wake = () => {
 
 const onPointerMove = (event: PointerEvent) => {
   cursor = { x: event.clientX, y: event.clientY };
+  if (previousPointer) {
+    pendingMoves.push({
+      from: previousPointer,
+      to: cursor,
+      milliseconds: event.timeStamp - previousPointer.time,
+    });
+  }
+  previousPointer = { ...cursor, time: event.timeStamp };
   wake();
 };
 
 const onPointerLeave = () => {
   cursor = null;
+  previousPointer = null;
   wake();
 };
 
@@ -201,7 +230,7 @@ export const configureBorderFx = (next: {
 
 export const registerBorderFx = (element: HTMLElement): (() => void) => {
   listen();
-  const host = { element, level: 0, inside: 0, isDrawn: false };
+  const host = { element, level: 0, inside: 0, wave: null, isDrawn: false };
   hosts.set(element, host);
   // An attribute, not a class, which a changed `className` would drop (`.claude/knowledge/react.md`).
   element.setAttribute('data-border-fx', '');
