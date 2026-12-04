@@ -8,7 +8,7 @@ type ShownImage = {
 
 const shownImages = new WeakMap<HTMLElement, ShownImage>();
 
-// WebKit cross-fades a changed `border-image-source` on an element whose transition covers every property, so a border redrawn each frame would never arrive; the element's other transitions run on.
+// WebKit cross-fades a changed `border-image-source` under a transition of all properties, so a border redrawn each frame would never arrive.
 const showSource = (element: HTMLElement, source: string) => {
   element.style.borderImageSource = source;
   for (const animation of element.getAnimations()) {
@@ -21,7 +21,6 @@ const showSource = (element: HTMLElement, source: string) => {
   }
 };
 
-// Shows `svg` as the element's `border-image-source` once it is decoded, or clears it for `null`. One image loads per element at a time: `false` means `svg` was not taken, so the caller has to offer its newest drawing again.
 export const writeBorderImage = (
   element: HTMLElement,
   svg: string | null,
@@ -54,7 +53,6 @@ export const writeBorderImage = (
   void image
     .decode()
     .then(() => {
-      // Cleared while loading: this drawing is stale and is never shown.
       if (shownImages.get(element) !== shown) {
         URL.revokeObjectURL(url);
         return;
@@ -64,13 +62,13 @@ export const writeBorderImage = (
       shown.isLoading = false;
       showSource(element, `url("${url}")`);
       if (previous) {
+        // The frame on screen may still paint the previous image.
         setTimeout(() => {
           URL.revokeObjectURL(previous);
         }, IMAGE_REVOKE_DELAY_MS);
       }
     })
     .catch((error: unknown) => {
-      // No component owns this load, so there is no Error Boundary to hand it to; the element keeps what it shows.
       URL.revokeObjectURL(url);
       shown.isLoading = false;
       console.error('Failed to draw a border image', error);

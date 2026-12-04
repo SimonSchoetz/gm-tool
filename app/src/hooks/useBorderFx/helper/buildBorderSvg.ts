@@ -3,15 +3,11 @@ import type { Rgb } from './parseRgb';
 import type { RingSample } from './sampleRing';
 
 type Params = {
-  // The element's border box.
   width: number;
   height: number;
   samples: RingSample[];
-  // The brightness, 0 to 1, of each sample.
   light: number[];
-  // The element's own resting border; a `width` of 0 is an element without one.
   rest: { width: number; topLeftColor: string; bottomRightColor: string };
-  // The faint light under the cursor, in box-local coordinates.
   inner: { x: number; y: number; strength: number } | null;
   colors: { primary: Rgb; fg: Rgb };
 };
@@ -22,7 +18,6 @@ const INNER_LIGHT_RADIUS = 220;
 const GLOW_SIZE = 12;
 const GLOW_STRENGTH = 0.2;
 
-// Samples of nearly equal brightness share one path.
 const BRIGHTNESS_STEPS = 24;
 
 const point = ({ x, y }: RingSample) => `${x.toFixed(2)} ${y.toFixed(2)}`;
@@ -54,7 +49,6 @@ const restPaths = (samples: RingSample[], rest: Params['rest']) => {
     .join('');
 };
 
-// One `d` attribute per brightness step that occurs, joining neighbouring segments into one run.
 const pathsByBrightness = (samples: RingSample[], light: number[]) => {
   const paths = new Map<number, string>();
   let previous = 0;
@@ -75,7 +69,6 @@ const pathsByBrightness = (samples: RingSample[], light: number[]) => {
   return [...paths].map(([step, d]) => ({ d, level: step / BRIGHTNESS_STEPS }));
 };
 
-// The SVG of one element's border, `IMAGE_OUTSET` px larger than the box on every side.
 export const buildBorderSvg = ({
   width,
   height,
@@ -103,7 +96,6 @@ export const buildBorderSvg = ({
 
   const line = lit
     .map(({ d, level }) => {
-      // The line turns from the primary colour to the foreground one where it is brightest.
       const toForeground = level * level * 0.9;
       const color = rgb(
         primary.map(

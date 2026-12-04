@@ -9,12 +9,11 @@
   width: 0;
   height: 100%;
   opacity: 0;
-  /* The system's colour picker opens centred on this input. */
+  /* The system's colour picker opens at this invisible input. */
   left: 50%;
   pointer-events: none;
 }
 
-/* The shape and spacing of a button, without a border at rest. */
 .color-input-label {
   cursor: pointer;
   color: rgb(var(--rt-color-input-color));
@@ -25,7 +24,6 @@
   will-change: transform;
 }
 
-/* With Glow off no border answers the cursor, so the name grows on hover. */
 :root[data-border-glow='off'] .color-input-label:hover {
   transform: scale(1.1);
 }

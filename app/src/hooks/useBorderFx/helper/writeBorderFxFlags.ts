@@ -1,4 +1,3 @@
-// The root attributes the stylesheets gate the hover looks on.
 export const writeBorderFxFlags = (
   root: HTMLElement,
   { glow, motion }: { glow: boolean; motion: boolean },

@@ -1,4 +1,3 @@
-// The value of the innermost candidate that is the hovered node or contains it.
 export const pickHoverSource = <T>(
   hovered: Element | null,
   candidates: ReadonlyMap<Element, T>,

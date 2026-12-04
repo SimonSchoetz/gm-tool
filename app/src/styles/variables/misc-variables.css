@@ -1,6 +1,6 @@
 :root {
   --blur: 5px;
   --most-front: 1000;
-  /* How far around an element its drawn border reaches. */
+  /* Matches `IMAGE_OUTSET` in `buildBorderSvg.ts`. */
   --reflection-surround: 16px;
 }

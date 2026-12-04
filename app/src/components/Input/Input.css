@@ -22,13 +22,12 @@
   }
 }
 
-/* Room between the text and the border that lights up. */
 .input--framed {
   border: var(--border-thin) solid transparent;
   line-height: normal;
   padding: var(--spacing-sm);
 
-  /* `.input:focus` removes the outline; the surround of a drawn border needs this one back. */
+  /* Restores the outline `border-fx.css` needs, which `.input:focus` removes. */
   &[data-border-fx]:focus {
     outline: var(--reflection-surround) solid transparent;
   }

@@ -3,10 +3,8 @@ import { SAMPLE_SPACING } from '../useBorderFx.constants';
 export type RingSample = {
   x: number;
   y: number;
-  // Unit normal pointing out of the box.
   nx: number;
   ny: number;
-  // Whether the point lies on the half that runs from the bottom-left corner over the top-left one to the top-right corner.
   isTopLeft: boolean;
 };
 
@@ -15,7 +13,6 @@ type Piece = {
   at: (t: number) => [number, number, number, number];
 };
 
-// Evenly spaced points, clockwise from the start of the top edge, along the centre of a 1 px border: box-local, inset by 0.5 px.
 export const sampleRing = (
   width: number,
   height: number,

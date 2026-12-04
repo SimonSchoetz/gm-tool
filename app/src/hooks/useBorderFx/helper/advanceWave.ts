@@ -8,12 +8,10 @@ import { stepWave, type Wave } from './stepWave';
 type Params = {
   wave: Wave | null;
   rect: RoundedRect;
-  // The cursor's moves since the previous frame.
   moves: PointerMove[];
   seconds: number;
 };
 
-// One frame of one element's ripple: every move through its border splashes the ring there, and the wave runs on; `null` while the ring is at rest.
 export const advanceWave = ({
   wave,
   rect,
@@ -24,8 +22,8 @@ export const advanceWave = ({
   if (!wave && crossings.length === 0) return null;
 
   const samples = sampleRing(rect.width, rect.height, rect.radius);
-  // A ring of another length belongs to the size the element had before.
-  const running = wave?.u.length === samples.length ? wave : null;
+  const sameSizeWave =
+    wave?.displacements.length === samples.length ? wave : null;
   const splashed = crossings.reduce<Wave | null>(
     (current, { x, y, isEntering, speed }) =>
       splashWave({
@@ -35,7 +33,7 @@ export const advanceWave = ({
         isEntering,
         speed,
       }),
-    running,
+    sameSizeWave,
   );
 
   return splashed && stepWave(splashed, seconds);

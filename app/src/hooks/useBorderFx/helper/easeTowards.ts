@@ -1,6 +1,5 @@
 import { LIGHT_EPSILON, LIGHT_FADE_SECONDS } from '../useBorderFx.constants';
 
-// One step of the light's exponential fade, landing on the target once the difference stops showing.
 export const easeTowards = (
   value: number,
   target: number,

@@ -6,7 +6,6 @@ export type RoundedRect = {
   radius: number;
 };
 
-// Signed: negative inside the rectangle, 0 on its border.
 export const distanceToRoundedRect = (
   x: number,
   y: number,

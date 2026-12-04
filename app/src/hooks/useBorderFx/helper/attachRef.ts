@@ -1,6 +1,5 @@
 import type { Ref } from 'react';
 
-// Hands `node` to a caller's own ref and returns what undoes that; `null` without a ref.
 export const attachRef = <T>(
   ref: Ref<T> | null,
   node: T,

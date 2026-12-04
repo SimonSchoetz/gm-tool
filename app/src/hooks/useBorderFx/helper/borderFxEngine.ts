@@ -1,4 +1,3 @@
-// One frame loop and one set of listeners draw the light on every registered border and set the level of every registered icon. The loop runs only while something changes and then stops completely (`.claude/knowledge/tauri.md`, the cost of an idle `requestAnimationFrame` loop).
 import {
   INNER_LIGHT_STRENGTH,
   LIGHT_EPSILON,
@@ -30,12 +29,9 @@ import { writeIconLevel } from './writeIconLevel';
 
 type Host = {
   element: HTMLElement;
-  // The custom property an icon's level is published in; `null` for an element whose border is drawn.
   levelProperty: string | null;
-  // How strongly the cursor lights the element, and how far it has gone over into the glow of a hovered element, 0 to 1.
   level: number;
-  inside: number;
-  // The ripple running on the border, `null` while it is at rest.
+  hoverLevel: number;
   wave: Wave | null;
   isDrawn: boolean;
 };
@@ -58,7 +54,7 @@ const release = (host: Host) => {
   host.isDrawn = false;
 };
 
-// Every read of the DOM happens here, before the first write of the frame.
+// Every layout read of the frame: one after a write would force another layout.
 const measureHosts = () => {
   const layer = pickActiveLayer(document);
   const measured = new Map<Element, MeasuredHost>();
@@ -78,7 +74,6 @@ const measureHosts = () => {
     primary: parseRgb(rootStyle.getPropertyValue('--color-primary')),
     fg: parseRgb(rootStyle.getPropertyValue('--color-fg')),
   };
-  // An icon has no border to give light from, so the innermost hovered element that has one is the source.
   const bordered = new Map(
     Array.from(measured).filter(([, { host }]) => host.levelProperty === null),
   );
@@ -98,7 +93,7 @@ const drawFrame = (seconds: number): boolean => {
 
   unmeasured.forEach((host) => {
     host.level = 0;
-    host.inside = 0;
+    host.hoverLevel = 0;
     host.wave = null;
     release(host);
   });
@@ -107,7 +102,6 @@ const drawFrame = (seconds: number): boolean => {
     const { host, rect } = entry;
     let level = 0;
     if (config.glow && cursor) {
-      // An icon has no border for a hovered element's light to fall on, so it follows the cursor alone.
       if (!hovered || host.levelProperty !== null) {
         level = lightBrightness(
           distanceToRoundedRect(cursor.x, cursor.y, rect),
@@ -116,16 +110,16 @@ const drawFrame = (seconds: number): boolean => {
         level = 1;
       }
     }
-    const inside = entry === hovered ? 1 : 0;
+    const hoverLevel = entry === hovered ? 1 : 0;
     host.level = easeTowards(host.level, level, seconds);
-    host.inside = easeTowards(host.inside, inside, seconds);
-    isUnsettled ||= host.level !== level || host.inside !== inside;
+    host.hoverLevel = easeTowards(host.hoverLevel, hoverLevel, seconds);
+    isUnsettled ||= host.level !== level || host.hoverLevel !== hoverLevel;
   });
 
-  const sources: { host: Host; rect: RoundedRect; inside: number }[] =
+  const sources: { host: Host; rect: RoundedRect; hoverLevel: number }[] =
     Array.from(measured.values())
-      .filter(({ host }) => host.inside > LIGHT_EPSILON)
-      .map(({ host, rect }) => ({ host, rect, inside: host.inside }));
+      .filter(({ host }) => host.hoverLevel > LIGHT_EPSILON)
+      .map(({ host, rect }) => ({ host, rect, hoverLevel: host.hoverLevel }));
 
   measured.forEach(({ host, rect, rest }) => {
     if (host.levelProperty !== null) {
@@ -154,7 +148,7 @@ const drawFrame = (seconds: number): boolean => {
     );
     const isLit =
       host.level > LIGHT_EPSILON ||
-      host.inside > LIGHT_EPSILON ||
+      host.hoverLevel > LIGHT_EPSILON ||
       reaching.length > 0;
     if (!isLit && !host.wave) {
       release(host);
@@ -162,23 +156,27 @@ const drawFrame = (seconds: number): boolean => {
     }
 
     const resting = sampleRing(rect.width, rect.height, rect.radius);
-    const samples = host.wave ? displaceSamples(resting, host.wave.u) : resting;
+    const samples = host.wave
+      ? displaceSamples(resting, host.wave.displacements)
+      : resting;
     const steady = computeBorderLight({
       samples,
       rect,
       cursor,
       level: host.level,
-      inside: host.inside,
+      hoverLevel: host.hoverLevel,
       sources: reaching,
     });
     const light =
-      host.wave && config.glow ? addWaveLight(steady, host.wave.u) : steady;
+      host.wave && config.glow
+        ? addWaveLight(steady, host.wave.displacements)
+        : steady;
     const inner =
-      cursor && host.inside > LIGHT_EPSILON
+      cursor && host.hoverLevel > LIGHT_EPSILON
         ? {
             x: cursor.x - rect.left,
             y: cursor.y - rect.top,
-            strength: INNER_LIGHT_STRENGTH * host.inside,
+            strength: INNER_LIGHT_STRENGTH * host.hoverLevel,
           }
         : null;
     const svg = buildBorderSvg({
@@ -191,8 +189,8 @@ const drawFrame = (seconds: number): boolean => {
       colors,
     });
     host.isDrawn = true;
-    // An element still loading its previous image takes this drawing in a later frame.
-    isUnsettled = !writeBorderImage(host.element, svg) || isUnsettled;
+    const isTaken = writeBorderImage(host.element, svg);
+    isUnsettled ||= !isTaken;
   });
 
   return isUnsettled;
@@ -240,14 +238,14 @@ const listen = () => {
   isListening = true;
   document.addEventListener('pointermove', onPointerMove, { passive: true });
   document.documentElement.addEventListener('mouseleave', onPointerLeave);
-  // A scroll, a resize, a focus change or a transition can move or recolour an element under a still cursor; a transition's end is when its final look can be read.
-  [
+  const movingOrRecolouringEvents = [
     'scroll',
     'focusin',
     'focusout',
     'transitionend',
     'transitioncancel',
-  ].forEach((type) => {
+  ];
+  movingOrRecolouringEvents.forEach((type) => {
     document.addEventListener(type, wake, { capture: true, passive: true });
   });
   window.addEventListener('resize', wake);
@@ -270,12 +268,12 @@ export const registerBorderFx = (
     element,
     levelProperty,
     level: 0,
-    inside: 0,
+    hoverLevel: 0,
     wave: null,
     isDrawn: false,
   };
   hosts.set(element, host);
-  // An attribute, not a class, which a changed `className` would drop (`.claude/knowledge/react.md`).
+  // Not a class: React drops it when `className` changes.
   if (levelProperty === null) element.setAttribute('data-border-fx', '');
   wake();
 

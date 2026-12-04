@@ -6,7 +6,6 @@ import './GlassPanel.css';
 
 type GlassPanelProps = {
   intensity?: React.ComponentProps<typeof LightSource>['intensity'];
-  // Whether the panel's border reflects the cursor; the large panels holding a screen's content do not.
   reflectsLight?: boolean;
 } & HtmlProps<'div'>;
 

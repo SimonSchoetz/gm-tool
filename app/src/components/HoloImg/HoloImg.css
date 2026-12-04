@@ -25,12 +25,12 @@
   }
 }
 
-/* With Glow off a card keeps its own outline instead of the surround a drawn border needs. */
+/* Without it the fading hover outline grows to the surround's width. */
 :root[data-border-glow='off'] .tilt-fx[data-border-fx]:not(:focus-visible) {
   outline: var(--border-thin) solid transparent;
 }
 
-/* The second selector outranks the rule above, so the hover look wins over it. */
+/* The second selector is needed to outrank the rule above. */
 .tilt-fx-container:hover .tilt-fx,
 :root[data-border-glow='off']
   .tilt-fx-container:hover
@@ -40,7 +40,7 @@
   box-shadow: 0 0 10px 1px alpha(from var(--color-primary) / 0.4);
 }
 
-/* With Glow off a ripple on the card's own border still needs the surround repainted: a transparent shadow, the same at rest and on hover, so nothing fades differently. */
+/* The transparent surround is the one `border-fx.css` asks for. */
 :root[data-border-glow='off'][data-border-motion='on']
   .tilt-fx[data-border-fx] {
   box-shadow:
