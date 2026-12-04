@@ -250,7 +250,7 @@ One run each.
 **Verified at:** Chrome 156.0.8078.100, 2026-12-04
 **Citation:** [implement_1: ran a 300 by 200 px `overflow: auto` container in the browser pane with a child filling it, read `scrollWidth`, `clientWidth`, `scrollHeight` and `clientHeight`, then gave the child `border-image: url(<blob SVG>) 0 fill / 0 / 16px` and `outline: 16px solid transparent` and read them again — observed 300, 300, 200 and 200 both times]
 
-WKWebView was measured only at a container's right edge and with another image kind, so it is not claimed here.
+Only Chrome 156 was read.
 
 ## In Chrome 156, a later `border` shorthand of equal specificity resets a rule's `border-image-slice`, `border-image-width` and `border-image-outset`
 
@@ -265,3 +265,10 @@ The element's `border-image-source`, set inline, stayed in place both times.
 **Citation:** [architect_10: ran `getComputedStyle(el).color` on an element with the custom property `--l` set inline, `--color-fg: rgb(255,255,255)` and `--color-primary: rgb(0,0,255)` on `:root`, in a `swiftc`-built WKWebView — observed `color(srgb 0 0 1)`, `color(srgb 0.25 0.25 1)`, `color(srgb 0.5 0.5 1)` and `color(srgb 1 1 1)` for `--l` 0, 0.25, 0.5 and 1; `color-mix(in srgb, rgb(255,255,255) calc(var(--l) * 100%), rgb(0,0,255))` at 0.5 gave `color(srgb 0.5 0.5 1)`; `--l: 1.5` gave `color(srgb 1 1 1)`]
 
 Only the `srgb` space, these two colours and this engine were run, and a literal colour pair gave the same value as the `var()` pair at 0.5.
+
+## In WKWebView on macOS 27.2.1, a blob URL set as `border-image-source` stays painted after the `Image` that decoded it is dropped and collected
+
+**Verified at:** WKWebView on macOS 27.2.1, 2026-12-04
+**Citation:** [architect_1: ran 8 boxes with a decoded SVG blob URL as `border-image-source`, the previous URL revoked 100 ms after each swap, then 9 s of heap churn, six forced repaints and `takeSnapshot` readings of 17 rows per box — observed 0 of 48 readings without the ring both with each `Image` kept and with it dropped, in two repeats; the same churn collected 20 of 20 unreferenced `Image` objects]
+
+One machine, snapshot readings only. Dropping the reference while a decode was still in flight was not tried.

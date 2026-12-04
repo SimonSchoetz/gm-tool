@@ -1,8 +1,6 @@
 type ShownImage = {
   svg: string | null;
   url: string | null;
-  // Held so the image behind the shown URL stays alive.
-  image: HTMLImageElement | null;
   isLoading: boolean;
 };
 
@@ -31,7 +29,6 @@ export const writeBorderImage = (
   const shown = current ?? {
     svg: null,
     url: null,
-    image: null,
     isLoading: false,
   };
   shownImages.set(element, shown);
@@ -52,7 +49,6 @@ export const writeBorderImage = (
       }
       const previous = shown.url;
       shown.url = url;
-      shown.image = image;
       shown.isLoading = false;
       element.style.borderImageSource = `url("${url}")`;
       if (previous) {

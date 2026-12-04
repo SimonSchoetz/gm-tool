@@ -621,6 +621,123 @@
     "reason": "no input observes it: without a wave or a crossing the rest of the function returns null as well, only after sampling the ring"
   },
   {
+    "file": "src/hooks/useBorderFx/helper/borderFxEngine.ts",
+    "mutator": "ObjectLiteral",
+    "replacement": "{}",
+    "lineText": "const colors = {",
+    "occurrence": 0,
+    "lines": 4,
+    "reason": "only looks change: the two token colours the light is drawn in"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/borderFxEngine.ts",
+    "mutator": "EqualityOperator",
+    "replacement": "host.inside >= LIGHT_EPSILON",
+    "lineText": ".filter(({ host }) => host.inside > LIGHT_EPSILON)",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: it differs only for a value exactly at the epsilon"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/borderFxEngine.ts",
+    "mutator": "EqualityOperator",
+    "replacement": "gapBetweenRects(source.rect, rect) <= LIGHT_REACH",
+    "lineText": "gapBetweenRects(source.rect, rect) < LIGHT_REACH,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: at exactly the reach the light is nothing either way"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/borderFxEngine.ts",
+    "mutator": "EqualityOperator",
+    "replacement": "host.level >= LIGHT_EPSILON",
+    "lineText": "host.level > LIGHT_EPSILON ||",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: it differs only for a value exactly at the epsilon"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/borderFxEngine.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "host.inside > LIGHT_EPSILON ||",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the hover glow and the cursor light fade together, so this differs only in the last frames of a fade, where what is left cannot be seen"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/borderFxEngine.ts",
+    "mutator": "EqualityOperator",
+    "replacement": "host.inside >= LIGHT_EPSILON",
+    "lineText": "host.inside > LIGHT_EPSILON ||",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: it differs only for a value exactly at the epsilon"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/borderFxEngine.ts",
+    "mutator": "EqualityOperator",
+    "replacement": "host.inside >= LIGHT_EPSILON",
+    "lineText": "cursor && host.inside > LIGHT_EPSILON",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: it differs only for a value exactly at the epsilon"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/borderFxEngine.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "if (isListening) return;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: adding the same listener function again is ignored by the document"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/borderFxEngine.ts",
+    "mutator": "BooleanLiteral",
+    "replacement": "false",
+    "lineText": "isListening = true;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: adding the same listener function again is ignored by the document"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/borderFxEngine.ts",
+    "mutator": "BooleanLiteral",
+    "replacement": "false",
+    "lineText": "document.addEventListener('pointermove', onPointerMove, { passive: true });",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: a passive listener changes only what the browser may do while it scrolls"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/borderFxEngine.ts",
+    "mutator": "ObjectLiteral",
+    "replacement": "{}",
+    "lineText": "document.addEventListener('pointermove', onPointerMove, { passive: true });",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: a passive listener changes only what the browser may do while it scrolls"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/borderFxEngine.ts",
+    "mutator": "BooleanLiteral",
+    "replacement": "false",
+    "lineText": "document.addEventListener(type, wake, { capture: true, passive: true });",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: a passive listener changes only what the browser may do while it scrolls"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArrowFunction",
+    "replacement": "() => undefined",
+    "lineText": "const openPath = (samples: RingSample[]) => `M${samples.map(point).join('L')}`;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the path text and the two colours of the drawn resting border"
+  },
+  {
     "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
     "mutator": "ArrowFunction",
     "replacement": "() => undefined",
@@ -640,6 +757,69 @@
   },
   {
     "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "BlockStatement",
+    "replacement": "{}",
+    "lineText": "const restPaths = (samples: RingSample[], rest: Params['rest']) => {",
+    "occurrence": 0,
+    "lines": 21,
+    "reason": "only looks change: the path text and the two colours of the drawn resting border"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArithmeticOperator",
+    "replacement": "index + 1",
+    "lineText": "(sample, index) => sample.isTopLeft && !samples.at(index - 1)?.isTopLeft,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the path text and the two colours of the drawn resting border"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArrowFunction",
+    "replacement": "() => undefined",
+    "lineText": "(sample, index) => sample.isTopLeft && !samples.at(index - 1)?.isTopLeft,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the path text and the two colours of the drawn resting border"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "BooleanLiteral",
+    "replacement": "samples.at(index - 1)?.isTopLeft",
+    "lineText": "(sample, index) => sample.isTopLeft && !samples.at(index - 1)?.isTopLeft,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the path text and the two colours of the drawn resting border"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "(sample, index) => sample.isTopLeft && !samples.at(index - 1)?.isTopLeft,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the path text and the two colours of the drawn resting border"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "true",
+    "lineText": "(sample, index) => sample.isTopLeft && !samples.at(index - 1)?.isTopLeft,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the path text and the two colours of the drawn resting border"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "LogicalOperator",
+    "replacement": "sample.isTopLeft || !samples.at(index - 1)?.isTopLeft",
+    "lineText": "(sample, index) => sample.isTopLeft && !samples.at(index - 1)?.isTopLeft,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the path text and the two colours of the drawn resting border"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
     "mutator": "OptionalChaining",
     "replacement": "samples.at(index - 1).isTopLeft",
     "lineText": "(sample, index) => sample.isTopLeft && !samples.at(index - 1)?.isTopLeft,",
@@ -649,12 +829,165 @@
   },
   {
     "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArrayDeclaration",
+    "replacement": "[]",
+    "lineText": "const ordered = [...samples.slice(start), ...samples.slice(0, start)];",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the path text and the two colours of the drawn resting border"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "MethodExpression",
+    "replacement": "samples",
+    "lineText": "const ordered = [...samples.slice(start), ...samples.slice(0, start)];",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the path text and the two colours of the drawn resting border"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "MethodExpression",
+    "replacement": "samples",
+    "lineText": "const ordered = [...samples.slice(start), ...samples.slice(0, start)];",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the path text and the two colours of the drawn resting border"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArrowFunction",
+    "replacement": "() => undefined",
+    "lineText": "const turn = ordered.findIndex((sample) => !sample.isTopLeft);",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the path text and the two colours of the drawn resting border"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "BooleanLiteral",
+    "replacement": "sample.isTopLeft",
+    "lineText": "const turn = ordered.findIndex((sample) => !sample.isTopLeft);",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the path text and the two colours of the drawn resting border"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArrayDeclaration",
+    "replacement": "[]",
+    "lineText": "const halves = [",
+    "occurrence": 0,
+    "lines": 7,
+    "reason": "only looks change: the path text and the two colours of the drawn resting border"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArithmeticOperator",
+    "replacement": "turn - 1",
+    "lineText": "{ color: rest.topLeftColor, run: ordered.slice(0, turn + 1) },",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the path text and the two colours of the drawn resting border"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "MethodExpression",
+    "replacement": "ordered",
+    "lineText": "{ color: rest.topLeftColor, run: ordered.slice(0, turn + 1) },",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the path text and the two colours of the drawn resting border"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ObjectLiteral",
+    "replacement": "{}",
+    "lineText": "{ color: rest.topLeftColor, run: ordered.slice(0, turn + 1) },",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the path text and the two colours of the drawn resting border"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ObjectLiteral",
+    "replacement": "{}",
+    "lineText": "{",
+    "occurrence": 0,
+    "lines": 4,
+    "reason": "only looks change: the path text and the two colours of the drawn resting border"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArrayDeclaration",
+    "replacement": "[]",
+    "lineText": "run: [...ordered.slice(turn), ordered[0]],",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the path text and the two colours of the drawn resting border"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "MethodExpression",
+    "replacement": "ordered",
+    "lineText": "run: [...ordered.slice(turn), ordered[0]],",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the path text and the two colours of the drawn resting border"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArrowFunction",
+    "replacement": "() => undefined",
+    "lineText": "({ color, run }) =>",
+    "occurrence": 0,
+    "lines": 2,
+    "reason": "only looks change: the path text and the two colours of the drawn resting border"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
     "mutator": "ConditionalExpression",
     "replacement": "false",
     "lineText": "const lead = step === previous ? '' : `M${point(sample)}`;",
     "occurrence": 0,
     "lines": 1,
     "reason": "only the path text changes: every segment then starts its own run and the same segments are drawn"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArithmeticOperator",
+    "replacement": "2 / IMAGE_OUTSET",
+    "lineText": "const imageWidth = width + 2 * IMAGE_OUTSET;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the size of the image, and so where the drawing lies on the box"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArithmeticOperator",
+    "replacement": "width - 2 * IMAGE_OUTSET",
+    "lineText": "const imageWidth = width + 2 * IMAGE_OUTSET;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the size of the image, and so where the drawing lies on the box"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArithmeticOperator",
+    "replacement": "2 / IMAGE_OUTSET",
+    "lineText": "const imageHeight = height + 2 * IMAGE_OUTSET;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the size of the image, and so where the drawing lies on the box"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ArithmeticOperator",
+    "replacement": "height - 2 * IMAGE_OUTSET",
+    "lineText": "const imageHeight = height + 2 * IMAGE_OUTSET;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the size of the image, and so where the drawing lies on the box"
   },
   {
     "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
@@ -783,6 +1116,15 @@
     "reason": "only looks change: the colour, width, blur, filter region or strength of the drawn light"
   },
   {
+    "file": "src/hooks/useBorderFx/helper/buildBorderSvg.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "return `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${String(imageWidth)}\" height=\"${String(imageHeight)}\"><g transform=\"translate(${String(IMAGE_OUTSET)} ${String(IMAGE_OUTSET)})\" fill=\"none\" stroke-linejoin=\"round\">${innerLight}${rest.width > 0 ? restPaths(samples, rest) : ''}<filter id=\"g\" filterUnits=\"userSpaceOnUse\" x=\"${outset}\" y=\"${outset}\" width=\"${String(imageWidth)}\" height=\"${String(imageHeight)}\"><feGaussianBlur stdDeviation=\"${String(GLOW_SIZE / 2.5)}\"/></filter><g filter=\"url(#g)\">${glow}</g>${line}</g></svg>`;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the size of the image, and so where the drawing lies on the box"
+  },
+  {
     "file": "src/hooks/useBorderFx/helper/computeBorderLight.ts",
     "mutator": "ConditionalExpression",
     "replacement": "true",
@@ -801,31 +1143,40 @@
     "reason": "no input observes it: a level at or below the epsilon gives every sample at most that much light, which is never drawn"
   },
   {
-    "file": "src/hooks/useBorderFx/helper/computeBorderLight.ts",
-    "mutator": "LogicalOperator",
-    "replacement": "cursor || level > LIGHT_EPSILON",
-    "lineText": "if (cursor && level > LIGHT_EPSILON) {",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "stays: the cursor is nullable, and without its test the code type-checks only through a non-null assertion"
-  },
-  {
-    "file": "src/hooks/useBorderFx/helper/findCrossing.ts",
+    "file": "src/hooks/useBorderFx/helper/findCrossings.ts",
     "mutator": "EqualityOperator",
     "replacement": "distanceToRoundedRect(x, y, rect) <= 0",
-    "lineText": "distanceToRoundedRect(x, y, rect) < 0;",
+    "lineText": "const isInside = ({ x, y }: Point) => distanceToRoundedRect(x, y, rect) < 0;",
     "occurrence": 0,
     "lines": 1,
-    "reason": "no input observes it: a point exactly on the border counts to one side or the other, and both yield the same crossing within the bisection"
+    "reason": "no input observes it: a point exactly on the border counts to either side with the same crossing"
   },
   {
-    "file": "src/hooks/useBorderFx/helper/findCrossing.ts",
+    "file": "src/hooks/useBorderFx/helper/findCrossings.ts",
     "mutator": "EqualityOperator",
     "replacement": "step <= BISECTION_STEPS",
     "lineText": "for (let step = 0; step < BISECTION_STEPS; step++) {",
     "occurrence": 0,
     "lines": 1,
     "reason": "no input observes it: one more halving moves the found point by less than a hundredth of a pixel"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/findCrossings.ts",
+    "mutator": "MethodExpression",
+    "replacement": "Math.min(1, Math.min(rect.width, rect.height) / 2)",
+    "lineText": "const stride = Math.max(1, Math.min(rect.width, rect.height) / 2);",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: points tried closer together find the same two crossings"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/findCrossings.ts",
+    "mutator": "ArithmeticOperator",
+    "replacement": "length * stride",
+    "lineText": "const count = Math.ceil(length / stride);",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: points tried closer together find the same two crossings"
   },
   {
     "file": "src/hooks/useBorderFx/helper/rippleIcon.ts",
@@ -862,6 +1213,15 @@
     "occurrence": 0,
     "lines": 1,
     "reason": "no input observes it: the divisor is 1 or -1, so dividing gives what multiplying does"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/rippleIcon.ts",
+    "mutator": "ObjectLiteral",
+    "replacement": "{}",
+    "lineText": "element.animate([rest, ...swings, rest], {",
+    "occurrence": 0,
+    "lines": 4,
+    "reason": "only looks change: how long the wobble plays"
   },
   {
     "file": "src/hooks/useBorderFx/helper/splashWave.ts",

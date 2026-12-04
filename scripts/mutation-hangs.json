@@ -36,7 +36,7 @@
     "reason": "the mutant empties the body of the loop that walks up from the caret's node, so the node never changes and the loop never ends"
   },
   {
-    "file": "src/hooks/useBorderFx/helper/findCrossing.ts",
+    "file": "src/hooks/useBorderFx/helper/findCrossings.ts",
     "mutator": "UpdateOperator",
     "replacement": "step--",
     "lineText": "for (let step = 0; step < BISECTION_STEPS; step++) {",

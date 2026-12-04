@@ -62,7 +62,6 @@ a {
   }
 }
 
-/* The border light replaces the hover shadow; the selected state keeps its own. */
 :root[data-border-glow='on']
   .global-btn-styles[data-border-fx]:not(.active):hover {
   box-shadow: none;

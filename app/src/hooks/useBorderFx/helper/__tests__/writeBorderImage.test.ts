@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { writeBorderImage } from '../writeBorderImage';
 
 let decodes: (() => void)[] = [];
 const blobs: Blob[] = [];
 const revoked: string[] = [];
 
 beforeEach(() => {
+  vi.resetModules();
   decodes = [];
   blobs.length = 0;
   revoked.length = 0;
@@ -35,6 +35,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const load = async () => (await import('../writeBorderImage')).writeBorderImage;
+
 const finishDecode = async () => {
   decodes.shift()?.();
   await vi.advanceTimersByTimeAsync(0);
@@ -44,6 +46,7 @@ const shownUrl = (element: HTMLElement) => element.style.borderImageSource;
 
 describe('writeBorderImage', () => {
   it('shows the drawing as an SVG image, and only once it is decoded', async () => {
+    const writeBorderImage = await load();
     const element = document.createElement('div');
 
     writeBorderImage(element, '<svg/>');
@@ -56,6 +59,7 @@ describe('writeBorderImage', () => {
   });
 
   it('declines a newer drawing while one is loading, and takes it afterwards', async () => {
+    const writeBorderImage = await load();
     const element = document.createElement('div');
     writeBorderImage(element, '<svg id="a"/>');
 
@@ -68,6 +72,7 @@ describe('writeBorderImage', () => {
   });
 
   it('releases the replaced image only after the new one has had time to paint', async () => {
+    const writeBorderImage = await load();
     const element = document.createElement('div');
     writeBorderImage(element, '<svg id="a"/>');
     await finishDecode();
@@ -81,6 +86,7 @@ describe('writeBorderImage', () => {
   });
 
   it('never shows a drawing that finishes loading after the element was cleared', async () => {
+    const writeBorderImage = await load();
     const element = document.createElement('div');
     writeBorderImage(element, '<svg/>');
 
@@ -92,6 +98,7 @@ describe('writeBorderImage', () => {
   });
 
   it('releases the shown image when the element is cleared', async () => {
+    const writeBorderImage = await load();
     const element = document.createElement('div');
     writeBorderImage(element, '<svg/>');
     await finishDecode();
@@ -102,7 +109,8 @@ describe('writeBorderImage', () => {
     expect(revoked).toEqual(['blob:1']);
   });
 
-  it('clears an element that never showed an image', () => {
+  it('clears an element that never showed an image', async () => {
+    const writeBorderImage = await load();
     const element = document.createElement('div');
 
     expect(writeBorderImage(element, null)).toBe(true);
@@ -110,6 +118,7 @@ describe('writeBorderImage', () => {
   });
 
   it('counts the drawing already shown as taken without loading it anew', async () => {
+    const writeBorderImage = await load();
     const element = document.createElement('div');
     writeBorderImage(element, '<svg/>');
     await finishDecode();
@@ -128,6 +137,7 @@ describe('writeBorderImage', () => {
         decode = () => Promise.reject(new Error('bad image'));
       },
     );
+    const writeBorderImage = await load();
     const element = document.createElement('div');
     writeBorderImage(element, '<svg id="a"/>');
     await vi.advanceTimersByTimeAsync(0);

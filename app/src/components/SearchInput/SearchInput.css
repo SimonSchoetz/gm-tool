@@ -15,7 +15,7 @@
     }
   }
 
-  /* The shared .input primitive class also applies to this element; these rules restore the search field's own colour and line-height, which .input styles for header name fields. */
+  /* The shared .input primitive class also applies to this element; these rules restore the search field's own colour and line-height, which .input sets for a field without a border of its own. */
   & .search-input-field {
     color: var(--color-text);
     line-height: normal;

@@ -9,14 +9,16 @@
   flex-direction: column;
   padding-inline: calc(
     var(--spacing-md) - var(--spacing-xs)
-  ); /* preserves btn hover shadow */
+  ); /* preserves a button's hover shadow or light */
 }
 
 .sidebar-nav--btn-group {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-sm);
-  padding-inline: var(--spacing-xs); /* preserves btn hover shadow */
+  padding-inline: var(
+    --spacing-xs
+  ); /* preserves a button's hover shadow or light */
 
   & li {
     list-style: none;

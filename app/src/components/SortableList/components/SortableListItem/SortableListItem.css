@@ -11,8 +11,7 @@
   }
 }
 
-/* The border light replaces the hover shadow. */
-:root[data-border-glow='on'] .sortable-list-item:hover {
+:root[data-border-glow='on'] .sortable-list-item:has([data-border-fx]):hover {
   box-shadow: none;
 }
 

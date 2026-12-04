@@ -30,7 +30,7 @@
 
   /* `.input:focus` removes the outline; the surround of a drawn border needs this one back. */
   &[data-border-fx]:focus {
-    outline: 16px solid transparent;
+    outline: var(--reflection-surround) solid transparent;
   }
 }
 
@@ -42,7 +42,6 @@
   box-shadow: var(--shadow-sm);
 }
 
-/* The border light replaces the hover shadow. */
 :root[data-border-glow='on'] .input[data-border-fx]:hover:not(:read-only) {
   box-shadow: none;
 }

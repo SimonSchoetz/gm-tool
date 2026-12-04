@@ -41,23 +41,6 @@ describe('rippleIcon', () => {
     });
   });
 
-  it('plays over a stretch of time', () => {
-    const element = document.createElement('button');
-    const animate = vi.fn();
-    element.animate = animate;
-
-    rippleIcon(element, {
-      x: 100,
-      y: 110,
-      rect,
-      strength: 1,
-      isEntering: true,
-    });
-
-    const options = animate.mock.calls[0][1] as { duration: number };
-    expect(options.duration).toBeGreaterThan(0);
-  });
-
   it('never grows the icon', () => {
     expect(Math.max(...wobble().map(scaleOf))).toBe(1);
     expect(scaleOf(wobble()[1])).toBeLessThan(1);

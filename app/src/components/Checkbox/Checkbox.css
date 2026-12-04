@@ -23,8 +23,8 @@
   }
 }
 
-/* The border light replaces the hover shadow. */
-:root[data-border-glow='on'] .checkbox-container:has(.checkbox:hover) {
+:root[data-border-glow='on']
+  .checkbox-container[data-border-fx]:has(.checkbox:hover) {
   box-shadow: none;
 }
 

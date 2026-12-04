@@ -1,11 +1,10 @@
-import {
-  RIPPLE_PEAK,
-  RIPPLE_SPLASH_WIDTH,
-  RIPPLE_WAVELENGTH,
-  SAMPLE_SPACING,
-} from '../useBorderFx.constants';
+import { RIPPLE_PEAK, SAMPLE_SPACING } from '../useBorderFx.constants';
 import { crossingStrength } from './crossingStrength';
 import type { Wave } from './stepWave';
+
+// CSS px.
+const RIPPLE_SPLASH_WIDTH = 13;
+const RIPPLE_WAVELENGTH = 182;
 
 type Params = {
   // The wave already running on the ring, which the new splash adds to.

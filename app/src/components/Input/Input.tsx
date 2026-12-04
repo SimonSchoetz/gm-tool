@@ -6,7 +6,7 @@ import { useTypingAttributes } from '@/hooks/useTypingAttributes';
 import { useBorderFx } from '@/hooks/useBorderFx';
 
 type Props = HtmlProps<'input'> & {
-  // Whether the field has a border that reflects the cursor; a field that sits inside such a border, or in the editor's toolbar, has none of its own.
+  // Whether the field has a border that reflects the cursor. It has none of its own inside such a border, in the editor's toolbar, or in the 5e stat block, whose columns leave no room for one.
   reflectsLight?: boolean;
 };
 

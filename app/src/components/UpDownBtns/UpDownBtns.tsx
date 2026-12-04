@@ -21,14 +21,14 @@ export const UpDownBtns: FCProps<Props> = ({
   onUp,
   onDown,
 }) => {
-  const iconRef = useBorderFx<HTMLDivElement>(
+  const groupRef = useBorderFx<HTMLDivElement>(
     isUpDisabled && isDownDisabled ? null : 'icon',
     null,
     '--up-down-btns-level',
   );
 
   return (
-    <div ref={iconRef} className='up-down-btns'>
+    <div ref={groupRef} className='up-down-btns'>
       <ActionContainer
         className='up-down-btns-btn'
         disabled={isUpDisabled}

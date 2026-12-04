@@ -1,5 +1,5 @@
 import type { RoundedRect } from './distanceToRoundedRect';
-import { findCrossing, type PointerMove } from './findCrossing';
+import { findCrossings, type PointerMove } from './findCrossings';
 import { nearestSample } from './nearestSample';
 import { sampleRing } from './sampleRing';
 import { splashWave } from './splashWave';
@@ -20,9 +20,7 @@ export const advanceWave = ({
   moves,
   seconds,
 }: Params): Wave | null => {
-  const crossings = moves
-    .map((move) => findCrossing(move, rect))
-    .filter((crossing) => crossing !== null);
+  const crossings = moves.flatMap((move) => findCrossings(move, rect));
   if (!wave && crossings.length === 0) return null;
 
   const samples = sampleRing(rect.width, rect.height, rect.radius);

@@ -47,7 +47,6 @@ export const FiveEStatBlockNumberField: FCProps<Props> = ({
 
   return (
     <Input
-      // The stat block's columns leave no room for a field with its own border.
       reflectsLight={false}
       className='number-input'
       // Remounted on every revert: React rewrites a number input's text only when its DOM value differs from the bound value, and unconvertible text already reads `''`, so a revert to an empty value would otherwise leave `-` or `1.` on screen.

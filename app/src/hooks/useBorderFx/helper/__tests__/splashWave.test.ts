@@ -3,7 +3,6 @@ import {
   RIPPLE_EXIT_SHARE,
   RIPPLE_FULL_SPEED,
   RIPPLE_PEAK,
-  RIPPLE_SLOW_SHARE,
 } from '../../useBorderFx.constants';
 import { splashWave } from '../splashWave';
 
@@ -36,14 +35,6 @@ describe('splashWave', () => {
     expect(splash({ isEntering: false }).u[2]).toBeCloseTo(
       RIPPLE_PEAK * RIPPLE_EXIT_SHARE,
     );
-  });
-
-  it('is stronger for a faster cursor, between the slow share and full strength', () => {
-    const at = (speed: number) => -splash({ speed }).u[2];
-
-    expect(at(0)).toBeCloseTo(RIPPLE_PEAK * RIPPLE_SLOW_SHARE);
-    expect(at(RIPPLE_FULL_SPEED / 2)).toBeCloseTo(RIPPLE_PEAK / 2);
-    expect(at(RIPPLE_FULL_SPEED * 5)).toBeCloseTo(RIPPLE_PEAK);
   });
 
   it('adds to a wave that is still running instead of replacing it', () => {

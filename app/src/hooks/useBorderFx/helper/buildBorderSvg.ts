@@ -1,10 +1,4 @@
-import {
-  GLOW_SIZE,
-  GLOW_STRENGTH,
-  IMAGE_OUTSET,
-  INNER_LIGHT_RADIUS,
-  LINE_WIDTH,
-} from '../useBorderFx.constants';
+import { IMAGE_OUTSET, LINE_WIDTH } from '../useBorderFx.constants';
 import type { Rgb } from './parseRgb';
 import type { RingSample } from './sampleRing';
 
@@ -21,6 +15,11 @@ type Params = {
   inner: { x: number; y: number; strength: number } | null;
   colors: { primary: Rgb; fg: Rgb };
 };
+
+// CSS px.
+const INNER_LIGHT_RADIUS = 220;
+const GLOW_SIZE = 12;
+const GLOW_STRENGTH = 0.2;
 
 // Samples of nearly equal brightness share one path.
 const BRIGHTNESS_STEPS = 24;

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { INSIDE_LEVEL } from '../../useBorderFx.constants';
 import { computeBorderLight } from '../computeBorderLight';
 import { lightBrightness } from '../lightBrightness';
+import { nearestSample } from '../nearestSample';
 import { sampleRing } from '../sampleRing';
 import { roundedRect } from './support/roundedRect';
 
@@ -20,13 +21,7 @@ const dark = {
   sources: [],
 };
 
-// The index of the sample closest to a point in the box's own coordinates.
-const at = (x: number, y: number) => {
-  const distances = samples.map((sample) =>
-    Math.hypot(sample.x - x, sample.y - y),
-  );
-  return distances.indexOf(Math.min(...distances));
-};
+const at = (x: number, y: number) => nearestSample(samples, x, y);
 
 describe('computeBorderLight', () => {
   it('lights the border brightest where it is nearest the cursor, following it along', () => {

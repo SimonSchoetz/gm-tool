@@ -1,9 +1,5 @@
 // One frame loop and one set of listeners draw the light on every registered border and set the level of every registered icon. The loop runs only while something changes and then stops completely (`.claude/knowledge/tauri.md`, the cost of an idle `requestAnimationFrame` loop).
-import {
-  INNER_LIGHT_STRENGTH,
-  LIGHT_EPSILON,
-  LIGHT_REACH,
-} from '../useBorderFx.constants';
+import { LIGHT_EPSILON, LIGHT_REACH } from '../useBorderFx.constants';
 import { addWaveLight } from './addWaveLight';
 import { advanceWave } from './advanceWave';
 import { buildBorderSvg } from './buildBorderSvg';
@@ -15,7 +11,7 @@ import {
   type RoundedRect,
 } from './distanceToRoundedRect';
 import { easeTowards } from './easeTowards';
-import { findCrossing, type PointerMove } from './findCrossing';
+import { findCrossings, type PointerMove } from './findCrossings';
 import { gapBetweenRects } from './gapBetweenRects';
 import { lightBrightness } from './lightBrightness';
 import { measureBorderBox, type BorderBox } from './measureBorderBox';
@@ -27,6 +23,9 @@ import { sampleRing } from './sampleRing';
 import type { Wave } from './stepWave';
 import { writeBorderImage } from './writeBorderImage';
 import { writeIconLevel } from './writeIconLevel';
+
+// How strong the faint light under a hovering cursor is.
+const INNER_LIGHT_STRENGTH = 0.04;
 
 type Host = {
   element: HTMLElement;
@@ -78,9 +77,13 @@ const measureHosts = () => {
     primary: parseRgb(rootStyle.getPropertyValue('--color-primary')),
     fg: parseRgb(rootStyle.getPropertyValue('--color-fg')),
   };
+  // An icon has no border to give light from, so the innermost hovered element that has one is the source.
+  const bordered = new Map(
+    Array.from(measured).filter(([, { host }]) => host.levelProperty === null),
+  );
   const hovered =
-    config.glow && cursor && measured.size > 0
-      ? pickHoverSource(document.elementFromPoint(cursor.x, cursor.y), measured)
+    config.glow && cursor && bordered.size > 0
+      ? pickHoverSource(document.elementFromPoint(cursor.x, cursor.y), bordered)
       : null;
 
   return { measured, unmeasured, colors, hovered };
@@ -126,13 +129,12 @@ const drawFrame = (seconds: number): boolean => {
   measured.forEach(({ host, rect, rest }) => {
     if (host.levelProperty !== null) {
       if (config.motion) {
-        moves.forEach((move) => {
-          const crossing = findCrossing(move, rect);
-          if (!crossing) return;
-          const { x, y, isEntering, speed } = crossing;
-          const strength = crossingStrength(speed, isEntering);
-          rippleIcon(host.element, { x, y, rect, strength, isEntering });
-        });
+        moves
+          .flatMap((move) => findCrossings(move, rect))
+          .forEach(({ x, y, isEntering, speed }) => {
+            const strength = crossingStrength(speed, isEntering);
+            rippleIcon(host.element, { x, y, rect, strength, isEntering });
+          });
       }
       writeIconLevel(host.element, host.levelProperty, host.level);
       host.isDrawn = true;
@@ -237,8 +239,16 @@ const listen = () => {
   isListening = true;
   document.addEventListener('pointermove', onPointerMove, { passive: true });
   document.documentElement.addEventListener('mouseleave', onPointerLeave);
-  // A scroll or a resize moves elements under a still cursor.
-  document.addEventListener('scroll', wake, { capture: true, passive: true });
+  // A scroll, a resize, a focus change or a transition can move or recolour an element under a still cursor; a transition's end is when its final look can be read.
+  [
+    'scroll',
+    'focusin',
+    'focusout',
+    'transitionend',
+    'transitioncancel',
+  ].forEach((type) => {
+    document.addEventListener(type, wake, { capture: true, passive: true });
+  });
   window.addEventListener('resize', wake);
 };
 

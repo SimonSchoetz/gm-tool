@@ -8,7 +8,7 @@
   max-width: 1200px; /* one-off */
   padding: calc(
     var(--spacing-md) - var(--spacing-xs)
-  ); /* preserves btn hover shadow*/
+  ); /* preserves a button's hover shadow or light */
   padding-bottom: 0; /* the table's `scroll-edge-fade` padding is the bottom spacing */
   min-height: 0;
 }
@@ -17,14 +17,16 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-sm);
-  padding: var(--spacing-xs); /* preserves btn hover shadow*/
+  padding: var(--spacing-xs); /* preserves a button's hover shadow or light */
 }
 
 .sortable-list--table {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-sm);
-  padding-inline: var(--spacing-xs); /* preserves btn hover shadow*/
+  padding-inline: var(
+    --spacing-xs
+  ); /* preserves a button's hover shadow or light */
 
   & li {
     list-style: none;

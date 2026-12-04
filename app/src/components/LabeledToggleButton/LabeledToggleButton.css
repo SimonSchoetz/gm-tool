@@ -15,8 +15,7 @@
   }
 }
 
-/* The border light replaces the hover shadow. */
-:root[data-border-glow='on'] .labeled-toggle-panel:hover {
+:root[data-border-glow='on'] .labeled-toggle-panel[data-border-fx]:hover {
   box-shadow: none;
 }
 

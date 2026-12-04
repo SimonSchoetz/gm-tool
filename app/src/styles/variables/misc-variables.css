@@ -1,4 +1,6 @@
 :root {
   --blur: 5px;
   --most-front: 1000;
+  /* How far around an element its drawn border reaches. */
+  --reflection-surround: 16px;
 }

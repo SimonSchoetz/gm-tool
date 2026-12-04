@@ -10,7 +10,7 @@ type Params = {
   isEntering: boolean;
 };
 
-// The skew and shrink of a full-strength crossing. The icon only ever shrinks, so the wobble adds no scrollable overflow by growing.
+// The skew and shrink of a full-strength crossing. The skew widens the icon's box by a few px, which the shrink offsets in part; the icon is never scaled up.
 const SKEW_DEGREES = 14;
 const SHRINK = 0.16;
 const DURATION_MS = 600;

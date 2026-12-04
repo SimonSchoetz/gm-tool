@@ -1,5 +1,4 @@
 .clickable-icon {
-  /* Turns from the primary colour towards the foreground one as the cursor nears. */
   color: color-mix(
     in srgb,
     var(--color-fg) calc(var(--clickable-icon-level, 0) * 100%),
@@ -13,7 +12,6 @@
   }
 }
 
-/* The growth on hover stands in for the wobble where nothing moves of its own accord. */
 :root[data-border-motion='off']
   .clickable-icon:not(.clickable-icon--disabled):hover {
   scale: 1.1;
