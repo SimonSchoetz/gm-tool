@@ -84,6 +84,6 @@ An Effect Event called from an effect's cleanup runs when the component unmounts
 ## react-dom writes a changed `className` as the element's whole `class` attribute
 
 **Verified at:** react-dom 19.3.1
-**Citation:** [implement_3: `app/node_modules/react-dom/cjs/react-dom-client.development.js:21636-21637` — the `className` case calls `setValueForKnownAttribute(domElement, "class", value)`]
+**Citation:** [implement_3: `app/node_modules/react-dom/cjs/react-dom-client.development.js:21636-21637` — the `className` case calls `setValueForKnownAttribute(domElement, "class", value)`] [implement_15: `app/node_modules/react-dom/cjs/react-dom-client.development.js:1686-1699` — `setValueForKnownAttribute` calls `node.setAttribute(name, value)` for a string value]
 
 A class added to a React-rendered element outside React, such as by `classList.add` in a ref callback, is therefore gone after the next render that changes that element's `className`.

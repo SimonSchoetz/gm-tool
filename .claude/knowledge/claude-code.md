@@ -306,9 +306,9 @@ Unset, the documented default also moves to a free port, except that the server 
 
 A browser check started by configuration name in that setup shows the main checkout's code, so it says nothing about the worktree's changes. Starting the server from the worktree in a background Bash call and opening its URL with `preview_start` showed the worktree's code.
 
-## With the session in no window and the user's display off, `requestAnimationFrame` in the desktop app's browser pane fired about once a second
+## With the session in no window, `requestAnimationFrame` in the desktop app's browser pane fired about once a second
 
 **Verified at:** Claude Code 2.1.334, Claude desktop app — 2026-12-04
 **Citation:** [implement_4: ran a `requestAnimationFrame` chain through `javascript_tool` in the pane while the app reported the session open in no window — observed intervals of 1000 to 1009 ms with `document.visibilityState` `visible`]
 
-A page that animates in frame steps therefore settles tens of times slower there. Replacing `window.requestAnimationFrame` with a 16 ms `setTimeout` in the page let a loop that calls it settle at its normal rate.
+A page that animates in frame steps therefore settles more slowly there.
