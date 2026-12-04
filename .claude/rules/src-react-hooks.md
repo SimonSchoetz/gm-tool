@@ -10,6 +10,10 @@ Hook-hygiene rules that fire for any file calling a React hook, regardless of wh
 
 **Before placing a hook call in any component — in artifact code or implementation — verify the component renders below every provider the hook depends on.** Reading the component file is not sufficient: trace its position in the provider tree, and re-trace after any extraction or move.
 
+## A hook's `helper/` folder
+
+In a `helper/` folder a hook owns (`hooks/<Hook>/helper/`), the one-file-per-function bullet of `.claude/rules/src-components.md` — Component Library holds with two differences: a file holds one exported function and the private functions only it uses, and a module that keeps state is one file per state owner, however many functions read that state.
+
 ## `useLayoutEffect` over `useEffect`
 
 **Use `useLayoutEffect` only when a DOM measurement or paint-synchronous side effect is required** — the canonical case is reading layout geometry (`getBoundingClientRect`, `scrollWidth`, `offsetHeight`) and applying a state update that must not cause a visible flash. All other effects use `useEffect`. When chosen, an inline comment stating the specific paint-synchronous requirement is required — "avoids flicker" alone is not sufficient.
@@ -18,7 +22,7 @@ Hook-hygiene rules that fire for any file calling a React hook, regardless of wh
 
 ## `useCallback` and `useMemo` need a named consumer
 
-**`useCallback` and `useMemo` are justified only when the wrapped value is read as a dependency in an effect's dependency array, or passed as a prop to a component wrapped in `React.memo`. Applying either hook by default — to event handlers, derived values, or callbacks with no such consumer — adds indirection with no referential-stability benefit and must not be done.** Before wrapping a function or computation in `useCallback`/`useMemo`, identify the specific consumer that requires referential stability. If none exists, write it as a plain `const` recomputed on every render. Name that consumer inline at the call site, in a comment — the qualifying reason must be stated there, not merely exist.
+**`useCallback` and `useMemo` are justified only when the wrapped value is read as a dependency in an effect's dependency array, passed as a prop to a component wrapped in `React.memo`, or passed as an element's `ref` when it registers on attach and returns a cleanup, since React runs that cleanup and calls the callback again whenever its identity changes. Applying either hook by default — to event handlers, derived values, or callbacks with no such consumer — adds indirection with no referential-stability benefit and must not be done.** Before wrapping a function or computation in `useCallback`/`useMemo`, identify the specific consumer that requires referential stability. If none exists, write it as a plain `const` recomputed on every render. Name that consumer inline at the call site, in a comment — the qualifying reason must be stated there, not merely exist.
 
 - ✅ GOOD: `useCallback` wrapping `onSelect` because it is passed to `<MemoizedListItem onSelect={onSelect} />`
 - ✅ GOOD: `useMemo` wrapping a derived array because it is read inside a `useEffect` dependency array
