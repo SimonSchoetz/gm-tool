@@ -1,4 +1,4 @@
-// One frame loop and one set of listeners draw the light on every registered element. The loop runs only while something changes and then stops completely (`.claude/knowledge/tauri.md`, the cost of an idle `requestAnimationFrame` loop).
+// One frame loop and one set of listeners draw the light on every registered border and set the level of every registered icon. The loop runs only while something changes and then stops completely (`.claude/knowledge/tauri.md`, the cost of an idle `requestAnimationFrame` loop).
 import {
   INNER_LIGHT_STRENGTH,
   LIGHT_EPSILON,
@@ -8,26 +8,31 @@ import { addWaveLight } from './addWaveLight';
 import { advanceWave } from './advanceWave';
 import { buildBorderSvg } from './buildBorderSvg';
 import { computeBorderLight } from './computeBorderLight';
+import { crossingStrength } from './crossingStrength';
 import { displaceSamples } from './displaceSamples';
 import {
   distanceToRoundedRect,
   type RoundedRect,
 } from './distanceToRoundedRect';
 import { easeTowards } from './easeTowards';
-import type { PointerMove } from './findCrossing';
+import { findCrossing, type PointerMove } from './findCrossing';
 import { gapBetweenRects } from './gapBetweenRects';
 import { lightBrightness } from './lightBrightness';
 import { measureBorderBox, type BorderBox } from './measureBorderBox';
 import { parseRgb } from './parseRgb';
 import { pickActiveLayer } from './pickActiveLayer';
 import { pickHoverSource } from './pickHoverSource';
+import { rippleIcon } from './rippleIcon';
 import { sampleRing } from './sampleRing';
 import type { Wave } from './stepWave';
 import { writeBorderImage } from './writeBorderImage';
+import { writeIconLevel } from './writeIconLevel';
 
 type Host = {
   element: HTMLElement;
-  // How strongly the cursor lights the border, and how far it has gone over into the glow of a hovered element, 0 to 1.
+  // The custom property an icon's level is published in; `null` for an element whose border is drawn.
+  levelProperty: string | null;
+  // How strongly the cursor lights the element, and how far it has gone over into the glow of a hovered element, 0 to 1.
   level: number;
   inside: number;
   // The ripple running on the border, `null` while it is at rest.
@@ -48,7 +53,8 @@ let isListening = false;
 
 const release = (host: Host) => {
   if (!host.isDrawn) return;
-  writeBorderImage(host.element, null);
+  if (host.levelProperty === null) writeBorderImage(host.element, null);
+  else writeIconLevel(host.element, host.levelProperty, 0);
   host.isDrawn = false;
 };
 
@@ -97,7 +103,8 @@ const drawFrame = (seconds: number): boolean => {
     const { host, rect } = entry;
     let level = 0;
     if (config.glow && cursor) {
-      if (!hovered) {
+      // An icon has no border for a hovered element's light to fall on, so it follows the cursor alone.
+      if (!hovered || host.levelProperty !== null) {
         level = lightBrightness(
           distanceToRoundedRect(cursor.x, cursor.y, rect),
         );
@@ -117,6 +124,21 @@ const drawFrame = (seconds: number): boolean => {
       .map(({ host, rect }) => ({ host, rect, inside: host.inside }));
 
   measured.forEach(({ host, rect, rest }) => {
+    if (host.levelProperty !== null) {
+      if (config.motion) {
+        moves.forEach((move) => {
+          const crossing = findCrossing(move, rect);
+          if (!crossing) return;
+          const { x, y, isEntering, speed } = crossing;
+          const strength = crossingStrength(speed, isEntering);
+          rippleIcon(host.element, { x, y, rect, strength, isEntering });
+        });
+      }
+      writeIconLevel(host.element, host.levelProperty, host.level);
+      host.isDrawn = true;
+      return;
+    }
+
     host.wave = config.motion
       ? advanceWave({ wave: host.wave, rect, moves, seconds })
       : null;
@@ -228,12 +250,22 @@ export const configureBorderFx = (next: {
   wake();
 };
 
-export const registerBorderFx = (element: HTMLElement): (() => void) => {
+export const registerBorderFx = (
+  element: HTMLElement,
+  levelProperty: string | null,
+): (() => void) => {
   listen();
-  const host = { element, level: 0, inside: 0, wave: null, isDrawn: false };
+  const host = {
+    element,
+    levelProperty,
+    level: 0,
+    inside: 0,
+    wave: null,
+    isDrawn: false,
+  };
   hosts.set(element, host);
   // An attribute, not a class, which a changed `className` would drop (`.claude/knowledge/react.md`).
-  element.setAttribute('data-border-fx', '');
+  if (levelProperty === null) element.setAttribute('data-border-fx', '');
   wake();
 
   return () => {

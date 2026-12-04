@@ -4,16 +4,22 @@
   display: flex;
   overflow-y: hidden;
   flex-shrink: 0;
+}
 
-  &:hover {
-    transition: scale var(--transition-fast);
-    scale: 1.1;
-  }
+/* The growth on hover stands in for the wobble where nothing moves of its own accord. */
+:root[data-border-motion='off'] .up-down-btns:hover {
+  transition: scale var(--transition-fast);
+  scale: 1.1;
 }
 
 .up-down-btns-btn {
   cursor: pointer;
-  color: var(--color-primary);
+  /* Turns from the primary colour towards the foreground one as the cursor nears. */
+  color: color-mix(
+    in srgb,
+    var(--color-fg) calc(var(--up-down-btns-level, 0) * 100%),
+    var(--color-primary)
+  );
   transition: color var(--transition-fast);
 
   &:hover:not(:disabled) {

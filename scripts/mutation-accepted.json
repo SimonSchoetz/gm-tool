@@ -828,6 +828,51 @@
     "reason": "no input observes it: one more halving moves the found point by less than a hundredth of a pixel"
   },
   {
+    "file": "src/hooks/useBorderFx/helper/rippleIcon.ts",
+    "mutator": "EqualityOperator",
+    "replacement": "candidate.distance <= nearest.distance",
+    "lineText": "candidate.distance < nearest.distance ? candidate : nearest,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: at equal distance to two sides the point is a corner, which lies on either side"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/rippleIcon.ts",
+    "mutator": "ArithmeticOperator",
+    "replacement": "side.turn / (isEntering ? 1 : -1)",
+    "lineText": "const direction = side.turn * (isEntering ? 1 : -1);",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: the divisor is 1 or -1, so dividing gives what multiplying does"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/rippleIcon.ts",
+    "mutator": "ArithmeticOperator",
+    "replacement": "share * direction / SKEW_DEGREES",
+    "lineText": "transform: `skew${side.axis}(${(share * direction * SKEW_DEGREES * strength).toFixed(2)}deg) scale(${(1 - Math.abs(share) * SHRINK * strength).toFixed(3)})`,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only looks change: the size of one swing of the wobble"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/rippleIcon.ts",
+    "mutator": "ArithmeticOperator",
+    "replacement": "share / direction",
+    "lineText": "transform: `skew${side.axis}(${(share * direction * SKEW_DEGREES * strength).toFixed(2)}deg) scale(${(1 - Math.abs(share) * SHRINK * strength).toFixed(3)})`,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: the divisor is 1 or -1, so dividing gives what multiplying does"
+  },
+  {
+    "file": "src/hooks/useBorderFx/helper/splashWave.ts",
+    "mutator": "ArithmeticOperator",
+    "replacement": "RIPPLE_PEAK * crossingStrength(speed, isEntering) / (isEntering ? -1 : 1)",
+    "lineText": "RIPPLE_PEAK * crossingStrength(speed, isEntering) * (isEntering ? -1 : 1);",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: the divisor is 1 or -1, so dividing gives what multiplying does"
+  },
+  {
     "file": "src/hooks/useBorderFx/helper/stepWave.ts",
     "mutator": "ArithmeticOperator",
     "replacement": "seconds * RIPPLE_SPEED * 1.3 * SAMPLE_SPACING",
@@ -882,6 +927,15 @@
     "reason": "no input observes it: every field this initial value sets is assigned or read as unset before the image is shown"
   },
   {
+    "file": "src/hooks/useBorderFx/helper/writeIconLevel.ts",
+    "mutator": "EqualityOperator",
+    "replacement": "level >= LIGHT_EPSILON",
+    "lineText": "if (level > LIGHT_EPSILON) {",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: it differs only for a level exactly at the epsilon"
+  },
+  {
     "file": "src/hooks/useBorderFx/useBorderFx.ts",
     "mutator": "ConditionalExpression",
     "replacement": "false",
@@ -889,6 +943,15 @@
     "occurrence": 0,
     "lines": 1,
     "reason": "stays: React types the ref node as nullable, and without the guard the code type-checks only through a non-null assertion"
+  },
+  {
+    "file": "src/hooks/useBorderFx/useBorderFx.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "true",
+    "lineText": "kind === 'icon' ? (levelProperty ?? null) : null,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: a box passes no level property, so both branches hand over null"
   },
   {
     "file": "src/hooks/useEscapeDismiss.ts",

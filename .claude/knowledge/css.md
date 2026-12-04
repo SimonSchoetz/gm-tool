@@ -258,3 +258,10 @@ WKWebView was measured only at a container's right edge and with another image k
 **Citation:** [implement_2: ran `getComputedStyle` in the browser pane on an element matching `[data-border-fx] { border-image-slice: 0 fill; border-image-width: 0; border-image-outset: 16px }` and a later one-class rule with `border: 1px solid …` — observed `border-image-slice: 100%`, `border-image-width: 1`, `border-image-outset: 0`; with the first rule written `:root [data-border-fx]` observed `0 fill` and `16px`]
 
 The element's `border-image-source`, set inline, stayed in place both times.
+
+## In WKWebView on macOS 27.2.1, `color-mix(in srgb, var(--color-fg) calc(var(--l) * 100%), var(--color-primary))` computes the linear mix for a `--l` of 0, 0.25, 0.5 and 1
+
+**Verified at:** WKWebView on macOS 27.2.1, 2026-12-04
+**Citation:** [architect_10: ran `getComputedStyle(el).color` on an element with the custom property `--l` set inline, `--color-fg: rgb(255,255,255)` and `--color-primary: rgb(0,0,255)` on `:root`, in a `swiftc`-built WKWebView — observed `color(srgb 0 0 1)`, `color(srgb 0.25 0.25 1)`, `color(srgb 0.5 0.5 1)` and `color(srgb 1 1 1)` for `--l` 0, 0.25, 0.5 and 1; `color-mix(in srgb, rgb(255,255,255) calc(var(--l) * 100%), rgb(0,0,255))` at 0.5 gave `color(srgb 0.5 0.5 1)`; `--l: 1.5` gave `color(srgb 1 1 1)`]
+
+Only the `srgb` space, these two colours and this engine were run, and a literal colour pair gave the same value as the `var()` pair at 0.5.

@@ -53,6 +53,17 @@ describe('useBorderFx', () => {
 
     expect(registered.hasAttribute('data-border-fx')).toBe(false);
   });
+
+  it('gives an icon no border to draw on', () => {
+    const icon = document.createElement('button');
+    const { result } = renderHook(() =>
+      useBorderFx<HTMLButtonElement>('icon', null, '--test-level'),
+    );
+
+    result.current(icon);
+
+    expect(icon.hasAttribute('data-border-fx')).toBe(false);
+  });
 });
 
 describe('useBorderFx with a changing ref', () => {

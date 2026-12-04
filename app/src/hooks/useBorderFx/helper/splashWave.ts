@@ -1,12 +1,10 @@
 import {
-  RIPPLE_EXIT_SHARE,
-  RIPPLE_FULL_SPEED,
   RIPPLE_PEAK,
-  RIPPLE_SLOW_SHARE,
   RIPPLE_SPLASH_WIDTH,
   RIPPLE_WAVELENGTH,
   SAMPLE_SPACING,
 } from '../useBorderFx.constants';
+import { crossingStrength } from './crossingStrength';
 import type { Wave } from './stepWave';
 
 type Params = {
@@ -27,11 +25,8 @@ export const splashWave = ({
   isEntering,
   speed,
 }: Params): Wave => {
-  const strength = Math.min(
-    1,
-    Math.max(RIPPLE_SLOW_SHARE, speed / RIPPLE_FULL_SPEED),
-  );
-  const peak = RIPPLE_PEAK * strength * (isEntering ? -1 : RIPPLE_EXIT_SHARE);
+  const peak =
+    RIPPLE_PEAK * crossingStrength(speed, isEntering) * (isEntering ? -1 : 1);
 
   return {
     u: Array.from({ length: count }, (_, sample) => {
