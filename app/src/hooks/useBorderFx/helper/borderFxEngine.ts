@@ -1,5 +1,9 @@
 // One frame loop and one set of listeners draw the light on every registered border and set the level of every registered icon. The loop runs only while something changes and then stops completely (`.claude/knowledge/tauri.md`, the cost of an idle `requestAnimationFrame` loop).
-import { LIGHT_EPSILON, LIGHT_REACH } from '../useBorderFx.constants';
+import {
+  INNER_LIGHT_STRENGTH,
+  LIGHT_EPSILON,
+  LIGHT_REACH,
+} from '../useBorderFx.constants';
 import { addWaveLight } from './addWaveLight';
 import { advanceWave } from './advanceWave';
 import { buildBorderSvg } from './buildBorderSvg';
@@ -23,9 +27,6 @@ import { sampleRing } from './sampleRing';
 import type { Wave } from './stepWave';
 import { writeBorderImage } from './writeBorderImage';
 import { writeIconLevel } from './writeIconLevel';
-
-// How strong the faint light under a hovering cursor is.
-const INNER_LIGHT_STRENGTH = 0.04;
 
 type Host = {
   element: HTMLElement;

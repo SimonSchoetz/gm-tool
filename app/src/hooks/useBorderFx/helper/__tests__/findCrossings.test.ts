@@ -43,6 +43,13 @@ describe('findCrossings', () => {
     expect(crossingsOf({ x: 150, y: 20 }, { x: 150, y: 95 })).toEqual([]);
   });
 
+  it('finds a jump that only cuts a corner, however short the stretch inside', () => {
+    expect(crossingsOf({ x: 150, y: 56.5 }, { x: 50, y: 156.5 })).toHaveLength(
+      2,
+    );
+    expect(crossingsOf({ x: 150, y: 55 }, { x: 50, y: 155 })).toEqual([]);
+  });
+
   it('measures the speed of the move', () => {
     expect(crossingsOf(outside, inside, 60)[0].speed).toBeCloseTo(2);
   });

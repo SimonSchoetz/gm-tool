@@ -622,15 +622,6 @@
   },
   {
     "file": "src/hooks/useBorderFx/helper/borderFxEngine.ts",
-    "mutator": "ObjectLiteral",
-    "replacement": "{}",
-    "lineText": "const colors = {",
-    "occurrence": 0,
-    "lines": 4,
-    "reason": "only looks change: the two token colours the light is drawn in"
-  },
-  {
-    "file": "src/hooks/useBorderFx/helper/borderFxEngine.ts",
     "mutator": "EqualityOperator",
     "replacement": "host.inside >= LIGHT_EPSILON",
     "lineText": ".filter(({ host }) => host.inside > LIGHT_EPSILON)",
@@ -1122,7 +1113,7 @@
     "lineText": "return `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${String(imageWidth)}\" height=\"${String(imageHeight)}\"><g transform=\"translate(${String(IMAGE_OUTSET)} ${String(IMAGE_OUTSET)})\" fill=\"none\" stroke-linejoin=\"round\">${innerLight}${rest.width > 0 ? restPaths(samples, rest) : ''}<filter id=\"g\" filterUnits=\"userSpaceOnUse\" x=\"${outset}\" y=\"${outset}\" width=\"${String(imageWidth)}\" height=\"${String(imageHeight)}\"><feGaussianBlur stdDeviation=\"${String(GLOW_SIZE / 2.5)}\"/></filter><g filter=\"url(#g)\">${glow}</g>${line}</g></svg>`;",
     "occurrence": 0,
     "lines": 1,
-    "reason": "only looks change: the size of the image, and so where the drawing lies on the box"
+    "reason": "only looks change: the element's own resting border is not drawn into the image"
   },
   {
     "file": "src/hooks/useBorderFx/helper/computeBorderLight.ts",
@@ -1162,21 +1153,21 @@
   },
   {
     "file": "src/hooks/useBorderFx/helper/findCrossings.ts",
-    "mutator": "MethodExpression",
-    "replacement": "Math.min(1, Math.min(rect.width, rect.height) / 2)",
-    "lineText": "const stride = Math.max(1, Math.min(rect.width, rect.height) / 2);",
+    "mutator": "EqualityOperator",
+    "replacement": "step <= SEARCH_STEPS",
+    "lineText": "for (let step = 0; step < SEARCH_STEPS; step++) {",
     "occurrence": 0,
     "lines": 1,
-    "reason": "no input observes it: points tried closer together find the same two crossings"
+    "reason": "no input observes it: one more narrowing moves the found point by far less than a thousandth of a pixel"
   },
   {
     "file": "src/hooks/useBorderFx/helper/findCrossings.ts",
-    "mutator": "ArithmeticOperator",
-    "replacement": "length * stride",
-    "lineText": "const count = Math.ceil(length / stride);",
+    "mutator": "EqualityOperator",
+    "replacement": "depth(low + third) <= depth(high - third)",
+    "lineText": "if (depth(low + third) < depth(high - third)) high -= third;",
     "occurrence": 0,
     "lines": 1,
-    "reason": "no input observes it: points tried closer together find the same two crossings"
+    "reason": "no input observes it: where both thirds are equally deep the smallest distance lies between them, so either side may be cut"
   },
   {
     "file": "src/hooks/useBorderFx/helper/rippleIcon.ts",

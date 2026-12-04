@@ -4,7 +4,7 @@
  * Its consumer never sets `border-image` on it: the border engine alone writes `border-image-source`, a `url()` of the SVG it draws or `none`.
  * The image covers the border box and `--reflection-surround` around it, replacing the element's own border while shown.
  * `:root` makes these rules win over a host's one-class `border` shorthand (`.claude/knowledge/css.md`, on that shorthand); a rule of two classes or more must not set it on a host.
- * The transparent outline is as wide as that surround, for WebKit to repaint it (`.claude/knowledge/css.md`, on swapping a `border-image-source` every frame), and exists only while Glow or Motion can draw. A consumer rule that sets `outline` on the element sets this outline instead of `none`.
+ * The transparent outline is as wide as that surround, for WebKit to repaint it (`.claude/knowledge/css.md`, on swapping a `border-image-source` every frame); this rule sets it only while Glow or Motion can draw. A consumer rule that sets `outline` on the element sets this outline instead of `none`, or carries the surround as a transparent `box-shadow` of the same width while it draws another outline.
  */
 :root [data-border-fx] {
   border-image-slice: 0 fill;
@@ -12,8 +12,7 @@
   border-image-outset: var(--reflection-surround);
 }
 
-/* `:where` adds no specificity, so a host's own outline rules tie with this one as they would without the settings. */
-:root:where([data-border-glow='on'], [data-border-motion='on'])
+:root:is([data-border-glow='on'], [data-border-motion='on'])
   [data-border-fx]:not(:focus-visible) {
   outline: var(--reflection-surround) solid transparent;
 }

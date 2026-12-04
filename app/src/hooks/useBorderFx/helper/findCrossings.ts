@@ -21,6 +21,8 @@ type Crossing = {
 
 // Each step halves the stretch of the move that holds the crossing point.
 const BISECTION_STEPS = 14;
+// Each step keeps two thirds of the stretch of the move that holds its point deepest in the element.
+const SEARCH_STEPS = 40;
 
 // Where the move went through the border, in the order it did: once when it ends on the other side, twice when it jumped over the element, not at all otherwise.
 export const findCrossings = (
@@ -50,15 +52,25 @@ export const findCrossings = (
   if (isInside(from) !== isInside(to)) return [crossingBetween(from, to)];
   if (isInside(from)) return [];
 
-  // Fine enough that no move through the element's body falls between two of the points tried.
-  const stride = Math.max(1, Math.min(rect.width, rect.height) / 2);
-  const count = Math.ceil(length / stride);
-  const passed = Array.from({ length: count }, (_, index) => ({
-    x: from.x + ((to.x - from.x) * index) / count,
-    y: from.y + ((to.y - from.y) * index) / count,
-  })).filter(isInside);
+  // The signed distance to the box is convex along a straight line, so its smallest value, and with it any stretch of the move inside, is found by closing in from both ends.
+  const along = (share: number): Point => ({
+    x: from.x + (to.x - from.x) * share,
+    y: from.y + (to.y - from.y) * share,
+  });
+  const depth = (share: number) => {
+    const { x, y } = along(share);
+    return distanceToRoundedRect(x, y, rect);
+  };
+  let low = 0;
+  let high = 1;
+  for (let step = 0; step < SEARCH_STEPS; step++) {
+    const third = (high - low) / 3;
+    if (depth(low + third) < depth(high - third)) high -= third;
+    else low += third;
+  }
+  const deepest = along((low + high) / 2);
 
-  return passed.length === 0
-    ? []
-    : [crossingBetween(from, passed[0]), crossingBetween(passed[0], to)];
+  return isInside(deepest)
+    ? [crossingBetween(from, deepest), crossingBetween(deepest, to)]
+    : [];
 };

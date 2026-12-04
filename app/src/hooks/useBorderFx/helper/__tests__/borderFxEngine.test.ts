@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LIGHT_REACH } from '../../useBorderFx.constants';
+import {
+  INNER_LIGHT_STRENGTH,
+  INSIDE_LEVEL,
+  LIGHT_FADE_SECONDS,
+  LIGHT_REACH,
+  RIPPLE_FULL_SPEED,
+} from '../../useBorderFx.constants';
 import type { buildBorderSvg } from '../buildBorderSvg';
 import { sampleRing } from '../sampleRing';
 
@@ -51,6 +57,10 @@ const placed = (
   return element;
 };
 
+const load = async () => {
+  engine = await import('../borderFxEngine');
+};
+
 const register = (
   element: HTMLElement,
   levelProperty: string | null = null,
@@ -97,7 +107,7 @@ const isDented = (element: HTMLElement) => {
 
 const box: Box = { left: 100, top: 100, width: 200, height: 40 };
 
-beforeEach(async () => {
+beforeEach(() => {
   vi.resetModules();
   writeSpy.mockReset().mockReturnValue(true);
   rippleSpy.mockReset();
@@ -109,7 +119,6 @@ beforeEach(async () => {
   vi.stubGlobal('requestAnimationFrame', (frame: FrameRequestCallback) =>
     frames.push(frame),
   );
-  engine = await import('../borderFxEngine');
 });
 
 afterEach(() => {
@@ -120,7 +129,27 @@ afterEach(() => {
 });
 
 describe('borderFxEngine reach', () => {
-  it('draws nothing on an element the cursor never came near', () => {
+  it("draws in the app's two colour tokens", async () => {
+    await load();
+    document.documentElement.style.setProperty(
+      '--color-primary',
+      'rgb(1, 2, 3)',
+    );
+    document.documentElement.style.setProperty('--color-fg', 'rgb(4, 5, 6)');
+    const element = placed(box);
+    register(element);
+
+    moveTo(200, 60);
+    settle();
+
+    expect(shownOn(element)?.colors).toEqual({
+      primary: [1, 2, 3],
+      fg: [4, 5, 6],
+    });
+  });
+
+  it('draws nothing on an element the cursor never came near', async () => {
+    await load();
     const element = placed(box);
     register(element);
     settle();
@@ -131,7 +160,8 @@ describe('borderFxEngine reach', () => {
     expect(writesTo(element)).toEqual([]);
   });
 
-  it('lights a border within reach and hands its own back once, when the cursor has gone', () => {
+  it('lights a border within reach and hands its own back once, when the cursor has gone', async () => {
+    await load();
     const element = placed(box);
     register(element);
 
@@ -148,7 +178,8 @@ describe('borderFxEngine reach', () => {
     expect(writesTo(element).at(-1)).toBeNull();
   });
 
-  it('lets the light go when the cursor leaves the window', () => {
+  it('lets the light go when the cursor leaves the window', async () => {
+    await load();
     const element = placed(box);
     register(element);
     moveTo(200, 60);
@@ -160,7 +191,8 @@ describe('borderFxEngine reach', () => {
     expect(writesTo(element).at(-1)).toBeNull();
   });
 
-  it('lights only elements of the topmost dialog while one is open, and leaves those that take no room alone', () => {
+  it('lights only elements of the topmost dialog while one is open, and leaves those that take no room alone', async () => {
+    await load();
     const behind = placed(box);
     const dialog = document.createElement('div');
     const within = placed({ ...box, top: 40 }, dialog);
@@ -186,7 +218,8 @@ describe('borderFxEngine reach', () => {
 describe('borderFxEngine hovered element', () => {
   const below = { ...box, top: 180 };
 
-  it('makes the hovered element the light for those within reach of it, instead of the cursor', () => {
+  it('makes the hovered element the light for those within reach of it, instead of the cursor', async () => {
+    await load();
     const hovered = placed(box);
     const near = placed(below);
     const far = placed({ ...box, top: 140 + LIGHT_REACH + 1 });
@@ -198,12 +231,16 @@ describe('borderFxEngine hovered element', () => {
     moveTo(150, 130);
     settle();
 
-    expect(shownOn(hovered)?.inner).toEqual({ x: 50, y: 30, strength: 0.04 });
+    expect(shownOn(hovered)?.inner).toEqual({
+      x: 50,
+      y: 30,
+      strength: INNER_LIGHT_STRENGTH,
+    });
     expect(Math.min(...(shownOn(hovered)?.light ?? []))).toBeGreaterThanOrEqual(
-      0.6,
+      INSIDE_LEVEL,
     );
     expect(brightest(near)).toBeGreaterThan(0);
-    expect(brightest(near)).toBeLessThanOrEqual(0.6);
+    expect(brightest(near)).toBeLessThanOrEqual(INSIDE_LEVEL);
     expect(shownOn(near)?.inner).toBeNull();
     // Facing the hovered element, the neighbour is lit alike along its width, not brightest under the cursor.
     const light = shownOn(near)?.light ?? [];
@@ -211,7 +248,8 @@ describe('borderFxEngine hovered element', () => {
     expect(writesTo(far)).toEqual([]);
   });
 
-  it('builds its glow up over frames, from nothing', () => {
+  it('builds its glow up over frames, from nothing', async () => {
+    await load();
     const hovered = placed(box);
     register(hovered);
     settle();
@@ -224,7 +262,8 @@ describe('borderFxEngine hovered element', () => {
     expect(Math.min(...(shownOn(hovered)?.light ?? []))).toBeLessThan(0.03);
   });
 
-  it('goes on to the hover glow when the cursor light is already full', () => {
+  it('goes on to the hover glow when the cursor light is already full', async () => {
+    await load();
     const element = placed(box);
     register(element);
     moveTo(150, 130);
@@ -234,10 +273,11 @@ describe('borderFxEngine hovered element', () => {
     moveTo(151, 130);
     settle();
 
-    expect(shownOn(element)?.inner?.strength).toBeCloseTo(0.04);
+    expect(shownOn(element)?.inner?.strength).toBeCloseTo(INNER_LIGHT_STRENGTH);
   });
 
-  it('takes the neighbour light away with the hovered element', () => {
+  it('takes the neighbour light away with the hovered element', async () => {
+    await load();
     const hovered = placed(box);
     const near = placed({ ...box, top: 260 });
     register(near);
@@ -256,7 +296,8 @@ describe('borderFxEngine hovered element', () => {
     expect(hovered.hasAttribute('data-border-fx')).toBe(false);
   });
 
-  it('keeps the whole glow of the box around a hovered icon, and lets the icon follow the cursor', () => {
+  it('keeps the whole glow of the box around a hovered icon, and lets the icon follow the cursor', async () => {
+    await load();
     const outer = placed(box);
     const icon = placed({ left: 270, top: 110, width: 20, height: 20 }, outer);
     register(outer);
@@ -266,7 +307,7 @@ describe('borderFxEngine hovered element', () => {
     moveTo(280, 120);
     settle();
 
-    expect(shownOn(outer)?.inner?.strength).toBeCloseTo(0.04);
+    expect(shownOn(outer)?.inner?.strength).toBeCloseTo(INNER_LIGHT_STRENGTH);
     expect(levelOf(icon)).toBe(1);
   });
 });
@@ -274,7 +315,8 @@ describe('borderFxEngine hovered element', () => {
 describe('borderFxEngine icons', () => {
   const small = { left: 100, top: 100, width: 20, height: 20 };
 
-  it('keeps an icon at its distance level while another element is hovered, and drops it when unmounted', () => {
+  it('keeps an icon at its distance level while another element is hovered, and drops it when unmounted', async () => {
+    await load();
     const hovered = placed({ ...box, top: 200 });
     const icon = placed(small);
     register(hovered);
@@ -291,7 +333,8 @@ describe('borderFxEngine icons', () => {
     expect(writesTo(icon)).toEqual([]);
   });
 
-  it('wobbles an icon once for each crossing, as strongly as the cursor was fast', () => {
+  it('wobbles an icon once for each crossing, as strongly as the cursor was fast', async () => {
+    await load();
     const icon = placed(small);
     register(icon, '--test-level');
     register(placed({ ...box, top: 600 }));
@@ -309,10 +352,11 @@ describe('borderFxEngine icons', () => {
     expect(wobbled).toBe(icon);
     expect(crossing.isEntering).toBe(true);
     expect(crossing.x).toBeCloseTo(100, 1);
-    expect(crossing.strength).toBeCloseTo(0.7 / 1.2);
+    expect(crossing.strength).toBeCloseTo(0.7 / RIPPLE_FULL_SPEED);
   });
 
-  it('starts no wobble from where the cursor was before it left the window', () => {
+  it('starts no wobble from where the cursor was before it left the window', async () => {
+    await load();
     const icon = placed(small);
     register(icon, '--test-level');
     moveTo(40, 110);
@@ -336,7 +380,8 @@ describe('borderFxEngine switches', () => {
     runFrame();
   };
 
-  it('ripples a crossed border and lights its moving part, until it rests again', () => {
+  it('ripples a crossed border and lights its moving part, until it rests again', async () => {
+    await load();
     const element = placed(box);
     register(element);
 
@@ -348,7 +393,8 @@ describe('borderFxEngine switches', () => {
     expect(frames).toEqual([]);
   });
 
-  it('ripples nothing and wobbles nothing with motion off', () => {
+  it('ripples nothing and wobbles nothing with motion off', async () => {
+    await load();
     const element = placed(box);
     const icon = placed({ left: 190, top: 100, width: 20, height: 20 });
     register(element);
@@ -361,7 +407,8 @@ describe('borderFxEngine switches', () => {
     expect(rippleSpy).not.toHaveBeenCalled();
   });
 
-  it('lights nothing with glow off, while a crossed border still ripples unlit and is handed back afterwards', () => {
+  it('lights nothing with glow off, while a crossed border still ripples unlit and is handed back afterwards', async () => {
+    await load();
     const element = placed(box);
     const icon = placed({ ...box, top: 150 });
     register(element);
@@ -378,7 +425,8 @@ describe('borderFxEngine switches', () => {
     expect(writesTo(element).at(-1)).toBeNull();
   });
 
-  it('lights the part of a border that still moves after the cursor has gone', () => {
+  it('lights the part of a border that still moves after the cursor has gone', async () => {
+    await load();
     const element = placed(box);
     register(element);
     cross(element);
@@ -391,7 +439,8 @@ describe('borderFxEngine switches', () => {
     expect(brightest(element)).toBeGreaterThan(0);
   });
 
-  it('drops a ripple running behind a dialog that opens', () => {
+  it('drops a ripple running behind a dialog that opens', async () => {
+    await load();
     const element = placed(box);
     register(element);
     cross(element);
@@ -410,7 +459,8 @@ describe('borderFxEngine switches', () => {
 });
 
 describe('borderFxEngine frame loop', () => {
-  it('stops asking for frames once the light has settled', () => {
+  it('stops asking for frames once the light has settled', async () => {
+    await load();
     const element = placed(box);
     register(element);
     hovering(element);
@@ -432,7 +482,8 @@ describe('borderFxEngine frame loop', () => {
       'transitioncancel',
     ],
     ['a resize', () => window, 'resize'],
-  ])('looks again after %s under a still cursor', (_, target, type) => {
+  ])('looks again after %s under a still cursor', async (_, target, type) => {
+    await load();
     const element = placed(box);
     register(element);
     moveTo(200, 60);
@@ -445,7 +496,8 @@ describe('borderFxEngine frame loop', () => {
     expect(shownOn(element)?.rest.topLeftColor).toBe('rgb(1, 2, 3)');
   });
 
-  it('looks again when an element arrives, leaves or a switch changes', () => {
+  it('looks again when an element arrives, leaves or a switch changes', async () => {
+    await load();
     register(placed(box));
     settle();
 
@@ -460,7 +512,8 @@ describe('borderFxEngine frame loop', () => {
     expect(frames).toHaveLength(1);
   });
 
-  it('offers a drawing again while the element cannot take it yet', () => {
+  it('offers a drawing again while the element cannot take it yet', async () => {
+    await load();
     const element = placed(box);
     register(element);
     hovering(element);
@@ -478,11 +531,13 @@ describe('borderFxEngine frame loop', () => {
     expect(frames).toEqual([]);
   });
 
-  it('fades by the time that passed, never in one jump after a stall, and starts the next fade afresh', () => {
+  it('fades by the time that passed, never in one jump after a stall, and starts the next fade afresh', async () => {
+    await load();
     const icon = placed({ left: 100, top: 100, width: 20, height: 20 });
     register(icon, '--test-level');
     settle();
-    const step = (seconds: number) => 1 - Math.exp(-seconds / 0.15);
+    const step = (seconds: number) =>
+      1 - Math.exp(-seconds / LIGHT_FADE_SECONDS);
 
     moveTo(110, 110);
     runFrame();

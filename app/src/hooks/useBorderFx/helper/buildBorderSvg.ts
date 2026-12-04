@@ -1,4 +1,4 @@
-import { IMAGE_OUTSET, LINE_WIDTH } from '../useBorderFx.constants';
+import { LINE_WIDTH } from '../useBorderFx.constants';
 import type { Rgb } from './parseRgb';
 import type { RingSample } from './sampleRing';
 
@@ -16,7 +16,8 @@ type Params = {
   colors: { primary: Rgb; fg: Rgb };
 };
 
-// CSS px.
+// Matches `--reflection-surround` in `styles/variables/misc-variables.css`.
+const IMAGE_OUTSET = 16;
 const INNER_LIGHT_RADIUS = 220;
 const GLOW_SIZE = 12;
 const GLOW_STRENGTH = 0.2;

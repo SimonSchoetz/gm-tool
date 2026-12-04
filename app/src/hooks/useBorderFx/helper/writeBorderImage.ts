@@ -1,11 +1,10 @@
+import { IMAGE_REVOKE_DELAY_MS } from '../useBorderFx.constants';
+
 type ShownImage = {
   svg: string | null;
   url: string | null;
   isLoading: boolean;
 };
-
-// How long a replaced URL stays valid, so the frame that still shows it can paint.
-const REVOKE_DELAY_MS = 100;
 
 const shownImages = new WeakMap<HTMLElement, ShownImage>();
 
@@ -54,7 +53,7 @@ export const writeBorderImage = (
       if (previous) {
         setTimeout(() => {
           URL.revokeObjectURL(previous);
-        }, REVOKE_DELAY_MS);
+        }, IMAGE_REVOKE_DELAY_MS);
       }
     })
     .catch((error: unknown) => {

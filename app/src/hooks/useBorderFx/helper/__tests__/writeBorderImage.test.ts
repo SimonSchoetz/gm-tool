@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { IMAGE_REVOKE_DELAY_MS } from '../../useBorderFx.constants';
 
 let decodes: (() => void)[] = [];
 const blobs: Blob[] = [];
@@ -80,7 +81,7 @@ describe('writeBorderImage', () => {
     await finishDecode();
 
     expect(revoked).toEqual([]);
-    await vi.advanceTimersByTimeAsync(100);
+    await vi.advanceTimersByTimeAsync(IMAGE_REVOKE_DELAY_MS);
 
     expect(revoked).toEqual(['blob:1']);
   });

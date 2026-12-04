@@ -4,8 +4,10 @@ export const LIGHT_FALLOFF = 2.4;
 // Share of full brightness a hovered element's whole border has, and gives to the elements near it.
 export const INSIDE_LEVEL = 0.6;
 export const LINE_WIDTH = 2;
-// Matches `--reflection-surround` in `styles/variables/misc-variables.css`.
-export const IMAGE_OUTSET = 16;
+export const LIGHT_FADE_SECONDS = 0.15;
+export const INNER_LIGHT_STRENGTH = 0.04;
+// How long a replaced border image URL stays valid, so the frame that still shows it can paint.
+export const IMAGE_REVOKE_DELAY_MS = 100;
 export const SAMPLE_SPACING = 3.5;
 // A light below this is neither drawn nor eased any further.
 export const LIGHT_EPSILON = 0.004;
