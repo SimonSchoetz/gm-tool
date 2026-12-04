@@ -9,17 +9,23 @@
   width: 0;
   height: 100%;
   opacity: 0;
-  left: -80px; /* one-off */
+  /* The system's colour picker opens centred on this input. */
+  left: 50%;
   pointer-events: none;
 }
 
+/* The shape and spacing of a button, without a border at rest. */
 .color-input-label {
   cursor: pointer;
   color: rgb(var(--rt-color-input-color));
+  padding: var(--spacing-sm);
+  border: var(--border-thin) solid transparent;
+  border-radius: var(--radius-xl);
   transition: transform var(--transition-fast);
   will-change: transform;
+}
 
-  &:hover {
-    transform: scale(1.1);
-  }
+/* With Glow off no border answers the cursor, so the name grows on hover. */
+:root[data-border-glow='off'] .color-input-label:hover {
+  transform: scale(1.1);
 }
