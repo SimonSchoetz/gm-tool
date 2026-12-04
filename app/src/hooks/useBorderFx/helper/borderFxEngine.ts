@@ -1,8 +1,4 @@
-import {
-  INNER_LIGHT_STRENGTH,
-  LIGHT_EPSILON,
-  LIGHT_REACH,
-} from '../useBorderFx.constants';
+import { LIGHT_EPSILON, LIGHT_REACH } from '../useBorderFx.constants';
 import { addWaveLight } from './addWaveLight';
 import { advanceWave } from './advanceWave';
 import { buildBorderSvg } from './buildBorderSvg';
@@ -26,6 +22,8 @@ import { sampleRing } from './sampleRing';
 import type { Wave } from './stepWave';
 import { writeBorderImage } from './writeBorderImage';
 import { writeIconLevel } from './writeIconLevel';
+
+const INNER_LIGHT_STRENGTH = 0.04;
 
 type Host = {
   element: HTMLElement;

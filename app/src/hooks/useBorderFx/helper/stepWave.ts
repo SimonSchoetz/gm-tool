@@ -1,9 +1,8 @@
-import {
-  RIPPLE_DAMPING,
-  RIPPLE_RESTORING,
-  RIPPLE_PX_PER_SECOND,
-  SAMPLE_SPACING,
-} from '../useBorderFx.constants';
+import { SAMPLE_SPACING } from '../useBorderFx.constants';
+
+const RIPPLE_PX_PER_SECOND = 170;
+const RIPPLE_DAMPING = 3.2;
+const RIPPLE_RESTORING = 8;
 
 export type Wave = { displacements: number[]; velocities: number[] };
 

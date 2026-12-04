@@ -1,6 +1,7 @@
-import { LINE_WIDTH } from '../useBorderFx.constants';
 import type { Rgb } from './parseRgb';
 import type { RingSample } from './sampleRing';
+
+const LINE_WIDTH = 2;
 
 type Params = {
   width: number;

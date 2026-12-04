@@ -1,4 +1,4 @@
-import { HOVER_BRIGHTNESS, LIGHT_EPSILON } from '../useBorderFx.constants';
+import { LIGHT_EPSILON } from '../useBorderFx.constants';
 import {
   distanceToRoundedRect,
   type RoundedRect,
@@ -6,6 +6,8 @@ import {
 import { lightAlongBorder } from './lightAlongBorder';
 import { lightBrightness } from './lightBrightness';
 import type { RingSample } from './sampleRing';
+
+const HOVER_BRIGHTNESS = 0.6;
 
 type Params = {
   samples: RingSample[];

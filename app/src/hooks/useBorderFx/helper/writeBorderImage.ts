@@ -1,4 +1,4 @@
-import { IMAGE_REVOKE_DELAY_MS } from '../useBorderFx.constants';
+const IMAGE_REVOKE_DELAY_MS = 100;
 
 type ShownImage = {
   svg: string | null;

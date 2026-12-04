@@ -1,4 +1,6 @@
-import { LIGHT_EPSILON, LIGHT_FADE_SECONDS } from '../useBorderFx.constants';
+import { LIGHT_EPSILON } from '../useBorderFx.constants';
+
+const LIGHT_FADE_SECONDS = 0.15;
 
 export const easeTowards = (
   value: number,

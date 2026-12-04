@@ -1,4 +1,6 @@
-import { RIPPLE_LIGHT, RIPPLE_PEAK } from '../useBorderFx.constants';
+import { RIPPLE_PEAK } from '../useBorderFx.constants';
+
+const RIPPLE_LIGHT = 0.5;
 
 export const addWaveLight = (
   light: number[],

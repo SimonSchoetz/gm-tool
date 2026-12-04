@@ -1,8 +1,6 @@
-import {
-  RIPPLE_EXIT_SHARE,
-  RIPPLE_FULL_STRENGTH_PX_PER_MS,
-  RIPPLE_SLOW_SHARE,
-} from '../useBorderFx.constants';
+const RIPPLE_EXIT_SHARE = 0.95;
+const RIPPLE_FULL_STRENGTH_PX_PER_MS = 1.2;
+const RIPPLE_SLOW_SHARE = 0.35;
 
 export const crossingStrength = (speed: number, isEntering: boolean): number =>
   Math.min(
