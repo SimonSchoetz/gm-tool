@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { FCProps } from '@/types/fcProps.type';
+import { useBorderFx } from '@/hooks/useBorderFx';
 import { hexToRgb } from './helper/hexToRgb';
 import { rgbToHex } from './helper/rgbToHex';
 import './ColorInput.css';
@@ -17,6 +18,7 @@ export const ColorInput: FCProps<Props> = ({ label, value, onChange }) => {
     inputRef.current?.setAttribute('color-space', 'display-p3');
   }, []);
 
+  const borderRef = useBorderFx<HTMLSpanElement>('box', null);
   const hexValue = rgbToHex(value);
 
   const onInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -35,7 +37,9 @@ export const ColorInput: FCProps<Props> = ({ label, value, onChange }) => {
         value={hexValue}
         onChange={onInputChange}
       />
-      <span className='color-input-label'>{label}</span>
+      <span ref={borderRef} className='color-input-label'>
+        {label}
+      </span>
     </label>
   );
 };

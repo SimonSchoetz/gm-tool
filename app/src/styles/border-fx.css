@@ -1,0 +1,17 @@
+/*
+ * What an element that carries `data-border-fx` owes it:
+ * - `useBorderFx` sets the attribute.
+ * - Under `:root[data-border-glow='on']` its stylesheet drops its hover shadow and outline.
+ * - No rule sets `border-image` on it, nor `border` with two or more classes, which resets it.
+ * - A rule that sets `outline` keeps `--reflection-surround` as a transparent outline or `box-shadow`, or WebKit leaves the area around the element unpainted.
+ */
+:root [data-border-fx] {
+  border-image-slice: 0 fill;
+  border-image-width: 0;
+  border-image-outset: var(--reflection-surround);
+}
+
+:root:is([data-border-glow='on'], [data-border-motion='on'])
+  [data-border-fx]:not(:focus-visible) {
+  outline: var(--reflection-surround) solid transparent;
+}

@@ -14,7 +14,7 @@
   }
 
   & > * {
-    padding: var(--spacing-xs);
+    padding: var(--spacing-sm);
   }
 }
 

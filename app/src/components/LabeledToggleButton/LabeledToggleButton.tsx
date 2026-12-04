@@ -63,7 +63,7 @@ export const LabeledToggleButton = <T extends string>({
       label={options[1 - displayIndex].label}
       className='labeled-toggle-btn'
     >
-      <GlassPanel className='labeled-toggle-panel'>
+      <GlassPanel className='labeled-toggle-panel' reflectsLight>
         <div ref={sliderRef} className='labeled-toggle-slider' />
         {options.map((option, index) => (
           <span

@@ -22,12 +22,27 @@
   }
 }
 
+.input--framed {
+  border: var(--border-thin) solid transparent;
+  line-height: normal;
+  padding: var(--spacing-sm);
+
+  /* Restores the outline `border-fx.css` needs, which `.input:focus` removes. */
+  &[data-border-fx]:focus {
+    outline: var(--reflection-surround) solid transparent;
+  }
+}
+
 .input:hover:not(:read-only),
 .input:hover:not(:read-only)::placeholder {
   color: var(--color-primary);
   transition: var(--transition-fast);
   background-color: alpha(from var(--color-bg) / 0.1); /* one-off */
   box-shadow: var(--shadow-sm);
+}
+
+:root[data-border-glow='on'] .input[data-border-fx]:hover:not(:read-only) {
+  box-shadow: none;
 }
 
 .input:disabled:hover,

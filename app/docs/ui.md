@@ -39,6 +39,18 @@ UI/UX decisions that hold across the app: what the project's UI conventions leav
 | --- | --- | --- |
 | A date reads with a three-letter month: the adventure's start date ("Nov 27, 2026"), the date columns of the list tables, with the time after the date ("Nov 27, 2026 3:05 PM"), and the default name of a new adventure, encounter or base entity ("New adventure Nov 27, 2026 3:05 PM"). A name that is already stored stays as it is | One date format everywhere | proposed by Claude, accepted by Simon Schötz, 2026-11-27; hand test |
 
+## Cursor reflection
+
+| Rule | Why | Source |
+| --- | --- | --- |
+| Buttons, inputs, checkboxes, list rows, adventure cards, cover images and the empty cover frame, the image button in an entity popup, "Create new" buttons, two-way toggles, sidebar buttons and the list names in List Configuration reflect the cursor's light on their border and ripple it when the cursor crosses it; clickable icons and the up/down arrows get no border and answer with their colour and a wobble instead | "All interactive elements, buttons, inputs, ect." | Simon Schötz, 2026-12-03; hand test |
+| Text editors, the editor toolbar's buttons and link field, menu and list entries without a frame, breadcrumbs, text links, the encounter sidebar's tabs, thumbnails in list rows, images in the encounter view, the fields of a 5e stat block and the large panels that hold a screen's content do not react; neither does anything disabled | A text editor would glow the whole time one writes in it, entries close together would light at once, a frame inside a list row would take the light from the row, and the 5e stat block's columns have no room for a bordered field | Claude's call, 2026-12-04; hand test |
+| At rest every element keeps the border it has; one without a border shows none until the cursor is near | It keeps screens calm | proposed by Claude, accepted by Simon Schötz, 2026-12-04; hand test |
+| An element with such a border keeps at least `--spacing-sm` between its content and the border, and two such elements next to each other keep it between them | A visible border must not crowd what it holds | Claude's call, 2026-12-04; hand test |
+| The effect draws frames only while something changes and stops completely once the cursor is still and every ripple has calmed | Frames drawn while nothing moves cost constant CPU | Claude's call, 2026-12-04; `borderFxEngine.test`, hand test |
+| Settings has the switches "Glow" and "Motion", each on its own: with Glow off nothing answers the cursor's distance and every element has its plain hover look; with Motion off nothing ripples and icons grow on hover | The user wants to turn both off individually | proposed by Claude, accepted by Simon Schötz, 2026-12-04; `BorderEffectsSection.test`, `useBorderEffectSetting.test`, `useBorderFxSync.test`, hand test |
+| With the system's "Reduce motion" on, the light stays and nothing ripples, also with Motion on | — | Simon Schötz, 2026-12-03; `useBorderFxSync.test`, hand test |
+
 ## Where to look
 
 - `app/src/styles/scroll-edge-fade.css` — the `scroll-edge-fade` class, its `--sm` size, the `--no-top` and `--no-bottom` modifiers for an edge with no spacing of its own, the `--own-padding` and `--shadow-gutter` modifiers that keep a scrollbar track at the length it had, and the `scroll-padding-block` that keeps a scrolled-to row clear of the fade.
@@ -46,3 +58,4 @@ UI/UX decisions that hold across the app: what the project's UI conventions leav
 - `app/src/styles/variables/dimensions-variables.css` — `--popup-content-section-height-faded`.
 - `app/src/screens/encounter/EncounterScreen.css`, `app/src/components/SortableList/SortableList.css` and `app/src/screens/adventures/AdventuresScreen.css` — the width caps and the centring of the encounter screen, the list screens and the Adventures grid.
 - `app/util/getDateString.ts` and `app/util/getDateTimeString.ts` — the date format.
+- `app/src/hooks/useBorderFx/` and `app/src/styles/border-fx.css` — which elements reflect the cursor and how the light and the ripple are drawn; an element opts in with one `useBorderFx` call or the `reflectsLight` prop.

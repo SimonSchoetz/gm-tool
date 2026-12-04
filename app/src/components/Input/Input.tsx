@@ -3,14 +3,29 @@ import { cn } from '@/util/className';
 import { FCProps } from '@/types/fcProps.type';
 import { HtmlProps } from '@/types/htmlProps.type';
 import { useTypingAttributes } from '@/hooks/useTypingAttributes';
+import { useBorderFx } from '@/hooks/useBorderFx';
 
-export const Input: FCProps<HtmlProps<'input'>> = ({ className, ...props }) => {
+type Props = HtmlProps<'input'> & {
+  reflectsLight?: boolean;
+};
+
+export const Input: FCProps<Props> = ({
+  className,
+  reflectsLight = true,
+  ref,
+  ...props
+}) => {
   const valueTitle = props.value?.toString();
   const typingAttributes = useTypingAttributes();
+  const borderRef = useBorderFx<HTMLInputElement>(
+    reflectsLight && !props.disabled ? 'box' : null,
+    ref ?? null,
+  );
 
   return (
     <input
-      className={cn('input', className)}
+      ref={borderRef}
+      className={cn('input', reflectsLight && 'input--framed', className)}
       title={valueTitle}
       {...typingAttributes}
       {...props}

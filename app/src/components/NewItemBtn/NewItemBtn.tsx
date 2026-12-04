@@ -44,7 +44,10 @@ export const NewItemBtn: FCProps<Props> = ({
       }
       {...props}
     >
-      <GlassPanel className='ni-btn-content-container content-center'>
+      <GlassPanel
+        className='ni-btn-content-container content-center'
+        reflectsLight={!props.disabled}
+      >
         <PlusIcon className='ni-btn-icon' />
       </GlassPanel>
     </ActionContainer>

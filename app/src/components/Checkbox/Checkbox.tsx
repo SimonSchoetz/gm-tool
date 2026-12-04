@@ -14,6 +14,7 @@ export const Checkbox: FCProps<HtmlProps<'input'>> = ({
 }) => {
   return (
     <GlassPanel
+      reflectsLight={!props.disabled}
       intensity='bright'
       className={cn('checkbox-container', className)}
     >

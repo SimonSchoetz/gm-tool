@@ -60,3 +60,6 @@ Terms the feature pages in `features/` use. The entity vocabulary grounded in th
 - **Mixed list** — List items of different types (bullet, numbered, check) that follow one another and read as one list. See `features/check-lists.md`.
 - **Content section area** — The area of one fixed width and height that shows the selected content section on an entity screen, in a mention popup and in the encounter's entity view. See `features/content-section-bodies.md`.
 - **Check item** — One item of a check list: a line with a checkbox that is ticked or not, a ticked item's text struck through and dimmed. See `features/check-lists.md`.
+- **Border effects** — The light the borders of interactive elements reflect from the cursor, or from a hovered element, and the ripple they run when the cursor crosses them; clickable icons answer with their colour and a wobble instead. The Settings section "Border Effects" holds its two switches. See `features/border-effects.md`.
+- **Glow** — The switch in the Settings section "Border Effects" for the light and the icons' colour that follow the cursor's distance. See `features/border-effects.md`.
+- **Motion** — The switch in the Settings section "Border Effects" for the ripple of borders and the wobble of icons; the system's "Reduce motion" overrides it. See `features/border-effects.md`.

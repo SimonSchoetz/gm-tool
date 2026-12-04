@@ -15,6 +15,10 @@
   }
 }
 
+:root[data-border-glow='on'] .labeled-toggle-panel[data-border-fx]:hover {
+  box-shadow: none;
+}
+
 .labeled-toggle-slider {
   position: absolute;
   position-anchor: --labeled-toggle-active;

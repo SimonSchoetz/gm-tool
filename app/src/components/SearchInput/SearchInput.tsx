@@ -3,6 +3,7 @@ import { SearchIcon, XIcon } from 'lucide-react';
 import { Input } from '../Input/Input';
 import { ClickableIcon } from '../ClickableIcon/ClickableIcon';
 import { useTypographicInput } from '@/hooks/useTypographicInput';
+import { useBorderFx } from '@/hooks/useBorderFx';
 import { FCProps } from '@/types/fcProps.type';
 import './SearchInput.css';
 
@@ -41,11 +42,14 @@ export const SearchInput: FCProps<Props> = ({ onSearch, placeholder }) => {
     onSearch('');
   };
 
+  const borderRef = useBorderFx<HTMLDivElement>('box', null);
+
   return (
-    <div className='search-input'>
+    <div ref={borderRef} className='search-input'>
       <SearchIcon className='search-input-icon' />
       <Input
         ref={inputRef}
+        reflectsLight={false}
         className='search-input-field'
         value={value}
         onChange={handleChange}

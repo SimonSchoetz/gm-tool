@@ -6,12 +6,6 @@
   ); /* needed to display title when image is available -> not sure why */
   transition: filter var(--transition-base);
 
-  &:hover .tilt-fx {
-    transition: transform 0s;
-    outline: var(--border-thin) solid alpha(from var(--color-primary) / 0.4);
-    box-shadow: 0 0 10px 1px alpha(from var(--color-primary) / 0.4);
-  }
-
   &:hover .holo-img {
     filter: brightness(1.05) contrast(1.2) saturate(1.4);
   }
@@ -29,6 +23,42 @@
   &:hover {
     background: alpha(from var(--color-bg) / 0.5);
   }
+}
+
+/* Without it the fading hover outline grows to the surround's width. */
+:root[data-border-glow='off'] .tilt-fx[data-border-fx]:not(:focus-visible) {
+  outline: var(--border-thin) solid transparent;
+}
+
+/* The second selector is needed to outrank the rule above. */
+.tilt-fx-container:hover .tilt-fx,
+:root[data-border-glow='off']
+  .tilt-fx-container:hover
+  .tilt-fx[data-border-fx] {
+  transition: transform 0s;
+  outline: var(--border-thin) solid alpha(from var(--color-primary) / 0.4);
+  box-shadow: 0 0 10px 1px alpha(from var(--color-primary) / 0.4);
+}
+
+/* The transparent surround is the one `border-fx.css` asks for. */
+:root[data-border-glow='off'][data-border-motion='on']
+  .tilt-fx[data-border-fx] {
+  box-shadow:
+    0 0 5px 1px transparent,
+    0 0 0 var(--reflection-surround) transparent;
+}
+
+:root[data-border-glow='off'][data-border-motion='on']
+  .tilt-fx-container:hover
+  .tilt-fx[data-border-fx] {
+  box-shadow:
+    0 0 10px 1px alpha(from var(--color-primary) / 0.4),
+    0 0 0 var(--reflection-surround) transparent;
+}
+
+:root[data-border-glow='on'] .tilt-fx-container:hover .tilt-fx[data-border-fx] {
+  outline: var(--reflection-surround) solid transparent;
+  box-shadow: none;
 }
 
 .holo-img {

@@ -9,17 +9,21 @@
   width: 0;
   height: 100%;
   opacity: 0;
-  left: -80px; /* one-off */
+  /* The system's colour picker opens at this invisible input. */
+  left: 50%;
   pointer-events: none;
 }
 
 .color-input-label {
   cursor: pointer;
   color: rgb(var(--rt-color-input-color));
+  padding: var(--spacing-sm);
+  border: var(--border-thin) solid transparent;
+  border-radius: var(--radius-xl);
   transition: transform var(--transition-fast);
   will-change: transform;
+}
 
-  &:hover {
-    transform: scale(1.1);
-  }
+:root[data-border-glow='off'] .color-input-label:hover {
+  transform: scale(1.1);
 }

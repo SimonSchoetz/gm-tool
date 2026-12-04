@@ -1,6 +1,7 @@
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
 import { FCProps } from '@/types/fcProps.type';
 import { ActionContainer } from '../ActionContainer/ActionContainer';
+import { useBorderFx } from '@/hooks/useBorderFx';
 import './UpDownBtns.css';
 
 type Props = {
@@ -20,8 +21,14 @@ export const UpDownBtns: FCProps<Props> = ({
   onUp,
   onDown,
 }) => {
+  const groupRef = useBorderFx<HTMLDivElement>(
+    isUpDisabled && isDownDisabled ? null : 'icon',
+    null,
+    '--up-down-btns-level',
+  );
+
   return (
-    <div className='up-down-btns'>
+    <div ref={groupRef} className='up-down-btns'>
       <ActionContainer
         className='up-down-btns-btn'
         disabled={isUpDisabled}

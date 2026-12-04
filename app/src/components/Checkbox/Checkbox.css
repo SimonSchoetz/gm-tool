@@ -1,8 +1,8 @@
 .checkbox-container {
-  width: var(--font-size-xl);
+  width: calc(var(--font-size-xl) + 2 * var(--spacing-sm));
   aspect-ratio: 1/1;
   border-radius: var(--radius-md);
-  border: none;
+  border: var(--border-thin) solid transparent;
   flex-shrink: 0;
 
   &:has(.checkbox:hover) {
@@ -23,6 +23,11 @@
   }
 }
 
+:root[data-border-glow='on']
+  .checkbox-container[data-border-fx]:has(.checkbox:hover) {
+  box-shadow: none;
+}
+
 .checkbox {
   position: absolute;
   inset: 0;
@@ -35,9 +40,7 @@
 
 .checkbox-indicator {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: var(--spacing-sm);
   transform: scale(0);
   transition: transform var(--transition-fast);
 }

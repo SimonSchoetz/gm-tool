@@ -42,6 +42,7 @@ export const EntityPopupBody: FCProps<Props> = ({
             onClick={onViewImage}
           >
             <ImagePlaceholderFrame
+              reflectsLight
               className='entity-popup-body--image'
               dimensions={IMAGE_DIMENSIONS}
             >
