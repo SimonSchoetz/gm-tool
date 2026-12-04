@@ -8,6 +8,19 @@ type ShownImage = {
 
 const shownImages = new WeakMap<HTMLElement, ShownImage>();
 
+// WebKit cross-fades a changed `border-image-source` on an element whose transition covers every property, so a border redrawn each frame would never arrive; the element's other transitions run on.
+const showSource = (element: HTMLElement, source: string) => {
+  element.style.borderImageSource = source;
+  for (const animation of element.getAnimations()) {
+    if (
+      'transitionProperty' in animation &&
+      animation.transitionProperty === 'border-image-source'
+    ) {
+      animation.finish();
+    }
+  }
+};
+
 // Shows `svg` as the element's `border-image-source` once it is decoded, or clears it for `null`. One image loads per element at a time: `false` means `svg` was not taken, so the caller has to offer its newest drawing again.
 export const writeBorderImage = (
   element: HTMLElement,
@@ -18,7 +31,7 @@ export const writeBorderImage = (
   if (svg === null) {
     if (current?.url) URL.revokeObjectURL(current.url);
     shownImages.delete(element);
-    element.style.borderImageSource = 'none';
+    showSource(element, 'none');
     return true;
   }
 
@@ -49,7 +62,7 @@ export const writeBorderImage = (
       const previous = shown.url;
       shown.url = url;
       shown.isLoading = false;
-      element.style.borderImageSource = `url("${url}")`;
+      showSource(element, `url("${url}")`);
       if (previous) {
         setTimeout(() => {
           URL.revokeObjectURL(previous);
