@@ -34,12 +34,17 @@
   }
 }
 
-.input:hover:not(:read-only),
-.input:hover:not(:read-only)::placeholder {
+.input:hover:not(:read-only) {
   color: var(--color-primary);
   transition: var(--transition-fast);
   background-color: alpha(from var(--color-bg) / 0.1); /* one-off */
   box-shadow: var(--shadow-sm);
+}
+
+/* Without background and shadow of its own: the placeholder's box is one line high, so with a tall input they draw a band narrower than the input. */
+.input:hover:not(:read-only)::placeholder {
+  color: var(--color-primary);
+  transition: var(--transition-fast);
 }
 
 :root[data-border-glow='on'] .input[data-border-fx]:hover:not(:read-only) {
