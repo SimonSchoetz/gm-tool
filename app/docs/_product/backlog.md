@@ -2,6 +2,12 @@
 
 ## Closed Beta Ready
 
+- Fix (scroll fade): When fade is active and element gets delete, so there is effectively no scroll anymore, the fade is still there. -> No scroll should enatil no fade
+- Fix (text editor toggle):
+  - When content of toggle body is long with mutliple lines, the toggle spacing gets squeezed a little, effectively not alligning properly with toggles that have short body contents. -> The allignment of toggles should not be affected by body lengths
+  - When the cursor is somewhere in the body and I fold the toggle, it looks like the cursor is at the end of the toggle header. When I try to navigate with arrow keys or hit enter, the cursor is not moving. Then, when I unfold the togggle again, I see now that new lines were added inside the body where the cursor was last. BUT: when fold the toggle and type something to add characters, they are added to the toggle heading -> when I fold the toggle, the header should become focused so the cursor doesn't stay in the body
+- Feature (Encounter Queue): Names should be colored by their entity color
+- Fix (sync): During a sync, only a partial image was displayed on the device that copied contents over from another device. A move of the frame also translated over to the other device but the image stayed partial. After a reupload, the image was transferred properly
 - Feature: Syncing in progress indicator in Header
 - Feature: right click context menu with inspect mode
 - Feature: Shrinkable main nav menu
