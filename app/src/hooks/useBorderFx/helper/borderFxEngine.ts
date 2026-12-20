@@ -1,8 +1,4 @@
-import {
-  LIGHT_EPSILON,
-  LIGHT_REACH,
-  REDRAW_INTERVAL_MS,
-} from '../useBorderFx.constants';
+import { LIGHT_EPSILON, LIGHT_REACH } from '../useBorderFx.constants';
 import { addWaveLight } from './addWaveLight';
 import { advanceWave } from './advanceWave';
 import { buildBorderSvg } from './buildBorderSvg';
@@ -43,7 +39,6 @@ let previousPointer: { x: number; y: number; time: number } | null = null;
 let pendingMoves: PointerMove[] = [];
 let frameId: number | null = null;
 let previousFrameTime: number | null = null;
-let lastDrawTime = -Infinity;
 let isListening = false;
 
 const release = (host: Host) => {
@@ -179,18 +174,10 @@ const drawFrame = (seconds: number): boolean => {
 
 const onFrame = (time: number) => {
   frameId = null;
-  if (time - lastDrawTime < REDRAW_INTERVAL_MS) {
-    wake();
-    return;
-  }
-  lastDrawTime = time;
   const seconds =
     previousFrameTime === null
       ? 1 / 60
-      : Math.min(
-          0.033 + REDRAW_INTERVAL_MS / 1000,
-          Math.max(0.001, (time - previousFrameTime) / 1000),
-        );
+      : Math.min(0.033, Math.max(0.001, (time - previousFrameTime) / 1000));
   if (drawFrame(seconds)) {
     previousFrameTime = time;
     wake();
