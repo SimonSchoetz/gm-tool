@@ -4,20 +4,16 @@
   display: flex;
   overflow-y: hidden;
   flex-shrink: 0;
-}
 
-:root[data-border-motion='off'] .up-down-btns:hover {
-  transition: scale var(--transition-fast);
-  scale: 1.1;
+  &:hover {
+    transition: scale var(--transition-fast);
+    scale: 1.1;
+  }
 }
 
 .up-down-btns-btn {
   cursor: pointer;
-  color: color-mix(
-    in srgb,
-    var(--color-fg) calc(var(--up-down-btns-level, 0) * 100%),
-    var(--color-primary)
-  );
+  color: var(--color-primary);
   transition: color var(--transition-fast);
 
   &:hover:not(:disabled) {

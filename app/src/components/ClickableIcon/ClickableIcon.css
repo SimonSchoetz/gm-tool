@@ -1,20 +1,12 @@
 .clickable-icon {
-  color: color-mix(
-    in srgb,
-    var(--color-fg) calc(var(--clickable-icon-level, 0) * 100%),
-    var(--color-primary)
-  );
+  color: var(--color-primary);
   transition: color var(--transition-fast);
   flex-shrink: 0;
 
   &:hover {
     color: var(--color-fg);
+    scale: 1.1;
   }
-}
-
-:root[data-border-motion='off']
-  .clickable-icon:not(.clickable-icon--disabled):hover {
-  scale: 1.1;
 }
 
 .clickable-icon--active {
@@ -33,4 +25,5 @@
 .clickable-icon--disabled:hover {
   color: var(--color-fg-muted);
   cursor: not-allowed;
+  scale: 1;
 }

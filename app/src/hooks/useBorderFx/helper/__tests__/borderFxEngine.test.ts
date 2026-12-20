@@ -4,7 +4,6 @@ import { configureBorderFx, registerBorderFx } from '../borderFxEngine';
 const writeSpy = vi.hoisted(() => vi.fn());
 vi.mock('../writeBorderImage', () => ({ writeBorderImage: writeSpy }));
 
-const animate = vi.fn();
 let unregisters: (() => void)[] = [];
 const frames: FrameRequestCallback[] = [];
 let time = 0;
@@ -18,12 +17,11 @@ const settle = () => {
   }
 };
 
-const register = (levelProperty: string | null = null) => {
+const register = () => {
   const element = document.createElement('div');
   element.getBoundingClientRect = () =>
     DOMRect.fromRect({ x: 100, y: 100, width: 200, height: 40 });
-  element.animate = animate;
-  const unregister = registerBorderFx(element, levelProperty);
+  const unregister = registerBorderFx(element);
   unregisters.push(unregister);
   return { element, unregister };
 };
@@ -45,7 +43,6 @@ const drawings = () =>
 
 beforeEach(() => {
   writeSpy.mockReset().mockReturnValue(true);
-  animate.mockReset();
   document.elementFromPoint = () => null;
   vi.stubGlobal('requestAnimationFrame', (frame: FrameRequestCallback) =>
     frames.push(frame),
@@ -98,17 +95,15 @@ describe('borderFxEngine', () => {
     expect(writeSpy).not.toHaveBeenCalled();
   });
 
-  it('lights neither a border nor an icon with Glow off', () => {
+  it('lights no border with Glow off', () => {
     configureBorderFx({ glow: false, motion: true });
     const { element } = register();
-    const icon = register('--test-level').element;
     document.elementFromPoint = () => element;
 
     moveTo(80);
     settle();
 
     expect(drawings()).toBe(0);
-    expect(icon.style.getPropertyValue('--test-level')).toBe('');
 
     moveTo(120);
     settle();
@@ -117,14 +112,12 @@ describe('borderFxEngine', () => {
     expect(JSON.stringify(writeSpy.mock.calls)).not.toContain('opacity');
   });
 
-  it('moves neither a border nor an icon with Motion off', () => {
+  it('ripples no border with Motion off', () => {
     configureBorderFx({ glow: false, motion: false });
     register();
-    register('--test-level');
 
     crossBorder();
 
     expect(drawings()).toBe(0);
-    expect(animate).not.toHaveBeenCalled();
   });
 });

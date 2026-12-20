@@ -3,31 +3,27 @@ import { addWaveLight } from './addWaveLight';
 import { advanceWave } from './advanceWave';
 import { buildBorderSvg } from './buildBorderSvg';
 import { computeBorderLight } from './computeBorderLight';
-import { crossingStrength } from './crossingStrength';
 import { displaceSamples } from './displaceSamples';
 import {
   distanceToRoundedRect,
   type RoundedRect,
 } from './distanceToRoundedRect';
 import { easeTowards } from './easeTowards';
-import { findCrossings, type PointerMove } from './findCrossings';
+import type { PointerMove } from './findCrossings';
 import { gapBetweenRects } from './gapBetweenRects';
 import { lightBrightness } from './lightBrightness';
 import { measureBorderBox, type BorderBox } from './measureBorderBox';
 import { parseRgb } from './parseRgb';
 import { pickActiveLayer } from './pickActiveLayer';
 import { pickHoverSource } from './pickHoverSource';
-import { rippleIcon } from './rippleIcon';
 import { sampleRing } from './sampleRing';
 import type { Wave } from './stepWave';
 import { writeBorderImage } from './writeBorderImage';
-import { writeIconLevel } from './writeIconLevel';
 
 const INNER_LIGHT_STRENGTH = 0.04;
 
 type Host = {
   element: HTMLElement;
-  levelProperty: string | null;
   level: number;
   hoverLevel: number;
   wave: Wave | null;
@@ -47,8 +43,7 @@ let isListening = false;
 
 const release = (host: Host) => {
   if (!host.isDrawn) return;
-  if (host.levelProperty === null) writeBorderImage(host.element, null);
-  else writeIconLevel(host.element, host.levelProperty, 0);
+  writeBorderImage(host.element, null);
   host.isDrawn = false;
 };
 
@@ -72,12 +67,9 @@ const measureHosts = () => {
     primary: parseRgb(rootStyle.getPropertyValue('--color-primary')),
     fg: parseRgb(rootStyle.getPropertyValue('--color-fg')),
   };
-  const bordered = new Map(
-    Array.from(measured).filter(([, { host }]) => host.levelProperty === null),
-  );
   const hovered =
-    config.glow && cursor && bordered.size > 0
-      ? pickHoverSource(document.elementFromPoint(cursor.x, cursor.y), bordered)
+    config.glow && cursor && measured.size > 0
+      ? pickHoverSource(document.elementFromPoint(cursor.x, cursor.y), measured)
       : null;
 
   return { measured, unmeasured, colors, hovered };
@@ -100,7 +92,7 @@ const drawFrame = (seconds: number): boolean => {
     const { host, rect } = entry;
     let level = 0;
     if (config.glow && cursor) {
-      if (!hovered || host.levelProperty !== null) {
+      if (!hovered) {
         level = lightBrightness(
           distanceToRoundedRect(cursor.x, cursor.y, rect),
         );
@@ -120,20 +112,6 @@ const drawFrame = (seconds: number): boolean => {
       .map(({ host, rect }) => ({ host, rect, hoverLevel: host.hoverLevel }));
 
   measured.forEach(({ host, rect, rest }) => {
-    if (host.levelProperty !== null) {
-      if (config.motion) {
-        moves
-          .flatMap((move) => findCrossings(move, rect))
-          .forEach(({ x, y, isEntering, speed }) => {
-            const strength = crossingStrength(speed, isEntering);
-            rippleIcon(host.element, { x, y, rect, strength, isEntering });
-          });
-      }
-      writeIconLevel(host.element, host.levelProperty, host.level);
-      host.isDrawn = true;
-      return;
-    }
-
     host.wave = config.motion
       ? advanceWave({ wave: host.wave, rect, moves, seconds })
       : null;
@@ -257,14 +235,10 @@ export const configureBorderFx = (next: {
   wake();
 };
 
-export const registerBorderFx = (
-  element: HTMLElement,
-  levelProperty: string | null,
-): (() => void) => {
+export const registerBorderFx = (element: HTMLElement): (() => void) => {
   listen();
   const host = {
     element,
-    levelProperty,
     level: 0,
     hoverLevel: 0,
     wave: null,
@@ -272,7 +246,7 @@ export const registerBorderFx = (
   };
   hosts.set(element, host);
   // Not a class: React drops it when `className` changes.
-  if (levelProperty === null) element.setAttribute('data-border-fx', '');
+  element.setAttribute('data-border-fx', '');
   wake();
 
   return () => {
