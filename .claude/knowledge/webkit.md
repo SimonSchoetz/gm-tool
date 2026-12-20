@@ -14,9 +14,16 @@ The note says the attribute was aligned, so an `autocorrect` handling existed be
 
 It appeared on a later visit that rendered at once, not on the first load, and Chromium in the browser pane did not show it. `overflow-y: scroll` on the scroller keeps the width the same on every visit.
 
-## The system WKWebView cross-fades a changed `border-image-source` on an element whose `transition-property` is `all`, and finishing that transition from `getAnimations()` shows the new image at once
+## The system WKWebView cross-fades a changed `border-image-source` on an element whose `transition-property` is `all`, and a swap through `none` starts no transition
 
-**Verified at:** system WebKit on macOS 27.2.1, 2026-12-04
-**Citation:** [implement_20: ran an offscreen `WKWebView` over the seeded web app — before `finish()` was added `getAnimations()` listed a running `border-image-source` transition on hosts with `transition-property: all` and a non-zero duration (`/adventures`, `/settings`) and on none with `box-shadow` or `transform`; with `finish()` called on it after each write none was listed, and the brightest pixel sum on a hovered card's edge was 724 against 291 at rest]
+**Verified at:** system WebKit on macOS 27.2.1, 2026-12-20
+**Citation:** [implement_20: ran an offscreen `WKWebView` over the seeded web app — before `finish()` was added `getAnimations()` listed a running `border-image-source` transition on hosts with `transition-property: all` and a non-zero duration (`/adventures`, `/settings`) and on none with `box-shadow` or `transform`; with `finish()` called on it after each write none was listed, and the brightest pixel sum on a hovered card's edge was 724 against 291 at rest] [fix_1: ran a `swiftc` `WKWebView` over 10 `transition: all .2s` boxes whose blob SVG was swapped every frame for 8 s — observed `document.getAnimations().length` 0 when each swap set `none`, read `getComputedStyle`, then set the image, and 10 with a plain swap]
 
-Each new image starts a cross-fade, and the adventure card's ring did not show while the cursor moved. `finish()` on that one transition leaves the element's other transitions in place.
+Each new image starts a cross-fade, and the adventure card's ring did not show while the cursor moved. A plain swap between two images interpolates, while `none` to an image or an image to `none` does not.
+
+## In the system WKWebView, calling `getAnimations()` on an element whose `border-image-source` is swapped every frame keeps every replaced SVG image's document alive
+
+**Verified at:** system WebKit on macOS 27.2.1, 2026-12-20
+**Citation:** [fix_1: ran `heap` on the WebContent process of the user's running Tauri dev app — observed 5.0 GB footprint, 16676 `SVGDocument`, 16858 `CSSTransition` and 16692 `CachedImage`; ran a `swiftc` `WKWebView` over 10 boxes swapping a blob SVG every frame for 30 s — observed 12040 `SVGDocument` and 2.2 GB with `getAnimations()` then `finish()`, 12190 with `cancel()`, 8450 with `getAnimations()` alone, 110 to 140 and 120 MB with no call or with the swap through `none`]
+
+The leak is the JS wrappers of the transitions, which hold the images until a garbage collection that native memory growth does not trigger. Without the call the live count stayed near 2000 documents in the real app under a cursor circling for 98 s.
