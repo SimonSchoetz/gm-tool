@@ -8,7 +8,6 @@ type ShownImage = {
 
 const shownImages = new WeakMap<HTMLElement, ShownImage>();
 
-// Never `getAnimations()` here to finish the cross-fade WebKit starts on a changed `border-image-source` under a transition of all properties: each call leaves a JS wrapper that keeps the replaced image's SVG document alive until a garbage collection that native memory never triggers, which grew the WebContent process to GBs.
 const showSource = (element: HTMLElement, source: string) => {
   const { borderImageSource } = element.style;
   if (borderImageSource !== '' && borderImageSource !== 'none') {

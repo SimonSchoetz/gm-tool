@@ -61,7 +61,6 @@
   box-shadow: none;
 }
 
-/* The frame stops clipping so the border's outer glow shows; the clip moves to the wrapper around the image. */
 .image-placeholder-frame.tilt-fx {
   overflow: visible;
 }
@@ -77,7 +76,7 @@
   border-radius: inherit;
 }
 
-/* The engine writes the frame's border image; the frame paints none itself and its `::after` shows the same image above the picture, which its own border could not. */
+/* `:root` makes these outrank `:root [data-border-fx]` in `border-fx.css`. */
 :root .tilt-fx[data-border-fx] {
   border-image-slice: 1;
 }

@@ -11,7 +11,6 @@ export type RingSample = {
   side: BorderSide;
 };
 
-// A corner belongs half to each side it joins, as the browser joins differently coloured borders.
 const SIDE_BY_PIECE: ((isFirstHalf: boolean) => BorderSide)[] = [
   () => 'top',
   (isFirstHalf) => (isFirstHalf ? 'top' : 'right'),

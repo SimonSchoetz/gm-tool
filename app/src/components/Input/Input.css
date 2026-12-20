@@ -41,7 +41,6 @@
   box-shadow: var(--shadow-sm);
 }
 
-/* Without background and shadow of its own: the placeholder's box is one line high, so with a tall input they draw a band narrower than the input. */
 .input:hover:not(:read-only)::placeholder {
   color: var(--color-primary);
   transition: var(--transition-fast);
