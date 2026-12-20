@@ -3,7 +3,7 @@ import { attachRef } from './helper/attachRef';
 import { registerBorderFx } from './helper/borderFxEngine';
 
 export const useBorderFx = <T extends HTMLElement>(
-  kind: 'box' | null,
+  isEnabled: boolean,
   outerRef: Ref<T> | null,
 ): RefCallback<T> =>
   // Stable for the element's `ref`: a new identity would register the element anew.
@@ -11,11 +11,11 @@ export const useBorderFx = <T extends HTMLElement>(
     (node: T | null) => {
       if (!node) return;
       const detach = attachRef(outerRef, node);
-      const unregister = kind === null ? null : registerBorderFx(node);
+      const unregister = isEnabled ? registerBorderFx(node) : null;
       return () => {
         unregister?.();
         detach?.();
       };
     },
-    [kind, outerRef],
+    [isEnabled, outerRef],
   );

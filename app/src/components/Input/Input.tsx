@@ -18,7 +18,7 @@ export const Input: FCProps<Props> = ({
   const valueTitle = props.value?.toString();
   const typingAttributes = useTypingAttributes();
   const borderRef = useBorderFx<HTMLInputElement>(
-    reflectsLight && !props.disabled ? 'box' : null,
+    reflectsLight && !props.disabled,
     ref ?? null,
   );
 

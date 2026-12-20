@@ -18,7 +18,7 @@ export const ColorInput: FCProps<Props> = ({ label, value, onChange }) => {
     inputRef.current?.setAttribute('color-space', 'display-p3');
   }, []);
 
-  const borderRef = useBorderFx<HTMLSpanElement>('box', null);
+  const borderRef = useBorderFx<HTMLSpanElement>(true, null);
   const hexValue = rgbToHex(value);
 
   const onInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {

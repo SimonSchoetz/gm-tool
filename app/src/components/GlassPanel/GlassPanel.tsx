@@ -17,10 +17,7 @@ export const GlassPanel = ({
   ref,
   ...props
 }: GlassPanelProps) => {
-  const borderRef = useBorderFx<HTMLDivElement>(
-    reflectsLight ? 'box' : null,
-    ref ?? null,
-  );
+  const borderRef = useBorderFx<HTMLDivElement>(reflectsLight, ref ?? null);
 
   return (
     <div

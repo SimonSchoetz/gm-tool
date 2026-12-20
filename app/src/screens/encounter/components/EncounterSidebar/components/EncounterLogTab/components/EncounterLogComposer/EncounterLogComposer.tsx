@@ -9,7 +9,7 @@ export const EncounterLogComposer = () => {
     from: '/adventure/$adventureId/encounter/$encounterId',
   });
   const { recordLogEntry } = useEncounterLogEntries(encounterId);
-  const borderRef = useBorderFx<HTMLDivElement>('box', null);
+  const borderRef = useBorderFx<HTMLDivElement>(true, null);
 
   const onSubmit = (editorState: string) =>
     recordLogEntry('message', { editorState });

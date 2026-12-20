@@ -5,10 +5,10 @@ import type { useBorderFx as UseBorderFx } from '../useBorderFx';
 
 type OuterRef = Parameters<typeof UseBorderFx<HTMLDivElement>>[1];
 
-const refFor = async (kind: 'box' | null, outerRef: OuterRef) => {
+const refFor = async (isEnabled: boolean, outerRef: OuterRef) => {
   const { useBorderFx } = await import('../useBorderFx');
-  return renderHook(() => useBorderFx<HTMLDivElement>(kind, outerRef)).result
-    .current;
+  return renderHook(() => useBorderFx<HTMLDivElement>(isEnabled, outerRef))
+    .result.current;
 };
 
 describe('useBorderFx', () => {
@@ -20,7 +20,7 @@ describe('useBorderFx', () => {
     const outerRef = createRef<HTMLDivElement>();
     const node = document.createElement('div');
 
-    const detach = (await refFor('box', outerRef))(node);
+    const detach = (await refFor(true, outerRef))(node);
     expect(outerRef.current).toBe(node);
     detach?.();
 
@@ -32,7 +32,7 @@ describe('useBorderFx', () => {
     const outerRef = vi.fn(() => cleanup);
     const node = document.createElement('div');
 
-    const detach = (await refFor(null, outerRef))(node);
+    const detach = (await refFor(false, outerRef))(node);
     expect(outerRef).toHaveBeenCalledWith(node);
     detach?.();
 
@@ -42,7 +42,7 @@ describe('useBorderFx', () => {
   it('tells a ref callback without a cleanup that the node is gone', async () => {
     const outerRef = vi.fn<(node: HTMLDivElement | null) => void>();
 
-    (await refFor(null, outerRef))(document.createElement('div'))?.();
+    (await refFor(false, outerRef))(document.createElement('div'))?.();
 
     expect(outerRef).toHaveBeenLastCalledWith(null);
   });
@@ -50,7 +50,7 @@ describe('useBorderFx', () => {
   it('cleans up a removed element', async () => {
     const node = document.createElement('div');
 
-    const detach = (await refFor('box', null))(node);
+    const detach = (await refFor(true, null))(node);
     expect(node.hasAttribute('data-border-fx')).toBe(true);
     detach?.();
 
@@ -62,7 +62,7 @@ describe('useBorderFx', () => {
     const first = createRef<HTMLDivElement>();
     const second = createRef<HTMLDivElement>();
     const { result, rerender } = renderHook(
-      (outerRef) => useBorderFx<HTMLDivElement>(null, outerRef),
+      (outerRef) => useBorderFx<HTMLDivElement>(false, outerRef),
       { initialProps: first },
     );
     const node = document.createElement('div');
