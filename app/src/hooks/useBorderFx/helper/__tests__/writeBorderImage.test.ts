@@ -3,12 +3,14 @@ import { writeBorderImage } from '../writeBorderImage';
 
 const decode = vi.fn<() => Promise<void>>();
 const revoke = vi.fn<(url: string) => void>();
+const getAnimations = vi.fn(() => []);
 let element: HTMLElement;
 
 beforeEach(() => {
   vi.useFakeTimers();
   decode.mockReset().mockResolvedValue();
   revoke.mockReset();
+  getAnimations.mockClear();
   vi.stubGlobal(
     'Image',
     class {
@@ -19,7 +21,7 @@ beforeEach(() => {
   URL.createObjectURL = () => `blob:${String(++count)}`;
   URL.revokeObjectURL = revoke;
   element = document.createElement('div');
-  element.getAnimations = () => [];
+  element.getAnimations = getAnimations;
 });
 
 afterEach(() => {
@@ -39,6 +41,16 @@ describe('writeBorderImage', () => {
     writeBorderImage(element, null);
 
     expect(revoke.mock.calls).toEqual([['blob:1'], ['blob:2']]);
+  });
+
+  it('never lists the element animations, whose wrappers keep every replaced image alive', async () => {
+    writeBorderImage(element, '<svg id="a"/>');
+    await vi.runAllTimersAsync();
+    writeBorderImage(element, '<svg id="b"/>');
+    await vi.runAllTimersAsync();
+    writeBorderImage(element, null);
+
+    expect(getAnimations).not.toHaveBeenCalled();
   });
 
   it('releases an image that finishes loading after the element was cleared', async () => {

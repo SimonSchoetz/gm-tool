@@ -8,17 +8,15 @@ type ShownImage = {
 
 const shownImages = new WeakMap<HTMLElement, ShownImage>();
 
-// WebKit cross-fades a changed `border-image-source` under a transition of all properties, so a border redrawn each frame would never arrive.
+// Never `getAnimations()` here to finish the cross-fade WebKit starts on a changed `border-image-source` under a transition of all properties: each call leaves a JS wrapper that keeps the replaced image's SVG document alive until a garbage collection that native memory never triggers, which grew the WebContent process to GBs.
 const showSource = (element: HTMLElement, source: string) => {
-  element.style.borderImageSource = source;
-  for (const animation of element.getAnimations()) {
-    if (
-      'transitionProperty' in animation &&
-      animation.transitionProperty === 'border-image-source'
-    ) {
-      animation.finish();
-    }
+  const { borderImageSource } = element.style;
+  if (borderImageSource !== '' && borderImageSource !== 'none') {
+    // `none` and an image do not interpolate, so neither change starts a transition.
+    element.style.borderImageSource = 'none';
+    getComputedStyle(element).getPropertyValue('border-image-source');
   }
+  element.style.borderImageSource = source;
 };
 
 export const writeBorderImage = (
