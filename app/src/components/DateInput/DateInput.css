@@ -3,6 +3,7 @@
   align-items: center;
   padding: var(--spacing-sm);
   border: var(--border-thin) solid transparent;
+  border-bottom-color: var(--color-border);
   border-radius: var(--radius-md);
 
   &:hover .date-input-icon {

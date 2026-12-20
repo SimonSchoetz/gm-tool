@@ -24,6 +24,7 @@
 
 .input--framed {
   border: var(--border-thin) solid transparent;
+  border-bottom-color: var(--color-border);
   line-height: normal;
   padding: var(--spacing-sm);
 

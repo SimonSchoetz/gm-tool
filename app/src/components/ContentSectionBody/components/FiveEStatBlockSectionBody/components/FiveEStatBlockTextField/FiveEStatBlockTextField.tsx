@@ -36,7 +36,6 @@ export const FiveEStatBlockTextField: FCProps<Props> = ({
         <div title={savedValue}>{savedValue}</div>
       ) : (
         <SyncedInput
-          reflectsLight={false}
           initValue={savedValue}
           onCommit={onCommit}
           placeholder={placeholder}

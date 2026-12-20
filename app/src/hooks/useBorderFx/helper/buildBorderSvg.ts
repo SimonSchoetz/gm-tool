@@ -1,5 +1,6 @@
+import type { BorderBox } from './measureBorderBox';
 import type { Rgb } from './parseRgb';
-import type { RingSample } from './sampleRing';
+import type { BorderSide, RingSample } from './sampleRing';
 
 const LINE_WIDTH = 2;
 
@@ -8,7 +9,7 @@ type Params = {
   height: number;
   samples: RingSample[];
   light: number[];
-  rest: { width: number; topLeftColor: string; bottomRightColor: string };
+  rest: BorderBox['rest'];
   inner: { x: number; y: number; strength: number } | null;
   colors: { primary: Rgb; fg: Rgb };
 };
@@ -21,6 +22,9 @@ const GLOW_STRENGTH = 0.2;
 
 const BRIGHTNESS_STEPS = 24;
 
+// What `getComputedStyle` reports for `transparent`.
+const TRANSPARENT = 'rgba(0, 0, 0, 0)';
+
 const point = ({ x, y }: RingSample) => `${x.toFixed(2)} ${y.toFixed(2)}`;
 
 const openPath = (samples: RingSample[]) => `M${samples.map(point).join('L')}`;
@@ -30,19 +34,25 @@ const rgb = (channels: number[]) =>
 
 const restPaths = (samples: RingSample[], rest: Params['rest']) => {
   const start = samples.findIndex(
-    (sample, index) => sample.isTopLeft && !samples.at(index - 1)?.isTopLeft,
+    (sample, index) => sample.side !== samples.at(index - 1)?.side,
   );
   const ordered = [...samples.slice(start), ...samples.slice(0, start)];
-  const turn = ordered.findIndex((sample) => !sample.isTopLeft);
-  const halves = [
-    { color: rest.topLeftColor, run: ordered.slice(0, turn + 1) },
-    {
-      color: rest.bottomRightColor,
-      run: [...ordered.slice(turn), ordered[0]],
+  const runs = ordered.reduce<{ side: BorderSide; run: RingSample[] }[]>(
+    (all, sample) => {
+      const last = all.at(-1) ?? null;
+      if (last?.side === sample.side) last.run.push(sample);
+      else all.push({ side: sample.side, run: [sample] });
+      return all;
     },
-  ];
+    [],
+  );
 
-  return halves
+  return runs
+    .map(({ side, run }, index) => ({
+      color: rest.colors[side],
+      run: [...run, runs[(index + 1) % runs.length].run[0]],
+    }))
+    .filter(({ color }) => color !== TRANSPARENT)
     .map(
       ({ color, run }) =>
         `<path d="${openPath(run)}" stroke="${color}" stroke-width="${String(rest.width)}"/>`,

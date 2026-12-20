@@ -1,12 +1,26 @@
 import { SAMPLE_SPACING } from '../useBorderFx.constants';
 
+export type BorderSide = 'top' | 'right' | 'bottom' | 'left';
+
 export type RingSample = {
   x: number;
   y: number;
   nx: number;
   ny: number;
-  isTopLeft: boolean;
+  side: BorderSide;
 };
+
+// A corner belongs half to each side it joins, as the browser joins differently coloured borders.
+const SIDE_BY_PIECE: ((isFirstHalf: boolean) => BorderSide)[] = [
+  () => 'top',
+  (isFirstHalf) => (isFirstHalf ? 'top' : 'right'),
+  () => 'right',
+  (isFirstHalf) => (isFirstHalf ? 'right' : 'bottom'),
+  () => 'bottom',
+  (isFirstHalf) => (isFirstHalf ? 'bottom' : 'left'),
+  () => 'left',
+  (isFirstHalf) => (isFirstHalf ? 'left' : 'top'),
+];
 
 type Piece = {
   length: number;
@@ -48,8 +62,6 @@ export const sampleRing = (
 
   const perimeter = 2 * sx + 2 * sy + 4 * arcLength;
   const count = Math.max(8, Math.round(perimeter / SAMPLE_SPACING));
-  const topRightMiddle = sx + arcLength / 2;
-  const bottomLeftMiddle = topRightMiddle + perimeter / 2;
 
   return Array.from({ length: count }, (_, index) => {
     const position = (index / count) * perimeter;
@@ -60,14 +72,16 @@ export const sampleRing = (
       piece++;
     }
     const { length, at } = pieces[piece];
-    const [x, y, nx, ny] = at(length > 0 ? along / length : 0);
+    const progress = length > 0 ? along / length : 0;
+    const [x, y, nx, ny] = at(progress);
+    const isFirstHalf = progress < 0.5;
 
     return {
       x: x + 0.5,
       y: y + 0.5,
       nx,
       ny,
-      isTopLeft: position <= topRightMiddle || position >= bottomLeftMiddle,
+      side: SIDE_BY_PIECE[piece](isFirstHalf),
     };
   });
 };

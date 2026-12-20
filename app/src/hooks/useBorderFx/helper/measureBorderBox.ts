@@ -1,8 +1,9 @@
 import type { RoundedRect } from './distanceToRoundedRect';
+import type { BorderSide } from './sampleRing';
 
 export type BorderBox = {
   rect: RoundedRect;
-  rest: { width: number; topLeftColor: string; bottomRightColor: string };
+  rest: { width: number; colors: Record<BorderSide, string> };
 };
 
 export const measureBorderBox = (element: HTMLElement): BorderBox | null => {
@@ -18,8 +19,12 @@ export const measureBorderBox = (element: HTMLElement): BorderBox | null => {
     rect: { left, top, width, height, radius },
     rest: {
       width: parseFloat(style.borderTopWidth) || 0,
-      topLeftColor: style.borderTopColor,
-      bottomRightColor: style.borderBottomColor,
+      colors: {
+        top: style.borderTopColor,
+        right: style.borderRightColor,
+        bottom: style.borderBottomColor,
+        left: style.borderLeftColor,
+      },
     },
   };
 };
