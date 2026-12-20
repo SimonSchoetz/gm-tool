@@ -3,6 +3,8 @@
   align-items: center;
   color: var(--color-primary);
   width: 100%;
+  border: var(--border-thin) solid transparent;
+  border-radius: var(--radius-md);
 
   &:hover {
     color: var(--color-fg);

@@ -3,6 +3,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { FCProps } from '@/types/fcProps.type';
 import type { BaseEntityType } from '@domain';
 import { cn } from '@/util/className';
+import { useBorderFx } from '@/hooks/useBorderFx';
 import { EncounterEntityImage } from '../../../EncounterEntityImage/EncounterEntityImage';
 import type { SelectionModifiers } from '../../../../helper/applySelectionClick';
 import { buildHpLostStyle } from './helper/buildHpLostStyle';
@@ -44,6 +45,7 @@ export const EncounterQueueEntry: FCProps<Props> = (props) => {
     transform,
     transition,
   } = useSortable({ id });
+  const borderRef = useBorderFx<HTMLDivElement>('box', setNodeRef);
   const { hp, imageLook } = describeQueueEntryLook(props);
   const imageClassName = cn(
     'encounter-queue-entry-image',
@@ -68,7 +70,7 @@ export const EncounterQueueEntry: FCProps<Props> = (props) => {
 
   return (
     <div
-      ref={setNodeRef}
+      ref={borderRef}
       style={style}
       className='encounter-queue-entry'
       aria-current={ariaCurrent ?? undefined}

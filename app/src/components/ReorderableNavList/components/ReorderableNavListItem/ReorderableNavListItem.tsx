@@ -3,6 +3,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { ActionContainer } from '../../../ActionContainer/ActionContainer';
 import { cn } from '@/util/className';
 import { FCProps } from '@/types/fcProps.type';
+import { useBorderFx } from '@/hooks/useBorderFx';
 import './ReorderableNavListItem.css';
 
 type Props = {
@@ -21,6 +22,8 @@ export const ReorderableNavListItem: FCProps<Props> = ({
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id });
 
+  const borderRef = useBorderFx<HTMLButtonElement>('box', setNodeRef);
+
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -32,7 +35,7 @@ export const ReorderableNavListItem: FCProps<Props> = ({
 
   return (
     <ActionContainer
-      ref={setNodeRef}
+      ref={borderRef}
       style={style}
       className={cn(
         'reorderable-nav-list-item',
