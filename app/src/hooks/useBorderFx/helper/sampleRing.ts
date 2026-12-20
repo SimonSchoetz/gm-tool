@@ -1,4 +1,5 @@
 import { SAMPLE_SPACING } from '../useBorderFx.constants';
+import type { Radii } from './distanceToRoundedRect';
 
 export type BorderSide = 'top' | 'right' | 'bottom' | 'left';
 
@@ -30,17 +31,23 @@ type Piece = {
 export const sampleRing = (
   width: number,
   height: number,
-  radius: number,
+  radii: Radii,
 ): RingSample[] => {
   const w = Math.max(0, width - 1);
   const h = Math.max(0, height - 1);
-  const r = Math.max(0, Math.min(radius - 0.5, w / 2, h / 2));
-  const sx = w - 2 * r;
-  const sy = h - 2 * r;
-  const arcLength = (Math.PI * r) / 2;
+  const inset = (radius: number) =>
+    Math.max(0, Math.min(radius - 0.5, w / 2, h / 2));
+  const tl = inset(radii.topLeft);
+  const tr = inset(radii.topRight);
+  const br = inset(radii.bottomRight);
+  const bl = inset(radii.bottomLeft);
+  const topLength = Math.max(0, w - tl - tr);
+  const rightLength = Math.max(0, h - tr - br);
+  const bottomLength = Math.max(0, w - br - bl);
+  const leftLength = Math.max(0, h - bl - tl);
 
-  const corner = (cx: number, cy: number, from: number): Piece => ({
-    length: arcLength,
+  const corner = (cx: number, cy: number, from: number, r: number): Piece => ({
+    length: (Math.PI * r) / 2,
     at: (t) => {
       const angle = from + (t * Math.PI) / 2;
       const nx = Math.cos(angle);
@@ -50,17 +57,17 @@ export const sampleRing = (
   });
 
   const pieces: Piece[] = [
-    { length: sx, at: (t) => [r + t * sx, 0, 0, -1] },
-    corner(w - r, r, -Math.PI / 2),
-    { length: sy, at: (t) => [w, r + t * sy, 1, 0] },
-    corner(w - r, h - r, 0),
-    { length: sx, at: (t) => [w - r - t * sx, h, 0, 1] },
-    corner(r, h - r, Math.PI / 2),
-    { length: sy, at: (t) => [0, h - r - t * sy, -1, 0] },
-    corner(r, r, Math.PI),
+    { length: topLength, at: (t) => [tl + t * topLength, 0, 0, -1] },
+    corner(w - tr, tr, -Math.PI / 2, tr),
+    { length: rightLength, at: (t) => [w, tr + t * rightLength, 1, 0] },
+    corner(w - br, h - br, 0, br),
+    { length: bottomLength, at: (t) => [w - br - t * bottomLength, h, 0, 1] },
+    corner(bl, h - bl, Math.PI / 2, bl),
+    { length: leftLength, at: (t) => [0, h - bl - t * leftLength, -1, 0] },
+    corner(tl, tl, Math.PI, tl),
   ];
 
-  const perimeter = 2 * sx + 2 * sy + 4 * arcLength;
+  const perimeter = pieces.reduce((sum, { length }) => sum + length, 0);
   const count = Math.max(8, Math.round(perimeter / SAMPLE_SPACING));
 
   return Array.from({ length: count }, (_, index) => {

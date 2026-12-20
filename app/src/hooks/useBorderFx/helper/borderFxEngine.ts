@@ -131,7 +131,7 @@ const drawFrame = (seconds: number): boolean => {
       return;
     }
 
-    const resting = sampleRing(rect.width, rect.height, rect.radius);
+    const resting = sampleRing(rect.width, rect.height, rect.radii);
     const samples = host.wave
       ? displaceSamples(resting, host.wave.displacements)
       : resting;

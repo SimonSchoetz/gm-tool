@@ -21,7 +21,7 @@ export const advanceWave = ({
   const crossings = moves.flatMap((move) => findCrossings(move, rect));
   if (!wave && crossings.length === 0) return null;
 
-  const samples = sampleRing(rect.width, rect.height, rect.radius);
+  const samples = sampleRing(rect.width, rect.height, rect.radii);
   const sameSizeWave =
     wave?.displacements.length === samples.length ? wave : null;
   const splashed = crossings.reduce<Wave | null>(
