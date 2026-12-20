@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { REDRAW_INTERVAL_MS } from '../../useBorderFx.constants';
 import { configureBorderFx, registerBorderFx } from '../borderFxEngine';
 
 const writeSpy = vi.hoisted(() => vi.fn());
@@ -69,6 +70,29 @@ describe('borderFxEngine', () => {
 
     expect(drawings()).toBeGreaterThan(0);
     expect(frames).toEqual([]);
+  });
+
+  it('draws a border at most once per redraw interval while the cursor moves', () => {
+    configureBorderFx({ glow: true, motion: false });
+    register();
+    settle();
+    writeSpy.mockClear();
+
+    const frameMilliseconds = 16;
+    const rounds = 20;
+    for (let round = 0; round < rounds; round++) {
+      moveTo(80 + round);
+      time += frameMilliseconds;
+      frames.splice(0).forEach((frame) => {
+        frame(time);
+      });
+    }
+
+    const elapsed = rounds * frameMilliseconds;
+    expect(drawings()).toBeGreaterThan(0);
+    expect(drawings()).toBeLessThanOrEqual(
+      Math.ceil(elapsed / REDRAW_INTERVAL_MS),
+    );
   });
 
   it('stops asking for frames once a ripple has calmed', () => {
