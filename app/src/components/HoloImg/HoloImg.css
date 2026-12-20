@@ -61,6 +61,41 @@
   box-shadow: none;
 }
 
+/* The frame stops clipping so the border's outer glow shows; the clip moves to the wrapper around the image. */
+.image-placeholder-frame.tilt-fx {
+  overflow: visible;
+}
+
+.holo-img-clip {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+/* The engine writes the frame's border image; the frame paints none itself and its `::after` shows the same image above the picture, which its own border could not. */
+:root .tilt-fx[data-border-fx] {
+  border-image-slice: 1;
+}
+
+:root .tilt-fx[data-border-fx]::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--border-thin));
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  border-image-source: inherit;
+  border-image-slice: 0 fill;
+  border-image-width: 0;
+  border-image-outset: var(--reflection-surround);
+  outline: var(--reflection-surround) solid transparent;
+}
+
 .holo-img {
   filter: brightness(1) contrast(1) saturate(1);
 }

@@ -37,16 +37,18 @@ export const HoloImg: FCProps<Props> = ({
         dimensions={dimensions}
         className={cn('tilt-fx', className)}
       >
-        <HoloFX />
+        <div className='holo-img-clip'>
+          <HoloFX />
 
-        <HoloImgTitle
-          title={title}
-          className={cn(!image_id && 'holo-img-title--always-active')}
-        />
+          <HoloImgTitle
+            title={title}
+            className={cn(!image_id && 'holo-img-title--always-active')}
+          />
 
-        {image_id && (
-          <ImageById imageId={image_id} alt={title} className='holo-img' />
-        )}
+          {image_id && (
+            <ImageById imageId={image_id} alt={title} className='holo-img' />
+          )}
+        </div>
       </ImagePlaceholderFrame>
     </div>
   );
