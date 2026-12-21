@@ -6,14 +6,9 @@
   margin-bottom: calc(-1 * var(--border-thin));
 }
 
-/* .action-container:hover sets border: none at the same specificity as these :hover selectors, so the border is written for :hover too and comes after it; dropping a :hover selector lets a hovered tab lose its border and jump. */
-.encounter-sidebar-tabs-tab,
-.encounter-sidebar-tabs-tab:hover {
+.encounter-sidebar-tabs-tab {
   border: var(--border-thin) solid var(--color-border-muted);
   border-bottom-color: var(--color-border);
-}
-
-.encounter-sidebar-tabs-tab {
   margin-top: var(--spacing-xs);
   padding: var(--spacing-xs) var(--spacing-sm);
   border-radius: var(--radius-md) var(--radius-md) 0 0;
@@ -25,9 +20,8 @@
   }
 }
 
-/* Written after the inactive rules and for :hover as well, so the active tab keeps its joined border when hovered. */
-.encounter-sidebar-tabs-tab--active,
-.encounter-sidebar-tabs-tab--active:hover {
+/* Written after the inactive rules, whose border and background it overrides at equal specificity. */
+.encounter-sidebar-tabs-tab--active {
   margin-top: 0;
   background-color: var(--color-surface);
   border-color: var(--color-border);
