@@ -272,3 +272,10 @@ Only the `srgb` space, these two colours and this engine were run, and a literal
 **Citation:** [architect_1: ran 8 boxes with a decoded SVG blob URL as `border-image-source`, the previous URL revoked 100 ms after each swap, then 9 s of heap churn, six forced repaints and `takeSnapshot` readings of 17 rows per box — observed 0 of 48 readings without the ring both with each `Image` kept and with it dropped, in two repeats; the same churn collected 20 of 20 unreferenced `Image` objects]
 
 One machine, snapshot readings only. Dropping the reference while a decode was still in flight was not tried.
+
+## In WKWebView on macOS 27.2.1, an outline given to an already styled element under a `transition` of all properties fades in from `currentcolor`
+
+**Verified at:** WKWebView on macOS 27.2.1, 2026-12-21
+**Citation:** [reflective-border-fix7_1: ran the seeded web app in a `swiftc`-built WKWebView, clicked an encounter queue entry and read the mounted amount input's computed outline each frame — observed `solid` with width 3px growing to 16px and colour fading from `rgba(248, 251, 251, 0.996)` over about 200 ms; with `:where(:not(:focus-visible)) { outline-color: transparent }` the colour read `rgba(0, 0, 0, 0)` in every frame]
+
+The outline came from a rule keyed on an attribute set in a React `ref` callback, and `transitionrun` still fired for `outline-width` with the fix in place.
