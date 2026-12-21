@@ -7,14 +7,14 @@ import { lightAlongBorder } from './lightAlongBorder';
 import { lightBrightness } from './lightBrightness';
 import type { RingSample } from './sampleRing';
 
-const HOVER_BRIGHTNESS = 0.6;
+const ACTIVE_BRIGHTNESS = 0.6;
 
 type Params = {
   samples: RingSample[];
   rect: RoundedRect;
   cursor: { x: number; y: number } | null;
   level: number;
-  hoverLevel: number;
+  activeLevel: number;
   sources: { rect: RoundedRect; hoverLevel: number }[];
 };
 
@@ -23,11 +23,11 @@ export const computeBorderLight = ({
   rect,
   cursor,
   level,
-  hoverLevel,
+  activeLevel,
   sources,
 }: Params): number[] => {
-  // Also without a cursor: a focused field stays lit after the pointer leaves the window.
-  const light = samples.map(() => HOVER_BRIGHTNESS * hoverLevel * level);
+  // Independent of the cursor: a focused field stays lit wherever the pointer is.
+  const light = samples.map(() => ACTIVE_BRIGHTNESS * activeLevel);
   const points = samples.map((sample) => ({
     x: rect.left + sample.x,
     y: rect.top + sample.y,
@@ -50,7 +50,7 @@ export const computeBorderLight = ({
     );
     const nearest = Math.min(...distances);
     const brightness =
-      lightBrightness(nearest) * source.hoverLevel * HOVER_BRIGHTNESS;
+      lightBrightness(nearest) * source.hoverLevel * ACTIVE_BRIGHTNESS;
     distances.forEach((distance, index) => {
       light[index] = Math.max(
         light[index],

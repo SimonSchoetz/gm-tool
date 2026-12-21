@@ -111,7 +111,7 @@ describe('borderFxEngine', () => {
     expect(JSON.stringify(writeSpy.mock.calls)).not.toContain('opacity');
   });
 
-  it('keeps a focused field lit without a cursor, then stops asking for frames and clears it on blur', () => {
+  it('keeps drawing a focused field without a cursor, then stops asking for frames and clears it on blur', () => {
     configureBorderFx({ glow: true, motion: false });
     const input = document.createElement('input');
     document.body.append(input);
@@ -127,6 +127,19 @@ describe('borderFxEngine', () => {
     settle();
 
     expect(writeSpy).toHaveBeenLastCalledWith(input, null);
+    input.remove();
+  });
+
+  it('draws nothing for a focused field with Glow off', () => {
+    configureBorderFx({ glow: false, motion: false });
+    const input = document.createElement('input');
+    document.body.append(input);
+    register(input);
+
+    input.focus();
+    settle();
+
+    expect(drawings()).toBe(0);
     input.remove();
   });
 

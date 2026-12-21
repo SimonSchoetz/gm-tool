@@ -13,7 +13,7 @@ export const DateInput: FCProps<DateInputProps> = ({ className, ...props }) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const borderRef = useBorderFx<HTMLDivElement>(
-    canFieldReflectLight(props) ? 'bottom-until-hover' : null,
+    canFieldReflectLight(props) ? 'bottom-until-active' : null,
     null,
   );
 

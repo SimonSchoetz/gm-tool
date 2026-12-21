@@ -1,10 +1,10 @@
 import type { RingSample } from './sampleRing';
 
-export const limitToBottomUntilHover = (
+export const limitToBottomUntilActive = (
   light: number[],
   samples: RingSample[],
-  hoverLevel: number,
+  activeLevel: number,
 ): number[] =>
   light.map((value, index) =>
-    samples[index].side === 'bottom' ? value : value * hoverLevel,
+    samples[index].side === 'bottom' ? value : value * activeLevel,
   );

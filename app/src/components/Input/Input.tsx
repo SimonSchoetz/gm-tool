@@ -25,7 +25,7 @@ export const Input: FCProps<Props> = ({
   const valueTitle = props.value?.toString();
   const typingAttributes = useTypingAttributes();
   const borderRef = useBorderFx<HTMLInputElement>(
-    reflectsLight && canFieldReflectLight(props) ? 'bottom-until-hover' : null,
+    reflectsLight && canFieldReflectLight(props) ? 'bottom-until-active' : null,
     ref ?? null,
   );
 

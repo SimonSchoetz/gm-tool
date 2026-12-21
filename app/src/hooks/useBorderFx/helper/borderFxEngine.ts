@@ -12,7 +12,7 @@ import { easeTowards } from './easeTowards';
 import type { PointerMove } from './findCrossings';
 import { gapBetweenRects } from './gapBetweenRects';
 import { lightBrightness } from './lightBrightness';
-import { limitToBottomUntilHover } from './limitToBottomUntilHover';
+import { limitToBottomUntilActive } from './limitToBottomUntilActive';
 import { measureBorderBox, type BorderBox } from './measureBorderBox';
 import { parseRgb } from './parseRgb';
 import { pickActiveLayer } from './pickActiveLayer';
@@ -23,7 +23,7 @@ import { writeBorderImage } from './writeBorderImage';
 
 const INNER_LIGHT_STRENGTH = 0.04;
 
-export type BorderFxLook = 'full' | 'bottom-until-hover';
+export type BorderFxLook = 'full' | 'bottom-until-active';
 
 type Host = {
   element: HTMLElement;
@@ -128,6 +128,7 @@ const drawFrame = (seconds: number): boolean => {
 
   const sources: { host: Host; rect: RoundedRect; hoverLevel: number }[] =
     Array.from(measured.values())
+      // Not the focus: a focused field is no light source for its neighbours.
       .filter(({ host }) => host.hoverLevel > LIGHT_EPSILON)
       .map(({ host, rect }) => ({ host, rect, hoverLevel: host.hoverLevel }));
 
@@ -142,11 +143,10 @@ const drawFrame = (seconds: number): boolean => {
         source.host !== host &&
         gapBetweenRects(source.rect, rect) < LIGHT_REACH,
     );
-    // A focused field looks hovered but is no light source for its neighbours.
-    const fullness = Math.max(host.hoverLevel, host.focusLevel);
+    const activeLevel = Math.max(host.hoverLevel, host.focusLevel);
     const isLit =
       host.level > LIGHT_EPSILON ||
-      fullness > LIGHT_EPSILON ||
+      activeLevel > LIGHT_EPSILON ||
       reaching.length > 0;
     if (!isLit && !host.wave) {
       release(host);
@@ -161,8 +161,8 @@ const drawFrame = (seconds: number): boolean => {
       samples,
       rect,
       cursor,
-      level: Math.max(host.level, host.focusLevel),
-      hoverLevel: fullness,
+      level: host.level,
+      activeLevel: Math.max(host.hoverLevel * host.level, host.focusLevel),
       sources: reaching,
     });
     const rippled =
@@ -170,8 +170,8 @@ const drawFrame = (seconds: number): boolean => {
         ? addWaveLight(steady, host.wave.displacements)
         : steady;
     const light =
-      host.look === 'bottom-until-hover'
-        ? limitToBottomUntilHover(rippled, samples, fullness)
+      host.look === 'bottom-until-active'
+        ? limitToBottomUntilActive(rippled, samples, activeLevel)
         : rippled;
     const inner =
       cursor && host.hoverLevel > LIGHT_EPSILON
