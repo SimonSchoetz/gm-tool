@@ -1,6 +1,7 @@
 /*
  * What an element that carries `data-border-fx` owes it:
  * - `useBorderFx` sets the attribute.
+ * - Its light is `--color-primary`, or the colour of the `border-fx--danger` or `border-fx--success` class it carries.
  * - Under `:root[data-border-glow='on']` its stylesheet drops its hover shadow and outline.
  * - No rule sets `border-image` on it, nor `border` with two or more classes, which resets it. A frame whose children would cover its border draws it from its `::after` instead, which takes the host's `border-image-source` and sets the other `border-image` properties itself, as `HoloImg.css` does.
  * - A rule that sets `outline` keeps `--reflection-surround` as a transparent outline or `box-shadow`, or WebKit leaves the area around the element unpainted.
@@ -14,4 +15,12 @@
 :root:is([data-border-glow='on'], [data-border-motion='on'])
   [data-border-fx]:not(:focus-visible) {
   outline: var(--reflection-surround) solid transparent;
+}
+
+.border-fx--danger {
+  --border-fx-color: var(--color-danger);
+}
+
+.border-fx--success {
+  --border-fx-color: var(--color-success);
 }

@@ -21,7 +21,10 @@ export const EnableButton: FCProps<Props> = ({
     <Button
       label={label}
       aria-label={accessibleName}
-      className={cn('enable-button', isEnabled && 'enable-button-on')}
+      className={cn(
+        'enable-button',
+        isEnabled && 'enable-button-on border-fx--success',
+      )}
       {...rest}
     />
   );
