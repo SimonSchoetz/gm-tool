@@ -1,3 +1,4 @@
+/* :where() makes these defaults that a list's own class overrides, whatever order the stylesheets load in. */
 :where(.sortable-row) {
   display: flex;
   align-items: center;
@@ -18,4 +19,20 @@
   &:active {
     cursor: grabbing;
   }
+}
+
+.sortable-row--soft-handle {
+  & .sortable-row-handle {
+    padding-left: var(--spacing-sm);
+    transition: background-color var(--transition-fast);
+  }
+
+  &:hover .sortable-row-handle {
+    background-color: var(--color-primary-hover);
+  }
+}
+
+.sortable-row--solid-handle:hover .sortable-row-handle {
+  background-color: var(--color-primary);
+  color: var(--color-fg);
 }

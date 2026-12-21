@@ -59,11 +59,8 @@ const renderQueue = async (
   await screen.findByTitle('Goblin');
 };
 
-// Every entry's handle is a button named by the same grip glyph, in queue order.
-const handleOf = (name: string) => {
-  const index = COMBATANTS.findIndex((combatant) => combatant.name === name);
-  return screen.getAllByRole('button', { name: '⠿' })[index];
-};
+const handleOf = (name: string) =>
+  screen.getByRole('button', { name: `Reorder ${name}` });
 
 const holdHandle = async (
   user: ReturnType<typeof userEvent.setup>,

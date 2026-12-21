@@ -54,6 +54,8 @@ export const EncounterQueueEntry: FCProps<Props> = (props) => {
   return (
     <SortableRow
       sortableId={id}
+      rowName={name}
+      handleLook='solid'
       style={buildHpLostStyle(hp)}
       className='encounter-queue-entry'
       aria-current={ariaCurrent ?? undefined}

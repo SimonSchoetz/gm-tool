@@ -5,10 +5,16 @@ import { HtmlProps } from '@/types/htmlProps.type';
 import { cn } from '@/util/className';
 import './SortableRow.css';
 
-type Props = { sortableId: string } & Omit<HtmlProps<'div'>, 'ref'>;
+type Props = {
+  sortableId: string;
+  rowName: string;
+  handleLook: 'soft' | 'solid';
+} & Omit<HtmlProps<'div'>, 'ref'>;
 
 export const SortableRow = ({
   sortableId,
+  rowName,
+  handleLook,
   className,
   style,
   children,
@@ -23,11 +29,16 @@ export const SortableRow = ({
     transition,
   } = useSortable({ id: sortableId });
   const borderRef = useBorderFx<HTMLDivElement>('full', setNodeRef);
+  const handleLabel = `Reorder ${rowName}`;
 
   return (
     <div
       ref={borderRef}
-      className={cn('sortable-row', className)}
+      className={cn(
+        'sortable-row',
+        `sortable-row--${handleLook}-handle`,
+        className,
+      )}
       style={{
         ...style,
         transform: CSS.Transform.toString(transform),
@@ -40,6 +51,7 @@ export const SortableRow = ({
         className='sortable-row-handle content-center'
         {...attributes}
         {...listeners}
+        aria-label={handleLabel}
       >
         ⠿
       </div>

@@ -4,19 +4,10 @@
   &:hover {
     color: var(--color-fg);
 
-    & .sortable-row-handle {
-      background-color: var(--color-primary-hover);
-    }
-
     & .reorderable-nav-list-item-label {
       transition: background-color var(--transition-fast);
       background-color: var(--color-bg-hover);
     }
-  }
-
-  & .sortable-row-handle {
-    padding-left: var(--spacing-sm);
-    transition: background-color var(--transition-fast);
   }
 }
 

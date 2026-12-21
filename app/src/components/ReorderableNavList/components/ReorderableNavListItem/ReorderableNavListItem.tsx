@@ -24,6 +24,8 @@ export const ReorderableNavListItem: FCProps<Props> = ({
   return (
     <SortableRow
       sortableId={id}
+      rowName={label}
+      handleLook='soft'
       className={cn(
         'reorderable-nav-list-item',
         variant && `reorderable-nav-list-item--${variant}`,
