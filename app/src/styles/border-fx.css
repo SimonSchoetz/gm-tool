@@ -12,6 +12,11 @@
   border-image-outset: var(--reflection-surround);
 }
 
+/* The rule below can reach an element after its first style, when `data-border-fx` or a root switch is set: a `transition` of all properties would then fade the outline in from `currentcolor`, a thick ring. */
+:where(:not(:focus-visible)) {
+  outline-color: transparent;
+}
+
 :root:is([data-border-glow='on'], [data-border-motion='on'])
   [data-border-fx]:not(:focus-visible) {
   outline: var(--reflection-surround) solid transparent;
