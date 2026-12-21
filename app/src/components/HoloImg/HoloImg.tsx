@@ -37,7 +37,7 @@ export const HoloImg: FCProps<Props> = ({
         dimensions={dimensions}
         className={cn('tilt-fx', className)}
       >
-        <div className='holo-img-clip border-fx-clip border-fx-clip--fill'>
+        <div className='holo-img-content border-fx-clip border-fx-clip--fill'>
           <HoloFX />
 
           <HoloImgTitle
