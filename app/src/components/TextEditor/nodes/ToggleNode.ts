@@ -94,7 +94,7 @@ export class ToggleNode extends ElementNode {
   }
 
   isCollapsed(): boolean {
-    return this.__collapsed;
+    return this.getLatest().__collapsed;
   }
 
   setCollapsed(collapsed: boolean): this {
@@ -104,7 +104,7 @@ export class ToggleNode extends ElementNode {
   }
 
   toggleCollapsed(): this {
-    return this.setCollapsed(!this.__collapsed);
+    return this.setCollapsed(!this.isCollapsed());
   }
 
   createDOM(_config: EditorConfig): HTMLElement {
