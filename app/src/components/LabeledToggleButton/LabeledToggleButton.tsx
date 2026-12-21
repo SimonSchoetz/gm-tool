@@ -65,8 +65,7 @@ export const LabeledToggleButton = <T extends string>({
     >
       <GlassPanel
         className='labeled-toggle-panel'
-        reflectsLight
-        lightsAboveChildren
+        reflectsLight='above-children'
       >
         <div className='labeled-toggle-clip'>
           <div ref={sliderRef} className='labeled-toggle-slider' />

@@ -33,8 +33,7 @@ export const HoloImg: FCProps<Props> = ({
       {...props}
     >
       <ImagePlaceholderFrame
-        reflectsLight
-        lightsAboveChildren
+        reflectsLight='above-children'
         dimensions={dimensions}
         className={cn('tilt-fx', className)}
       >

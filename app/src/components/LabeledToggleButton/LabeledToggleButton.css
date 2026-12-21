@@ -1,6 +1,5 @@
 .labeled-toggle-panel {
   display: flex;
-  position: relative;
   color: var(--color-primary);
   transition: var(--transition-hover-on);
   border-radius: var(--radius-xl);

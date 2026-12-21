@@ -4,7 +4,7 @@
  * - Its light is `--color-primary`, or the colour of the `border-fx--danger` or `border-fx--success` class it carries.
  * - Under `:root[data-border-glow='on']` its stylesheet drops its hover shadow and outline.
  * - No rule sets `border-image` on it, nor `border` with two or more classes, which resets it.
- * - An element whose children paint up to its edge takes the `border-fx--above-children` modifier (`GlassPanel`: `lightsAboveChildren`), which draws the light over them from its `::after`. Such an element has a `--border-thin` border and no `::after` of its own, and its overflow is visible while it carries the effect, so whatever it clipped clips itself.
+ * - An element whose children paint up to its edge takes the `border-fx--above-children` modifier (`GlassPanel`: `reflectsLight='above-children'`), which draws the light over them from its `::after`. Such an element has a `--border-thin` border and no `::after` of its own, and its overflow is visible while it carries the effect, so whatever it clipped clips itself.
  * - A rule that sets `outline` keeps `--reflection-surround` as a transparent outline or `box-shadow`, or WebKit leaves the area around the element unpainted.
  *
  * This file also makes every outline transparent unless a rule names its colour, on elements without the attribute too.
@@ -15,11 +15,11 @@
   border-image-outset: var(--reflection-surround);
 }
 
-/* `:root` makes these outrank `:root [data-border-fx]` and a component's `overflow`. */
 :where(.border-fx--above-children) {
   position: relative;
 }
 
+/* `:root` makes these two outrank `:root [data-border-fx]` and a component's `overflow`. */
 :root .border-fx--above-children[data-border-fx] {
   border-image-slice: 1;
   overflow: visible;
