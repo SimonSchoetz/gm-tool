@@ -21,7 +21,7 @@ const register = () => {
   const element = document.createElement('div');
   element.getBoundingClientRect = () =>
     DOMRect.fromRect({ x: 100, y: 100, width: 200, height: 40 });
-  const unregister = registerBorderFx(element, false);
+  const unregister = registerBorderFx(element, 'full');
   unregisters.push(unregister);
   return { element, unregister };
 };

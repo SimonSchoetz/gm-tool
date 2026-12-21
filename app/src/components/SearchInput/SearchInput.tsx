@@ -42,7 +42,7 @@ export const SearchInput: FCProps<Props> = ({ onSearch, placeholder }) => {
     onSearch('');
   };
 
-  const borderRef = useBorderFx<HTMLDivElement>(true, null);
+  const borderRef = useBorderFx<HTMLDivElement>('full', null);
 
   return (
     <div ref={borderRef} className='search-input'>

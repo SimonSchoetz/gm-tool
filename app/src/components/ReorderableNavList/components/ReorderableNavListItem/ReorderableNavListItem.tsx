@@ -22,7 +22,7 @@ export const ReorderableNavListItem: FCProps<Props> = ({
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id });
 
-  const borderRef = useBorderFx<HTMLButtonElement>(true, setNodeRef);
+  const borderRef = useBorderFx<HTMLButtonElement>('full', setNodeRef);
 
   const style = {
     transform: CSS.Transform.toString(transform),

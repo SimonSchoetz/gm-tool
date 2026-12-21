@@ -45,7 +45,7 @@ export const EncounterQueueEntry: FCProps<Props> = (props) => {
     transform,
     transition,
   } = useSortable({ id });
-  const borderRef = useBorderFx<HTMLDivElement>(true, setNodeRef);
+  const borderRef = useBorderFx<HTMLDivElement>('full', setNodeRef);
   const { hp, imageLook } = describeQueueEntryLook(props);
   const imageClassName = cn(
     'encounter-queue-entry-image',

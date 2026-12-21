@@ -23,9 +23,11 @@ import { writeBorderImage } from './writeBorderImage';
 
 const INNER_LIGHT_STRENGTH = 0.04;
 
+export type BorderFxLook = 'full' | 'bottom-until-hover';
+
 type Host = {
   element: HTMLElement;
-  isBottomOnlyUntilHover: boolean;
+  look: BorderFxLook;
   level: number;
   hoverLevel: number;
   wave: Wave | null;
@@ -149,9 +151,10 @@ const drawFrame = (seconds: number): boolean => {
       host.wave && config.glow
         ? addWaveLight(steady, host.wave.displacements)
         : steady;
-    const light = host.isBottomOnlyUntilHover
-      ? limitToBottomUntilHover(rippled, samples, host.hoverLevel)
-      : rippled;
+    const light =
+      host.look === 'bottom-until-hover'
+        ? limitToBottomUntilHover(rippled, samples, host.hoverLevel)
+        : rippled;
     const inner =
       cursor && host.hoverLevel > LIGHT_EPSILON
         ? {
@@ -242,12 +245,12 @@ export const configureBorderFx = (next: {
 
 export const registerBorderFx = (
   element: HTMLElement,
-  isBottomOnlyUntilHover: boolean,
+  look: BorderFxLook,
 ): (() => void) => {
   listen();
   const host = {
     element,
-    isBottomOnlyUntilHover,
+    look,
     level: 0,
     hoverLevel: 0,
     wave: null,

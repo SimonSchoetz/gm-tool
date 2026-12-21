@@ -12,7 +12,10 @@ type DateInputProps = Omit<HtmlProps<'input'>, 'type'>;
 export const DateInput: FCProps<DateInputProps> = ({ className, ...props }) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const borderRef = useBorderFx<HTMLDivElement>(!props.disabled, null, true);
+  const borderRef = useBorderFx<HTMLDivElement>(
+    props.disabled ? null : 'bottom-until-hover',
+    null,
+  );
 
   const onOpenPicker = () => {
     inputRef.current?.showPicker();
