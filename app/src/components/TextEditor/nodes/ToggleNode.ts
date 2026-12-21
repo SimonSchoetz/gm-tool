@@ -117,6 +117,7 @@ export class ToggleNode extends ElementNode {
     const gutter = document.createElement('div');
     gutter.className = TOGGLE_GUTTER_CLASS;
     gutter.setAttribute('contenteditable', 'false');
+    gutter.setAttribute('aria-label', 'Fold or unfold');
 
     const chevron = document.createElement('span');
     chevron.className = 'toggle-chevron';

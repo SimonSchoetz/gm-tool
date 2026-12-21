@@ -3,6 +3,7 @@ import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext
 import { $getNearestNodeFromDOMNode } from 'lexical';
 import { $isToggleNode } from '../../nodes/ToggleNode';
 import { TOGGLE_GUTTER_CLASS } from '../../TextEditor.constants';
+import { $moveSelectionOutOfBody } from './helper/moveSelectionOutOfBody';
 
 export const ToggleGutterPlugin = (): null => {
   const [editor] = useLexicalComposerContext();
@@ -25,7 +26,8 @@ export const ToggleGutterPlugin = (): null => {
       editor.update(() => {
         const node = $getNearestNodeFromDOMNode(toggleRoot);
         if ($isToggleNode(node)) {
-          node.toggleCollapsed();
+          const toggled = node.toggleCollapsed();
+          if (toggled.isCollapsed()) $moveSelectionOutOfBody(toggled);
         }
       });
     };
