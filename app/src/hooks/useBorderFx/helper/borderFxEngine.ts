@@ -128,7 +128,7 @@ const drawFrame = (seconds: number): boolean => {
 
   const sources: { host: Host; rect: RoundedRect; hoverLevel: number }[] =
     Array.from(measured.values())
-      // Not the focus: a focused field is no light source for its neighbours.
+      // Not focusLevel: a focused field lights no neighbours.
       .filter(({ host }) => host.hoverLevel > LIGHT_EPSILON)
       .map(({ host, rect }) => ({ host, rect, hoverLevel: host.hoverLevel }));
 
@@ -162,7 +162,7 @@ const drawFrame = (seconds: number): boolean => {
       rect,
       cursor,
       level: host.level,
-      activeLevel: Math.max(host.hoverLevel * host.level, host.focusLevel),
+      activeLevel,
       sources: reaching,
     });
     const rippled =

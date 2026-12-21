@@ -26,7 +26,6 @@ export const computeBorderLight = ({
   activeLevel,
   sources,
 }: Params): number[] => {
-  // Independent of the cursor: a focused field stays lit wherever the pointer is.
   const light = samples.map(() => ACTIVE_BRIGHTNESS * activeLevel);
   const points = samples.map((sample) => ({
     x: rect.left + sample.x,

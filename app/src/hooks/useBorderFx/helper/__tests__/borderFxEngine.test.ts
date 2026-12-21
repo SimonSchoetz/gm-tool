@@ -120,7 +120,7 @@ describe('borderFxEngine', () => {
     input.focus();
     settle();
 
-    expect(drawings()).toBeGreaterThan(0);
+    expect(writeSpy).toHaveBeenLastCalledWith(input, expect.any(String));
     expect(frames).toEqual([]);
 
     input.blur();
