@@ -31,6 +31,7 @@ export const sampleRing = (
   width: number,
   height: number,
   radii: Radii,
+  fixedCount: number | null,
 ): RingSample[] => {
   const w = Math.max(0, width - 1);
   const h = Math.max(0, height - 1);
@@ -67,7 +68,8 @@ export const sampleRing = (
   ];
 
   const perimeter = pieces.reduce((sum, { length }) => sum + length, 0);
-  const count = Math.max(8, Math.round(perimeter / SAMPLE_SPACING));
+  const count =
+    fixedCount ?? Math.max(8, Math.round(perimeter / SAMPLE_SPACING));
 
   return Array.from({ length: count }, (_, index) => {
     const position = (index / count) * perimeter;
