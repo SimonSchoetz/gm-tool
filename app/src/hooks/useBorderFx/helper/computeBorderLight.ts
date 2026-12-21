@@ -26,7 +26,8 @@ export const computeBorderLight = ({
   hoverLevel,
   sources,
 }: Params): number[] => {
-  const light = samples.map(() => 0);
+  // Also without a cursor: a focused field stays lit after the pointer leaves the window.
+  const light = samples.map(() => HOVER_BRIGHTNESS * hoverLevel * level);
   const points = samples.map((sample) => ({
     x: rect.left + sample.x,
     y: rect.top + sample.y,
@@ -38,10 +39,7 @@ export const computeBorderLight = ({
       const distance = Math.hypot(point.x - cursor.x, point.y - cursor.y);
       light[index] = Math.min(
         1,
-        Math.max(
-          lightAlongBorder(distance, nearest, level),
-          HOVER_BRIGHTNESS * hoverLevel * level,
-        ),
+        Math.max(lightAlongBorder(distance, nearest, level), light[index]),
       );
     });
   }

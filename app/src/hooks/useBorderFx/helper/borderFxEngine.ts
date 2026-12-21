@@ -16,7 +16,7 @@ import { limitToBottomUntilHover } from './limitToBottomUntilHover';
 import { measureBorderBox, type BorderBox } from './measureBorderBox';
 import { parseRgb } from './parseRgb';
 import { pickActiveLayer } from './pickActiveLayer';
-import { pickHoverSource } from './pickHoverSource';
+import { pickInnermostCandidate } from './pickInnermostCandidate';
 import { sampleRing } from './sampleRing';
 import type { Wave } from './stepWave';
 import { writeBorderImage } from './writeBorderImage';
@@ -30,6 +30,7 @@ type Host = {
   look: BorderFxLook;
   level: number;
   hoverLevel: number;
+  focusLevel: number;
   wave: Wave | null;
   isDrawn: boolean;
 };
@@ -73,14 +74,23 @@ const measureHosts = () => {
   };
   const hovered =
     config.glow && cursor && measured.size > 0
-      ? pickHoverSource(document.elementFromPoint(cursor.x, cursor.y), measured)
+      ? pickInnermostCandidate(
+          document.elementFromPoint(cursor.x, cursor.y),
+          measured,
+        )
+      : null;
+  const active = document.activeElement;
+  // `:read-write` is a field being typed in, never a focused button or a read-only field.
+  const focused =
+    config.glow && active?.matches(':read-write')
+      ? pickInnermostCandidate(active, measured)
       : null;
 
-  return { measured, unmeasured, colors, hovered };
+  return { measured, unmeasured, colors, hovered, focused };
 };
 
 const drawFrame = (seconds: number): boolean => {
-  const { measured, unmeasured, colors, hovered } = measureHosts();
+  const { measured, unmeasured, colors, hovered, focused } = measureHosts();
   const moves = pendingMoves;
   pendingMoves = [];
   let isUnsettled = false;
@@ -88,6 +98,7 @@ const drawFrame = (seconds: number): boolean => {
   unmeasured.forEach((host) => {
     host.level = 0;
     host.hoverLevel = 0;
+    host.focusLevel = 0;
     host.wave = null;
     release(host);
   });
@@ -105,9 +116,14 @@ const drawFrame = (seconds: number): boolean => {
       }
     }
     const hoverLevel = entry === hovered ? 1 : 0;
+    const focusLevel = entry === focused ? 1 : 0;
     host.level = easeTowards(host.level, level, seconds);
     host.hoverLevel = easeTowards(host.hoverLevel, hoverLevel, seconds);
-    isUnsettled ||= host.level !== level || host.hoverLevel !== hoverLevel;
+    host.focusLevel = easeTowards(host.focusLevel, focusLevel, seconds);
+    isUnsettled ||=
+      host.level !== level ||
+      host.hoverLevel !== hoverLevel ||
+      host.focusLevel !== focusLevel;
   });
 
   const sources: { host: Host; rect: RoundedRect; hoverLevel: number }[] =
@@ -126,9 +142,11 @@ const drawFrame = (seconds: number): boolean => {
         source.host !== host &&
         gapBetweenRects(source.rect, rect) < LIGHT_REACH,
     );
+    // A focused field looks hovered but is no light source for its neighbours.
+    const fullness = Math.max(host.hoverLevel, host.focusLevel);
     const isLit =
       host.level > LIGHT_EPSILON ||
-      host.hoverLevel > LIGHT_EPSILON ||
+      fullness > LIGHT_EPSILON ||
       reaching.length > 0;
     if (!isLit && !host.wave) {
       release(host);
@@ -143,8 +161,8 @@ const drawFrame = (seconds: number): boolean => {
       samples,
       rect,
       cursor,
-      level: host.level,
-      hoverLevel: host.hoverLevel,
+      level: Math.max(host.level, host.focusLevel),
+      hoverLevel: fullness,
       sources: reaching,
     });
     const rippled =
@@ -153,7 +171,7 @@ const drawFrame = (seconds: number): boolean => {
         : steady;
     const light =
       host.look === 'bottom-until-hover'
-        ? limitToBottomUntilHover(rippled, samples, host.hoverLevel)
+        ? limitToBottomUntilHover(rippled, samples, fullness)
         : rippled;
     const inner =
       cursor && host.hoverLevel > LIGHT_EPSILON
@@ -255,6 +273,7 @@ export const registerBorderFx = (
     look,
     level: 0,
     hoverLevel: 0,
+    focusLevel: 0,
     wave: null,
     isDrawn: false,
   };

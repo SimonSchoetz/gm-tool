@@ -17,8 +17,7 @@ const settle = () => {
   }
 };
 
-const register = () => {
-  const element = document.createElement('div');
+const register = (element: HTMLElement = document.createElement('div')) => {
   element.getBoundingClientRect = () =>
     DOMRect.fromRect({ x: 100, y: 100, width: 200, height: 40 });
   const unregister = registerBorderFx(element, 'full');
@@ -110,6 +109,25 @@ describe('borderFxEngine', () => {
 
     expect(drawings()).toBeGreaterThan(0);
     expect(JSON.stringify(writeSpy.mock.calls)).not.toContain('opacity');
+  });
+
+  it('keeps a focused field lit without a cursor, then stops asking for frames and clears it on blur', () => {
+    configureBorderFx({ glow: true, motion: false });
+    const input = document.createElement('input');
+    document.body.append(input);
+    register(input);
+
+    input.focus();
+    settle();
+
+    expect(drawings()).toBeGreaterThan(0);
+    expect(frames).toEqual([]);
+
+    input.blur();
+    settle();
+
+    expect(writeSpy).toHaveBeenLastCalledWith(input, null);
+    input.remove();
   });
 
   it('ripples no border with Motion off', () => {
