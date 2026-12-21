@@ -1,7 +1,6 @@
-import { useTableConfigs } from '@/data-access-layer';
+import { useTableColor } from '@/data-access-layer';
 import { FCProps } from '@/types/fcProps.type';
 import { ScreenNavBtn } from '../ScreenNavBtn/ScreenNavBtn';
-import { getTableColor } from './helper/getTableColor';
 
 type Props = {
   label: string;
@@ -16,9 +15,7 @@ export const TableNavItem: FCProps<Props> = ({
   tableName,
   isDisabled,
 }) => {
-  const { tableConfigs } = useTableConfigs();
-
-  const configColor = getTableColor(tableConfigs, tableName);
+  const configColor = useTableColor(tableName);
 
   return (
     <ScreenNavBtn

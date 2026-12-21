@@ -127,7 +127,12 @@ export const runSeed = async (context: CommandContext): Promise<void> => {
     portrait,
   );
   await createNamedBaseEntity('npcs', adventureId, null);
-  await createNamedBaseEntityWithImage('pcs', adventureId, 'Seed PC', portrait);
+  const seedPcId = await createNamedBaseEntityWithImage(
+    'pcs',
+    adventureId,
+    'Seed PC',
+    portrait,
+  );
   await createNamedBaseEntity('pcs', adventureId, 'Imageless PC');
   await createNamedBaseEntityWithImage(
     'factions',
@@ -210,6 +215,12 @@ export const runSeed = async (context: CommandContext): Promise<void> => {
     'foes',
     singleStatBlockFoeId,
   );
+  await encounterQueueService.addEntityCombatant(
+    encounterId,
+    'npcs',
+    seedNpcId,
+  );
+  await encounterQueueService.addEntityCombatant(encounterId, 'pcs', seedPcId);
   await encounterQueueService.addEntityCombatant(
     encounterId,
     'foes',

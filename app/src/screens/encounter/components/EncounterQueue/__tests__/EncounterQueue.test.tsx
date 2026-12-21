@@ -6,6 +6,7 @@ import type * as encounterService from '@services/encounterService';
 import type * as logEntryService from '@services/encounterLogEntryService';
 import type { EncounterQueueItem } from '@db/encounter-queue-item';
 import type * as queueService from '@services/encounterQueueService';
+import type * as tableConfigService from '@services/tableConfigService';
 import { buildEncounter } from '@/__tests__/support/buildEncounter';
 import { buildEncounterQueueItem } from '@/__tests__/support/buildEncounterQueueItem';
 import { queryClient, TanstackQueryClientProvider } from '@/data-access-layer';
@@ -27,7 +28,12 @@ const reorderQueueItems = vi.hoisted(() =>
   vi.fn<typeof queueService.reorderQueueItems>(),
 );
 
+const getAllTableConfigs = vi.hoisted(() =>
+  vi.fn<typeof tableConfigService.getAllTableConfigs>(),
+);
+
 vi.mock('@services/baseEntityService', () => ({ getAllBaseEntities }));
+vi.mock('@services/tableConfigService', () => ({ getAllTableConfigs }));
 vi.mock('@services/encounterService', () => ({ getEncounterById }));
 vi.mock('@services/encounterLogEntryService', () => ({ getLogEntries }));
 vi.mock('@services/encounterQueueService', () => ({
@@ -80,6 +86,7 @@ describe('EncounterQueue', () => {
     getEncounterById.mockResolvedValue(buildEncounter());
     getLogEntries.mockResolvedValue([]);
     getAllBaseEntities.mockResolvedValue([]);
+    getAllTableConfigs.mockResolvedValue([]);
     getQueueItems.mockResolvedValue(
       COMBATANTS.map(({ id, name }, index) =>
         buildEncounterQueueItem({ id, name, sort_order: index }),

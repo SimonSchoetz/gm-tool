@@ -2,7 +2,6 @@
 
 ## Closed Beta Ready
 
-- Feature (Encounter Queue): Names should be colored by their entity color
 - Fix (sync): During a sync, only a partial image was displayed on the device that copied contents over from another device. A move of the frame also translated over to the other device but the image stayed partial. After a reupload, the image was transferred properly
 - Feature: Syncing in progress indicator in Header
 - Feature: right click context menu with inspect mode
