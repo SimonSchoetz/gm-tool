@@ -61,21 +61,23 @@ export const ReorderableNavList: FCProps<Props> = ({
         onDragEnd={handleDragEnd}
       >
         <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
-          {items.map((item) => (
-            <ReorderableNavListItem
-              key={item.id}
-              id={item.id}
-              label={item.label}
-              variant={
-                item.id === activeId
-                  ? 'active'
-                  : item.isChecked
-                    ? 'checked'
-                    : null
-              }
-              onSelect={onSelect}
-            />
-          ))}
+          <div className='reorderable-nav-list-items'>
+            {items.map((item) => (
+              <ReorderableNavListItem
+                key={item.id}
+                id={item.id}
+                label={item.label}
+                variant={
+                  item.id === activeId
+                    ? 'active'
+                    : item.isChecked
+                      ? 'checked'
+                      : null
+                }
+                onSelect={onSelect}
+              />
+            ))}
+          </div>
         </SortableContext>
       </DndContext>
       {newItem && (

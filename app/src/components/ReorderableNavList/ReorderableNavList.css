@@ -1,11 +1,22 @@
 .reorderable-nav-list {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
   border-radius: var(--radius-xl);
 
   &:hover {
     box-shadow: var(--box-shadow-active);
+  }
+}
+
+.reorderable-nav-list-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  padding-block: var(--spacing-xs);
+
+  /* A list with no items adds no space above the new-item button. */
+  &:empty {
+    padding-block: 0;
   }
 }
 
