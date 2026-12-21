@@ -37,4 +37,40 @@ describe('stubResizeObserver', () => {
     expect(callback).not.toHaveBeenCalled();
     expect(stub.observingCount()).toBe(0);
   });
+
+  it('reports the resize of one element only to the observers still observing it', () => {
+    const stub = stubResizeObserver();
+    const first = document.createElement('div');
+    const second = document.createElement('div');
+    const watchesBoth = vi.fn();
+    const watchesSecond = vi.fn();
+    const both = new ResizeObserver(watchesBoth);
+    both.observe(first);
+    both.observe(second);
+    new ResizeObserver(watchesSecond).observe(second);
+
+    both.unobserve(second);
+    stub.resizeOf(second);
+
+    expect(watchesBoth).not.toHaveBeenCalled();
+    expect(watchesSecond).toHaveBeenCalledOnce();
+
+    stub.resizeOf(first);
+
+    expect(watchesBoth).toHaveBeenCalledExactlyOnceWith([], both);
+    expect(stub.observingCount()).toBe(2);
+  });
+
+  it('rejects a target that is not an element, as a browser does', () => {
+    stubResizeObserver();
+    const observer = new ResizeObserver(vi.fn());
+    const text = document.createTextNode('row');
+
+    expect(() => {
+      observer.observe(text as unknown as Element);
+    }).toThrow(TypeError);
+    expect(() => {
+      observer.unobserve(text as unknown as Element);
+    }).toThrow(TypeError);
+  });
 });

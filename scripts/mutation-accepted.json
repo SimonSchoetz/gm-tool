@@ -630,6 +630,24 @@
     "reason": "the code comment at this statement states why no test can observe this change"
   },
   {
+    "file": "src/hooks/useScrollEdgeFadeSync.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "if (!(target instanceof Element)) return;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "stays: a MutationRecord's target is typed Node, and reading classList on it without the Element test type-checks only through a cast; the observer's class attributeFilter means every record reaching it has an element target, so no input observes the mutant"
+  },
+  {
+    "file": "src/hooks/useScrollEdgeFadeSync.ts",
+    "mutator": "ArrayDeclaration",
+    "replacement": "[\"Stryker was here\"]",
+    "lineText": "useEffect(() => watchScrollEdgeFades(document.body), []);",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "a dependency array holding one constant runs the effect once per mount, as the empty one does, so no input observes the difference"
+  },
+  {
     "file": "src/hooks/useSortable.ts",
     "mutator": "ConditionalExpression",
     "replacement": "true",
