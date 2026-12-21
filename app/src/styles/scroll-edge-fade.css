@@ -115,6 +115,11 @@
       0 var(--scroll-edge-fade-reach-max),
       calc(100% - var(--scroll-edge-fade-reach-max)) 100%;
   }
+
+  /* When a scrolled box loses its overflow, Chromium keeps the reach it had and WebKit leaves it at a stray value, so content deleted while the box was scrolled would stay faded. `useScrollEdgeFadeSync` marks every box that does not overflow, and dropping its animations returns both reaches to 0. */
+  .scroll-edge-fade[data-scroll-edge-fade-no-overflow] {
+    animation-name: none;
+  }
 }
 
 @keyframes scroll-edge-fade-reach-top {

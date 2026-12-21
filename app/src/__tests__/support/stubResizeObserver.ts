@@ -2,35 +2,58 @@ import { vi } from 'vitest';
 
 type ResizeObserverStub = {
   fireResize: () => void;
+  resizeOf: (target: Element) => void;
   observingCount: () => number;
+};
+
+const requireElement = (target: unknown) => {
+  if (!(target instanceof Element)) {
+    throw new TypeError('parameter 1 is not of type Element');
+  }
 };
 
 // Undone by `vi.unstubAllGlobals`, which the caller runs.
 export const stubResizeObserver = (): ResizeObserverStub => {
-  const observing = new Map<ResizeObserver, ResizeObserverCallback>();
+  const observing = new Map<
+    ResizeObserver,
+    { callback: ResizeObserverCallback; targets: Set<Element> }
+  >();
 
   // A function expression, since an arrow function cannot be constructed.
   vi.stubGlobal('ResizeObserver', function (callback: ResizeObserverCallback) {
+    const targets = new Set<Element>();
     const observer: ResizeObserver = {
-      observe: () => {
-        observing.set(observer, callback);
+      observe: (target) => {
+        requireElement(target);
+        targets.add(target);
       },
-      unobserve: () => {
-        observing.delete(observer);
+      unobserve: (target) => {
+        requireElement(target);
+        targets.delete(target);
       },
       disconnect: () => {
-        observing.delete(observer);
+        targets.clear();
       },
     };
+    observing.set(observer, { callback, targets });
     return observer;
   });
 
+  const fire = (shouldFire: (targets: Set<Element>) => boolean) => {
+    observing.forEach(({ callback, targets }, observer) => {
+      if (shouldFire(targets)) callback([], observer);
+    });
+  };
+
   return {
     fireResize: () => {
-      observing.forEach((callback, observer) => {
-        callback([], observer);
-      });
+      fire((targets) => targets.size > 0);
     },
-    observingCount: () => observing.size,
+    resizeOf: (target) => {
+      fire((targets) => targets.has(target));
+    },
+    observingCount: () =>
+      Array.from(observing.values()).filter(({ targets }) => targets.size > 0)
+        .length,
   };
 };
