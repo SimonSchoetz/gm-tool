@@ -9,6 +9,7 @@ import { GlassPanel } from '@/components/GlassPanel/GlassPanel';
 import { LoadingIcon } from '@/components/LoadingIcon/LoadingIcon';
 import { useConnectivityLifecycle } from '@/data-access-layer';
 import { useBorderFxSync } from '@/hooks/useBorderFx';
+import { useScrollEdgeFadeSync } from '@/hooks/useScrollEdgeFadeSync';
 import { AppProviders } from '@/providers/AppProviders/AppProviders';
 import './AppContent.css';
 
@@ -16,6 +17,7 @@ export const AppContent = () => {
   // Only call site, ever — a second mount would double-subscribe the event listeners.
   useConnectivityLifecycle();
   useBorderFxSync();
+  useScrollEdgeFadeSync();
 
   return (
     <AppProviders>

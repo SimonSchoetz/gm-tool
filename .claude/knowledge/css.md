@@ -279,3 +279,17 @@ One machine, snapshot readings only. Dropping the reference while a decode was s
 **Citation:** [reflective-border-fix7_1: ran the seeded web app in a `swiftc`-built WKWebView, clicked an encounter queue entry and read the mounted amount input's computed outline each frame — observed `solid` with width 3px growing to 16px and colour fading from `rgba(248, 251, 251, 0.996)` over about 200 ms; with `:where(:not(:focus-visible)) { outline-color: transparent }` the colour read `rgba(0, 0, 0, 0)` in every frame]
 
 The outline came from a rule keyed on an attribute set in a React `ref` callback, and `transitionrun` still fired for `outline-width` with the fix in place.
+
+## In Chromium 156 and WebKit on macOS 27.2, a scroll-driven animation on a box whose scrollable overflow is removed while scrolled to its end does not return the animated property to its initial value
+
+**Verified at:** Chromium 156.0.8078.129 (the Claude desktop app's browser pane) and the system WebKit of macOS 27.2.1, 2026-12-21
+**Citation:** [fix_1: ran a 200 px high `scroll-edge-fade` box holding twenty 30 px rows in the browser pane, scrolled it to its end and removed all but three rows — observed the top and bottom reach custom properties (`--scroll-edge-fade-reach-top`/`--scroll-edge-fade-reach-bottom`, both registered `<length>` with initial value `0px`) at `32px/0px` before and after the removal, `scrollHeight` 200 and the `scroll(self)` timeline's `currentTime` `null` after it] [fix_2: ran the same box in a `swiftc`-built WKWebView, once as is and once with `animation-fill-mode: none` — observed `32px/0px` at the end of the scroll, then `2.56px/29.440001px` after the removal in both runs]
+
+Chromium held the values it had at the end of the scroll; WebKit moved them to other values that are neither the end-of-scroll nor the initial ones. One box, two registered custom properties and one way of losing the overflow (deleting rows) were observed.
+
+## In Chromium 156 and WebKit on macOS 27.2, setting `animation-name: none` on a box whose scrollable overflow was removed returns its scroll-driven custom properties to their initial value, and restoring the name lets them follow the scroll again
+
+**Verified at:** Chromium 156.0.8078.129 (the Claude desktop app's browser pane) and the system WebKit of macOS 27.2.1, 2026-12-21
+**Citation:** [fix_3: ran a 200 px high `scroll-edge-fade` box holding twenty 30 px rows in the browser pane and in a `swiftc`-built WKWebView, scrolled it to its end, removed all but three rows, set `animation-name: none`, then added seventeen rows back and cleared the override — observed in both the top/bottom reach (`--scroll-edge-fade-reach-top`/`--scroll-edge-fade-reach-bottom`, initial value `0px`) at `0px/0px` with the override, then `0px/32px` at `scrollTop` 0, `32px/32px` at `scrollTop` 100 and `32px/0px` at the end]
+
+One box and one way of losing the overflow were observed; the readings were the custom properties' computed values, not the animations' timelines.
