@@ -1,16 +1,11 @@
 .reorderable-nav-list-item {
-  display: flex;
-  align-items: center;
-  color: var(--color-primary);
   width: 100%;
-  border: var(--border-thin) solid transparent;
   border-radius: var(--radius-md);
 
   &:hover {
     color: var(--color-fg);
 
-    & .reorderable-nav-list-item-drag-handle {
-      transition: background-color var(--transition-fast);
+    & .sortable-row-handle {
       background-color: var(--color-primary-hover);
     }
 
@@ -18,6 +13,11 @@
       transition: background-color var(--transition-fast);
       background-color: var(--color-bg-hover);
     }
+  }
+
+  & .sortable-row-handle {
+    padding-left: var(--spacing-sm);
+    transition: background-color var(--transition-fast);
   }
 }
 
@@ -29,24 +29,10 @@
   color: var(--color-fg);
 }
 
-.reorderable-nav-list-item-drag-handle {
-  cursor: grab;
-  font-size: var(--font-size-base);
-  user-select: none;
-  padding: var(--spacing-xs) var(--spacing-sm);
-  height: 100%;
-  transition: background-color var(--transition-fast);
-
-  &:active {
-    cursor: grabbing;
-  }
-}
-
 .reorderable-nav-list-item-label {
   padding: var(--spacing-xs);
   padding-left: var(--spacing-sm);
   text-align: left;
-  cursor: pointer;
   flex: 1;
   transition: background-color var(--transition-fast);
 }

@@ -1,9 +1,7 @@
-import { CSS } from '@dnd-kit/utilities';
-import { useSortable } from '@dnd-kit/sortable';
 import { FCProps } from '@/types/fcProps.type';
 import type { BaseEntityType } from '@domain';
 import { cn } from '@/util/className';
-import { useBorderFx } from '@/hooks/useBorderFx';
+import { SortableRow } from '@/components/SortableRow/SortableRow';
 import { EncounterEntityImage } from '../../../EncounterEntityImage/EncounterEntityImage';
 import type { SelectionModifiers } from '../../../../helper/applySelectionClick';
 import { buildHpLostStyle } from './helper/buildHpLostStyle';
@@ -37,26 +35,11 @@ type Props = {
 
 export const EncounterQueueEntry: FCProps<Props> = (props) => {
   const { id, name, selected, otherDraggedCount, onSelect } = props;
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    setActivatorNodeRef,
-    transform,
-    transition,
-  } = useSortable({ id });
-  const borderRef = useBorderFx<HTMLDivElement>('full', setNodeRef);
   const { hp, imageLook } = describeQueueEntryLook(props);
   const imageClassName = cn(
     'encounter-queue-entry-image',
     `encounter-queue-entry-image--${imageLook}`,
   );
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    ...buildHpLostStyle(hp),
-  } as React.CSSProperties;
 
   const ariaCurrent = getAriaCurrent(selected);
   const imageAriaLabel = getImageAriaLabel(imageLook);
@@ -69,23 +52,14 @@ export const EncounterQueueEntry: FCProps<Props> = (props) => {
   };
 
   return (
-    <div
-      ref={borderRef}
-      style={style}
+    <SortableRow
+      sortableId={id}
+      style={buildHpLostStyle(hp)}
       className='encounter-queue-entry'
       aria-current={ariaCurrent ?? undefined}
       onClick={onEntryClick}
       title={name}
     >
-      <div
-        ref={setActivatorNodeRef}
-        className='encounter-queue-entry-handle content-center'
-        {...attributes}
-        {...listeners}
-      >
-        ⠿
-      </div>
-
       <div className={imageClassName} aria-label={imageAriaLabel ?? undefined}>
         {props.kind === 'event' ? (
           <EncounterQueueEventTile />
@@ -114,6 +88,6 @@ export const EncounterQueueEntry: FCProps<Props> = (props) => {
           +{otherDraggedCount}
         </span>
       )}
-    </div>
+    </SortableRow>
   );
 };

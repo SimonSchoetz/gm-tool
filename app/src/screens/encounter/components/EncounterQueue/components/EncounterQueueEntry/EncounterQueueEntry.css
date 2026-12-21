@@ -1,9 +1,4 @@
 .encounter-queue-entry {
-  display: flex;
-  align-items: center;
-  color: var(--color-primary);
-  cursor: pointer;
-  border: var(--border-thin) solid transparent;
   border-radius: var(--radius-sm);
   user-select: none;
   position: relative;
@@ -12,7 +7,7 @@
   &:hover {
     background-color: var(--color-bg-muted);
 
-    & .encounter-queue-entry-handle {
+    & .sortable-row-handle {
       background-color: var(--color-primary);
       color: var(--color-fg);
     }
@@ -21,20 +16,6 @@
   &[aria-current='true'] {
     box-shadow: var(--box-shadow-active);
     background-color: var(--color-bg-muted);
-  }
-}
-
-.encounter-queue-entry-handle {
-  cursor: grab;
-  font-size: var(--font-size-base);
-  user-select: none;
-  padding: var(--spacing-xs);
-  padding-right: var(--spacing-sm);
-  align-self: stretch; /* fill the row's height */
-  flex-shrink: 0;
-
-  &:active {
-    cursor: grabbing;
   }
 }
 
