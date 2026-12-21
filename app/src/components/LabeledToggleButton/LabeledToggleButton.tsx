@@ -34,15 +34,16 @@ export const LabeledToggleButton = <T extends string>({
     setDisplayIndex(activeIndex);
   }
 
-  // Cancel any pending onChange on unmount.
   useEffect(() => {
     return () => {
       if (pendingTimeout.current) clearTimeout(pendingTimeout.current);
     };
   }, []);
 
+  const nextIndex = 1 - displayIndex;
+  const nextLabel = options[nextIndex].label;
+
   const handleClick = () => {
-    const nextIndex = 1 - displayIndex;
     setDisplayIndex(nextIndex);
 
     const duration = sliderRef.current
@@ -60,7 +61,7 @@ export const LabeledToggleButton = <T extends string>({
   return (
     <ActionContainer
       onClick={handleClick}
-      label={options[1 - displayIndex].label}
+      label={nextLabel}
       className='labeled-toggle-btn'
     >
       <GlassPanel

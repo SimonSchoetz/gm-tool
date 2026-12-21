@@ -5,27 +5,29 @@ import { ActionContainer } from '../ActionContainer/ActionContainer';
 import { GlassPanel } from '../GlassPanel/GlassPanel';
 import { cn } from '@/util/className';
 import type { GlowColor } from '@/hooks/useBorderFx';
+import { getButtonGlowColor } from './helper/getButtonGlowColor';
 
 type Props = {
   buttonStyle?: Exclude<GlowColor, 'primary'>;
-  glowColor?: GlowColor;
+  variant?: 'toggle-off' | 'toggle-on';
 } & React.ComponentProps<typeof ActionContainer>;
 
 export const Button: FCProps<Props> = ({
   onClick,
   label,
   buttonStyle,
-  glowColor = 'primary',
+  variant,
   className,
   ...props
 }) => {
-  const panelGlowColor = buttonStyle ?? glowColor;
+  const glowColor = getButtonGlowColor(buttonStyle, variant);
 
   return (
     <GlassPanel
-      className={cn('global-btn-styles', 'button', className)}
+      buttonLook='idle'
+      className={cn('button', variant && `button--${variant}`, className)}
       reflectsLight={!props.disabled}
-      glowColor={panelGlowColor}
+      glowColor={glowColor}
     >
       <ActionContainer
         className={cn(

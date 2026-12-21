@@ -1,5 +1,4 @@
 import { FCProps } from '@/types/fcProps.type';
-import { HtmlProps } from '@/types/htmlProps.type';
 import { useRef, type CSSProperties } from 'react';
 import { cn } from '@/util/className';
 import { ImageById } from '../ImageById';
@@ -14,15 +13,9 @@ type Props = {
   image_id: string | null;
   title: string;
   dimensions: React.ComponentProps<typeof ImagePlaceholderFrame>['dimensions'];
-} & HtmlProps<'div'>;
+};
 
-export const HoloImg: FCProps<Props> = ({
-  image_id,
-  title,
-  className,
-  dimensions,
-  ...props
-}) => {
+export const HoloImg: FCProps<Props> = ({ image_id, title, dimensions }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   useTiltFX(containerRef);
   return (
@@ -30,12 +23,11 @@ export const HoloImg: FCProps<Props> = ({
       ref={containerRef}
       style={NEUTRAL_TILT_POINTER as CSSProperties}
       className='tilt-fx-container'
-      {...props}
     >
       <ImagePlaceholderFrame
         reflectsLight='above-children'
         dimensions={dimensions}
-        className={cn('tilt-fx', className)}
+        className='tilt-fx'
       >
         <div className='holo-img-content border-fx-clip border-fx-clip--fill'>
           <HoloFX />

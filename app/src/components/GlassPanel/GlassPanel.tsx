@@ -13,6 +13,7 @@ type GlassPanelProps = {
   intensity?: React.ComponentProps<typeof LightSource>['intensity'];
   reflectsLight?: boolean | 'above-children';
   glowColor?: GlowColor;
+  buttonLook?: 'idle' | 'active' | 'disabled';
 } & HtmlProps<'div'>;
 
 export const GlassPanel = ({
@@ -21,6 +22,7 @@ export const GlassPanel = ({
   intensity = 'dim',
   reflectsLight = false,
   glowColor = 'primary',
+  buttonLook,
   ref,
   ...props
 }: GlassPanelProps) => {
@@ -36,6 +38,8 @@ export const GlassPanel = ({
         'glass-panel',
         'glass-fx',
         getGlowColorClass(glowColor),
+        buttonLook && 'global-btn-styles',
+        buttonLook !== 'idle' && buttonLook,
         reflectsLight === 'above-children' && LIGHT_ABOVE_CHILDREN_CLASS,
         className,
       )}
