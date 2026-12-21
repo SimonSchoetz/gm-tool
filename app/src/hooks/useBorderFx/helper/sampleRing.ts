@@ -1,5 +1,6 @@
 import { SAMPLE_SPACING } from '../useBorderFx.constants';
 import type { Radii } from './distanceToRoundedRect';
+import type { Wave } from './stepWave';
 
 type BorderSide = 'top' | 'right' | 'bottom' | 'left';
 
@@ -31,7 +32,7 @@ export const sampleRing = (
   width: number,
   height: number,
   radii: Radii,
-  fixedCount: number | null,
+  wave: Wave | null,
 ): RingSample[] => {
   const w = Math.max(0, width - 1);
   const h = Math.max(0, height - 1);
@@ -68,8 +69,10 @@ export const sampleRing = (
   ];
 
   const perimeter = pieces.reduce((sum, { length }) => sum + length, 0);
+  // Not the box's own count: a tilting frame changes size on every pointer move, and a running wave has to survive that.
   const count =
-    fixedCount ?? Math.max(8, Math.round(perimeter / SAMPLE_SPACING));
+    wave?.displacements.length ??
+    Math.max(8, Math.round(perimeter / SAMPLE_SPACING));
 
   return Array.from({ length: count }, (_, index) => {
     const position = (index / count) * perimeter;

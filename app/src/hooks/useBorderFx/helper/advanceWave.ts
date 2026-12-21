@@ -21,13 +21,7 @@ export const advanceWave = ({
   const crossings = moves.flatMap((move) => findCrossings(move, rect));
   if (!wave && crossings.length === 0) return null;
 
-  // A running wave keeps its count: a box that changes size under it, as a tilting frame's does on every pointer move, would otherwise end it.
-  const samples = sampleRing(
-    rect.width,
-    rect.height,
-    rect.radii,
-    wave?.displacements.length ?? null,
-  );
+  const samples = sampleRing(rect.width, rect.height, rect.radii, wave);
   const splashed = crossings.reduce<Wave | null>(
     (current, { x, y, isEntering, speed }) =>
       splashWave({
