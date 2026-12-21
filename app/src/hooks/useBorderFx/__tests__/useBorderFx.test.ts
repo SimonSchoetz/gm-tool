@@ -1,12 +1,12 @@
 import { renderHook } from '@testing-library/react';
 import { createRef } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { BorderFxLook } from '../helper/borderFxEngine';
 import type { useBorderFx as UseBorderFx } from '../useBorderFx';
 
+type Look = Parameters<typeof UseBorderFx<HTMLDivElement>>[0];
 type OuterRef = Parameters<typeof UseBorderFx<HTMLDivElement>>[1];
 
-const refFor = async (look: BorderFxLook | null, outerRef: OuterRef) => {
+const refFor = async (look: Look, outerRef: OuterRef) => {
   const { useBorderFx } = await import('../useBorderFx');
   return renderHook(() => useBorderFx<HTMLDivElement>(look, outerRef)).result
     .current;
