@@ -18,6 +18,7 @@ import { GlassPanel } from '../GlassPanel/GlassPanel';
 import { NewItemBtn } from '../NewItemBtn';
 import { ReorderableNavListItem } from './components/ReorderableNavListItem/ReorderableNavListItem';
 import { reorderIds } from '@/util/reorderIds';
+import { getItemVariant } from './helper/getItemVariant';
 import './ReorderableNavList.css';
 
 type Props = {
@@ -67,13 +68,7 @@ export const ReorderableNavList: FCProps<Props> = ({
                 key={item.id}
                 id={item.id}
                 label={item.label}
-                variant={
-                  item.id === activeId
-                    ? 'active'
-                    : item.isChecked
-                      ? 'checked'
-                      : null
-                }
+                variant={getItemVariant(item.id, activeId, item.isChecked)}
                 onSelect={onSelect}
               />
             ))}
