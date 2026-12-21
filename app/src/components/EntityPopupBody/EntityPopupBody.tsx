@@ -46,7 +46,7 @@ export const EntityPopupBody: FCProps<Props> = ({
               className='entity-popup-body--image'
               dimensions={IMAGE_DIMENSIONS}
             >
-              <div className='entity-popup-body-image-clip'>
+              <div className='border-fx-clip border-fx-clip--fill'>
                 <ImageById imageId={imageId} />
               </div>
             </ImagePlaceholderFrame>
