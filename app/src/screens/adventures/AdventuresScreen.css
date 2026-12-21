@@ -17,8 +17,3 @@
     height: var(--adventures-screen-preview-height);
   }
 }
-
-.new-adventure-btn svg {
-  height: var(--font-size-4xl);
-  width: var(--font-size-4xl);
-}
