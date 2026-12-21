@@ -93,7 +93,6 @@ Only the type alias (`PendingInstallState`) is re-exported from the module barre
 ### Documentation
 
 - Use `///` for documentation
-- Document only when the function's purpose isn't self-evident from its name and signature
 
 ### Naming
 
