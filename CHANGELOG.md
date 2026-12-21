@@ -6,6 +6,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v0.22.0] - 2026-12-21
+
+### Added
+
+- The borders of buttons, fields, list rows, cards and other interactive elements light up as the cursor nears them, brightest at the point nearest the cursor, and ripple when the cursor crosses them. A hovered element lights the borders of its neighbours, and a focused text field keeps its border lit. Delete dialogs, danger buttons and success buttons glow in their own colour; read-only and disabled elements stay unlit.
+- Settings has a new Border Effects section, below Text Editing, with Glow and Motion switches that turn off the light and the ripples separately. Both are on by default and are kept per device. With the system's Reduce Motion setting on, nothing ripples.
+- A combatant's name in the encounter queue shows in the colour List Configuration gives its entity's type, as mentions and the side navigation already do. Random combatants, combatants whose entity was deleted, and events keep the normal text colour.
+- In Settings, List Configuration, a list's name looks like a button, and its colour picker opens centred on it.
+
+### Changed
+
+- Updated the app's dependencies, including the Tauri stack, the Lexical text editor, TanStack Router and the icon set.
+
+### Fixed
+
+- A toggle in the text editor lines up with the other toggles however long its body is.
+- Folding a toggle while the caret is in its body moves the caret to the end of its header, so typing and Enter no longer change the hidden body.
+- A scrolling area's fade disappears when deleting content leaves nothing to scroll.
+
 ## [v0.21.0] - 2026-12-03
 
 ### Added
