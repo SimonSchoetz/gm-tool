@@ -4,6 +4,7 @@ import { FCProps } from '@/types/fcProps.type';
 import { HtmlProps } from '@/types/htmlProps.type';
 import { useTypingAttributes } from '@/hooks/useTypingAttributes';
 import {
+  canFieldReflectLight,
   getGlowColorClass,
   useBorderFx,
   type GlowColor,
@@ -24,7 +25,7 @@ export const Input: FCProps<Props> = ({
   const valueTitle = props.value?.toString();
   const typingAttributes = useTypingAttributes();
   const borderRef = useBorderFx<HTMLInputElement>(
-    reflectsLight && !props.disabled ? 'bottom-until-hover' : null,
+    reflectsLight && canFieldReflectLight(props) ? 'bottom-until-hover' : null,
     ref ?? null,
   );
 
