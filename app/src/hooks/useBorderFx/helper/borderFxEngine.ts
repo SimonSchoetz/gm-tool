@@ -115,7 +115,7 @@ const drawFrame = (seconds: number): boolean => {
       .filter(({ host }) => host.hoverLevel > LIGHT_EPSILON)
       .map(({ host, rect }) => ({ host, rect, hoverLevel: host.hoverLevel }));
 
-  measured.forEach(({ host, rect, rest, lightColor }) => {
+  measured.forEach(({ host, rect, rest, lightColorOverride }) => {
     host.wave = config.motion
       ? advanceWave({ wave: host.wave, rect, moves, seconds })
       : null;
@@ -170,8 +170,8 @@ const drawFrame = (seconds: number): boolean => {
       light,
       rest,
       inner,
-      colors: lightColor
-        ? { ...colors, lightColor: parseRgb(lightColor) }
+      colors: lightColorOverride
+        ? { ...colors, lightColor: parseRgb(lightColorOverride) }
         : colors,
     });
     host.isDrawn = true;

@@ -6,7 +6,7 @@ import './EnableButton.css';
 
 type Props = { settingName: string; isEnabled: boolean } & Omit<
   React.ComponentProps<typeof Button>,
-  'label' | 'aria-label' | 'className'
+  'label' | 'aria-label' | 'className' | 'buttonStyle' | 'glowColor'
 >;
 
 export const EnableButton: FCProps<Props> = ({
@@ -16,15 +16,14 @@ export const EnableButton: FCProps<Props> = ({
 }) => {
   const label = getEnableButtonLabel(isEnabled);
   const accessibleName = `${settingName}: ${label}`;
+  const glowColor = isEnabled ? 'success' : undefined;
 
   return (
     <Button
       label={label}
       aria-label={accessibleName}
-      className={cn(
-        'enable-button',
-        isEnabled && 'enable-button-on border-fx--success',
-      )}
+      className={cn('enable-button', isEnabled && 'enable-button-on')}
+      glowColor={glowColor}
       {...rest}
     />
   );

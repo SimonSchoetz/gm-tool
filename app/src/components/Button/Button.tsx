@@ -5,26 +5,26 @@ import { ActionContainer } from '../ActionContainer/ActionContainer';
 import { GlassPanel } from '../GlassPanel/GlassPanel';
 import { cn } from '@/util/className';
 
-type Props = { buttonStyle?: 'danger' | 'success' } & React.ComponentProps<
-  typeof ActionContainer
->;
+type Props = {
+  buttonStyle?: 'danger' | 'success';
+  glowColor?: React.ComponentProps<typeof GlassPanel>['glowColor'];
+} & React.ComponentProps<typeof ActionContainer>;
 
 export const Button: FCProps<Props> = ({
   onClick,
   label,
   buttonStyle,
+  glowColor,
   className,
   ...props
 }) => {
+  const panelGlowColor = buttonStyle ?? glowColor;
+
   return (
     <GlassPanel
-      className={cn(
-        'global-btn-styles',
-        'button',
-        buttonStyle && `border-fx--${buttonStyle}`,
-        className,
-      )}
+      className={cn('global-btn-styles', 'button', className)}
       reflectsLight={!props.disabled}
+      glowColor={panelGlowColor}
     >
       <ActionContainer
         className={cn(
