@@ -1,4 +1,6 @@
 .reorderable-nav-list {
+  display: flex;
+  flex-direction: column;
   border-radius: var(--radius-xl);
 
   &:hover {
@@ -6,17 +8,13 @@
   }
 }
 
-.reorderable-nav-list-new-item-btn:hover {
-  transition: background-color var(--transition-fast);
-  background-color: var(--color-bg-hover);
-}
+.reorderable-nav-list-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  padding-block: var(--spacing-xs);
 
-.reorderable-nav-list-new-item-btn,
-.reorderable-nav-list-new-item-btn > * {
-  border-radius: 0;
-  box-shadow: none;
-}
-
-.reorderable-nav-list-new-item-btn > * > * {
-  font-size: var(--font-size-2xl);
+  &:empty {
+    padding-block: 0;
+  }
 }

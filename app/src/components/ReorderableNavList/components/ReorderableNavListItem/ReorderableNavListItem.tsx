@@ -1,6 +1,5 @@
-import { CSS } from '@dnd-kit/utilities';
-import { useSortable } from '@dnd-kit/sortable';
 import { ActionContainer } from '../../../ActionContainer/ActionContainer';
+import { SortableRow } from '../../../SortableRow/SortableRow';
 import { cn } from '@/util/className';
 import { FCProps } from '@/types/fcProps.type';
 import './ReorderableNavListItem.css';
@@ -18,35 +17,27 @@ export const ReorderableNavListItem: FCProps<Props> = ({
   variant,
   onSelect,
 }) => {
-  const { attributes, listeners, setNodeRef, transform, transition } =
-    useSortable({ id });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-  };
-
   const onItemSelect = () => {
     onSelect(id);
   };
 
   return (
-    <ActionContainer
-      ref={setNodeRef}
-      style={style}
+    <SortableRow
+      sortableId={id}
+      rowName={label}
+      handleLook='soft'
       className={cn(
         'reorderable-nav-list-item',
         variant && `reorderable-nav-list-item--${variant}`,
       )}
-      label={label}
       onClick={onItemSelect}
-      {...attributes}
     >
-      <span className='reorderable-nav-list-item-drag-handle' {...listeners}>
-        ⠿
-      </span>
-
-      <div className='reorderable-nav-list-item-label clip-text'>{label}</div>
-    </ActionContainer>
+      <ActionContainer
+        label={label}
+        className='reorderable-nav-list-item-label clip-text'
+      >
+        {label}
+      </ActionContainer>
+    </SortableRow>
   );
 };

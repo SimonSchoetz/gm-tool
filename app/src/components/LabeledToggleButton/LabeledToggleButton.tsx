@@ -34,15 +34,16 @@ export const LabeledToggleButton = <T extends string>({
     setDisplayIndex(activeIndex);
   }
 
-  // Cancel any pending onChange on unmount.
   useEffect(() => {
     return () => {
       if (pendingTimeout.current) clearTimeout(pendingTimeout.current);
     };
   }, []);
 
+  const nextIndex = 1 - displayIndex;
+  const nextLabel = options[nextIndex].label;
+
   const handleClick = () => {
-    const nextIndex = 1 - displayIndex;
     setDisplayIndex(nextIndex);
 
     const duration = sliderRef.current
@@ -60,22 +61,27 @@ export const LabeledToggleButton = <T extends string>({
   return (
     <ActionContainer
       onClick={handleClick}
-      label={options[1 - displayIndex].label}
+      label={nextLabel}
       className='labeled-toggle-btn'
     >
-      <GlassPanel className='labeled-toggle-panel'>
-        <div ref={sliderRef} className='labeled-toggle-slider' />
-        {options.map((option, index) => (
-          <span
-            key={option.value}
-            className={cn(
-              'labeled-toggle-label',
-              displayIndex === index && 'labeled-toggle-label--active',
-            )}
-          >
-            {option.label}
-          </span>
-        ))}
+      <GlassPanel
+        className='labeled-toggle-panel'
+        reflectsLight='above-children'
+      >
+        <div className='labeled-toggle-track border-fx-clip'>
+          <div ref={sliderRef} className='labeled-toggle-slider' />
+          {options.map((option, index) => (
+            <span
+              key={option.value}
+              className={cn(
+                'labeled-toggle-label',
+                displayIndex === index && 'labeled-toggle-label--active',
+              )}
+            >
+              {option.label}
+            </span>
+          ))}
+        </div>
       </GlassPanel>
     </ActionContainer>
   );

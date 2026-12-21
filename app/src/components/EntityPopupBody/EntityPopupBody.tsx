@@ -38,14 +38,17 @@ export const EntityPopupBody: FCProps<Props> = ({
         <>
           <ActionContainer
             label='View image'
-            className='entity-popup-body--image-btn'
+            className='entity-popup-body-image-btn'
             onClick={onViewImage}
           >
             <ImagePlaceholderFrame
-              className='entity-popup-body--image'
+              reflectsLight='above-children'
+              className='entity-popup-body-image'
               dimensions={IMAGE_DIMENSIONS}
             >
-              <ImageById imageId={imageId} />
+              <div className='border-fx-clip border-fx-clip--fill'>
+                <ImageById imageId={imageId} />
+              </div>
             </ImagePlaceholderFrame>
           </ActionContainer>
           <ImageViewerDialog

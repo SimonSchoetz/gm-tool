@@ -7,7 +7,12 @@ import {
 } from '../mutation-check-selection.ts';
 
 describe('selectFiles', () => {
-  const changedPaths = ['util/b.ts', 'util/a.ts', 'util/__tests__/a.test.ts'];
+  const changedPaths = [
+    'util/b.ts',
+    'util/a.ts',
+    'util/__tests__/a.test.ts',
+    'src/hooks/useBorderFx/useBorderFx.ts',
+  ];
 
   it('without all, selects only the changed production sources, sorted, and never lists the tracked ones', () => {
     const listTrackedPaths = vi.fn((): string[] => []);

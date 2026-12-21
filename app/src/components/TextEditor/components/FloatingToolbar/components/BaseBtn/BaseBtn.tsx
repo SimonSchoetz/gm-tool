@@ -1,9 +1,9 @@
 import { ActionContainer } from '../../../../../ActionContainer/ActionContainer';
 import { GlassPanel } from '../../../../../GlassPanel/GlassPanel';
 import { FCProps } from '@/types/fcProps.type';
-import { cn } from '@/util/className';
 import { LucideIcon } from 'lucide-react';
 import { getBtnIntensity } from './helper/getBtnIntensity';
+import { getBtnLook } from './helper/getBtnLook';
 import './BaseBtn.css';
 
 type Props = {
@@ -20,16 +20,14 @@ export const BaseBtn: FCProps<Props> = ({
   icon: Icon,
 }) => {
   const intensity = getBtnIntensity(isActive);
+  const buttonLook = getBtnLook(isActive);
 
   return (
     <GlassPanel
       data-active={isActive}
       intensity={intensity}
-      className={cn(
-        'global-btn-styles',
-        'base-btn-container',
-        isActive && 'active',
-      )}
+      buttonLook={buttonLook}
+      className='base-btn-container'
     >
       <ActionContainer
         className='base-btn'

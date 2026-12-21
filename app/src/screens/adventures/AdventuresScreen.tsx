@@ -43,6 +43,7 @@ export const AdventuresScreen = () => {
       <li key='new-adventure'>
         <NewItemBtn
           className='new-adventure-btn'
+          variant='large'
           label={'Create new adventure'}
           onClick={onCreateClick}
         />

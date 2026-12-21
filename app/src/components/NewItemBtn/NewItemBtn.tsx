@@ -11,22 +11,25 @@ import { ANIMATION_DURATION } from './NewItemBtn.constants';
 
 type Props = {
   suppressAnimation?: boolean;
-} & Omit<React.ComponentProps<typeof ActionContainer>, 'style' | 'children'>;
+  variant?: 'footer' | 'large';
+  onClick?: () => void;
+} & Omit<
+  React.ComponentProps<typeof ActionContainer>,
+  'style' | 'children' | 'onClick'
+>;
 
 export const NewItemBtn: FCProps<Props> = ({
   className,
   onClick,
   suppressAnimation,
+  variant,
   ...props
 }) => {
   const [hideBtn, setHideBtn] = useState(false);
 
   const letAnimationPlayBeforeAction = () => {
     setHideBtn(true);
-    setTimeout(
-      () => onClick?.({} as React.MouseEvent<HTMLButtonElement>),
-      getActionDelay(suppressAnimation),
-    );
+    setTimeout(() => onClick?.(), getActionDelay(suppressAnimation));
   };
 
   return (
@@ -34,8 +37,9 @@ export const NewItemBtn: FCProps<Props> = ({
       onClick={letAnimationPlayBeforeAction}
       className={cn(
         'ni-btn',
+        variant && `ni-btn--${variant}`,
         className,
-        !suppressAnimation && hideBtn && 'ni-btn-animation-on-click',
+        !suppressAnimation && hideBtn && 'ni-btn--leaving',
       )}
       style={
         {
@@ -44,7 +48,10 @@ export const NewItemBtn: FCProps<Props> = ({
       }
       {...props}
     >
-      <GlassPanel className='ni-btn-content-container content-center'>
+      <GlassPanel
+        className='ni-btn-content-container content-center'
+        reflectsLight={!props.disabled}
+      >
         <PlusIcon className='ni-btn-icon' />
       </GlassPanel>
     </ActionContainer>

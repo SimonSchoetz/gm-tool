@@ -47,7 +47,7 @@ export const SortableListItem: FCProps<Props> = ({
 
   return (
     <li className='sortable-list-item'>
-      <GlassPanel className='sortable-list-item--glass-panel'>
+      <GlassPanel className='sortable-list-item--glass-panel' reflectsLight>
         <ActionContainer
           label={`Go to ${name}`}
           className='sortable-list-item--content'

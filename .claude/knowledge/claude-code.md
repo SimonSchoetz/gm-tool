@@ -305,3 +305,10 @@ Unset, the documented default also moves to a free port, except that the server 
 **Citation:** [sub-feature-implementer_1: ran `preview_start {name: "seeded-web"}` from a subagent whose primary working directory was the main checkout and whose edits were in a linked worktree under `.claude/worktrees/`, then `lsof -a -p <listening pid> -d cwd` — observed the server's working directory as the main checkout's `app/`] [sub-feature-implementer_2: ran `pnpm --dir app run web:seed --port 5191` from the worktree root as a background Bash call, then `preview_start {url: "http://localhost:5191"}` — observed the pane showing the worktree's uncommitted UI change]
 
 A browser check started by configuration name in that setup shows the main checkout's code, so it says nothing about the worktree's changes. Starting the server from the worktree in a background Bash call and opening its URL with `preview_start` showed the worktree's code.
+
+## With the session in no window, `requestAnimationFrame` in the desktop app's browser pane fired about once a second
+
+**Verified at:** Claude Code 2.1.334, Claude desktop app — 2026-12-04
+**Citation:** [implement_4: ran a `requestAnimationFrame` chain through `javascript_tool` in the pane while the app reported the session open in no window — observed intervals of 1000 to 1009 ms with `document.visibilityState` `visible`]
+
+A page that animates in frame steps therefore settles more slowly there.

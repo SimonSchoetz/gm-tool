@@ -3,11 +3,17 @@
 }
 
 .five-e-stat-block-base-stats-row-one {
-  grid-template-columns: 1.2fr 1fr 1.8fr 3fr; /* one-off */
+  grid-template-columns: 1.2fr 1.15fr 1.8fr 2.85fr; /* one-off */
+
+  & input {
+    min-width: calc(
+      3ch + 2 * var(--spacing-sm) + 2 * var(--border-thin)
+    ); /* one-off */
+  }
 }
 
 .five-e-stat-block-base-stats-row-two {
-  grid-template-columns: 1fr 2.4fr; /* one-off */
+  grid-template-columns: 1fr 2.2fr; /* one-off */
 
   &:empty {
     display: none;

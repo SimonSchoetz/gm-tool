@@ -74,7 +74,7 @@ export const UploadImgBtn: FCProps<Props> = ({
       onClick={onUploadClick}
       label='Upload cover image'
     >
-      <ImagePlaceholderFrame dimensions={dimensions}>
+      <ImagePlaceholderFrame reflectsLight dimensions={dimensions}>
         <p
           className='img-upload-textbox'
           style={{

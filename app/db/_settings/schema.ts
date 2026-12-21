@@ -5,6 +5,8 @@ const SETTINGS_SCHEMAS = {
   background: z.object({ animation_enabled: z.boolean() }),
   autocorrect: z.object({ enabled: z.boolean() }),
   autoCapitalization: z.object({ enabled: z.boolean() }),
+  borderGlow: z.object({ enabled: z.boolean() }),
+  borderMotion: z.object({ enabled: z.boolean() }),
   encounterAddFilter: z.object({
     entity_types: z.array(z.enum(BASE_ENTITY_TYPES)),
   }),

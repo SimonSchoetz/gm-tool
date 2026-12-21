@@ -3,7 +3,7 @@
 import path from 'path';
 import type { MutatedRanges } from './mutation-check-ledger.ts';
 
-// The layers whose logic carries the app's data. Left out: the ESLint rules and the dev data server (development tooling, whose defects show while developing), and under `src/` every `.tsx` file (components, screens, providers and routes), whose surviving mutants are almost all presentation no test may read.
+// The layers whose logic carries the app's data. Left out: the ESLint rules and the dev data server (development tooling, whose defects show while developing), and under `src/` every `.tsx` file (components, screens, providers and routes), whose surviving mutants are almost all presentation no test may read, and the border effect, whose look is judged by eye.
 const PRODUCTION_DIRECTORIES = [
   'src',
   'services',
@@ -12,6 +12,7 @@ const PRODUCTION_DIRECTORIES = [
   'platform',
   'util',
 ];
+const BORDER_EFFECT_DIRECTORY = 'src/hooks/useBorderFx/';
 
 type FileRanges = NonNullable<ReturnType<MutatedRanges['get']>>;
 
@@ -19,6 +20,7 @@ const isProductionSource = (appRelativePath: string) =>
   PRODUCTION_DIRECTORIES.some((directory) =>
     appRelativePath.startsWith(`${directory}/`),
   ) &&
+  !appRelativePath.startsWith(BORDER_EFFECT_DIRECTORY) &&
   path.extname(appRelativePath) === '.ts' &&
   !appRelativePath.endsWith('.d.ts') &&
   !appRelativePath.includes('__tests__/') &&
@@ -81,7 +83,7 @@ export const scopeOfRequestedFiles = ({
     if (!exists(file)) return outOfScope('no such file under app/');
     if (!isProductionSource(file))
       return outOfScope(
-        `not a production source: only the .ts files under ${PRODUCTION_DIRECTORIES.map((directory) => `${directory}/`).join(', ')} are mutated, no .tsx, declaration, test or generated file`,
+        `not a production source: only the .ts files under ${PRODUCTION_DIRECTORIES.map((directory) => `${directory}/`).join(', ')} are mutated, no .tsx, declaration, test or generated file and nothing under ${BORDER_EFFECT_DIRECTORY}`,
       );
     if (!candidates.includes(file))
       return outOfScope(

@@ -1,0 +1,74 @@
+/*
+ * What an element that carries `data-border-fx` owes it:
+ * - `useBorderFx` sets the attribute.
+ * - Its light is `--color-primary`, or the colour of the `border-fx--danger` or `border-fx--success` class it carries.
+ * - Under `:root[data-border-glow='on']` its stylesheet drops its hover shadow and outline.
+ * - No rule sets `border-image` on it, nor `border` with two or more classes, which resets it.
+ * - An element whose children paint up to its edge takes the `border-fx--above-children` modifier (`GlassPanel`: `reflectsLight='above-children'`), which draws the light over them from its `::after`. Such an element has a `--border-thin` border and no `::after` of its own, and its overflow is visible while it carries the effect, so whatever it clipped goes into a `border-fx-clip` wrapper, with `border-fx-clip--fill` when the wrapper covers the element.
+ * - A rule that sets `outline` keeps `--reflection-surround` as a transparent outline or `box-shadow`, or WebKit leaves the area around the element unpainted.
+ *
+ * This file also makes every outline transparent unless a rule names its colour, on elements without the attribute too.
+ */
+:root [data-border-fx] {
+  border-image-slice: 0 fill;
+  border-image-width: 0;
+  border-image-outset: var(--reflection-surround);
+}
+
+:where(.border-fx--above-children) {
+  position: relative;
+}
+
+/* `:root` makes this outrank `:root [data-border-fx]` and a component's `overflow`. */
+:root .border-fx--above-children[data-border-fx] {
+  border-image-slice: 1;
+  overflow: visible;
+}
+
+:root .border-fx--above-children[data-border-fx]::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--border-thin));
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  border-image-source: inherit;
+  border-image-slice: 0 fill;
+  border-image-width: 0;
+  border-image-outset: var(--reflection-surround);
+  outline: var(--reflection-surround) solid transparent;
+}
+
+.border-fx-clip {
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.border-fx-clip--fill {
+  position: absolute;
+  inset: 0;
+}
+
+/* Without this, the `[data-border-fx]` outline rule further down, which can reach an element after its first style (when `data-border-fx` or a root switch is set), lets a `transition` of all properties fade the outline in from `currentcolor`, a thick ring. */
+:where(:not(:focus-visible)) {
+  outline-color: transparent;
+}
+
+:root:is([data-border-glow='on'], [data-border-motion='on'])
+  [data-border-fx]:not(:focus-visible) {
+  outline: var(--reflection-surround) solid transparent;
+}
+
+/* So a host inside a danger or success element keeps the primary colour. */
+@property --border-fx-color {
+  syntax: '*';
+  inherits: false;
+}
+
+.border-fx--danger {
+  --border-fx-color: var(--color-danger);
+}
+
+.border-fx--success {
+  --border-fx-color: var(--color-success);
+}

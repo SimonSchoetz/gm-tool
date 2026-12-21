@@ -18,6 +18,7 @@ import { GlassPanel } from '../GlassPanel/GlassPanel';
 import { NewItemBtn } from '../NewItemBtn';
 import { ReorderableNavListItem } from './components/ReorderableNavListItem/ReorderableNavListItem';
 import { reorderIds } from '@/util/reorderIds';
+import { getItemVariant } from './helper/getItemVariant';
 import './ReorderableNavList.css';
 
 type Props = {
@@ -61,27 +62,23 @@ export const ReorderableNavList: FCProps<Props> = ({
         onDragEnd={handleDragEnd}
       >
         <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
-          {items.map((item) => (
-            <ReorderableNavListItem
-              key={item.id}
-              id={item.id}
-              label={item.label}
-              variant={
-                item.id === activeId
-                  ? 'active'
-                  : item.isChecked
-                    ? 'checked'
-                    : null
-              }
-              onSelect={onSelect}
-            />
-          ))}
+          <div className='reorderable-nav-list-items'>
+            {items.map((item) => (
+              <ReorderableNavListItem
+                key={item.id}
+                id={item.id}
+                label={item.label}
+                variant={getItemVariant(item.id, activeId, item.isChecked)}
+                onSelect={onSelect}
+              />
+            ))}
+          </div>
         </SortableContext>
       </DndContext>
       {newItem && (
         <NewItemBtn
           ref={newItemRef}
-          className='reorderable-nav-list-new-item-btn'
+          variant='footer'
           label={newItem.label}
           suppressAnimation
           onClick={newItem.onClick}

@@ -94,6 +94,8 @@ A component or screen has its own `.css` file only when it owns styles of its ow
 
 What goes inside a `.css` file — the scope of `styles/`, class naming, the design token obligation with its `/* one-off */` annotation, the ban on unilateral additions to `styles/variables/`, and what a consumer owes a shared global class — is in `.claude/rules/src-css.md`, which loads when a `.css` file under `src/` is read. Custom properties are declared from the component side: `.claude/rules/src-components.md` — Component-scoped custom properties.
 
+The browser pane (`pnpm run web:seed`) draws with Chromium and the macOS app with the system WKWebView, so a leak or look seen only in the app is not searched for in the pane alone: `heap` on the app's live WebContent process, a WKWebView probe or the Tauri app itself reproduces it, and the entries of `.claude/knowledge/css.md` and `.claude/knowledge/webkit.md` that name WKWebView record what differs.
+
 ### Types Directory
 
 `types/` owns React-infrastructure types and cross-cutting utility types that are not domain concepts: prop aliases, HTML element type aliases, and generic utility types reused across unrelated modules.

@@ -1,6 +1,9 @@
 .date-input-wrapper {
   display: flex;
   align-items: center;
+  padding: var(--spacing-sm);
+  border: var(--border-thin) solid transparent;
+  border-radius: var(--radius-md);
 
   &:hover .date-input-icon {
     transition: none;
