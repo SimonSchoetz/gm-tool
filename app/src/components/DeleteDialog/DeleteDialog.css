@@ -33,12 +33,9 @@
   background-color: transparent;
   text-shadow: 0 0 5px var(--color-bg);
   text-align: center;
-  border: none;
-  border-bottom: var(--border-thin) solid var(--color-primary);
 
   &:focus {
     color: var(--color-danger);
-    border-bottom-color: var(--color-danger);
   }
 }
 
