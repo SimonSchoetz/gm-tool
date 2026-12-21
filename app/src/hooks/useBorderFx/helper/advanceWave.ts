@@ -19,7 +19,7 @@ export const advanceWave = ({
   seconds,
 }: Params): Wave | null => {
   const crossings = moves.flatMap((move) => findCrossings(move, rect));
-  if (!wave && crossings.length === 0) return null;
+  if (crossings.length === 0) return wave && stepWave(wave, seconds);
 
   const samples = sampleRing(rect.width, rect.height, rect.radii, wave);
   const splashed = crossings.reduce<Wave | null>(
