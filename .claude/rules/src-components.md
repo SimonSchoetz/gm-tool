@@ -41,7 +41,7 @@ Conventions for a file that renders JSX — a Lexical plugin that returns `null`
 
 **Pass props directly when no transformation, guard, renaming, or toolchain enforcement is needed — never wrap them in a named function that only forwards its argument unchanged; inline the prop reference instead** (`<Foo onMouseEnter={onMouseEnterBridge} />`, not `const handleMouseEnter = () => onMouseEnterBridge();` passed as the prop). Governs JSX prop wiring only — not hook return types or public API boundaries, where a wrapper hides implementation details and presents a domain-typed interface. Permitted wrapper cases: a transformation (`() => onClose(id)`), a guard (`() => { if (enabled) onSubmit() }`), a signature adapter (`(e: MouseEvent) => onSelect(e.currentTarget.dataset.id)`), or an active ESLint requirement (`() => { void handleAsync(); }` — `@typescript-eslint/no-misused-promises` discarding a Promise where a synchronous callback is expected).
 
-**Before wiring a prop to any component you did not write in the current task, read its implementation file and verify the prop is forwarded to the element or sub-component where it takes effect.** This includes `ref` — under React 19, `ref` is an ordinary prop on function components, so a `ref` you did not personally forward is exactly the case this rule governs. A prop declared in a component's props type may not be forwarded internally, and a prop that is silently dropped or silently shadowed (see the `Omit` rule below) is a runtime no-op with no compiler or linter error. Verify before writing the JSX.
+**Before wiring a prop to any component you did not write in the current task, read its implementation file and verify the prop is forwarded to the element or sub-component where it takes effect.** This includes `ref` — under React 19, `ref` is an ordinary prop on function components, so a `ref` you did not personally forward is exactly the case this rule governs. A prop declared in a component's props type may not be forwarded internally, and a prop that is silently dropped or silently shadowed (see the `Omit` rule below) is a runtime no-op with no compiler or linter error.
 
 **Props pattern — three cases, pick exactly one:**
 
@@ -64,6 +64,8 @@ Selection is a strict gate — apply in order, stopping at the first match. The 
 **Redundant HTML attributes:** Never write an HTML attribute whose value matches the browser default — omit it, the browser supplies it (❌ `<input type="text" />` → ✅ `<input />`). Non-default values are kept (✅ `<input type="checkbox" />`, `<button type="button" />`).
 
 **A state a component shows only visually — a CSS class, or an element with no text — also carries accessible state, set from the same condition:** a role, an ARIA attribute or an `aria-label`. A text-less component shared across call sites carries it once, on its own root, so every call site has it (✅ `LoadingIcon` sets `role='img'` and `aria-label='Loading'` on its root). An element that only shows pointer-drag feedback (a drop line, a drop highlight) conveys nothing to an assistive-technology user who cannot perform that drag, so it carries `aria-hidden="true"` instead.
+
+**A control whose only content is a glyph — a drag handle ⠿, an icon with no text — carries an accessible name saying what it does for which item,** built from the item's own name (✅ a drag handle named `Reorder <row name>`), never the glyph alone.
 
 **Variant system:**
 
@@ -88,13 +90,9 @@ When a CSS value cannot use a global token from `styles/variables/`, declare it 
 
 **A `.tsx` file's stylesheet imports are ordered by the cascade, never by tidiness.** Stylesheets load in import order, so when this file's own `.css` and a child component's `.css` set the same property on the same element at equal specificity, the one imported later wins. Import the file's own stylesheet before the imports of the child components whose stylesheets must override it, put an inline comment on it naming the tying rules, and when reordering imports never move a `.css` import across a component import.
 
-- ✅ `FiveEStatBlockSectionBody.tsx`: `import './FiveEStatBlockSectionBody.css';` above the group component imports, because its `label` rules tie with the groups' and the groups must win
-
 ## Controlled inputs that drive auto-save mutations
 
 **A controlled input bound to a server value that calls a mutation on change must never bind `value` directly to the query result** — TanStack Query re-fetching after invalidation causes the input to jump mid-keystroke. Case 1 — the element is (or wraps) `Input` and saves every keystroke's string as typed: use `SyncedInput` (`src/components/SyncedInput/SyncedInput.tsx`), which owns local display state via `useSyncedInputValue` and also adopts an external value change (a synced edit from a paired device) once the field isn't focused — a plain `useState` mirror of the query value handles the mid-keystroke jump but not that second-device case. Case 2 — anything else: an element other than `Input` (e.g. `DateInput`), or an `Input` whose save depends on the typed value or that reverts an unsaveable value on blur (a number input saving only a valid whole number), because `SyncedInput` takes no `onFocus` or `onBlur` and hands `onCommit` only the string. Wire `useSyncedInputValue`'s `value`, `setValue`, and `focusProps` onto that element directly, and call both `setValue` and the debounced updater from the change handler — the updater only for a saveable value, with `setValue` restoring the saved value on blur when the typed one is not saveable. The `?? ''` initializer is correct at this boundary: HTML inputs require a string, and the empty string represents "nothing displayed" — a distinct concept from the nullable DB column representing "nothing stored."
-
-- ✅ GOOD (Case 1): `const onCommit = (value: string) => { updateWidget({ name: value }); }; <SyncedInput initValue={widget?.name ?? ''} onCommit={onCommit} />`
 
 ## Framework context is not a prop
 

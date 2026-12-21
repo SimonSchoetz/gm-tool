@@ -14,6 +14,13 @@ Hook-hygiene rules that fire for any file calling a React hook, regardless of wh
 
 In a `helper/` folder a hook owns (`hooks/<Hook>/helper/`), the one-file-per-function bullet of `.claude/rules/src-components.md` — Component Library holds with two differences: a file holds one exported function and the private functions only it uses, and a module that keeps state is one file per state owner, however many functions read that state.
 
+## A hook with more than one look
+
+**A hook that has — or may grow — more than one look takes one argument naming the look, a union type, and never one boolean per look**, as `.claude/rules/src-components.md` — Variant system asks of a component's props.
+
+- ✅ one `variant` argument typed as a union of the look names
+- ❌ `isField?: boolean; isCard?: boolean`
+
 ## `useLayoutEffect` over `useEffect`
 
 **Use `useLayoutEffect` only when a DOM measurement or paint-synchronous side effect is required** — the canonical case is reading layout geometry (`getBoundingClientRect`, `scrollWidth`, `offsetHeight`) and applying a state update that must not cause a visible flash. All other effects use `useEffect`. When chosen, an inline comment stating the specific paint-synchronous requirement is required — "avoids flicker" alone is not sufficient.
