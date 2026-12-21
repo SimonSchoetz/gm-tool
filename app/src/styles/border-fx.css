@@ -19,7 +19,7 @@
   position: relative;
 }
 
-/* `:root` makes these two outrank `:root [data-border-fx]` and a component's `overflow`. */
+/* `:root` makes this outrank `:root [data-border-fx]` and a component's `overflow`. */
 :root .border-fx--above-children[data-border-fx] {
   border-image-slice: 1;
   overflow: visible;
