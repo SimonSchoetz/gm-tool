@@ -25,7 +25,7 @@ export {
   useEncounterLogEntries,
 } from './encounters';
 export { encounterListQueryOptions, encounterQueryOptions } from './encounters';
-export { useTableConfig, useTableConfigs } from './table-config';
+export { useTableConfig, useTableConfigs, useTableColor } from './table-config';
 export { tableConfigListQueryOptions } from './table-config';
 export { useMentionEntityData } from './mentions';
 export { usePrefetchMentionEntity } from './mentions';

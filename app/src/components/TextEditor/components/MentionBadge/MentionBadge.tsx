@@ -5,14 +5,13 @@ import { FCProps } from '@/types/fcProps.type';
 import { cn } from '@/util/className';
 import {
   useMentionEntityData,
-  useTableConfigs,
+  useTableColor,
   usePrefetchMentionEntity,
 } from '@/data-access-layer';
 import { buildMentionTextDecoration } from './helper/buildMentionTextDecoration';
 import { hasPointerMoved } from './helper/hasPointerMoved';
 import { isPrimaryButtonDown } from './helper/isPrimaryButtonDown';
 import { readPopupAnchor } from './helper/readPopupAnchor';
-import { resolveMentionColor } from './helper/resolveMentionColor';
 import { resolveMentionName } from './helper/resolveMentionName';
 import './MentionBadge.css';
 
@@ -38,13 +37,12 @@ export const MentionBadge: FCProps<Props> = ({
     deleted,
     loading,
   } = useMentionEntityData(entityId, entityType);
-  const { tableConfigs } = useTableConfigs();
+  const resolvedColor = useTableColor(entityType);
   const { prefetchMentionEntity } = usePrefetchMentionEntity(
     entityId,
     entityType,
   );
 
-  const resolvedColor = resolveMentionColor(tableConfigs, entityType);
   const resolvedName = resolveMentionName(loading, liveName, displayName);
 
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -179,7 +177,7 @@ export const MentionBadge: FCProps<Props> = ({
       )}
       style={
         {
-          '--rt-mention-badge-color': resolvedColor && `rgb(${resolvedColor})`,
+          '--rt-mention-badge-color': resolvedColor,
           '--mention-badge-text-decoration': buildMentionTextDecoration(format),
         } as React.CSSProperties
       }

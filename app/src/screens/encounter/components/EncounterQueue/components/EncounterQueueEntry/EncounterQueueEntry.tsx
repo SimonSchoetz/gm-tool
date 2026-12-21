@@ -1,13 +1,15 @@
 import { FCProps } from '@/types/fcProps.type';
 import type { BaseEntityType } from '@domain';
 import { cn } from '@/util/className';
+import { useTableColor } from '@/data-access-layer';
 import { SortableRow } from '@/components/SortableRow/SortableRow';
 import { EncounterEntityImage } from '../../../EncounterEntityImage/EncounterEntityImage';
 import type { SelectionModifiers } from '../../../../helper/applySelectionClick';
-import { buildHpLostStyle } from './helper/buildHpLostStyle';
+import { buildQueueEntryStyle } from './helper/buildQueueEntryStyle';
 import { describeQueueEntryLook } from './helper/describeQueueEntryLook';
 import { getAriaCurrent } from './helper/getAriaCurrent';
 import { getImageAriaLabel } from './helper/getImageAriaLabel';
+import { getQueueEntryEntityType } from './helper/getQueueEntryEntityType';
 import { QUEUE_ENTRY_IMAGE_SIZE } from './EncounterQueueEntry.constants';
 import { EncounterQueueEventTile } from './components/EncounterQueueEventTile/EncounterQueueEventTile';
 import { EncounterQueueEntryTempFrame } from './components/EncounterQueueEntryTempFrame';
@@ -43,6 +45,7 @@ export const EncounterQueueEntry: FCProps<Props> = (props) => {
 
   const ariaCurrent = getAriaCurrent(selected);
   const imageAriaLabel = getImageAriaLabel(imageLook);
+  const nameColor = useTableColor(getQueueEntryEntityType(props));
 
   const onEntryClick = (event: React.MouseEvent<HTMLDivElement>) => {
     onSelect(id, {
@@ -56,7 +59,7 @@ export const EncounterQueueEntry: FCProps<Props> = (props) => {
       sortableId={id}
       rowName={name}
       handleLook='solid'
-      style={buildHpLostStyle(hp)}
+      style={buildQueueEntryStyle(hp, nameColor)}
       className='encounter-queue-entry'
       aria-current={ariaCurrent ?? undefined}
       onClick={onEntryClick}

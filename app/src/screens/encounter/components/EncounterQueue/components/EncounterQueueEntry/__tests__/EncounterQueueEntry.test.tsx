@@ -1,9 +1,22 @@
 import { useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type * as tableConfigService from '@services/tableConfigService';
+import { queryClient, TanstackQueryClientProvider } from '@/data-access-layer';
 import type { SelectionModifiers } from '../../../../../helper/applySelectionClick';
 import { EncounterQueueEntry } from '../EncounterQueueEntry';
+
+const getAllTableConfigs = vi.hoisted(() =>
+  vi.fn<typeof tableConfigService.getAllTableConfigs>(),
+);
+
+vi.mock('@services/tableConfigService', () => ({ getAllTableConfigs }));
+
+beforeEach(() => {
+  queryClient.clear();
+  getAllTableConfigs.mockResolvedValue([]);
+});
 
 const renderEntry = (
   onSelect: (id: string, modifiers: SelectionModifiers) => void,
@@ -23,6 +36,7 @@ const renderEntry = (
       otherDraggedCount={0}
       onSelect={onSelect}
     />,
+    { wrapper: TanstackQueryClientProvider },
   );
 
 // Holds the selection the way the encounter screen does, since the entry only reports a click.
@@ -89,7 +103,7 @@ describe('EncounterQueueEntry', () => {
 
   it('is marked as the current item after a click and not before', async () => {
     const user = userEvent.setup();
-    render(<StatefulEntry />);
+    render(<StatefulEntry />, { wrapper: TanstackQueryClientProvider });
 
     expect(isCurrent()).toBe(false);
 
@@ -110,6 +124,7 @@ describe('EncounterQueueEntry', () => {
         otherDraggedCount={0}
         onSelect={onSelect}
       />,
+      { wrapper: TanstackQueryClientProvider },
     );
 
     await user.keyboard('{Shift>}');

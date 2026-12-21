@@ -12,7 +12,7 @@ type Props = {
   label: string;
   to: RouteToPath<RegisteredRouter>;
   isDisabled?: boolean;
-  configColor?: string;
+  configColor?: string | null;
 };
 
 export const ScreenNavBtn: FCProps<Props> = ({
@@ -33,9 +33,7 @@ export const ScreenNavBtn: FCProps<Props> = ({
       className='nav-button'
       style={
         {
-          '--rt-screen-nav-btn-color': configColor
-            ? `rgb(${configColor})`
-            : 'var(--color-fg)',
+          '--rt-screen-nav-btn-color': configColor ?? 'var(--color-fg)',
         } as CSSProperties
       }
     >

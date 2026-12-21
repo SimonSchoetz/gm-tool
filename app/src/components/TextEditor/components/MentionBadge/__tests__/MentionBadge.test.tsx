@@ -21,7 +21,7 @@ vi.mock('@/data-access-layer', () => ({
     deleted: entityId === DELETED_ENTITY_ID,
     loading: false,
   }),
-  useTableConfigs: () => ({ tableConfigs: [] }),
+  useTableColor: () => null,
   usePrefetchMentionEntity: () => ({ prefetchMentionEntity }),
 }));
 

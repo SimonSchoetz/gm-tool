@@ -41,6 +41,7 @@
   min-width: 0;
   padding: 0 var(--spacing-sm);
   font-size: var(--font-size-md);
+  color: var(--rt-encounter-queue-entry-name-color, var(--color-fg));
   overflow-wrap: anywhere;
   display: -webkit-box;
   -webkit-box-orient: vertical;
