@@ -20,7 +20,6 @@
   }
 }
 
-/* Written after the inactive rules, whose border and background it overrides at equal specificity. */
 .encounter-sidebar-tabs-tab--active {
   margin-top: 0;
   background-color: var(--color-surface);
