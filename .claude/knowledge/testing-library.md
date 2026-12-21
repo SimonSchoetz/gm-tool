@@ -97,3 +97,10 @@ With no augmentation of the project's own, `tsc` accepted the matchers under the
 **Citation:** [sub-feature-implementer_2: `app/node_modules/@testing-library/jest-dom/package.json` declares the peer `vitest: ">=5 <6"`]
 
 A project on Vitest 4 or older cannot take jest-dom 8.0.0 within its declared peers.
+
+## A user-event click on a `contenteditable="false"` element inside a Lexical editor moves the editor's selection to the start of the nearest editable text before the `click` event fires
+
+**Verified at:** @testing-library/user-event 14.6.15, lexical 0.54.0, jsdom 31.3.0 — 2026-12-21
+**Citation:** [fix_1: `app/node_modules/@testing-library/user-event/dist/esm/system/pointer/mouse.js:63-75` — `down()` calls `this.startSelecting(...)` after an unprevented `mousedown`] [fix_2: ran `npx vitest run --project app` on `app/src/components/TextEditor/plugins/ToggleGutterPlugin/__tests__/ToggleGutterPlugin.test.tsx` with `userEvent.setup().click` on a toggle's gutter while the caret sat in its body — observed the caret at offset 0 of the header when the plugin's click handler ran, and the caret still in the body once the click was dispatched with `fireEvent.click`]
+
+A test whose outcome depends on where the selection is when a click handler on a non-editable part of the editor runs therefore dispatches the click with `fireEvent.click`. The same user-event run logged `range.getBoundingClientRect is not a function` from jsdom as an unhandled error.
