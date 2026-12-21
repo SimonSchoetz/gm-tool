@@ -16,7 +16,7 @@ export const EnableButton: FCProps<Props> = ({
 }) => {
   const label = getEnableButtonLabel(isEnabled);
   const accessibleName = `${settingName}: ${label}`;
-  const glowColor = isEnabled ? 'success' : undefined;
+  const glowColor = isEnabled ? 'success' : 'primary';
 
   return (
     <Button

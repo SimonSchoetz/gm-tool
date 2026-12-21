@@ -5,16 +5,20 @@ import { ActionContainer } from '../ActionContainer/ActionContainer';
 import { GlassPanel } from '../GlassPanel/GlassPanel';
 import { cn } from '@/util/className';
 
+type GlowColor = NonNullable<
+  React.ComponentProps<typeof GlassPanel>['glowColor']
+>;
+
 type Props = {
-  buttonStyle?: 'danger' | 'success';
-  glowColor?: React.ComponentProps<typeof GlassPanel>['glowColor'];
+  buttonStyle?: Exclude<GlowColor, 'primary'>;
+  glowColor?: GlowColor;
 } & React.ComponentProps<typeof ActionContainer>;
 
 export const Button: FCProps<Props> = ({
   onClick,
   label,
   buttonStyle,
-  glowColor,
+  glowColor = 'primary',
   className,
   ...props
 }) => {

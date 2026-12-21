@@ -7,7 +7,7 @@ import './GlassPanel.css';
 type GlassPanelProps = {
   intensity?: React.ComponentProps<typeof LightSource>['intensity'];
   reflectsLight?: boolean;
-  glowColor?: 'danger' | 'success' | undefined;
+  glowColor?: 'primary' | 'danger' | 'success';
 } & HtmlProps<'div'>;
 
 export const GlassPanel = ({
@@ -15,7 +15,7 @@ export const GlassPanel = ({
   children,
   intensity = 'dim',
   reflectsLight = false,
-  glowColor,
+  glowColor = 'primary',
   ref,
   ...props
 }: GlassPanelProps) => {
@@ -30,7 +30,7 @@ export const GlassPanel = ({
       className={cn(
         'glass-panel',
         'glass-fx',
-        glowColor && `border-fx--${glowColor}`,
+        glowColor !== 'primary' && `border-fx--${glowColor}`,
         className,
       )}
       {...props}
