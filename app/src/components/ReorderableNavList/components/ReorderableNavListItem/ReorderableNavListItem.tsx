@@ -30,7 +30,6 @@ export const ReorderableNavListItem: FCProps<Props> = ({
       )}
       onClick={onItemSelect}
     >
-      {/* No onClick: the button's click, from the pointer or from Enter and Space, bubbles to the row's. */}
       <ActionContainer
         label={label}
         className='reorderable-nav-list-item-label clip-text'
