@@ -3,6 +3,7 @@ import { GlassPanel } from '../../../../../GlassPanel/GlassPanel';
 import { FCProps } from '@/types/fcProps.type';
 import { LucideIcon } from 'lucide-react';
 import { getBtnIntensity } from './helper/getBtnIntensity';
+import { getBtnLook } from './helper/getBtnLook';
 import './BaseBtn.css';
 
 type Props = {
@@ -19,7 +20,7 @@ export const BaseBtn: FCProps<Props> = ({
   icon: Icon,
 }) => {
   const intensity = getBtnIntensity(isActive);
-  const buttonLook = isActive ? 'active' : 'idle';
+  const buttonLook = getBtnLook(isActive);
 
   return (
     <GlassPanel

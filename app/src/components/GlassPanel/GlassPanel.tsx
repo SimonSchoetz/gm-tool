@@ -17,7 +17,7 @@ type GlassPanelProps = {
 } & HtmlProps<'div'>;
 
 export const GlassPanel = ({
-  className = '',
+  className,
   children,
   intensity = 'dim',
   reflectsLight = false,

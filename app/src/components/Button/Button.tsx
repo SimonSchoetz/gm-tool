@@ -13,7 +13,6 @@ type Props = {
 } & React.ComponentProps<typeof ActionContainer>;
 
 export const Button: FCProps<Props> = ({
-  onClick,
   label,
   buttonStyle,
   variant,
@@ -35,7 +34,6 @@ export const Button: FCProps<Props> = ({
           buttonStyle && `button-label--${buttonStyle}`,
         )}
         label={label}
-        onClick={onClick}
         {...props}
       >
         {label}
