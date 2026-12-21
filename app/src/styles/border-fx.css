@@ -5,6 +5,8 @@
  * - Under `:root[data-border-glow='on']` its stylesheet drops its hover shadow and outline.
  * - No rule sets `border-image` on it, nor `border` with two or more classes, which resets it. A frame whose children would cover its border draws it from its `::after` instead, which takes the host's `border-image-source` and sets the other `border-image` properties itself, as `HoloImg.css` does.
  * - A rule that sets `outline` keeps `--reflection-surround` as a transparent outline or `box-shadow`, or WebKit leaves the area around the element unpainted.
+ *
+ * This file also makes every outline transparent unless a rule names its colour, on elements without the attribute too.
  */
 :root [data-border-fx] {
   border-image-slice: 0 fill;
@@ -12,7 +14,7 @@
   border-image-outset: var(--reflection-surround);
 }
 
-/* The rule below can reach an element after its first style, when `data-border-fx` or a root switch is set: a `transition` of all properties would then fade the outline in from `currentcolor`, a thick ring. */
+/* Without this, the `[data-border-fx]` outline rule further down, which can reach an element after its first style (when `data-border-fx` or a root switch is set), lets a `transition` of all properties fade the outline in from `currentcolor`, a thick ring. */
 :where(:not(:focus-visible)) {
   outline-color: transparent;
 }
