@@ -18,18 +18,3 @@
     padding-block: 0;
   }
 }
-
-.reorderable-nav-list-new-item-btn:hover {
-  transition: background-color var(--transition-fast);
-  background-color: var(--color-bg-hover);
-}
-
-.reorderable-nav-list-new-item-btn,
-.reorderable-nav-list-new-item-btn > * {
-  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
-  box-shadow: none;
-}
-
-.reorderable-nav-list-new-item-btn > * > * {
-  font-size: var(--font-size-2xl);
-}

@@ -34,6 +34,17 @@
   padding: var(--spacing-sm);
 }
 
+.ni-btn--footer,
+.ni-btn--footer .ni-btn-content-container {
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  box-shadow: none;
+}
+
+.ni-btn--footer:hover {
+  transition: background-color var(--transition-fast);
+  background-color: var(--color-bg-hover);
+}
+
 .ni-btn-icon {
   transition: var(--transition-hover-on) ease;
   color: var(--color-primary);

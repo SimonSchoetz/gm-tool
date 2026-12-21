@@ -11,12 +11,14 @@ import { ANIMATION_DURATION } from './NewItemBtn.constants';
 
 type Props = {
   suppressAnimation?: boolean;
+  variant?: 'footer';
 } & Omit<React.ComponentProps<typeof ActionContainer>, 'style' | 'children'>;
 
 export const NewItemBtn: FCProps<Props> = ({
   className,
   onClick,
   suppressAnimation,
+  variant,
   ...props
 }) => {
   const [hideBtn, setHideBtn] = useState(false);
@@ -34,6 +36,7 @@ export const NewItemBtn: FCProps<Props> = ({
       onClick={letAnimationPlayBeforeAction}
       className={cn(
         'ni-btn',
+        variant && `ni-btn--${variant}`,
         className,
         !suppressAnimation && hideBtn && 'ni-btn-animation-on-click',
       )}

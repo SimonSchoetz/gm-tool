@@ -83,7 +83,7 @@ export const ReorderableNavList: FCProps<Props> = ({
       {newItem && (
         <NewItemBtn
           ref={newItemRef}
-          className='reorderable-nav-list-new-item-btn'
+          variant='footer'
           label={newItem.label}
           suppressAnimation
           onClick={newItem.onClick}
