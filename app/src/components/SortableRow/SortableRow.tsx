@@ -1,6 +1,6 @@
 import { CSS } from '@dnd-kit/utilities';
 import { useSortable } from '@dnd-kit/sortable';
-import { useBorderFx } from '@/hooks/useBorderFx';
+import { LIGHT_ABOVE_CHILDREN_CLASS, useBorderFx } from '@/hooks/useBorderFx';
 import { HtmlProps } from '@/types/htmlProps.type';
 import { cn } from '@/util/className';
 import './SortableRow.css';
@@ -37,6 +37,7 @@ export const SortableRow = ({
       className={cn(
         'sortable-row',
         `sortable-row--${handleLook}-handle`,
+        LIGHT_ABOVE_CHILDREN_CLASS,
         className,
       )}
       style={{

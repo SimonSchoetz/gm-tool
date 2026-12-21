@@ -61,10 +61,6 @@
   box-shadow: none;
 }
 
-.image-placeholder-frame.tilt-fx {
-  overflow: visible;
-}
-
 .holo-img-clip {
   position: absolute;
   inset: 0;
@@ -74,25 +70,6 @@
   justify-content: center;
   overflow: hidden;
   border-radius: inherit;
-}
-
-/* `:root` makes these outrank `:root [data-border-fx]` in `border-fx.css`. */
-:root .tilt-fx[data-border-fx] {
-  border-image-slice: 1;
-}
-
-:root .tilt-fx[data-border-fx]::after {
-  content: '';
-  position: absolute;
-  inset: calc(-1 * var(--border-thin));
-  z-index: 3;
-  border-radius: inherit;
-  pointer-events: none;
-  border-image-source: inherit;
-  border-image-slice: 0 fill;
-  border-image-width: 0;
-  border-image-outset: var(--reflection-surround);
-  outline: var(--reflection-surround) solid transparent;
 }
 
 .holo-img {

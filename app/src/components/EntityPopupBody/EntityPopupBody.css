@@ -6,6 +6,11 @@
 
 .entity-popup-body--image {
   border-radius: var(--radius-md);
+
+  /* The frame's overflow is visible for its light, so the picture rounds its own corners. */
+  & img {
+    border-radius: inherit;
+  }
 }
 
 .entity-popup-body--image-btn {

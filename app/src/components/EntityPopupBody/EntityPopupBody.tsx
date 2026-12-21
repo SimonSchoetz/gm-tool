@@ -43,6 +43,7 @@ export const EntityPopupBody: FCProps<Props> = ({
           >
             <ImagePlaceholderFrame
               reflectsLight
+              lightsAboveChildren
               className='entity-popup-body--image'
               dimensions={IMAGE_DIMENSIONS}
             >

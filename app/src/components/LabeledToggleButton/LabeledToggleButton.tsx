@@ -63,19 +63,25 @@ export const LabeledToggleButton = <T extends string>({
       label={options[1 - displayIndex].label}
       className='labeled-toggle-btn'
     >
-      <GlassPanel className='labeled-toggle-panel' reflectsLight>
-        <div ref={sliderRef} className='labeled-toggle-slider' />
-        {options.map((option, index) => (
-          <span
-            key={option.value}
-            className={cn(
-              'labeled-toggle-label',
-              displayIndex === index && 'labeled-toggle-label--active',
-            )}
-          >
-            {option.label}
-          </span>
-        ))}
+      <GlassPanel
+        className='labeled-toggle-panel'
+        reflectsLight
+        lightsAboveChildren
+      >
+        <div className='labeled-toggle-clip'>
+          <div ref={sliderRef} className='labeled-toggle-slider' />
+          {options.map((option, index) => (
+            <span
+              key={option.value}
+              className={cn(
+                'labeled-toggle-label',
+                displayIndex === index && 'labeled-toggle-label--active',
+              )}
+            >
+              {option.label}
+            </span>
+          ))}
+        </div>
       </GlassPanel>
     </ActionContainer>
   );
