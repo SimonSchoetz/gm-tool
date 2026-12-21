@@ -11,7 +11,7 @@ type Params = {
   light: number[];
   rest: BorderBox['rest'];
   inner: { x: number; y: number; strength: number } | null;
-  colors: { primary: Rgb; fg: Rgb };
+  colors: { lightColor: Rgb; fg: Rgb };
 };
 
 // Matches `--reflection-surround` in `styles/variables/misc-variables.css`.
@@ -81,7 +81,7 @@ export const buildBorderSvg = ({
   light,
   rest,
   inner,
-  colors: { primary, fg },
+  colors: { lightColor, fg },
 }: Params): string => {
   const imageWidth = width + 2 * IMAGE_OUTSET;
   const imageHeight = height + 2 * IMAGE_OUTSET;
@@ -89,13 +89,13 @@ export const buildBorderSvg = ({
   const lit = pathsByBrightness(samples, light);
 
   const innerLight = inner
-    ? `<radialGradient id="i" gradientUnits="userSpaceOnUse" cx="${inner.x.toFixed(2)}" cy="${inner.y.toFixed(2)}" r="${String(INNER_LIGHT_RADIUS)}"><stop offset="0" stop-color="${rgb(primary)}" stop-opacity="${inner.strength.toFixed(3)}"/><stop offset="1" stop-color="${rgb(primary)}" stop-opacity="0"/></radialGradient><path d="${openPath(samples)}Z" fill="url(#i)"/>`
+    ? `<radialGradient id="i" gradientUnits="userSpaceOnUse" cx="${inner.x.toFixed(2)}" cy="${inner.y.toFixed(2)}" r="${String(INNER_LIGHT_RADIUS)}"><stop offset="0" stop-color="${rgb(lightColor)}" stop-opacity="${inner.strength.toFixed(3)}"/><stop offset="1" stop-color="${rgb(lightColor)}" stop-opacity="0"/></radialGradient><path d="${openPath(samples)}Z" fill="url(#i)"/>`
     : '';
 
   const glow = lit
     .map(
       ({ d, level }) =>
-        `<path d="${d}" stroke="${rgb(primary)}" stroke-width="${String(LINE_WIDTH + GLOW_SIZE * 0.45)}" stroke-opacity="${Math.min(1, level * GLOW_STRENGTH * 1.3).toFixed(3)}"/>`,
+        `<path d="${d}" stroke="${rgb(lightColor)}" stroke-width="${String(LINE_WIDTH + GLOW_SIZE * 0.45)}" stroke-opacity="${Math.min(1, level * GLOW_STRENGTH * 1.3).toFixed(3)}"/>`,
     )
     .join('');
 
@@ -103,7 +103,7 @@ export const buildBorderSvg = ({
     .map(({ d, level }) => {
       const toForeground = level * level * 0.9;
       const color = rgb(
-        primary.map(
+        lightColor.map(
           (channel, index) => channel + (fg[index] - channel) * toForeground,
         ),
       );

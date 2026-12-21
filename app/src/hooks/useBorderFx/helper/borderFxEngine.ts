@@ -68,7 +68,7 @@ const measureHosts = () => {
 
   const rootStyle = getComputedStyle(document.documentElement);
   const colors = {
-    primary: parseRgb(rootStyle.getPropertyValue('--color-primary')),
+    lightColor: parseRgb(rootStyle.getPropertyValue('--color-primary')),
     fg: parseRgb(rootStyle.getPropertyValue('--color-fg')),
   };
   const hovered =
@@ -115,7 +115,7 @@ const drawFrame = (seconds: number): boolean => {
       .filter(({ host }) => host.hoverLevel > LIGHT_EPSILON)
       .map(({ host, rect }) => ({ host, rect, hoverLevel: host.hoverLevel }));
 
-  measured.forEach(({ host, rect, rest, tint }) => {
+  measured.forEach(({ host, rect, rest, lightColor }) => {
     host.wave = config.motion
       ? advanceWave({ wave: host.wave, rect, moves, seconds })
       : null;
@@ -170,7 +170,9 @@ const drawFrame = (seconds: number): boolean => {
       light,
       rest,
       inner,
-      colors: tint ? { ...colors, primary: parseRgb(tint) } : colors,
+      colors: lightColor
+        ? { ...colors, lightColor: parseRgb(lightColor) }
+        : colors,
     });
     host.isDrawn = true;
     const isTaken = writeBorderImage(host.element, svg);

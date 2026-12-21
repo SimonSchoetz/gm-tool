@@ -3,7 +3,7 @@ import type { RoundedRect } from './distanceToRoundedRect';
 export type BorderBox = {
   rect: RoundedRect;
   rest: { width: number; topLeftColor: string; bottomRightColor: string };
-  tint: string;
+  lightColor: string;
 };
 
 export const measureBorderBox = (element: HTMLElement): BorderBox | null => {
@@ -38,6 +38,6 @@ export const measureBorderBox = (element: HTMLElement): BorderBox | null => {
       topLeftColor: style.borderTopColor,
       bottomRightColor: style.borderBottomColor,
     },
-    tint: style.getPropertyValue('--border-fx-color'),
+    lightColor: style.getPropertyValue('--border-fx-color'),
   };
 };

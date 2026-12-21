@@ -17,6 +17,12 @@
   outline: var(--reflection-surround) solid transparent;
 }
 
+/* Not inherited: a host inside a tinted element keeps the primary colour. */
+@property --border-fx-color {
+  syntax: '*';
+  inherits: false;
+}
+
 .border-fx--danger {
   --border-fx-color: var(--color-danger);
 }

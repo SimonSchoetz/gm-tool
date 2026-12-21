@@ -6,7 +6,7 @@ import './EnableButton.css';
 
 type Props = { settingName: string; isEnabled: boolean } & Omit<
   React.ComponentProps<typeof Button>,
-  'label' | 'aria-label'
+  'label' | 'aria-label' | 'className'
 >;
 
 export const EnableButton: FCProps<Props> = ({
