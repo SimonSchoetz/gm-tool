@@ -27,6 +27,7 @@ export const Input: FCProps<Props> = ({
       ref={borderRef}
       className={cn('input', reflectsLight && 'input--framed', className)}
       title={valueTitle}
+      data-border-fx-bottom-only=''
       {...typingAttributes}
       {...props}
     />

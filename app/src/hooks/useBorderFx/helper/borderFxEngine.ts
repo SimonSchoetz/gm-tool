@@ -3,6 +3,7 @@ import { addWaveLight } from './addWaveLight';
 import { advanceWave } from './advanceWave';
 import { buildBorderSvg } from './buildBorderSvg';
 import { computeBorderLight } from './computeBorderLight';
+import { dimAllButBottom } from './dimAllButBottom';
 import { displaceSamples } from './displaceSamples';
 import {
   distanceToRoundedRect,
@@ -111,7 +112,7 @@ const drawFrame = (seconds: number): boolean => {
       .filter(({ host }) => host.hoverLevel > LIGHT_EPSILON)
       .map(({ host, rect }) => ({ host, rect, hoverLevel: host.hoverLevel }));
 
-  measured.forEach(({ host, rect, rest }) => {
+  measured.forEach(({ host, rect, rest, isBottomOnlyUntilHover }) => {
     host.wave = config.motion
       ? advanceWave({ wave: host.wave, rect, moves, seconds })
       : null;
@@ -143,10 +144,13 @@ const drawFrame = (seconds: number): boolean => {
       hoverLevel: host.hoverLevel,
       sources: reaching,
     });
-    const light =
+    const rippled =
       host.wave && config.glow
         ? addWaveLight(steady, host.wave.displacements)
         : steady;
+    const light = isBottomOnlyUntilHover
+      ? dimAllButBottom(rippled, samples, host.hoverLevel)
+      : rippled;
     const inner =
       cursor && host.hoverLevel > LIGHT_EPSILON
         ? {

@@ -1,7 +1,7 @@
 import { SAMPLE_SPACING } from '../useBorderFx.constants';
 import type { Radii } from './distanceToRoundedRect';
 
-export type BorderSide = 'top' | 'right' | 'bottom' | 'left';
+type BorderSide = 'top' | 'right' | 'bottom' | 'left';
 
 export type RingSample = {
   x: number;

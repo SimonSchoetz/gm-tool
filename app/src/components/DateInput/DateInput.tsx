@@ -19,7 +19,11 @@ export const DateInput: FCProps<DateInputProps> = ({ className, ...props }) => {
   };
 
   return (
-    <div ref={borderRef} className={cn('date-input-wrapper', className)}>
+    <div
+      ref={borderRef}
+      className={cn('date-input-wrapper', className)}
+      data-border-fx-bottom-only=''
+    >
       <input ref={inputRef} type='date' className='date-input' {...props} />
       <ClickableIcon
         icon={<CalendarIcon className='date-input-icon' />}
