@@ -5,9 +5,12 @@
   color: var(--color-primary);
   cursor: pointer;
   border: var(--border-thin) solid transparent;
+  border-radius: var(--radius-sm);
 }
 
 .sortable-row-handle {
+  border-radius: calc(var(--radius-sm) - var(--border-thin)) 0 0
+    calc(var(--radius-sm) - var(--border-thin));
   cursor: grab;
   font-size: var(--font-size-base);
   user-select: none;

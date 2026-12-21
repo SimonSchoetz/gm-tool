@@ -36,7 +36,8 @@
 
 .ni-btn--footer,
 .ni-btn--footer .ni-btn-content-container {
-  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  border-radius: var(--radius-sm) var(--radius-sm) var(--radius-xl)
+    var(--radius-xl);
 }
 
 .ni-btn--footer .ni-btn-content-container {

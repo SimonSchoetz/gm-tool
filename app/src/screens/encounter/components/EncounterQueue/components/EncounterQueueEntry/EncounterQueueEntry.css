@@ -1,5 +1,4 @@
 .encounter-queue-entry {
-  border-radius: var(--radius-sm);
   user-select: none;
   position: relative;
   flex-shrink: 0;

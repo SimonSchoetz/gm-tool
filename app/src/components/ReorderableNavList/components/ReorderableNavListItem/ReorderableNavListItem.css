@@ -1,6 +1,4 @@
 .reorderable-nav-list-item {
-  border-radius: var(--radius-md);
-
   &:hover {
     color: var(--color-fg);
 
@@ -24,5 +22,7 @@
   padding-left: var(--spacing-sm);
   text-align: left;
   flex: 1;
+  border-radius: 0 calc(var(--radius-sm) - var(--border-thin))
+    calc(var(--radius-sm) - var(--border-thin)) 0;
   transition: background-color var(--transition-fast);
 }
