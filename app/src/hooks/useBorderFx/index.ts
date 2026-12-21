@@ -1,5 +1,5 @@
-export { canFieldReflectLight } from './helper/canFieldReflectLight';
-export { getGlowColorClass } from './helper/getGlowColorClass';
-export type { GlowColor } from './helper/getGlowColorClass';
+export { canFieldReflectLight } from './canFieldReflectLight';
+export { getGlowColorClass } from './getGlowColorClass';
+export type { GlowColor } from './getGlowColorClass';
 export { useBorderFx } from './useBorderFx';
 export { useBorderFxSync } from './useBorderFxSync';
