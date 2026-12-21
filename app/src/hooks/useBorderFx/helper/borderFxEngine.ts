@@ -3,7 +3,6 @@ import { addWaveLight } from './addWaveLight';
 import { advanceWave } from './advanceWave';
 import { buildBorderSvg } from './buildBorderSvg';
 import { computeBorderLight } from './computeBorderLight';
-import { dimAllButBottom } from './dimAllButBottom';
 import { displaceSamples } from './displaceSamples';
 import {
   distanceToRoundedRect,
@@ -13,6 +12,7 @@ import { easeTowards } from './easeTowards';
 import type { PointerMove } from './findCrossings';
 import { gapBetweenRects } from './gapBetweenRects';
 import { lightBrightness } from './lightBrightness';
+import { limitToBottomUntilHover } from './limitToBottomUntilHover';
 import { measureBorderBox, type BorderBox } from './measureBorderBox';
 import { parseRgb } from './parseRgb';
 import { pickActiveLayer } from './pickActiveLayer';
@@ -25,6 +25,7 @@ const INNER_LIGHT_STRENGTH = 0.04;
 
 type Host = {
   element: HTMLElement;
+  isBottomOnlyUntilHover: boolean;
   level: number;
   hoverLevel: number;
   wave: Wave | null;
@@ -112,7 +113,7 @@ const drawFrame = (seconds: number): boolean => {
       .filter(({ host }) => host.hoverLevel > LIGHT_EPSILON)
       .map(({ host, rect }) => ({ host, rect, hoverLevel: host.hoverLevel }));
 
-  measured.forEach(({ host, rect, rest, isBottomOnlyUntilHover }) => {
+  measured.forEach(({ host, rect, rest }) => {
     host.wave = config.motion
       ? advanceWave({ wave: host.wave, rect, moves, seconds })
       : null;
@@ -148,8 +149,8 @@ const drawFrame = (seconds: number): boolean => {
       host.wave && config.glow
         ? addWaveLight(steady, host.wave.displacements)
         : steady;
-    const light = isBottomOnlyUntilHover
-      ? dimAllButBottom(rippled, samples, host.hoverLevel)
+    const light = host.isBottomOnlyUntilHover
+      ? limitToBottomUntilHover(rippled, samples, host.hoverLevel)
       : rippled;
     const inner =
       cursor && host.hoverLevel > LIGHT_EPSILON
@@ -239,10 +240,14 @@ export const configureBorderFx = (next: {
   wake();
 };
 
-export const registerBorderFx = (element: HTMLElement): (() => void) => {
+export const registerBorderFx = (
+  element: HTMLElement,
+  isBottomOnlyUntilHover: boolean,
+): (() => void) => {
   listen();
   const host = {
     element,
+    isBottomOnlyUntilHover,
     level: 0,
     hoverLevel: 0,
     wave: null,

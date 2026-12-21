@@ -1,6 +1,6 @@
 import type { RingSample } from './sampleRing';
 
-export const dimAllButBottom = (
+export const limitToBottomUntilHover = (
   light: number[],
   samples: RingSample[],
   hoverLevel: number,

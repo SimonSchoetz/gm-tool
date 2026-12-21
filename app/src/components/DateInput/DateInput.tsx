@@ -12,18 +12,14 @@ type DateInputProps = Omit<HtmlProps<'input'>, 'type'>;
 export const DateInput: FCProps<DateInputProps> = ({ className, ...props }) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const borderRef = useBorderFx<HTMLDivElement>(!props.disabled, null);
+  const borderRef = useBorderFx<HTMLDivElement>(!props.disabled, null, true);
 
   const onOpenPicker = () => {
     inputRef.current?.showPicker();
   };
 
   return (
-    <div
-      ref={borderRef}
-      className={cn('date-input-wrapper', className)}
-      data-border-fx-bottom-only=''
-    >
+    <div ref={borderRef} className={cn('date-input-wrapper', className)}>
       <input ref={inputRef} type='date' className='date-input' {...props} />
       <ClickableIcon
         icon={<CalendarIcon className='date-input-icon' />}
