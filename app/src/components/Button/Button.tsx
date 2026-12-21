@@ -4,10 +4,7 @@ import './Button.css';
 import { ActionContainer } from '../ActionContainer/ActionContainer';
 import { GlassPanel } from '../GlassPanel/GlassPanel';
 import { cn } from '@/util/className';
-
-type GlowColor = NonNullable<
-  React.ComponentProps<typeof GlassPanel>['glowColor']
->;
+import type { GlowColor } from '@/hooks/useBorderFx';
 
 type Props = {
   buttonStyle?: Exclude<GlowColor, 'primary'>;

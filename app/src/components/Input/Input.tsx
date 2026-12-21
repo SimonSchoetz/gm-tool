@@ -3,15 +3,21 @@ import { cn } from '@/util/className';
 import { FCProps } from '@/types/fcProps.type';
 import { HtmlProps } from '@/types/htmlProps.type';
 import { useTypingAttributes } from '@/hooks/useTypingAttributes';
-import { useBorderFx } from '@/hooks/useBorderFx';
+import {
+  getGlowColorClass,
+  useBorderFx,
+  type GlowColor,
+} from '@/hooks/useBorderFx';
 
 type Props = HtmlProps<'input'> & {
   reflectsLight?: boolean;
+  glowColor?: GlowColor;
 };
 
 export const Input: FCProps<Props> = ({
   className,
   reflectsLight = true,
+  glowColor = 'primary',
   ref,
   ...props
 }) => {
@@ -25,7 +31,12 @@ export const Input: FCProps<Props> = ({
   return (
     <input
       ref={borderRef}
-      className={cn('input', reflectsLight && 'input--framed', className)}
+      className={cn(
+        'input',
+        reflectsLight && 'input--framed',
+        getGlowColorClass(glowColor),
+        className,
+      )}
       title={valueTitle}
       {...typingAttributes}
       {...props}

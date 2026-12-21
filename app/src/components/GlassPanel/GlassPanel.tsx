@@ -1,5 +1,9 @@
 import LightSource from '../LightSource';
-import { useBorderFx } from '@/hooks/useBorderFx';
+import {
+  getGlowColorClass,
+  useBorderFx,
+  type GlowColor,
+} from '@/hooks/useBorderFx';
 import { HtmlProps } from '@/types/htmlProps.type';
 import { cn } from '@/util/className';
 import './GlassPanel.css';
@@ -7,7 +11,7 @@ import './GlassPanel.css';
 type GlassPanelProps = {
   intensity?: React.ComponentProps<typeof LightSource>['intensity'];
   reflectsLight?: boolean;
-  glowColor?: 'primary' | 'danger' | 'success';
+  glowColor?: GlowColor;
 } & HtmlProps<'div'>;
 
 export const GlassPanel = ({
@@ -30,7 +34,7 @@ export const GlassPanel = ({
       className={cn(
         'glass-panel',
         'glass-fx',
-        glowColor !== 'primary' && `border-fx--${glowColor}`,
+        getGlowColorClass(glowColor),
         className,
       )}
       {...props}
