@@ -29,7 +29,7 @@
     "mutation-check": "node scripts/mutation-check.ts"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "markdownlint-cli2": "0.24.2",
     "simple-git-hooks": "latest"
   },
