@@ -6,6 +6,15 @@ const revoke = vi.fn<(url: string) => void>();
 const getAnimations = vi.fn(() => []);
 let element: HTMLElement;
 
+const drawing = (width: number) => ({
+  width,
+  height: 10,
+  innerLight: null,
+  rest: [],
+  glow: [],
+  line: [],
+});
+
 beforeEach(() => {
   vi.useFakeTimers();
   decode.mockReset().mockResolvedValue();
@@ -32,9 +41,9 @@ afterEach(() => {
 
 describe('writeBorderImage', () => {
   it('releases a replaced image, and the last one when the element is cleared', async () => {
-    writeBorderImage(element, '<svg id="a"/>');
+    writeBorderImage(element, drawing(1));
     await vi.runAllTimersAsync();
-    writeBorderImage(element, '<svg id="b"/>');
+    writeBorderImage(element, drawing(2));
     await vi.runAllTimersAsync();
     expect(revoke.mock.calls).toEqual([['blob:1']]);
 
@@ -44,9 +53,9 @@ describe('writeBorderImage', () => {
   });
 
   it('never lists the element animations, whose wrappers keep every replaced image alive', async () => {
-    writeBorderImage(element, '<svg id="a"/>');
+    writeBorderImage(element, drawing(1));
     await vi.runAllTimersAsync();
-    writeBorderImage(element, '<svg id="b"/>');
+    writeBorderImage(element, drawing(2));
     await vi.runAllTimersAsync();
     writeBorderImage(element, null);
 
@@ -54,7 +63,7 @@ describe('writeBorderImage', () => {
   });
 
   it('releases an image that finishes loading after the element was cleared', async () => {
-    writeBorderImage(element, '<svg/>');
+    writeBorderImage(element, drawing(1));
     writeBorderImage(element, null);
     await vi.runAllTimersAsync();
 
@@ -64,10 +73,10 @@ describe('writeBorderImage', () => {
   it('releases an image that fails to load and takes the next one, so the frame loop can stop', async () => {
     vi.spyOn(console, 'error').mockImplementation(vi.fn());
     decode.mockRejectedValueOnce(new Error('bad image'));
-    writeBorderImage(element, '<svg id="a"/>');
+    writeBorderImage(element, drawing(1));
     await vi.runAllTimersAsync();
 
     expect(revoke.mock.calls).toEqual([['blob:1']]);
-    expect(writeBorderImage(element, '<svg id="b"/>')).toBe(true);
+    expect(writeBorderImage(element, drawing(2))).toBe(true);
   });
 });

@@ -1,7 +1,7 @@
 import { LIGHT_EPSILON, LIGHT_REACH } from '../useBorderFx.constants';
 import { addWaveLight } from './addWaveLight';
 import { advanceWave } from './advanceWave';
-import { buildBorderSvg } from './buildBorderSvg';
+import { buildBorderDrawing } from './buildBorderDrawing';
 import { computeBorderLight } from './computeBorderLight';
 import { displaceSamples } from './displaceSamples';
 import {
@@ -14,7 +14,6 @@ import { gapBetweenRects } from './gapBetweenRects';
 import { lightBrightness } from './lightBrightness';
 import { limitToBottomUntilActive } from './limitToBottomUntilActive';
 import { measureBorderBox, type BorderBox } from './measureBorderBox';
-import { parseRgb } from './parseRgb';
 import { pickActiveLayer } from './pickActiveLayer';
 import { pickInnermostCandidate } from './pickInnermostCandidate';
 import { sampleRing } from './sampleRing';
@@ -69,8 +68,8 @@ const measureHosts = () => {
 
   const rootStyle = getComputedStyle(document.documentElement);
   const colors = {
-    lightColor: parseRgb(rootStyle.getPropertyValue('--color-primary')),
-    fg: parseRgb(rootStyle.getPropertyValue('--color-fg')),
+    lightColor: rootStyle.getPropertyValue('--color-primary'),
+    fg: rootStyle.getPropertyValue('--color-fg'),
   };
   const hovered =
     config.glow && cursor && measured.size > 0
@@ -181,7 +180,7 @@ const drawFrame = (seconds: number): boolean => {
             strength: INNER_LIGHT_STRENGTH * host.hoverLevel,
           }
         : null;
-    const svg = buildBorderSvg({
+    const drawing = buildBorderDrawing({
       width: rect.width,
       height: rect.height,
       samples,
@@ -189,11 +188,11 @@ const drawFrame = (seconds: number): boolean => {
       rest,
       inner,
       colors: lightColorOverride
-        ? { ...colors, lightColor: parseRgb(lightColorOverride) }
+        ? { ...colors, lightColor: lightColorOverride }
         : colors,
     });
     host.isDrawn = true;
-    const isTaken = writeBorderImage(host.element, svg);
+    const isTaken = writeBorderImage(host.element, drawing);
     isUnsettled ||= !isTaken;
   });
 

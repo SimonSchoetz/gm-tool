@@ -1,7 +1,10 @@
+import type { BorderDrawing } from './buildBorderDrawing';
+import { renderBorderImage } from './renderBorderImage';
+
 const IMAGE_REVOKE_DELAY_MS = 100;
 
 type ShownImage = {
-  svg: string | null;
+  key: string | null;
   url: string | null;
   isLoading: boolean;
 };
@@ -20,30 +23,31 @@ const showSource = (element: HTMLElement, source: string) => {
 
 export const writeBorderImage = (
   element: HTMLElement,
-  svg: string | null,
+  drawing: BorderDrawing | null,
 ): boolean => {
   const current = shownImages.get(element) ?? null;
 
-  if (svg === null) {
+  if (drawing === null) {
     if (current?.url) URL.revokeObjectURL(current.url);
     shownImages.delete(element);
     showSource(element, 'none');
     return true;
   }
 
-  if (current?.svg === svg) return true;
+  const key = JSON.stringify(drawing);
+  if (current?.key === key) return true;
   if (current?.isLoading) return false;
 
   const shown = current ?? {
-    svg: null,
+    key: null,
     url: null,
     isLoading: false,
   };
   shownImages.set(element, shown);
-  shown.svg = svg;
+  shown.key = key;
   shown.isLoading = true;
 
-  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  const url = URL.createObjectURL(renderBorderImage(drawing));
   const image = new Image();
   image.src = url;
 

@@ -27,3 +27,17 @@ Each new image starts a cross-fade, and the adventure card's ring did not show w
 **Citation:** [fix_1: ran `heap` on the WebContent process of the user's running Tauri dev app — observed 5.0 GB footprint, 16676 `SVGDocument`, 16858 `CSSTransition` and 16692 `CachedImage`; ran a `swiftc` `WKWebView` over 10 boxes swapping a blob SVG every frame for 30 s — observed 12040 `SVGDocument` and 2.2 GB with `getAnimations()` then `finish()`, 12190 with `cancel()`, 8450 with `getAnimations()` alone, 110 to 140 and 120 MB with no call or with the swap through `none`]
 
 The leak is the JS wrappers of the transitions, which hold the images until a garbage collection that native memory growth does not trigger. Without the call the live count stayed near 2000 documents in the real app under a cursor circling for 98 s.
+
+## WebKit on macOS 27.2 has no `filter` on `CanvasRenderingContext2D` or `OffscreenCanvasRenderingContext2D`
+
+**Verified at:** system WebKit on macOS 27.2.1, 2026-12-25
+**Citation:** [fix_3: ran `'filter' in` both prototypes in a `swiftc`-built `WKWebView` — observed `false` for each]
+
+Code that blurs on a canvas needs another way there.
+
+## In WKWebView on macOS 27.2, an SVG image's `stroke` attribute takes `color-mix()`
+
+**Verified at:** system WebKit on macOS 27.2.1, 2026-12-25
+**Citation:** [fix_4: ran the production build of the app in a `swiftc`-built `WKWebView` and read a `takeSnapshot` — observed the border line, stroked with `color-mix(in srgb, #f8fbfb <n>%, #399cbb)`, blend from the primary colour to near white at the cursor]
+
+The SVG was a decoded blob set as `border-image-source`.
