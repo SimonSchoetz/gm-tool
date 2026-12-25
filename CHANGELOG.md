@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v0.22.1] - 2026-12-26
+
+### Changed
+
+- Updated the app's dependencies, including the library that syncs between devices and the icon set.
+
+### Fixed
+
+- The glowing borders show in their intended colours in the installed app, with a bright spot nearest the cursor. They were all red, with a dark spot at the cursor.
+- On Windows, the app no longer becomes slower the longer the cursor moves over glowing borders.
+
 ## [v0.22.0] - 2026-12-21
 
 ### Added
