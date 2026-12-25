@@ -7,11 +7,7 @@ import {
   RangeSelection,
 } from 'lexical';
 import { $setBlocksType } from '@lexical/selection';
-import {
-  $createHeadingNode,
-  $isHeadingNode,
-  HeadingTagType,
-} from '@lexical/rich-text';
+import { $createHeadingNode, $isHeadingNode } from '@lexical/rich-text';
 import { LucideIcon } from 'lucide-react';
 
 import './HeadingBtn.css';
@@ -82,9 +78,7 @@ export const HeadingBtn: FCProps<Props> = ({ label, headingType, icon }) => {
     } else if (headingType === 'paragraph') {
       $setBlocksType(selection, () => $createParagraphNode());
     } else {
-      $setBlocksType(selection, () =>
-        $createHeadingNode(headingType as HeadingTagType),
-      );
+      $setBlocksType(selection, () => $createHeadingNode(headingType));
     }
   };
   const handleHeadingTypeChange = () => {
