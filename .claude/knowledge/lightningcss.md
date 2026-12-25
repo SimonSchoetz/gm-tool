@@ -7,9 +7,9 @@
 
 So a scroll-driven animation written with the shorthand reaches the production build with a duration of `0s`; what WebKit then renders is the `css.md` entry beginning "In WebKit on macOS 27.2, a scroll-driven animation with `animation-duration: 0s`".
 
-## Vite's production build writes an `rgb()` value of a custom property as a hex colour, while the dev server serves it as written
+## Vite's production build wrote the custom property value `rgb(57, 156, 187)` as `#399cbb`
 
 **Verified at:** Vite 8 with Lightning CSS 1.33.0, 2026-12-25
-**Citation:** [fix_5: ran `vite build` and `grep` for `--color-primary` in the emitted CSS — observed `#399cbb` for the source's `rgb(57, 156, 187)`]
+**Citation:** [fix_5: ran `vite build` and `grep` for `--color-primary` in the emitted CSS — observed `#399cbb` for the source's `rgb(57, 156, 187)`] [fix_7: read the border effect's released code, which took the digit runs of `getComputedStyle().getPropertyValue('--color-primary')` as channels, against the user's screenshot of the release build — observed red borders, as `399` read as the red channel gives]
 
-`getComputedStyle().getPropertyValue()` returns an unregistered custom property's text, so code that reads its channels by pattern works in development and breaks in the release build. Hand the text to CSS or a canvas instead.
+Code that reads colour channels from a custom property's text by pattern can therefore break only in the release build. Hand the text to CSS or a canvas instead.

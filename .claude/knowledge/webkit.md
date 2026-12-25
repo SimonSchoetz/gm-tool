@@ -33,7 +33,7 @@ The leak is the JS wrappers of the transitions, which hold the images until a ga
 **Verified at:** system WebKit on macOS 27.2.1, 2026-12-25
 **Citation:** [fix_3: ran `'filter' in` both prototypes in a `swiftc`-built `WKWebView` — observed `false` for each]
 
-Chrome 159 has it on both, so its presence tells the two engines apart where a canvas blur is needed.
+Code that blurs on a canvas needs another way there.
 
 ## In WKWebView on macOS 27.2, an SVG image's `stroke` attribute takes `color-mix()`
 
