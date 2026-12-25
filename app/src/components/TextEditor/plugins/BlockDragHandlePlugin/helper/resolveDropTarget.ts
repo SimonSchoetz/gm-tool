@@ -137,7 +137,7 @@ const positionsOfGap = (
   above: BlockRow,
   below: BlockRow | null,
 ): Landing[] => {
-  if (below !== null && below.ancestry.at(-1) === above.key) {
+  if (below?.ancestry.at(-1) === above.key) {
     return [landingBefore(below, ALWAYS)];
   }
   const outward = outwardFrom(rows, above, below?.ancestry.length ?? 0);
@@ -146,9 +146,7 @@ const positionsOfGap = (
     ...(above.list === null ? [] : [landingFirstChild(above, above.list)]),
     ...outward.map(landingAfter),
     ...outward.flatMap((row) =>
-      row.list !== null &&
-      row.list.depth === 0 &&
-      belowList?.rootKey !== row.list.rootKey
+      row.list?.depth === 0 && belowList?.rootKey !== row.list.rootKey
         ? [landingBesideList(row, row.list, 'after')]
         : [],
     ),
