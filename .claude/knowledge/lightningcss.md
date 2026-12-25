@@ -6,3 +6,10 @@
 **Citation:** [claude_1: ran lightningcss 1.33.0 `transform({ minify: true })` on `.a{animation:x linear both,y linear both;animation-timeline:scroll(self)}`, `.c{animation:x auto linear both,y auto linear both;animation-timeline:scroll(self)}` and `.b{animation-name:x,y;animation-duration:auto;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:scroll(self)}` — observed `animation-duration:0s,0s` for `.a` and `.c`, `animation-duration:auto` for `.b`] [claude_2: `app/node_modules/vite/dist/node/index.d.ts:2787` — "When `build.cssMinify` is `lightningcss` (the default)", in `vite` 8.3.8 (`app/node_modules/vite/package.json:3`)] [claude_3: ran `pnpm run build:frontend` in `app/` — observed `animation-duration:0s,0s` in the built `.scroll-edge-fade` rule written with the shorthand]
 
 So a scroll-driven animation written with the shorthand reaches the production build with a duration of `0s`; what WebKit then renders is the `css.md` entry beginning "In WebKit on macOS 27.2, a scroll-driven animation with `animation-duration: 0s`".
+
+## Vite's production build writes an `rgb()` value of a custom property as a hex colour, while the dev server serves it as written
+
+**Verified at:** Vite 8 with Lightning CSS 1.33.0, 2026-12-25
+**Citation:** [fix_5: ran `vite build` and `grep` for `--color-primary` in the emitted CSS — observed `#399cbb` for the source's `rgb(57, 156, 187)`]
+
+`getComputedStyle().getPropertyValue()` returns an unregistered custom property's text, so code that reads its channels by pattern works in development and breaks in the release build. Hand the text to CSS or a canvas instead.
