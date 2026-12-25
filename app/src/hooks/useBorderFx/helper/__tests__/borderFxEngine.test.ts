@@ -38,7 +38,7 @@ const crossBorder = () => {
 };
 
 const drawings = () =>
-  writeSpy.mock.calls.filter(([, svg]) => svg !== null).length;
+  writeSpy.mock.calls.filter(([, drawing]) => drawing !== null).length;
 
 beforeEach(() => {
   writeSpy.mockReset().mockReturnValue(true);
@@ -108,7 +108,11 @@ describe('borderFxEngine', () => {
     settle();
 
     expect(drawings()).toBeGreaterThan(0);
-    expect(JSON.stringify(writeSpy.mock.calls)).not.toContain('opacity');
+    writeSpy.mock.calls
+      .filter(([, drawing]) => drawing !== null)
+      .forEach(([, drawing]) => {
+        expect(drawing).toMatchObject({ innerLight: null, glow: [], line: [] });
+      });
   });
 
   it('keeps drawing a focused field without a cursor, then stops asking for frames and clears it on blur', () => {
@@ -120,7 +124,7 @@ describe('borderFxEngine', () => {
     input.focus();
     settle();
 
-    expect(writeSpy).toHaveBeenLastCalledWith(input, expect.any(String));
+    expect(writeSpy).toHaveBeenLastCalledWith(input, expect.any(Object));
     expect(frames).toEqual([]);
 
     input.blur();
