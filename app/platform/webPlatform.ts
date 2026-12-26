@@ -1,6 +1,7 @@
 import {
   DEV_DATA_SERVER_PREFIX,
   DEV_DATA_SERVER_ROUTES,
+  type DialogOpenMultipleResponse,
   type DialogOpenRequest,
   type DialogOpenResponse,
   type ErrorResponse,
@@ -121,5 +122,12 @@ export const webPlatform: Platform = {
       { extensions } satisfies DialogOpenRequest,
     );
     return path;
+  },
+  pickFiles: async ({ extensions }) => {
+    const { paths } = await postJson<DialogOpenMultipleResponse>(
+      DEV_DATA_SERVER_ROUTES.dialogOpenMultiple,
+      { extensions } satisfies DialogOpenRequest,
+    );
+    return paths;
   },
 };

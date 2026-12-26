@@ -1,0 +1,17 @@
+type AudioTrackLoadError = Error & { name: 'AudioTrackLoadError' };
+export const audioTrackLoadError = (cause?: unknown): AudioTrackLoadError => {
+  const error = new Error(
+    `Failed to load audio tracks: ${String(cause)}`,
+  ) as AudioTrackLoadError;
+  error.name = 'AudioTrackLoadError';
+  return error;
+};
+
+type AudioTrackPickError = Error & { name: 'AudioTrackPickError' };
+export const audioTrackPickError = (cause?: unknown): AudioTrackPickError => {
+  const error = new Error(
+    `Failed to pick audio files: ${String(cause)}`,
+  ) as AudioTrackPickError;
+  error.name = 'AudioTrackPickError';
+  return error;
+};

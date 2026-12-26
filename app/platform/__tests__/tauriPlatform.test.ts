@@ -60,6 +60,26 @@ describe('tauriPlatform.pickFile', () => {
   });
 });
 
+describe('tauriPlatform.pickFiles', () => {
+  it('asks the dialog for several files under the Allowed Files filter with a copy of the extensions, and resolves its answer, null included', async () => {
+    const extensions: readonly string[] = ['mp3', 'wav'];
+    open
+      .mockResolvedValueOnce(['/a.mp3', '/b.wav'])
+      .mockResolvedValueOnce(null);
+
+    await expect(tauriPlatform.pickFiles({ extensions })).resolves.toEqual([
+      '/a.mp3',
+      '/b.wav',
+    ]);
+    await expect(tauriPlatform.pickFiles({ extensions })).resolves.toBeNull();
+
+    expect(open).toHaveBeenCalledWith({
+      multiple: true,
+      filters: [{ name: 'Allowed Files', extensions: ['mp3', 'wav'] }],
+    });
+  });
+});
+
 describe('tauriPlatform.loadDatabase', () => {
   it('loads the sqlite: URL of the given file', async () => {
     const database = {} as unknown as Database;

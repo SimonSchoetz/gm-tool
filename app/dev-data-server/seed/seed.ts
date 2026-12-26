@@ -6,6 +6,7 @@ import {
   type BaseEntityType,
 } from '@domain';
 import * as adventureService from '@services/adventureService';
+import * as audioTrackService from '@services/audioTrackService';
 import * as baseEntityContentSectionService from '@services/baseEntityContentSectionService';
 import * as baseEntityService from '@services/baseEntityService';
 import * as encounterLogEntryService from '@services/encounterLogEntryService';
@@ -30,6 +31,13 @@ import {
 const LANDSCAPE_FIXTURE = 'landscape.png';
 const PORTRAIT_FIXTURE = 'portrait.jpg';
 const SQUARE_FIXTURE = 'square.webp';
+
+// The audio fixtures the seed adds as tracks; campfire.wav and Broken.mp3 stay out, for a check that adds them.
+const SEEDED_AUDIO_FIXTURES = [
+  'Tavern Song.wav',
+  'Track 10.wav',
+  'Track 2.wav',
+];
 
 const SEED_NPC_NAME = 'Seed NPC';
 const NESTED_BLOCKS_FOE_NAME = 'Nested Blocks Foe';
@@ -82,7 +90,7 @@ const fixturePathNamed = (
   const path =
     fixturePaths.find((candidate) => basename(candidate) === name) ?? null;
   if (path === null) {
-    throw new Error(`The seed found no fixture image named ${name}.`);
+    throw new Error(`The seed found no fixture named ${name}.`);
   }
   return path;
 };
@@ -271,5 +279,24 @@ export const runSeed = async (context: CommandContext): Promise<void> => {
     const content = contentByStepKey.get(step.default_step_key ?? '') ?? null;
     if (content === null) continue;
     await sessionStepService.updateStep(step.id, { content });
+  }
+  // Last, so the ids of the rows above stay as they are.
+  const audioFailures = await audioTrackService.addAudioTracks(
+    SEEDED_AUDIO_FIXTURES.map((name) =>
+      fixturePathNamed(context.fixturePaths, name),
+    ),
+    {
+      onFileStart: () => {
+        return;
+      },
+      onTrackSaved: () => {
+        return;
+      },
+    },
+  );
+  if (audioFailures.length > 0) {
+    throw new Error(
+      `The seed could not add its audio tracks: ${JSON.stringify(audioFailures)}`,
+    );
   }
 };

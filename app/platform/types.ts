@@ -16,4 +16,7 @@ export type Platform = {
   pickFile: (options: {
     extensions: readonly string[];
   }) => Promise<string | null>;
+  pickFiles: (options: {
+    extensions: readonly string[];
+  }) => Promise<string[] | null>;
 };

@@ -24,4 +24,9 @@ export const tauriPlatform: Platform = {
       multiple: false,
       filters: [{ name: 'Allowed Files', extensions: [...extensions] }],
     }),
+  pickFiles: ({ extensions }) =>
+    open({
+      multiple: true,
+      filters: [{ name: 'Allowed Files', extensions: [...extensions] }],
+    }),
 };

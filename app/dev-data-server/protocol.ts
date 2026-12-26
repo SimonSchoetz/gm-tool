@@ -8,6 +8,7 @@ export const DEV_DATA_SERVER_ROUTES = {
   sqlSelect: '/sql/select',
   invoke: '/invoke/',
   dialogOpen: '/dialog/open',
+  dialogOpenMultiple: '/dialog/open-multiple',
   images: '/images/',
 } as const;
 
@@ -18,4 +19,5 @@ export type InvokeResponse = { result: unknown };
 export type ErrorResponse = { error: string };
 export type DialogOpenRequest = { extensions: readonly string[] };
 export type DialogOpenResponse = { path: string | null };
+export type DialogOpenMultipleResponse = { paths: string[] | null };
 export type VersionResponse = { version: string };

@@ -33,6 +33,13 @@
   }
 }
 
+.button-label--with-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+}
+
 .button-label--danger:hover {
   color: var(--color-danger);
   text-shadow: 0 0 5px var(--color-bg);

@@ -9,3 +9,41 @@
   gap: var(--spacing-sm);
   padding: var(--spacing-md) var(--spacing-md) 0;
 }
+
+.audio-screen-top-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+}
+
+.audio-screen-status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  flex-shrink: 0;
+}
+
+/* Visually hidden, read by screen readers. */
+.audio-screen-progress {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.audio-screen-list {
+  flex: 1;
+  min-height: 0;
+  padding-inline: var(--spacing-xs);
+  list-style: none;
+}
+
+.audio-screen-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  color: var(--color-fg-muted);
+}

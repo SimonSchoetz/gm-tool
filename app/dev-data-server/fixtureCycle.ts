@@ -11,6 +11,15 @@ export const readFixturePaths = (): string[] =>
     readdirSync(dir).map((name) => join(dir, name)),
   );
 
+// The multiple-selection dialog hands out every fixture the dialog offers, in file-name order; none counts as a cancelled dialog.
+export const listFixtures = (
+  fixturePaths: readonly string[],
+  extensions: readonly string[],
+): string[] =>
+  fixturePaths
+    .filter((path) => extensions.includes(extname(path).slice(1).toLowerCase()))
+    .sort((a, b) => basename(a).localeCompare(basename(b)));
+
 export const createFixtureCycle = (
   fixturePaths: readonly string[],
 ): ((extensions: readonly string[]) => string | null) => {

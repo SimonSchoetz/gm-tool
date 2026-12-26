@@ -1,0 +1,25 @@
+.audio-track-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding-block: var(--spacing-xs);
+
+  & + & {
+    border-top: var(--border-thin) solid var(--color-border-muted);
+  }
+}
+
+.audio-track-row-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.audio-track-row-length {
+  flex-shrink: 0;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-md);
+  color: var(--color-fg-muted);
+}

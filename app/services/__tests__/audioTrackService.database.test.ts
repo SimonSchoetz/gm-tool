@@ -1,0 +1,151 @@
+// @vitest-environment node
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { audioProgressSpies } from './support/audioProgressSpies';
+import {
+  answerHostCommand,
+  answerHostCommandFailing,
+  SAVED_AUDIO_FILE_SIZE,
+} from './support/hostCommands';
+
+// Runs the real audioTrackService and its startup cleanup against the real in-memory database, with only the audio file commands answered by a stand-in; audioTrackService.test.ts mocks the db modules to test the service's own branching.
+
+vi.mock('@tauri-apps/plugin-sql', async () => {
+  const { openTestDatabase } =
+    await import('@db/__tests__/support/sqlite-test-database');
+  return { default: { load: () => Promise.resolve(openTestDatabase()) } };
+});
+
+const invoke = vi.hoisted(() =>
+  vi.fn<
+    (command: string, args?: Record<string, unknown>) => Promise<unknown>
+  >(),
+);
+vi.mock('@tauri-apps/api/core', () => ({ invoke }));
+
+const load = async () => {
+  const audioTrackService = await import('@services/audioTrackService');
+  const audioTrackDb = await import('@db/audio-track');
+  const systemDb = await import('@db/_system');
+  return { audioTrackService, audioTrackDb, systemDb };
+};
+
+const deletedFileIds = () => [
+  ...new Set(
+    invoke.mock.calls
+      .filter(([command]) => command === 'delete_audio')
+      .map(([, args]) => args?.id),
+  ),
+];
+
+beforeEach(() => {
+  vi.resetModules();
+  invoke.mockReset().mockImplementation(answerHostCommand);
+});
+
+describe('the startup audio cleanup against the database', () => {
+  it('removes the files of a recorded track no row names, keeps a recorded track a row names, and empties the record', async () => {
+    const { audioTrackService, audioTrackDb, systemDb } = await load();
+    const keptId = audioTrackDb.generateAudioTrackId();
+    await audioTrackDb.create(
+      {
+        filePath: '/m/Kept.wav',
+        extension: 'wav',
+        originalFilename: 'Kept.wav',
+        name: 'Kept',
+        fileSize: 10,
+        durationMs: null,
+      },
+      keptId,
+    );
+    const abandonedId = audioTrackDb.generateAudioTrackId();
+    await systemDb.addPendingAudioTrackIds([abandonedId, keptId]);
+
+    await audioTrackService.cleanUpAbandonedAudioFiles();
+
+    expect(deletedFileIds()).toEqual([abandonedId]);
+    expect((await audioTrackDb.getAll()).map((track) => track.id)).toEqual([
+      keptId,
+    ]);
+    expect(await systemDb.getPendingAudioTrackIds()).toEqual([]);
+  });
+
+  it('touches no file that was never recorded, however many tracks have no row', async () => {
+    const { audioTrackService, systemDb } = await load();
+    await systemDb.addPendingAudioTrackIds(['recorded']);
+
+    await audioTrackService.cleanUpAbandonedAudioFiles();
+
+    expect(deletedFileIds()).toEqual(['recorded']);
+  });
+
+  it('keeps a recorded track whose file could not be removed recorded, and removes it at the next run', async () => {
+    const { audioTrackService, systemDb } = await load();
+    await systemDb.addPendingAudioTrackIds(['abandoned']);
+    invoke.mockImplementation(answerHostCommandFailing('delete_audio'));
+
+    await audioTrackService.cleanUpAbandonedAudioFiles();
+
+    expect(await systemDb.getPendingAudioTrackIds()).toEqual(['abandoned']);
+
+    invoke.mockImplementation(answerHostCommand);
+    await audioTrackService.cleanUpAbandonedAudioFiles();
+
+    expect(await systemDb.getPendingAudioTrackIds()).toEqual([]);
+  });
+});
+
+describe('adding tracks against the database', () => {
+  it('stores a row named after the file without its extension with the inspected size and length, and leaves the record empty', async () => {
+    const { audioTrackService, audioTrackDb, systemDb } = await load();
+
+    const failures = await audioTrackService.addAudioTracks(
+      ['/music/Tavern Song.WAV'],
+      audioProgressSpies(),
+    );
+
+    expect(failures).toEqual([]);
+    const [track] = await audioTrackDb.getAll();
+    expect(track).toMatchObject({
+      name: 'Tavern Song',
+      file_extension: 'wav',
+      original_filename: 'Tavern Song.WAV',
+      file_size: SAVED_AUDIO_FILE_SIZE,
+      duration_ms: 3000,
+    });
+    expect(await systemDb.getPendingAudioTrackIds()).toEqual([]);
+  });
+
+  it('names the second of two picked files with the same name and size "duplicate"', async () => {
+    const { audioTrackService, audioTrackDb } = await load();
+
+    const failures = await audioTrackService.addAudioTracks(
+      ['/a/Song.mp3', '/b/Song.mp3'],
+      audioProgressSpies(),
+    );
+
+    expect(failures).toEqual([{ fileName: 'Song.mp3', reason: 'duplicate' }]);
+    expect(await audioTrackDb.getAll()).toHaveLength(1);
+  });
+
+  it('removes the copied file and the record when the row cannot be inserted, and the next start finds nothing left', async () => {
+    const { audioTrackService, audioTrackDb, systemDb } = await load();
+    const { getDatabase } = await import('@db/database');
+    const db = await getDatabase();
+    const execute = db.execute.bind(db);
+    vi.spyOn(db, 'execute').mockImplementation((query, bindValues) =>
+      query.startsWith('INSERT INTO audio_tracks')
+        ? Promise.reject(new Error('Injected failure: track row insert'))
+        : execute(query, bindValues),
+    );
+
+    const failures = await audioTrackService.addAudioTracks(
+      ['/m/Song.wav'],
+      audioProgressSpies(),
+    );
+
+    expect(failures).toEqual([{ fileName: 'Song.wav', reason: 'failed' }]);
+    expect(await audioTrackDb.getAll()).toEqual([]);
+    expect(deletedFileIds()).toHaveLength(1);
+    expect(await systemDb.getPendingAudioTrackIds()).toEqual([]);
+  });
+});

@@ -207,6 +207,15 @@
     "reason": "stays: the tombstone's deleted_at is a database row value, so the static type may not hold at run time, and removing the null test would leave the comparison correct only through null > a string being false, which the type-check rejects"
   },
   {
+    "file": "db/audio-track/create.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "...(input.durationMs === null ? {} : { duration_ms: input.durationMs }),",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "an omitted duration_ms column and an explicit null both store NULL, so no read of the row tells them apart; the key is left out by the INSERT rule of app/db/CLAUDE.md"
+  },
+  {
     "file": "db/encounter-queue-item/append.ts",
     "mutator": "ConditionalExpression",
     "replacement": "true",
@@ -556,6 +565,15 @@
     "occurrence": 0,
     "lines": 1,
     "reason": "stays: the cache updater's argument is Adventure | undefined and the merge takes a defined value, so removing the test type-checks only through a non-null assertion; returning the unset value also leaves an absent cache entry absent"
+  },
+  {
+    "file": "src/data-access-layer/audio-tracks/useAddAudioTracks.ts",
+    "mutator": "BooleanLiteral",
+    "replacement": "false",
+    "lineText": "throwOnError: true,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "stays: the status query is never fetched (skipToken), so it has no error to throw; the rule of src-data-access-layer.md requires throwOnError on every query"
   },
   {
     "file": "src/data-access-layer/base-entities/useBaseEntity.ts",

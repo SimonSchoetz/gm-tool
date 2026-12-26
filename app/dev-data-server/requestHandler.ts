@@ -10,9 +10,11 @@ import {
   isImageFileExtension,
 } from '../domain/images/index.ts';
 import { answerCommand, type CommandContext } from './commands.ts';
+import { listFixtures } from './fixtureCycle.ts';
 import {
   DEV_DATA_SERVER_PREFIX,
   DEV_DATA_SERVER_ROUTES,
+  type DialogOpenMultipleResponse,
   type DialogOpenRequest,
   type DialogOpenResponse,
   type ErrorResponse,
@@ -203,6 +205,17 @@ const handle = async (
       sendJson(res, 200, {
         path: context.nextFixture(extensions),
       } satisfies DialogOpenResponse);
+      return;
+    }
+    if (route === DEV_DATA_SERVER_ROUTES.dialogOpenMultiple) {
+      const { extensions } = parseBody(
+        dialogOpenRequestSchema,
+        await readPostBody(req),
+      );
+      const paths = listFixtures(context.fixturePaths, extensions);
+      sendJson(res, 200, {
+        paths: paths.length === 0 ? null : paths,
+      } satisfies DialogOpenMultipleResponse);
       return;
     }
   }

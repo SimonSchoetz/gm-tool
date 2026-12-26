@@ -14,5 +14,6 @@ export const {
   convertFileSrc,
   openUrl,
   pickFile,
+  pickFiles,
 } = platform;
 export type { IpcChannel, SqlDatabase } from './types';
