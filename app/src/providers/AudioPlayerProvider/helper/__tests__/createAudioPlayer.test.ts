@@ -422,6 +422,7 @@ describe('createAudioPlayer', () => {
     const state = player.getState();
     const listener = vi.fn();
     player.subscribe(listener);
+    media.element().dispatchEvent(new Event('timeupdate'));
     expect(player.getDuration()).toBeNull();
 
     media.knowDuration(12);
@@ -432,8 +433,45 @@ describe('createAudioPlayer', () => {
     player.seek(6);
 
     expect(player.getPosition()).toBe(6);
-    expect(listener).toHaveBeenCalledTimes(3);
+    expect(listener).toHaveBeenCalledTimes(4);
     expect(player.getState()).toBe(state);
+  });
+
+  it('gives the same position and length until it next tells its subscribers, however the element reads', async () => {
+    const player = await createLoadedPlayer('a');
+    let reads = 0;
+    for (const property of ['currentTime', 'duration']) {
+      Object.defineProperty(media.element(), property, {
+        get: () => (reads += 1),
+        set: () => null,
+      });
+    }
+    media.element().dispatchEvent(new Event('timeupdate'));
+    const position = player.getPosition();
+    const duration = player.getDuration();
+
+    expect(player.getPosition()).toBe(position);
+    expect(player.getDuration()).toBe(duration);
+
+    media.element().dispatchEvent(new Event('timeupdate'));
+    expect(player.getPosition()).toBeGreaterThan(position);
+  });
+
+  it('tells its subscribers the new position when the same track is loaded again', async () => {
+    const player = createAudioPlayer(fetchUrl);
+    player.setLibrary([LIBRARY[0]]);
+    player.cycleRepeat();
+    player.pressTrack('a');
+    await settle();
+    media.element().currentTime = 4;
+    media.element().dispatchEvent(new Event('timeupdate'));
+    const listener = vi.fn();
+    player.subscribe(listener);
+
+    player.next();
+
+    expect(player.getPosition()).toBe(0);
+    expect(listener).toHaveBeenCalled();
   });
 
   it('keeps every track of a shuffled round to one play and goes back through what was played', async () => {
