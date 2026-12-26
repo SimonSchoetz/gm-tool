@@ -369,6 +369,60 @@
     "reason": "stays: the catch swallows a rejected IPC call to a peer, a boundary result; without it the rejection would reach the caller"
   },
   {
+    "file": "src/components/BottomBar/components/PlayerTrackName/hooks/useNameScroll.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "if (box === null || text === null) return;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "stays: the refs are typed as possibly null and both elements are always rendered; without the guard the code needs a non-null assertion"
+  },
+  {
+    "file": "src/components/BottomBar/components/PlayerTrackName/hooks/useNameScroll.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "if (box === null || text === null) return;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "stays: the refs are typed as possibly null and both elements are always rendered; without the guard the code needs a non-null assertion"
+  },
+  {
+    "file": "src/components/BottomBar/components/PlayerTrackName/hooks/useNameScroll.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "if (box === null || text === null) return;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "stays: the refs are typed as possibly null and both elements are always rendered; without the guard the code needs a non-null assertion"
+  },
+  {
+    "file": "src/components/BottomBar/components/PlayerTrackName/hooks/useNameScroll.ts",
+    "mutator": "LogicalOperator",
+    "replacement": "box === null && text === null",
+    "lineText": "if (box === null || text === null) return;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "stays: the refs are typed as possibly null and both elements are always rendered; without the guard the code needs a non-null assertion"
+  },
+  {
+    "file": "src/components/BottomBar/components/PlayerTrackName/hooks/useNameScroll.ts",
+    "mutator": "ArrayDeclaration",
+    "replacement": "[\"Stryker was here\"]",
+    "lineText": "}, []);",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: the dependency list is constant either way"
+  },
+  {
+    "file": "src/components/BottomBar/components/PlayerTrackName/hooks/useNameScroll.ts",
+    "mutator": "ArrayDeclaration",
+    "replacement": "[\"Stryker was here\"]",
+    "lineText": "[],",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: the dependency list is constant either way"
+  },
+  {
     "file": "src/components/SortableList/helper/partitionPinnedItems.ts",
     "mutator": "ConditionalExpression",
     "replacement": "true",
