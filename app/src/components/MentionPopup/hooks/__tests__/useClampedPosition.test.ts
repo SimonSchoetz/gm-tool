@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { stubResizeObserver } from '@/__tests__/support/stubResizeObserver';
 import type { PopupPlacement, PopupPosition } from '../../types/popup.type';
 import { useClampedPosition } from '../useClampedPosition';
@@ -38,11 +38,6 @@ describe('useClampedPosition', () => {
     stub = stubResizeObserver();
     size.width = 100;
     size.height = 50;
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.restoreAllMocks();
   });
 
   const grow = () => {

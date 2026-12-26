@@ -63,7 +63,6 @@ beforeEach(() => {
 afterEach(() => {
   Reflect.deleteProperty(Range.prototype, 'getBoundingClientRect');
   Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
-  vi.unstubAllGlobals();
 });
 
 const mount = (): LexicalEditor => {

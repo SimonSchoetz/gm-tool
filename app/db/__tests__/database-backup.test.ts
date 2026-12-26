@@ -43,7 +43,6 @@ describe('backupDatabase', () => {
 
   afterEach(() => {
     rmSync(backupDir, { recursive: true, force: true });
-    vi.restoreAllMocks();
   });
 
   it('writes a copy holding the current ledger to the staging path, then asks the backend to finish the backup and prune old ones', async () => {

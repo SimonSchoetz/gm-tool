@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import type { LexicalEditor } from 'lexical';
 import type { TableObserver } from '@lexical/table';
 import { runTableCellMutation } from '../runTableCellMutation';
@@ -17,10 +17,6 @@ const makeEditor = (): LexicalEditor =>
   }) as unknown as LexicalEditor;
 
 describe('runTableCellMutation', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it('does not call mutate when the table observer cannot be resolved', () => {
     vi.mocked(getTableObserverFromTableElement).mockReturnValue(null);
     const mutate = vi.fn();

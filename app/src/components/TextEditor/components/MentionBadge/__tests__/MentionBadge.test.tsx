@@ -81,10 +81,6 @@ beforeEach(() => {
   stubResizeObserver();
 });
 
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
-
 describe('MentionBadge popup opening', () => {
   beforeEach(() => {
     vi.useFakeTimers();

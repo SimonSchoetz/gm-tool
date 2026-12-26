@@ -1,11 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { stubResizeObserver } from '../stubResizeObserver';
 
 describe('stubResizeObserver', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
   it('reports a resize to every observer that observes, with itself as the observer', () => {
     const stub = stubResizeObserver();
     const first = vi.fn();

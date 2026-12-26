@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { stubMatchMedia } from '@/__tests__/support/stubMatchMedia';
 import { useBorderFxSync } from '../useBorderFxSync';
 
@@ -34,10 +34,6 @@ beforeEach(() => {
     update: vi.fn(),
   }));
   stubMatchMedia(false);
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
 });
 
 describe('useBorderFxSync', () => {

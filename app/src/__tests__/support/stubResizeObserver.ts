@@ -12,7 +12,6 @@ const requireElement = (target: unknown) => {
   }
 };
 
-// Undone by `vi.unstubAllGlobals`, which the caller runs.
 export const stubResizeObserver = (): ResizeObserverStub => {
   const observing = new Map<
     ResizeObserver,

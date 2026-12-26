@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import type { LexicalEditor } from 'lexical';
 import { getSelectionRangeRect } from '../getSelectionRangeRect';
 
@@ -20,10 +20,6 @@ const makeRect = () =>
   ({ top: 1, left: 2, width: 3, height: 4 }) as unknown as DOMRect;
 
 describe('getSelectionRangeRect', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it('returns null when there is no native selection', () => {
     vi.spyOn(window, 'getSelection').mockReturnValue(null);
     expect(

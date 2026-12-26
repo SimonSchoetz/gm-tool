@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { stubResizeObserver } from '@/__tests__/support/stubResizeObserver';
 import { useScrollEdgeFadeSync } from '../useScrollEdgeFadeSync';
 
@@ -78,7 +78,6 @@ beforeEach(() => {
 
 afterEach(() => {
   document.body.innerHTML = '';
-  vi.unstubAllGlobals();
 });
 
 describe('useScrollEdgeFadeSync', () => {

@@ -1,9 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { stubMatchMedia } from '../stubMatchMedia';
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
 
 describe('stubMatchMedia', () => {
   it('answers every query with the latest value given', () => {

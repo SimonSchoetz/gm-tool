@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AudioTrack } from '@db/audio-track';
 import { stubMediaElement } from '@/__tests__/support/stubMediaElement';
 import { createAudioPlayer } from '../createAudioPlayer';
@@ -33,10 +33,6 @@ describe('createAudioPlayer', () => {
       .mockImplementation((id, extension) =>
         Promise.resolve(`asset://${id}.${extension}`),
       );
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   it('plays a pressed track from its file, and a second press pauses and resumes it without loading it again', async () => {

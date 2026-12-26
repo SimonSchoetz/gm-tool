@@ -3,7 +3,6 @@ import { vi } from 'vitest';
 // jsdom has no DragEvent and no ClipboardEvent, which Lexical's paste handler checks for, so the globals are plain events and a paste event is an instance of the second.
 class TestClipboardEvent extends Event {}
 
-// A test that pastes calls this before the paste and `vi.unstubAllGlobals()` after it.
 export const stubClipboardEvents = () => {
   vi.stubGlobal('DragEvent', class extends Event {});
   vi.stubGlobal('ClipboardEvent', TestClipboardEvent);

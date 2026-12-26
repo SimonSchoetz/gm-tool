@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { getNextInOrder } from '../getNextInOrder';
 
 const IDS = ['a', 'b', 'c'];
@@ -10,10 +10,6 @@ const shuffle = (history: string[], cursor = history.length - 1) => ({
 });
 
 describe('getNextInOrder', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it('follows the library without shuffle, and after the last ends or starts over', () => {
     expect(getNextInOrder(IDS, 'a', null, false).id).toBe('b');
     expect(getNextInOrder(IDS, 'c', null, false).id).toBeNull();

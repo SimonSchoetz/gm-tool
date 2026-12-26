@@ -101,7 +101,6 @@ describe('revealCaretClearOfScrollPadding', () => {
   });
 
   afterEach(() => {
-    vi.restoreAllMocks();
     document.body.replaceChildren();
   });
 
