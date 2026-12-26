@@ -39,6 +39,9 @@ vi.mock('@services/audioTrackService', () => ({
   addAudioTracks,
 }));
 
+// jsdom has no `scrollIntoView`.
+const scrollIntoView = vi.fn();
+
 let stored: AudioTrack[] = [];
 
 const nameFields = () =>
@@ -60,6 +63,8 @@ const renderScreen = async () => {
 describe('AudioScreen', () => {
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
+    scrollIntoView.mockReset();
+    Element.prototype.scrollIntoView = scrollIntoView;
     queryClient.clear();
     getSetting.mockResolvedValue(null);
     updateSetting.mockReset().mockResolvedValue();
@@ -83,6 +88,28 @@ describe('AudioScreen', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it('scrolls the row that holds the focus into view when Tab leaves a renamed field, and scrolls nothing when a click leaves it', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    await renderScreen();
+
+    await user.clear(screen.getAllByRole('textbox', { name: 'Track name' })[0]);
+    await user.keyboard('Zz');
+    await user.click(screen.getByPlaceholderText('Search tracks'));
+    await act(() => vi.runOnlyPendingTimersAsync());
+
+    expect(scrollIntoView).not.toHaveBeenCalled();
+
+    await user.click(screen.getByDisplayValue('Zz'));
+    await user.keyboard('x');
+    await user.tab();
+    await act(() => vi.runOnlyPendingTimersAsync());
+
+    expect(scrollIntoView).toHaveBeenCalledOnce();
+    expect(scrollIntoView.mock.contexts[0]).toBe(
+      screen.getByRole('button', { name: 'Delete Zzx' }),
+    );
   });
 
   it('keeps a renamed row in its place while its field has focus and moves it to its alphabetical place when focus leaves', async () => {
