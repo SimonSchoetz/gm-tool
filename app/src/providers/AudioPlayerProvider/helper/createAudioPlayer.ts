@@ -11,12 +11,10 @@ type LibraryTrack = Pick<AudioTrack, 'id' | 'file_extension'>;
 
 export type AudioPlayerState = {
   loadedTrackId: string | null;
-  // What the UI shows: set by the controls at once and corrected from what the media element reports.
   isPlaying: boolean;
   hasFailed: boolean;
   isShuffled: boolean;
   repeat: RepeatMode;
-  // 0 to 1; muting keeps it.
   volume: number;
   isMuted: boolean;
 };
@@ -34,19 +32,21 @@ export type AudioPlayer = {
   cycleRepeat: () => void;
   setVolume: (volume: number) => void;
   toggleMute: () => void;
-  // Position and duration are read apart from the state, so a time tick re-renders only what reads them.
   getPosition: () => number;
   getDuration: () => number | null;
-  // What a restart brings back, and bringing it back: paused, never playing.
   getRemembered: () => SettingsValueMap['audioPlayer'];
   restore: (remembered: SettingsValueMap['audioPlayer']) => void;
   stopSound: () => void;
 };
 
-const NOTHING_LOADED: AudioPlayerState = {
+const NOTHING_LOADED = {
   loadedTrackId: null,
   isPlaying: false,
   hasFailed: false,
+};
+
+const INITIAL_STATE: AudioPlayerState = {
+  ...NOTHING_LOADED,
   isShuffled: false,
   repeat: 'off',
   volume: 1,
@@ -60,15 +60,11 @@ export const createAudioPlayer = (
 ): AudioPlayer => {
   const media = new Audio();
   const listeners = new Set<() => void>();
-  let state = NOTHING_LOADED;
+  let state = INITIAL_STATE;
   let library: LibraryTrack[] = [];
-  // Null while shuffle is off.
   let order: ShuffleOrder | null = null;
-  // Counts loads, so the answer for a load that another one replaced is dropped.
   let generation = 0;
-  // Where the element goes once it has a file; a seek before then has nothing to act on.
   let pendingPosition = 0;
-  // Where the last jump landed in the loaded track.
   let seekedTo = 0;
 
   const notify = (): void => {
@@ -85,7 +81,6 @@ export const createAudioPlayer = (
 
   const hasSource = (): boolean => media.hasAttribute('src');
 
-  // `load()` also drops the events the old source had queued.
   const detach = (): void => {
     media.pause();
     media.removeAttribute('src');
@@ -199,7 +194,6 @@ export const createAudioPlayer = (
     load(track, state.isPlaying);
   };
 
-  // `media.ended` and the intent together make a second end event of the same track do nothing.
   const advanceAtEnd = (): void => {
     if (!media.ended || !state.isPlaying) return;
     if (state.repeat === 'one') {
@@ -242,19 +236,16 @@ export const createAudioPlayer = (
   const restore = (remembered: SettingsValueMap['audioPlayer']): void => {
     applyVolume(remembered.volume, remembered.muted);
     update({ repeat: remembered.repeat });
-    // A track the user loaded meanwhile stays.
     const track =
       state.loadedTrackId === null ? findTrack(remembered.track_id) : null;
     if (track !== null) {
       load(track, false);
       seek(remembered.position_ms / 1000);
     }
-    // After the load, so that the shuffle history starts with the loaded track.
     if (remembered.shuffle !== state.isShuffled) toggleShuffle();
   };
 
   media.addEventListener('ended', advanceAtEnd);
-  // Some files reach their end without an `ended` event.
   media.addEventListener('timeupdate', advanceAtEnd);
   media.addEventListener('timeupdate', notify);
   media.addEventListener('durationchange', notify);
@@ -284,6 +275,7 @@ export const createAudioPlayer = (
       if (state.loadedTrackId !== null && !findTrack(state.loadedTrackId)) {
         generation += 1;
         pendingPosition = 0;
+        seekedTo = 0;
         detach();
         update(NOTHING_LOADED);
       }

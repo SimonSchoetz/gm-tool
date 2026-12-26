@@ -14,7 +14,6 @@ const freshState = (): MediaState => ({
   duration: Number.NaN,
 });
 
-// jsdom implements no playback: `play`, `pause` and `load` only report that they are missing. This stands in for them on every media element, dispatching the events a browser would, and lets a test drive the element the code under test last used. `vi.restoreAllMocks()` removes it.
 export const stubMediaElement = () => {
   const states = new WeakMap<HTMLMediaElement, MediaState>();
   let latest: HTMLMediaElement | null = null;
@@ -98,7 +97,6 @@ export const stubMediaElement = () => {
   return {
     play,
     element,
-    // The end of a track as a browser reports it.
     finish: (): void => {
       const state = stateOf(element());
       state.ended = true;
@@ -106,7 +104,6 @@ export const stubMediaElement = () => {
       emit('pause');
       emit('ended');
     },
-    // The end some files reach: `ended` turns true, `paused` stays false and neither `pause` nor `ended` fires.
     finishSilently: (): void => {
       stateOf(element()).ended = true;
       emit('timeupdate');
@@ -114,7 +111,6 @@ export const stubMediaElement = () => {
     fail: (): void => {
       emit('error');
     },
-    // What a browser reports once it has read the file's length.
     knowDuration: (seconds: number): void => {
       stateOf(element()).duration = seconds;
       emit('durationchange');

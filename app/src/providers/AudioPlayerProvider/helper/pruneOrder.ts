@@ -1,6 +1,5 @@
 import type { ShuffleOrder } from './getNextInOrder';
 
-// Drops the ids that left the library, keeping the cursor on the same played track.
 export const pruneOrder = (
   order: ShuffleOrder,
   ids: string[],

@@ -7,7 +7,6 @@ const DIRECTIONS: Partial<Record<string, number>> = {
   ArrowUp: 1,
 };
 
-// Where an arrow key on the position line jumps to; null for any other key or an unknown duration.
 export const getArrowSeek = (
   key: string,
   position: number,

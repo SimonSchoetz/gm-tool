@@ -1,14 +1,14 @@
 import { Volume2 as Volume2Icon, VolumeX as VolumeXIcon } from 'lucide-react';
-import { ClickableIcon } from '@/components/ClickableIcon/ClickableIcon';
 import { RangeInput } from '@/components/RangeInput/RangeInput';
 import { useAudioPlayer } from '@/providers/AudioPlayerProvider';
+import { PlayerButton } from '../PlayerButton/PlayerButton';
+import { getVolumeView } from './helper/getVolumeView';
 import './PlayerVolume.css';
 
 export const PlayerVolume = () => {
   const { volume, isMuted, setVolume, toggleMute } = useAudioPlayer();
   const icon = isMuted ? <VolumeXIcon /> : <Volume2Icon />;
-  const label = isMuted ? 'Unmute' : 'Mute';
-  const shownVolume = isMuted ? 0 : volume;
+  const { label, shownVolume } = getVolumeView(volume, isMuted);
 
   const onChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setVolume(Number(event.target.value));
@@ -16,13 +16,7 @@ export const PlayerVolume = () => {
 
   return (
     <div className='player-volume'>
-      <ClickableIcon
-        className='player-volume-button'
-        icon={icon}
-        label={label}
-        type='button'
-        onClick={toggleMute}
-      />
+      <PlayerButton icon={icon} label={label} onClick={toggleMute} />
       <div className='player-volume-popup'>
         <div className='player-volume-surface'>
           <RangeInput

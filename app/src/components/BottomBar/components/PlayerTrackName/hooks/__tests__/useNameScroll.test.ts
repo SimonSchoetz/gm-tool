@@ -8,7 +8,6 @@ import {
 } from '../../PlayerTrackName.constants';
 import { useNameScroll } from '../useNameScroll';
 
-// The box hides two seconds of travel.
 const overflow = 2 * NAME_SCROLL_PX_PER_SECOND;
 
 let observer: ReturnType<typeof stubResizeObserver>;
@@ -37,7 +36,6 @@ const renderScroll = (textWidth = 100 + overflow) => {
 };
 
 const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
-// Past the delay, part of the way to the end.
 const midTravel = NAME_SCROLL_DELAY_MS + 1000;
 
 beforeEach(() => {

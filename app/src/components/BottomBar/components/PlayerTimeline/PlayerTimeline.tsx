@@ -5,21 +5,19 @@ import {
   useAudioPlayer,
   useAudioPlayerTime,
 } from '@/providers/AudioPlayerProvider';
+import { findLoadedTrack } from '../../helper/findLoadedTrack';
 import { getArrowSeek } from './helper/getArrowSeek';
+import { getDragPreview, type Drag } from './helper/getDragPreview';
 import { getTimelineView } from './helper/getTimelineView';
 import './PlayerTimeline.css';
-
-// A drag on the position line: it belongs to the track that was loaded when it began.
-type Drag = { trackId: string; seconds: number | null };
 
 export const PlayerTimeline = () => {
   const { loadedTrackId, seek } = useAudioPlayer();
   const { position, duration } = useAudioPlayerTime();
   const { tracks } = useAudioTracks();
   const [drag, setDrag] = useState<Drag | null>(null);
-  const loadedTrack =
-    tracks.find((track) => track.id === loadedTrackId) ?? null;
-  const preview = drag?.trackId === loadedTrackId ? drag.seconds : null;
+  const loadedTrack = findLoadedTrack(tracks, loadedTrackId);
+  const preview = getDragPreview(drag, loadedTrackId);
   const view = getTimelineView(
     loadedTrackId,
     preview ?? position,

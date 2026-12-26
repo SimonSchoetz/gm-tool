@@ -7,7 +7,6 @@ export const useSetting = <K extends SettingsKey>(
   key: K,
 ): {
   value: SettingsValueMap[K] | null;
-  // False until the stored value was read: `value` is null before that too.
   isLoaded: boolean;
   update: (value: SettingsValueMap[K]) => void;
 } => {

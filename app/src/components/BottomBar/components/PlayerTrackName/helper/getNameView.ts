@@ -4,7 +4,6 @@ import { shownTrackName } from '@domain/audio-tracks';
 type NameView = {
   text: string;
   look: 'empty' | 'failed' | null;
-  // What the live region says: a failure only.
   announcement: string;
 };
 

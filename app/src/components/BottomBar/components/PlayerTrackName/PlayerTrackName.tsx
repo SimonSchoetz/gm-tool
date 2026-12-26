@@ -1,7 +1,9 @@
 import type { MouseEvent } from 'react';
+import { ActionContainer } from '@/components/ActionContainer/ActionContainer';
 import { useAudioTracks } from '@/data-access-layer';
 import { useAudioPlayer } from '@/providers/AudioPlayerProvider';
 import { cn } from '@/util/className';
+import { findLoadedTrack } from '../../helper/findLoadedTrack';
 import { getNameView } from './helper/getNameView';
 import { useNameScroll } from './hooks/useNameScroll';
 import './PlayerTrackName.css';
@@ -9,8 +11,7 @@ import './PlayerTrackName.css';
 export const PlayerTrackName = () => {
   const { loadedTrackId, hasFailed } = useAudioPlayer();
   const { tracks } = useAudioTracks();
-  const loadedTrack =
-    tracks.find((track) => track.id === loadedTrackId) ?? null;
+  const loadedTrack = findLoadedTrack(tracks, loadedTrackId);
   const { text, look, announcement } = getNameView(loadedTrack, hasFailed);
   const {
     boxRef,
@@ -25,7 +26,6 @@ export const PlayerTrackName = () => {
     toggleHold,
   } = useNameScroll(`${loadedTrackId ?? ''} ${text}`);
 
-  // So a click leaves no focus behind, which would keep the name scrolling after the pointer left.
   const onMouseDown = (event: MouseEvent) => {
     event.preventDefault();
   };
@@ -47,12 +47,11 @@ export const PlayerTrackName = () => {
       </div>
       {/* Over the box rather than around the text, so the box's fade never hides the focus ring. */}
       {isCutOff ? (
-        <button
+        <ActionContainer
           ref={buttonRef}
           type='button'
-          tabIndex={0}
           className='player-track-name-button'
-          aria-label={text}
+          label={text}
           onMouseDown={onMouseDown}
           onClick={toggleHold}
           onFocus={onFocus}

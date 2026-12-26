@@ -1,6 +1,5 @@
 const PLAYING_STEP_SECONDS = 3;
 
-// While playing the position is written in steps, so that playback does not write all the time; a jump is kept as it is.
 export const getRememberedPosition = (
   isPlaying: boolean,
   position: number,

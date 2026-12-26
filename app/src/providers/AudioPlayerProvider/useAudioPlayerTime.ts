@@ -1,5 +1,5 @@
-import { useContext, useSyncExternalStore } from 'react';
-import { AudioPlayerContext } from './AudioPlayerContext';
+import { useSyncExternalStore } from 'react';
+import { useAudioPlayerHandle } from './hooks/useAudioPlayerHandle';
 
 type UseAudioPlayerTimeReturn = {
   position: number;
@@ -7,12 +7,7 @@ type UseAudioPlayerTimeReturn = {
 };
 
 export const useAudioPlayerTime = (): UseAudioPlayerTimeReturn => {
-  const player = useContext(AudioPlayerContext);
-  if (player === null) {
-    throw new Error(
-      'useAudioPlayerTime must be used within AudioPlayerProvider',
-    );
-  }
+  const player = useAudioPlayerHandle();
   const position = useSyncExternalStore(player.subscribe, player.getPosition);
   const duration = useSyncExternalStore(player.subscribe, player.getDuration);
 

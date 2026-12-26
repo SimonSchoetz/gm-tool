@@ -1,4 +1,3 @@
-// What shuffle remembers: the ids played, where in that history the player is, and the ids played in the current round.
 export type ShuffleOrder = {
   history: string[];
   cursor: number;
@@ -6,7 +5,6 @@ export type ShuffleOrder = {
 };
 
 type NextInOrder = {
-  // Null when the order has ended.
   id: string | null;
   order: ShuffleOrder | null;
 };
@@ -14,7 +12,6 @@ type NextInOrder = {
 const pickRandom = (ids: string[]): string =>
   ids[Math.floor(Math.random() * ids.length)];
 
-// `order` is null without shuffle; `wraps` is whether the order starts over after its end.
 export const getNextInOrder = (
   ids: string[],
   currentId: string,
@@ -32,7 +29,6 @@ export const getNextInOrder = (
   const unplayed = ids.filter((id) => !order.round.includes(id));
   const startsOver = unplayed.length === 0;
   if (startsOver && !wraps) return { id: null, order };
-  // A new round does not open with the track that just played, unless it is the only one.
   const others = ids.filter((id) => id !== currentId);
   const candidates = startsOver ? (others.length > 0 ? others : ids) : unplayed;
   const id = pickRandom(candidates);

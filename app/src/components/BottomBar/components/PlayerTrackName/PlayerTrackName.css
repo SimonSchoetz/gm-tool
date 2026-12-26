@@ -25,7 +25,6 @@
   overflow: hidden;
   white-space: nowrap;
   padding-block: var(--spacing-xs);
-  /* The ease-in stops of `scroll-edge-fade.css`, turned sideways. */
   mask-image: linear-gradient(
     to right,
     transparent,
@@ -83,7 +82,6 @@
   visibility: visible;
 }
 
-/* Read by screen readers, shown to nobody. */
 .player-track-name-status {
   position: absolute;
   width: 1px;

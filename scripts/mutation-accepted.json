@@ -762,7 +762,7 @@
     "lineText": "let library: LibraryTrack[] = [];",
     "occurrence": 0,
     "lines": 1,
-    "reason": "the starting list is read only through find, findIndex and at with a track id, which match no string element, and setLibrary replaces it before any press"
+    "reason": "the starting list is read only through find with a track id, which matches no string element, and through libraryIds, which runs once a track from a list setLibrary gave is loaded"
   },
   {
     "file": "src/providers/AudioPlayerProvider/helper/createAudioPlayer.ts",

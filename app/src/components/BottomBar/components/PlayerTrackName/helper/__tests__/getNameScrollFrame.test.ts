@@ -6,7 +6,6 @@ import {
 } from '../../PlayerTrackName.constants';
 import { getNameScrollFrame } from '../getNameScrollFrame';
 
-// An overflow that takes two seconds to travel.
 const overflow = 2 * NAME_SCROLL_PX_PER_SECOND;
 const travelEnd = NAME_SCROLL_DELAY_MS + 2000;
 const cycle = travelEnd + NAME_SCROLL_REST_MS;

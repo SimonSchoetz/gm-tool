@@ -1,7 +1,7 @@
-import { useContext, useSyncExternalStore } from 'react';
-import { AudioPlayerContext } from './AudioPlayerContext';
+import { useSyncExternalStore } from 'react';
 import type { AudioPlayerHandle } from './AudioPlayerContext';
 import type { AudioPlayerState } from './helper/createAudioPlayer';
+import { useAudioPlayerHandle } from './hooks/useAudioPlayerHandle';
 
 type UseAudioPlayerReturn = AudioPlayerState &
   Pick<
@@ -18,10 +18,7 @@ type UseAudioPlayerReturn = AudioPlayerState &
   >;
 
 export const useAudioPlayer = (): UseAudioPlayerReturn => {
-  const player = useContext(AudioPlayerContext);
-  if (player === null) {
-    throw new Error('useAudioPlayer must be used within AudioPlayerProvider');
-  }
+  const player = useAudioPlayerHandle();
   const state = useSyncExternalStore(player.subscribe, player.getState);
 
   return {

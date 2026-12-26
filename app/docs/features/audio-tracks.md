@@ -6,7 +6,7 @@
 
 ## How it works
 
-The bottom bar's music-icon button opens the Audio screen from anywhere. With no track the screen invites adding some; "Add tracks" opens the system's file dialog, and each picked file is copied into the app, listed as soon as it is saved and shown with its length. Each row's play button plays its track, and playback goes on while the user changes screens. The bar plays and pauses the loaded track, steps to the previous and next one, shows the played and total time, jumps along its position line and names the track. The list is alphabetical, each row's name is an input saved as it is typed, a search narrows the list and a trash icon deletes a track after one confirmation.
+The bottom bar's music-icon button opens the Audio screen from anywhere. With no track the screen invites adding some; "Add tracks" opens the system's file dialog, and each picked file is copied into the app, listed as soon as it is saved and shown with its length. Each row's play button plays its track, and playback goes on while the user changes screens. The bar plays and pauses the loaded track, steps to the previous and next one, shows the played and total time, jumps along its position line and names the track, offers shuffle, repeat and volume, and brings the last track back, paused, after a restart. The list is alphabetical, each row's name is an input saved as it is typed, a search narrows the list and a trash icon deletes a track after one confirmation.
 
 Where the user waits: while files are added, "Add tracks" reads how far the adding is and stays disabled; the rest of the app stays usable. Files that could not be added are named with their reasons in a notice above the list.
 

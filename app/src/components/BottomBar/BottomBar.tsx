@@ -7,8 +7,8 @@ import './BottomBar.css';
 import { ScreenNavBtn } from '../ScreenNavBtn';
 import { PlayerTimeline } from './components/PlayerTimeline';
 import { PlayerTrackName } from './components/PlayerTrackName';
-import { PlayerTransport } from './components/PlayerTransport/PlayerTransport';
-import { PlayerVolume } from './components/PlayerVolume/PlayerVolume';
+import { PlayerTransport } from './components/PlayerTransport';
+import { PlayerVolume } from './components/PlayerVolume';
 
 type Props = HtmlProps<'footer'>;
 

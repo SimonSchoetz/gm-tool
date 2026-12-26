@@ -24,7 +24,6 @@ beforeEach(() => {
   getAudioTracks.mockResolvedValue([
     buildAudioTrack({ id: 'a', name: 'A long name' }),
   ]);
-  // Every text is wider than its box.
   vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(300);
 });
 

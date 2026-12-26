@@ -13,7 +13,6 @@ const fetchUrl = vi.fn<(id: string, extension: string) => Promise<string>>();
 
 let media: ReturnType<typeof stubMediaElement>;
 
-// Lets the awaited URL and whatever follows it run.
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 const createLoadedPlayer = async (id: string) => {
@@ -200,6 +199,24 @@ describe('createAudioPlayer', () => {
     });
     expect(media.element().paused).toBe(true);
     expect(loadedSource()).toBeNull();
+  });
+
+  it('keeps volume, mute, shuffle and repeat when the loaded track leaves the library', async () => {
+    const player = await createLoadedPlayer('b');
+    player.setVolume(0.5);
+    player.toggleMute();
+    player.toggleShuffle();
+    player.cycleRepeat();
+
+    player.setLibrary([LIBRARY[2]]);
+
+    expect(player.getState()).toMatchObject({
+      loadedTrackId: null,
+      volume: 0.5,
+      isMuted: true,
+      isShuffled: true,
+      repeat: 'all',
+    });
   });
 
   it('never gives a removed track’s late answer to a track loaded after it', async () => {

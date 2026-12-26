@@ -27,7 +27,6 @@ vi.mock('@services/audioTrackService', () => ({
 
 let media: ReturnType<typeof stubMediaElement>;
 
-// Loads a track, as the Audio screen's row button does.
 const LoadButton = ({ id }: { id: string }) => {
   const { pressTrack } = useAudioPlayer();
   return (

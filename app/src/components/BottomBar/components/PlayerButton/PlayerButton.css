@@ -1,0 +1,12 @@
+.player-button {
+  display: grid;
+  place-items: center;
+  width: var(--spacing-xl);
+  height: var(--spacing-xl);
+  padding: 0;
+
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+}

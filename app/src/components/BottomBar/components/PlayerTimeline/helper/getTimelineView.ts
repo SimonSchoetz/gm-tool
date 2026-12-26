@@ -5,10 +5,8 @@ const MS_PER_SECOND = 1000;
 type TimelineView = {
   playedText: string;
   durationText: string;
-  // What a screen reader reads for the position line.
   valueText: string;
   value: number;
-  // In seconds; null while the line cannot be used.
   duration: number | null;
   progress: number;
 };

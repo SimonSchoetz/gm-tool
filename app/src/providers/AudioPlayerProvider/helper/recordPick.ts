@@ -1,6 +1,5 @@
 import type { ShuffleOrder } from './getNextInOrder';
 
-// A track the user picked follows the current one in the history; once every track was in the round, the pick starts a new one.
 export const recordPick = (
   order: ShuffleOrder,
   id: string,

@@ -1,12 +1,10 @@
 import type { ShuffleOrder } from './getNextInOrder';
 
 type PreviousInOrder = {
-  // Null at the start of the order.
   id: string | null;
   order: ShuffleOrder | null;
 };
 
-// Without shuffle the order is the ids' own; with it, what was played.
 export const getPreviousInOrder = (
   ids: string[],
   currentId: string,

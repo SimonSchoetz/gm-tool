@@ -3,19 +3,6 @@
   flex-shrink: 0;
 }
 
-.player-volume-button {
-  display: grid;
-  place-items: center;
-  width: var(--spacing-xl);
-  height: var(--spacing-xl);
-  padding: 0;
-
-  svg {
-    width: 1.125rem;
-    height: 1.125rem;
-  }
-}
-
 /* The space to the button is padding, so the pointer crosses no gap that would close the popup. */
 .player-volume-popup {
   position: absolute;

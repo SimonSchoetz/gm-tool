@@ -4,7 +4,6 @@ import { cn } from '@/util/className';
 import './RangeInput.css';
 
 type Props = {
-  // Filled share of the track, 0 to 1.
   progress: number;
   orientation?: 'vertical';
 } & Omit<HtmlProps<'input'>, 'type'>;

@@ -17,6 +17,7 @@ import { FCProps } from '@/types/fcProps.type';
 import { blurOnEnter } from '@/util/blurOnEnter';
 import { cn } from '@/util/className';
 import { formatDuration } from '@/util/formatDuration';
+import { getPlayLabel } from './helper/getPlayLabel';
 import './AudioTrackRow.css';
 
 type Props = {
@@ -51,7 +52,8 @@ export const AudioTrackRow: FCProps<Props> = ({
   const isLoadedTrack = loadedTrackId === track.id;
   const isPlayingTrack = isLoadedTrack && isPlaying;
   const playIcon = isPlayingTrack ? <PauseIcon /> : <PlayIcon />;
-  const playLabel = `${isPlayingTrack ? 'Pause' : 'Play'} ${displayName}`;
+  const playLabel = getPlayLabel(isPlayingTrack, displayName);
+  const emptyNamePlaceholder = shownTrackName(null);
 
   useEffect(() => {
     if (!takesFocus) return;
@@ -69,7 +71,6 @@ export const AudioTrackRow: FCProps<Props> = ({
     onNameBlur(track.id);
   };
 
-  // A press must take no focus: a name field that loses it re-orders the rows before the click lands.
   const onButtonMouseDown = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
   };
@@ -109,7 +110,7 @@ export const AudioTrackRow: FCProps<Props> = ({
         ref={inputRef}
         className='audio-track-row-name'
         aria-label='Track name'
-        placeholder='Untitled Track'
+        placeholder={emptyNamePlaceholder}
         value={value}
         onChange={handleChange}
         onFocus={onFocus}

@@ -10,13 +10,10 @@ import { getNavButtonLook } from './helper/getNavButtonLook';
 
 type Props = {
   label: string;
-  icon?: ReactNode;
   to: RouteToPath<RegisteredRouter>;
   isDisabled?: boolean;
   configColor?: string | null;
-  // `icon` shows no label: the label names the button and is its tooltip.
-  variant?: 'icon';
-};
+} & ({ variant: 'icon'; icon: ReactNode } | { variant?: never; icon?: never });
 
 export const ScreenNavBtn: FCProps<Props> = ({
   label,

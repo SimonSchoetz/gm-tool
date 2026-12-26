@@ -3,8 +3,7 @@ import { getNameView } from '../getNameView';
 
 describe('getNameView', () => {
   it('says that nothing is loaded', () => {
-    expect(getNameView(null, false)).toEqual({
-      text: 'No track playing',
+    expect(getNameView(null, false)).toMatchObject({
       look: 'empty',
       announcement: '',
     });

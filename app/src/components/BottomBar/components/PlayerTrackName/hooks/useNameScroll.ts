@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { writeNameScrollFrame } from '../helper/writeNameScrollFrame';
 
-// `nameKey` differs for another track or another text, which starts the scroll over.
 export const useNameScroll = (nameKey: string) => {
   const boxRef = useRef<HTMLDivElement | null>(null);
   const textRef = useRef<HTMLSpanElement | null>(null);
@@ -32,7 +31,6 @@ export const useNameScroll = (nameKey: string) => {
     };
   }, []);
 
-  // Declared before the loop, so a new name is at its start before the next frame.
   useEffect(() => {
     elapsedRef.current = 0;
     writeNameScrollFrame(boxRef.current, textRef.current, 0, overflow);
@@ -64,7 +62,7 @@ export const useNameScroll = (nameKey: string) => {
     setHeldKey(null);
   };
 
-  // `useCallback`: the consumer is the button's `ref`, whose cleanup must run only when the button goes. A button removed while focused fires no blur.
+  // `useCallback`: the consumer is the button's `ref`, whose cleanup must run only when the button goes.
   const buttonRef = useCallback(
     () => () => {
       setIsFocused(false);
