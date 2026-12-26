@@ -1,4 +1,4 @@
-// The Rust half of scripts/mutation-check.ts: `cargo mutants` over the Rust lines a branch added or changed under app/src-tauri/src/, or over all of them with `--all`, judged against scripts/mutation-accepted-rust.json for missed mutants and scripts/mutation-hangs-rust.json for timed-out ones.
+// The Rust half of scripts/mutation-check.ts: `cargo mutants` over the Rust lines a branch added or changed under app/src-tauri/src/, or over all of them with `--all`, in each case only those of the given `.rs` files when there are any, judged against scripts/mutation-accepted-rust.json for missed mutants and scripts/mutation-hangs-rust.json for timed-out ones.
 // cargo-mutants is a machine tool (`cargo install --locked cargo-mutants`), not a project dependency; app/src-tauri/.cargo/mutants.toml leaves out the networking glue that app/src-tauri/CLAUDE.md — Testing exempts from unit tests.
 // An entry of either ledger names one mutant by its file, its change (cargo-mutants' name without the `file:line:col: ` prefix) and `occurrence`, which counts the earlier mutants of that file with the same change, so a line shift never invalidates it.
 // The parsing and matching functions are pure; `rustDiff` and `runRustMutation` run git and cargo.
@@ -51,13 +51,13 @@ type RustLedgerEntry = {
   reason: string;
 };
 
+export const isRustSource = (repositoryPath: string) =>
+  repositoryPath.startsWith(RUST_SOURCE_PREFIX) &&
+  repositoryPath.endsWith('.rs');
+
 // The Rust files under app/src-tauri/src/ among repository-root-relative paths: the ones a branch can change the mutated code in.
 export const rustSourcePaths = (repositoryPaths: Iterable<string>) =>
-  [...repositoryPaths].filter(
-    (repositoryPath) =>
-      repositoryPath.startsWith(RUST_SOURCE_PREFIX) &&
-      repositoryPath.endsWith('.rs'),
-  );
+  [...repositoryPaths].filter(isRustSource);
 
 type JsonMutant = {
   file: string;
@@ -375,9 +375,14 @@ const rustDiff = ({
   return [tracked, ...untracked].join('');
 };
 
-// The arguments of the mutating `cargo mutants` run: the diff against the base when there is one, and `timeoutMS` as cargo-mutants' test timeout, which it takes in seconds.
-const runArguments = (diffFile: string | null, timeoutMS: number | null) => [
+// The arguments of the mutating `cargo mutants` run: the given files (relative to app/src-tauri/) when there are any, the diff against the base when there is one, and `timeoutMS` as cargo-mutants' test timeout, which it takes in seconds.
+const runArguments = (
+  files: string[],
+  diffFile: string | null,
+  timeoutMS: number | null,
+) => [
   'mutants',
+  ...files.flatMap((file) => ['--file', file]),
   ...(diffFile === null ? [] : ['--in-diff', diffFile]),
   ...(timeoutMS === null ? [] : ['--timeout', String(timeoutMS / 1000)]),
 ];
@@ -409,10 +414,11 @@ const NO_REASONS = {
   used: new Set<string>(),
 };
 
-// Runs cargo-mutants for the diff against `base` (every mutant when `base` is null), prints its progress, and returns the failures that stop the gate and, for the missed mutants (`accepted`, from `acceptReason`) and the timed-out ones (`hangs`, from `hangReason`) that have no entry, the entries the reasons add, the mutants a file of reasons has no reason for, and the keys of that file that named one. A mutant given a reason, or left without one by a file, is no failure here: the caller fails a missing reason, together with the TypeScript ones, before writing any entry.
+// Runs cargo-mutants for the diff against `base` (every mutant when `base` is null), limited to `files` (repository-root-relative) unless that is empty, prints its progress, and returns the failures that stop the gate and, for the missed mutants (`accepted`, from `acceptReason`) and the timed-out ones (`hangs`, from `hangReason`) that have no entry, the entries the reasons add, the mutants a file of reasons has no reason for, and the keys of that file that named one. A mutant given a reason, or left without one by a file, is no failure here: the caller fails a missing reason, together with the TypeScript ones, before writing any entry.
 export const runRustMutation = ({
   repositoryRoot,
   base,
+  files,
   ledger,
   hangLedger,
   acceptReason,
@@ -421,6 +427,7 @@ export const runRustMutation = ({
 }: {
   repositoryRoot: string;
   base: string | null;
+  files: string[];
   ledger: RustLedgerEntry[];
   hangLedger: RustLedgerEntry[];
   acceptReason: ReasonSource;
@@ -440,6 +447,19 @@ export const runRustMutation = ({
       maxBuffer: MAX_COMMAND_OUTPUT_BYTES,
     }),
   );
+  // A named file cargo-mutants lists no mutant for (excluded by mutants.toml, or nothing in it to mutate) would otherwise pass with nothing run.
+  const rustFiles = files.map((file) => path.posix.relative(RUST_ROOT, file));
+  const unlisted = rustFiles.filter(
+    (file) => !listed.some((mutant) => mutant.file === file),
+  );
+  if (unlisted.length > 0)
+    return {
+      failures: [
+        `cargo mutants lists no mutant for ${unlisted.map((file) => `${RUST_ROOT}/${file}`).join(', ')}: ${RUST_ROOT}/.cargo/mutants.toml leaves it out, or it holds nothing to mutate; nothing was mutated.`,
+      ],
+      accepted: NO_REASONS,
+      hangs: NO_REASONS,
+    };
   const scratch = mkdtempSync(path.join(tmpdir(), 'mutation-check-rust-'));
   try {
     let diffFile: string | null = null;
@@ -447,10 +467,14 @@ export const runRustMutation = ({
       diffFile = path.join(scratch, 'changes.diff');
       writeFileSync(diffFile, rustDiff({ repositoryRoot, base }));
     }
-    const status = spawnSync('cargo', runArguments(diffFile, timeoutMS), {
-      cwd: rustRoot,
-      stdio: 'inherit',
-    }).status;
+    const outcomesFile = path.join(rustRoot, 'mutants.out', 'outcomes.json');
+    // A run whose diff selects no mutant writes no outcomes, so an earlier run's would be read as this one's.
+    rmSync(outcomesFile, { force: true });
+    const status = spawnSync(
+      'cargo',
+      runArguments(rustFiles, diffFile, timeoutMS),
+      { cwd: rustRoot, stdio: 'inherit' },
+    ).status;
     const judged = JUDGED_EXIT_CODES.includes(status);
     if (!judged)
       return {
@@ -458,7 +482,6 @@ export const runRustMutation = ({
         accepted: NO_REASONS,
         hangs: NO_REASONS,
       };
-    const outcomesFile = path.join(rustRoot, 'mutants.out', 'outcomes.json');
     const outcomes = existsSync(outcomesFile)
       ? parseOutcomes(readFileSync(outcomesFile, 'utf8'), listed)
       : [];
