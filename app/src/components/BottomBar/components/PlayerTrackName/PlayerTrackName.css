@@ -25,19 +25,19 @@
   overflow: hidden;
   white-space: nowrap;
   padding-block: var(--spacing-xs);
-  /* Prettier would wrap a one-off marker off its value's line. */
-  /* prettier-ignore */
   mask-image: linear-gradient(
     to right,
     transparent,
-    rgb(0 0 0 / 0.06) calc(var(--player-track-name-fade-left) * 0.25), /* one-off */
-    rgb(0 0 0 / 0.25) calc(var(--player-track-name-fade-left) * 0.5), /* one-off */
-    rgb(0 0 0 / 0.56) calc(var(--player-track-name-fade-left) * 0.75), /* one-off */
-    black var(--player-track-name-fade-left), /* one-off */
-    black calc(100% - var(--player-track-name-fade-right)), /* one-off */
-    rgb(0 0 0 / 0.56) calc(100% - var(--player-track-name-fade-right) * 0.75), /* one-off */
-    rgb(0 0 0 / 0.25) calc(100% - var(--player-track-name-fade-right) * 0.5), /* one-off */
-    rgb(0 0 0 / 0.06) calc(100% - var(--player-track-name-fade-right) * 0.25), /* one-off */
+    var(--fade-alpha-low) calc(var(--player-track-name-fade-left) * 0.25),
+    var(--fade-alpha-mid) calc(var(--player-track-name-fade-left) * 0.5),
+    var(--fade-alpha-high) calc(var(--player-track-name-fade-left) * 0.75),
+    var(--fade-alpha-full) var(--player-track-name-fade-left),
+    var(--fade-alpha-full) calc(100% - var(--player-track-name-fade-right)),
+    var(--fade-alpha-high)
+      calc(100% - var(--player-track-name-fade-right) * 0.75),
+    var(--fade-alpha-mid) calc(100% - var(--player-track-name-fade-right) * 0.5),
+    var(--fade-alpha-low)
+      calc(100% - var(--player-track-name-fade-right) * 0.25),
     transparent
   );
 }
