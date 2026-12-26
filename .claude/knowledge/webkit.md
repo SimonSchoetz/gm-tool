@@ -82,7 +82,7 @@ The shortened answers were for WAV files up to 5.3 MB.
 **Verified at:** macOS 27.2.1, 2026-12-26
 **Citation:** [architect_4: ran a Swift script hosting a WKWebView with files from a custom `asset` scheme, playing 8-bit mono 1000 Hz WAV files of 3 s and 10 s — observed for the 3 s file `ended` true and `paused` false 3 s after its end with no events; the 10 s file stalled at 6.48 s for about 6 s, then ended with `paused` true and both events]
 
-A player that advances only on the `ended` event stops on the 3 s file.
+No events were observed for the 3 s file in the 3 s after its end.
 
 ## In WKWebView on macOS 27.2.1, an ADTS AAC file can fire `ended` twice after a seek near its end
 
