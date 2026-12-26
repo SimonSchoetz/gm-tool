@@ -195,3 +195,17 @@ Raising `maxWorkers` lowers each worker's limit, so workers restart more often.
 **Citation:** [implement_18: `app/node_modules/.pnpm/vitest@5.1.1_*/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3078,3087` — `formatTitle` shortens a `$key` string with `truncateString` to `runner.config.taskTitleValueFormatTruncate`; `dist/chunks/display.Cj2h2zsY.js:80-88` of the same package — `%s` returns `String(value)` for a string; `dist/chunks/defaults.B1FCaFfh.js:85` — `taskTitleValueFormatTruncate: 40`] [implement_19: ran `npx vitest run --project node-tooling eslint-rules/__tests__/scoped-rules-canary.test.js --reporter=verbose` from `app/` with its tables as `it.each(scopes)('$name', …)`, and again as `it.each(…)('%s', …)` over `[name, scope]` tuples — observed titles cut with `…` in the first run and printed whole in the second]
 
 A table whose test titles carry long names therefore puts each name first in a tuple and titles it with `%s`.
+
+## In Vitest 5.1.2, `restoreMocks` and `unstubGlobals` restore at the start of the next test, after the previous test's `afterEach` hooks and before its `beforeEach` hooks
+
+**Verified at:** vitest 5.1.2 — 2026-12-26
+**Citation:** [implement_1: `app/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:8385,8473` — `onBeforeTryTask` calls `clearModuleMocks`, which calls `vi.restoreAllMocks` and `vi.unstubAllGlobals`] [implement_2: ran `npx vitest run src/__tests__/zzOrderProbe.test.tsx` (temporary probe) from `app/` with both options set — the file's `afterEach` and the component's unmount cleanup saw the spy and the stubbed global, the next test saw neither]
+
+A component that the setup file's `afterEach` unmounts therefore still sees the stubs, and a spy or stub made at module top level or in `beforeAll` is gone before the file's first test.
+
+## In Vitest 5.1.2, `vi.restoreAllMocks` restores spies made with `vi.spyOn` and leaves a `vi.fn` mock's implementation as it is
+
+**Verified at:** vitest 5.1.2 — 2026-12-26
+**Citation:** [implement_3: `app/node_modules/.pnpm/@vitest+spy@5.1.2/node_modules/@vitest/spy/dist/index.js:72-73,335-336,595-599` — `restoreAllMocks` runs only the `restore` callbacks registered at mock creation, which `spyOn` passes]
+
+A `vi.hoisted` `vi.fn` spy therefore keeps a `mockReturnValue` across tests with `restoreMocks` set.
