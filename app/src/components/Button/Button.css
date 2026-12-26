@@ -33,6 +33,10 @@
   }
 }
 
+.button-label:focus-visible {
+  outline-offset: calc(-1 * var(--spacing-xs));
+}
+
 .button-label--with-icon {
   display: flex;
   align-items: center;
