@@ -6,3 +6,4 @@ export type {
 } from './addFailure.ts';
 export { audioTrackLoadError } from './errors.ts';
 export { audioTrackPickError } from './errors.ts';
+export { audioTrackUpdateError } from './errors.ts';

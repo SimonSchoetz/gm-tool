@@ -11,3 +11,5 @@ export type CreateAudioTrackInput = {
   fileSize: number;
   durationMs: number | null;
 };
+// The name is the one column a track's owner edits; an emptied name is stored as typed.
+export type UpdateAudioTrackInput = { name: string };

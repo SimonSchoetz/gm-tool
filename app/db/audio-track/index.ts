@@ -4,4 +4,9 @@ export { get } from './get';
 export { getAll } from './get-all';
 export { removeFiles } from './remove-files';
 export { audioTrackTable } from './schema';
-export type { AudioTrack, CreateAudioTrackInput } from './types';
+export { update } from './update';
+export type {
+  AudioTrack,
+  CreateAudioTrackInput,
+  UpdateAudioTrackInput,
+} from './types';

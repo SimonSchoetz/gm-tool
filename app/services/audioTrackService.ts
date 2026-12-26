@@ -1,11 +1,12 @@
 import { invoke, pickFiles } from '@platform';
 import * as audioTrackDb from '@db/audio-track';
 import * as systemDb from '@db/_system';
-import type { AudioTrack } from '@db/audio-track';
+import type { AudioTrack, UpdateAudioTrackInput } from '@db/audio-track';
 import {
   AUDIO_FILE_EXTENSIONS,
   audioTrackLoadError,
   audioTrackPickError,
+  audioTrackUpdateError,
   isAudioFileExtension,
   type AudioTrackAddFailure,
 } from '@domain';
@@ -120,6 +121,17 @@ export const addAudioTracks = async (
     }
   }
   return failures;
+};
+
+export const updateAudioTrack = async (
+  id: string,
+  data: UpdateAudioTrackInput,
+): Promise<void> => {
+  try {
+    await audioTrackDb.update(id, data);
+  } catch (cause) {
+    throw audioTrackUpdateError(cause);
+  }
 };
 
 // Settles the tracks that a flow of this device recorded and never settled, because the app quit part-way or the settling failed. Never rejects: a failure leaves the ids recorded for the next start and must not keep the app from starting.

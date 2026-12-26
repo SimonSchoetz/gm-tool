@@ -12,8 +12,20 @@
 
 .audio-screen-top-row {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
   gap: var(--spacing-sm);
+}
+
+.audio-screen-search {
+  flex: 1;
+  min-width: 0;
+}
+
+.audio-screen-no-results {
+  padding: var(--spacing-lg);
+  text-align: center;
+  color: var(--color-text-muted);
+  font-family: var(--font-family-mono);
 }
 
 .audio-screen-status {

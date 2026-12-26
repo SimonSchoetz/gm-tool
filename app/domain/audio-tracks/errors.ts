@@ -15,3 +15,14 @@ export const audioTrackPickError = (cause?: unknown): AudioTrackPickError => {
   error.name = 'AudioTrackPickError';
   return error;
 };
+
+type AudioTrackUpdateError = Error & { name: 'AudioTrackUpdateError' };
+export const audioTrackUpdateError = (
+  cause?: unknown,
+): AudioTrackUpdateError => {
+  const error = new Error(
+    `Failed to update audio track: ${String(cause)}`,
+  ) as AudioTrackUpdateError;
+  error.name = 'AudioTrackUpdateError';
+  return error;
+};

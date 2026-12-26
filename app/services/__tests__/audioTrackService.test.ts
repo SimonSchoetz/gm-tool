@@ -12,6 +12,7 @@ const getAll = vi.hoisted(() => vi.fn<typeof audioTrackDb.getAll>());
 const get = vi.hoisted(() => vi.fn<typeof audioTrackDb.get>());
 const create = vi.hoisted(() => vi.fn<typeof audioTrackDb.create>());
 const removeFiles = vi.hoisted(() => vi.fn<typeof audioTrackDb.removeFiles>());
+const update = vi.hoisted(() => vi.fn<typeof audioTrackDb.update>());
 const generateAudioTrackId = vi.hoisted(() =>
   vi.fn<typeof audioTrackDb.generateAudioTrackId>(),
 );
@@ -32,6 +33,7 @@ vi.mock('@db/audio-track', () => ({
   get,
   create,
   removeFiles,
+  update,
   generateAudioTrackId,
 }));
 vi.mock('@db/_system', () => ({
@@ -47,6 +49,7 @@ beforeEach(() => {
   get.mockReset().mockResolvedValue(null);
   create.mockReset().mockResolvedValue('new-track');
   removeFiles.mockReset().mockResolvedValue();
+  update.mockReset().mockResolvedValue();
   generateAudioTrackId.mockReset().mockReturnValue('new-track');
   addPendingAudioTrackIds.mockReset().mockResolvedValue();
   removePendingAudioTrackIds.mockReset().mockResolvedValue();
@@ -206,6 +209,21 @@ describe('addAudioTracks file names', () => {
     expect(sameNameOtherSize).toEqual([]);
     expect(sameSizeOtherName).toEqual([]);
     expect(create).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('updateAudioTrack', () => {
+  it('writes the name of the track whose id is passed, and wraps a failed write in an update error', async () => {
+    const { updateAudioTrack } = await import('../audioTrackService');
+
+    await updateAudioTrack('track-1', { name: 'Renamed' });
+
+    expect(update).toHaveBeenCalledWith('track-1', { name: 'Renamed' });
+
+    update.mockRejectedValueOnce(new Error('locked'));
+    await expect(
+      updateAudioTrack('track-1', { name: 'x' }),
+    ).rejects.toMatchObject({ name: 'AudioTrackUpdateError' });
   });
 });
 
