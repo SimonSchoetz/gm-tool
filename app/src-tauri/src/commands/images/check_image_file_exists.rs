@@ -1,6 +1,7 @@
 use std::path::Path;
 
-use super::{app_data_dir, image_path, validate_image_request};
+use super::{image_path, validate_image_request};
+use crate::commands::app_files::app_data_dir;
 
 /// Checks whether a stored image file exists in the app's data directory.
 ///

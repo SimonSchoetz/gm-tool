@@ -14,7 +14,8 @@ import { DATABASE_FILE } from '../../domain/database';
 import {
   assertDevAppData,
   copyDatabase,
-  copyImages,
+  copyDataFolders,
+  DATA_FOLDERS,
   hasAppData,
   resolveAppDataDir,
 } from '../installedAppData';
@@ -148,33 +149,52 @@ describe('copyDatabase', () => {
   });
 });
 
-describe('copyImages', () => {
-  it('copies every image file into the target and leaves the source as it was', () => {
+describe('copyDataFolders', () => {
+  it.each(DATA_FOLDERS)(
+    'copies every file of the %s folder into the target and leaves the source as it was',
+    (folder) => {
+      const sourceFolder = join(sourceDir, folder);
+      mkdirSync(sourceFolder);
+      writeFileSync(join(sourceFolder, 'one.bin'), 'one');
+      writeFileSync(join(sourceFolder, 'two.bin'), 'two');
+
+      copyDataFolders(sourceDir, targetDir);
+
+      const targetFolder = join(targetDir, folder);
+      expect(readdirSync(targetFolder).sort()).toEqual(['one.bin', 'two.bin']);
+      expect(readFileSync(join(targetFolder, 'two.bin'), 'utf8')).toBe('two');
+      expect(readdirSync(sourceFolder).sort()).toEqual(['one.bin', 'two.bin']);
+    },
+  );
+
+  it('copies one folder when the source holds the other alone, and creates the missing one empty', () => {
     const sourceImages = join(sourceDir, 'images');
     mkdirSync(sourceImages);
     writeFileSync(join(sourceImages, 'one.png'), 'one');
-    writeFileSync(join(sourceImages, 'two.jpg'), 'two');
 
-    copyImages(sourceDir, targetDir);
+    copyDataFolders(sourceDir, targetDir);
 
-    const targetImages = join(targetDir, 'images');
-    expect(readdirSync(targetImages).sort()).toEqual(['one.png', 'two.jpg']);
-    expect(readFileSync(join(targetImages, 'two.jpg'), 'utf8')).toBe('two');
-    expect(readdirSync(sourceImages).sort()).toEqual(['one.png', 'two.jpg']);
+    expect(readdirSync(join(targetDir, 'images'))).toEqual(['one.png']);
+    expect(readdirSync(join(targetDir, 'audio'))).toEqual([]);
+    expect(existsSync(join(sourceDir, 'audio'))).toBe(false);
   });
 
-  it('creates an empty images directory when the source has none', () => {
-    copyImages(sourceDir, targetDir);
+  it('creates every data folder empty when the source has none', () => {
+    copyDataFolders(sourceDir, targetDir);
 
-    expect(readdirSync(join(targetDir, 'images'))).toEqual([]);
-    expect(existsSync(join(sourceDir, 'images'))).toBe(false);
+    for (const folder of DATA_FOLDERS) {
+      expect(readdirSync(join(targetDir, folder))).toEqual([]);
+      expect(existsSync(join(sourceDir, folder))).toBe(false);
+    }
   });
 
-  it('creates a missing target directory along with its empty images directory when the source has none', () => {
+  it('creates a missing target directory along with its empty data folders when the source has none', () => {
     const missingTarget = join(targetDir, 'not-yet');
 
-    copyImages(sourceDir, missingTarget);
+    copyDataFolders(sourceDir, missingTarget);
 
-    expect(readdirSync(join(missingTarget, 'images'))).toEqual([]);
+    for (const folder of DATA_FOLDERS) {
+      expect(readdirSync(join(missingTarget, folder))).toEqual([]);
+    }
   });
 });

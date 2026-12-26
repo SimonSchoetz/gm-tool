@@ -21,10 +21,17 @@ import { openSqliteDatabase } from '../sqliteDatabase';
 import { createTempDirectory } from './support/tempDirectory';
 
 const FIXTURES_DIR = resolve(import.meta.dirname, '../fixtures/images');
-const fixturePaths = readdirSync(FIXTURES_DIR)
+const AUDIO_FIXTURES_DIR = resolve(import.meta.dirname, '../fixtures/audio');
+const imageFixturePaths = readdirSync(FIXTURES_DIR)
   .sort()
   .map((name) => join(FIXTURES_DIR, name));
-const [landscapePng] = fixturePaths;
+const audioFixturePaths = readdirSync(AUDIO_FIXTURES_DIR)
+  .sort()
+  .map((name) => join(AUDIO_FIXTURES_DIR, name));
+const fixturePaths = [...imageFixturePaths, ...audioFixturePaths];
+const [landscapePng] = imageFixturePaths;
+const tavernSong = join(AUDIO_FIXTURES_DIR, 'Tavern Song.wav');
+const brokenMp3 = join(AUDIO_FIXTURES_DIR, 'Broken.mp3');
 
 let temp: ReturnType<typeof createTempDirectory>;
 let context: CommandContext;
@@ -33,9 +40,11 @@ beforeEach(async () => {
   temp = createTempDirectory();
   const imagesDir = join(temp.dir, 'images');
   mkdirSync(imagesDir);
+  const audioDir = join(temp.dir, 'audio');
+  mkdirSync(audioDir);
   const db = openSqliteDatabase(':memory:');
   await db.execute('CREATE TABLE _system (id TEXT PRIMARY KEY, value TEXT)');
-  context = { db, imagesDir, fixturePaths };
+  context = { db, imagesDir, audioDir, fixturePaths };
 });
 
 afterEach(async () => {
@@ -157,6 +166,92 @@ describe('answerCommand', () => {
       ),
     ).resolves.toBe(false);
     expect(existsSync(join(context.imagesDir, 'there.jpg'))).toBe(false);
+  });
+
+  it('inspect_audio answers the size and the length of a fixture, and no length for a file that is no WAV', async () => {
+    await expect(
+      answerCommand('inspect_audio', { sourcePath: tavernSong }, context),
+    ).resolves.toEqual({
+      fileSize: statSync(tavernSong).size,
+      durationMs: 3000,
+    });
+    await expect(
+      answerCommand('inspect_audio', { sourcePath: brokenMp3 }, context),
+    ).resolves.toEqual({
+      fileSize: statSync(brokenMp3).size,
+      durationMs: null,
+    });
+  });
+
+  it('save_audio copies a fixture to <id>.<extension> in the audio directory and leaves the images directory alone', async () => {
+    await expect(
+      answerCommand(
+        'save_audio',
+        { id: 'aud1', extension: 'wav', sourcePath: tavernSong },
+        context,
+      ),
+    ).resolves.toBeNull();
+
+    expect(readFileSync(join(context.audioDir, 'aud1.wav'))).toEqual(
+      readFileSync(tavernSong),
+    );
+    expect(readdirSync(context.imagesDir)).toEqual([]);
+  });
+
+  it('inspect_audio and save_audio reject a source outside the fixtures with status 400, naming sourcePath, and copy nothing', async () => {
+    const foreign = join(temp.dir, 'foreign.wav');
+    writeFileSync(foreign, 'secret');
+
+    for (const [command, args] of [
+      ['inspect_audio', { sourcePath: foreign }],
+      ['save_audio', { id: 'aud1', extension: 'wav', sourcePath: foreign }],
+    ] as const) {
+      await expect(answerCommand(command, args, context)).rejects.toSatisfy(
+        (error: unknown) =>
+          isRequestRejectionError(error) &&
+          error.status === 400 &&
+          error.message.startsWith('sourcePath '),
+      );
+    }
+    expect(readdirSync(context.audioDir)).toEqual([]);
+  });
+
+  it('rejects an audio id that would leave the audio directory, or an extension that is no audio format, with status 400', async () => {
+    await expect(
+      answerCommand(
+        'save_audio',
+        { id: '../x', extension: 'wav', sourcePath: tavernSong },
+        context,
+      ),
+    ).rejects.toSatisfy(
+      (error: unknown) =>
+        isRequestRejectionError(error) &&
+        error.status === 400 &&
+        error.message.endsWith(': ../x.wav'),
+    );
+    await expect(
+      answerCommand('delete_audio', { id: 'aud1', extension: 'png' }, context),
+    ).rejects.toSatisfy(
+      (error: unknown) =>
+        isRequestRejectionError(error) && error.status === 400,
+    );
+  });
+
+  it('delete_audio removes only its file, and succeeds when the file is already gone', async () => {
+    writeFileSync(join(context.audioDir, 'gone.mp3'), 'gone');
+    writeFileSync(join(context.audioDir, 'kept.mp3'), 'kept');
+
+    for (let call = 0; call < 2; call++) {
+      await expect(
+        answerCommand(
+          'delete_audio',
+          { id: 'gone', extension: 'mp3' },
+          context,
+        ),
+      ).resolves.toBeNull();
+    }
+
+    expect(readdirSync(context.audioDir)).toEqual(['kept.mp3']);
   });
 
   it('init_connectivity answers the stored device id, or a well-formed placeholder when no device row exists', async () => {

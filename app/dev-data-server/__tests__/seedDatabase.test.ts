@@ -39,9 +39,12 @@ describe('seedDatabase', { timeout: 30_000 }, () => {
     await runMigrations(db, skipBackup);
     const imagesDirectory = createTempDirectory();
     onTestFinished(imagesDirectory.remove);
+    const audioDirectory = createTempDirectory();
+    onTestFinished(audioDirectory.remove);
     const context = {
       db,
       imagesDir: imagesDirectory.dir,
+      audioDir: audioDirectory.dir,
       fixturePaths: readFixturePaths(),
     };
 

@@ -1,5 +1,23 @@
 [
   {
+    "file": "src/commands/app_files.rs",
+    "mutant": "replace app_data_dir -> Result<PathBuf, String> with Ok(Default::default())",
+    "occurrence": 0,
+    "reason": "the function reads a directory from the path resolver of the AppHandle, of the Wry runtime (the mock runtime of tauri::test makes a handle of another type, so no test can build the one the command takes); the tests hand the directory to the _in functions that use it"
+  },
+  {
+    "file": "src/commands/audio/delete_audio.rs",
+    "mutant": "replace delete_audio -> Result<(), String> with Ok(())",
+    "occurrence": 0,
+    "reason": "the command only takes the directory from the AppHandle and calls delete_in, whose logic the tests cover; the AppHandle the command takes is the Wry runtime's, and the mock runtime of tauri::test makes a handle of another type, so no test can pass one to the command"
+  },
+  {
+    "file": "src/commands/audio/save_audio.rs",
+    "mutant": "replace save_audio -> Result<(), String> with Ok(())",
+    "occurrence": 0,
+    "reason": "the command only takes the directory from the AppHandle and calls save_in, whose logic the tests cover; the AppHandle the command takes is the Wry runtime's, and the mock runtime of tauri::test makes a handle of another type, so no test can pass one to the command"
+  },
+  {
     "file": "src/commands/database_backup/finish_database_backup.rs",
     "mutant": "replace finish_database_backup -> Result<(), String> with Ok(())",
     "occurrence": 0,
@@ -64,12 +82,6 @@
     "mutant": "replace get_image_url -> Result<String, String> with Ok(String::new())",
     "occurrence": 0,
     "reason": "the command only takes the directory from the AppHandle and calls url_in, whose logic the tests cover; the AppHandle the command takes is the Wry runtime's, and the mock runtime of tauri::test makes a handle of another type, so no test can pass one to the command"
-  },
-  {
-    "file": "src/commands/images/mod.rs",
-    "mutant": "replace app_data_dir -> Result<PathBuf, String> with Ok(Default::default())",
-    "occurrence": 0,
-    "reason": "the function reads a directory from the path resolver of the AppHandle, of the Wry runtime (the mock runtime of tauri::test makes a handle of another type, so no test can build the one the command takes); the tests hand the directory to the _in functions that use it"
   },
   {
     "file": "src/commands/images/read_image_bytes.rs",

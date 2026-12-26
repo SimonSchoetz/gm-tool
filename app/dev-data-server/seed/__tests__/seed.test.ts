@@ -17,10 +17,13 @@ describe('runSeed', () => {
     const db = openTestDatabase();
     const imagesDirectory = createTempDirectory();
     onTestFinished(imagesDirectory.remove);
+    const audioDirectory = createTempDirectory();
+    onTestFinished(audioDirectory.remove);
     await runMigrations(db, skipBackup);
     await runSeed({
       db,
       imagesDir: imagesDirectory.dir,
+      audioDir: audioDirectory.dir,
       fixturePaths: readFixturePaths(),
     });
 

@@ -1,4 +1,5 @@
 export * from './adventures';
+export * from './audio-tracks';
 export * from './base-entities';
 export * from './base-entity-content-sections';
 export * from './database';

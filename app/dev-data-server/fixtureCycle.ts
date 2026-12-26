@@ -1,11 +1,15 @@
-// Node host: the committed fixture images, and the cycle in which the web-mode file dialog hands them out, in file-name order, one per call.
+// Node host: the committed fixture images and audio files, and the cycle in which the web-mode file dialog hands them out, in file-name order, one per call.
 import { readdirSync } from 'node:fs';
 import { basename, extname, join, resolve } from 'node:path';
 
-const FIXTURES_DIR = resolve(import.meta.dirname, 'fixtures/images');
+const FIXTURE_DIRS = ['images', 'audio'].map((folder) =>
+  resolve(import.meta.dirname, 'fixtures', folder),
+);
 
 export const readFixturePaths = (): string[] =>
-  readdirSync(FIXTURES_DIR).map((name) => join(FIXTURES_DIR, name));
+  FIXTURE_DIRS.flatMap((dir) =>
+    readdirSync(dir).map((name) => join(dir, name)),
+  );
 
 export const createFixtureCycle = (
   fixturePaths: readonly string[],

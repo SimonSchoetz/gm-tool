@@ -1,8 +1,11 @@
+pub mod app_files;
+pub mod audio;
 pub mod connectivity;
 pub mod database_backup;
 pub mod images;
 pub mod updater;
 
+pub use audio::{delete_audio, inspect_audio, save_audio};
 pub use connectivity::{
     enter_pairing_mode, exit_pairing_mode, get_connected_peers, init_connectivity,
     remove_trusted_peer, request_pairing_code, send_message, submit_pairing_code, update_own_name,

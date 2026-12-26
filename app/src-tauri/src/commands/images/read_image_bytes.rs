@@ -3,7 +3,8 @@ use base64::prelude::BASE64_STANDARD;
 use std::fs;
 use std::path::Path;
 
-use super::{app_data_dir, image_path, validate_image_request};
+use super::{image_path, validate_image_request};
+use crate::commands::app_files::app_data_dir;
 
 /// Reads a stored image file and returns its contents as a base64-encoded string.
 ///

@@ -22,6 +22,7 @@
 - Feature: data import from manual backups
   - needs to take care of versions of db (e.g. newer version of db schema is tried to be loaded into old version of app)
 - Feature: On-Page-Search (cmd+f) <- works natively on windows but not on mac
+- Security: the image and audio commands accept any source path (`save_image`, `inspect_audio`, `save_audio`); take a closer look before the app goes public
 
 ## v1.0.0 Ready
 
@@ -49,5 +50,6 @@
 - Epic: Combat generator
 - Feature: Source Material organization
   - Feature: Bulk import material, e. g. items
+- Feature: Sync audio tracks and their files to paired devices (tracks stay on the device they were added on for now). Fix the partial image sync first (see Closed Beta Ready): files travel whole as text messages, and audio files are much larger than images
 - AI USAGES
   - compact notes (keep meaning and context and shorten text with grammar adjustments ect.), e. g. `"beschützt die Kinder von Gräfin Sansuri"` -> `"schützt Gräfin Sansuri's Kinder"`

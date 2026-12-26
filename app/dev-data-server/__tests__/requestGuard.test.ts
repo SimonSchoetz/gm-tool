@@ -6,6 +6,7 @@ import {
   isFixturePath,
   isJsonContentType,
   isRequestRejectionError,
+  isSafeAudioFileName,
   isSafeImageFileName,
   readJsonBody,
   requestRejectionError,
@@ -91,6 +92,28 @@ describe('isSafeImageFileName', () => {
       expect(isSafeImageFileName(name)).toBe(false);
     },
   );
+});
+
+describe('isSafeAudioFileName', () => {
+  it.each(['abc_-1.mp3', 'AbC.wav', 'a.m4a', 'b.flac', 'c.ogg', 'd.aac'])(
+    'accepts %s',
+    (name) => {
+      expect(isSafeAudioFileName(name)).toBe(true);
+    },
+  );
+
+  it.each([
+    '../x.mp3',
+    'a.png',
+    'a',
+    'a/b.mp3',
+    'a\\b.mp3',
+    'a.mp3.exe',
+    '',
+    '.mp3',
+  ])('rejects %s', (name) => {
+    expect(isSafeAudioFileName(name)).toBe(false);
+  });
 });
 
 describe('isFixturePath', () => {

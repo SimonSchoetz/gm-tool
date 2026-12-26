@@ -8,6 +8,7 @@ describe('seedPlatform', () => {
     provideSeedContext({
       db: openSqliteDatabase(':memory:'),
       imagesDir: '/seed/images',
+      audioDir: '/seed/audio',
       fixturePaths: [],
     });
 

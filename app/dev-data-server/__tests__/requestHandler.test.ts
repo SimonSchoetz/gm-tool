@@ -72,10 +72,13 @@ beforeAll(async () => {
   temp = createTempDirectory();
   imagesDir = join(temp.dir, 'images');
   mkdirSync(imagesDir);
+  const audioDir = join(temp.dir, 'audio');
+  mkdirSync(audioDir);
   const db = openSqliteDatabase(':memory:');
   const handler = createRequestHandler({
     db,
     imagesDir,
+    audioDir,
     fixturePaths,
     nextFixture: (extensions) => nextFixture(extensions),
     version: VERSION,
