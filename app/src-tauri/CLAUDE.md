@@ -13,8 +13,10 @@ src-tauri/src/
 │   ├── identity.rs       # Device secret-key persistence
 │   ├── pairing.rs        # Pairing-mode session lifecycle
 │   └── connections.rs    # Main-connection lifecycle
-└── commands/           # Tauri commands, grouped by feature — one file per command; see per-feature sections below for the full current command list
+└── commands/           # Tauri commands, grouped by feature — one file per command; `mod.rs` re-exports the full list
     ├── mod.rs          # Re-exports every command for registration
+    ├── app_files.rs    # App data directory and file id check, shared by the file commands
+    ├── audio/
     ├── images/
     ├── updater/
     ├── database_backup/  # Backup file names and pruning for the copy taken before migrations — see Database Backup Commands below
@@ -99,18 +101,13 @@ Only the type alias (`PendingInstallState`) is re-exported from the module barre
 - Use snake_case for functions and variables
 - Use descriptive names that match the frontend API
 - Command names should be action-oriented (e.g., `save_image`, `delete_image`)
-- Command arguments are listed in Rust's snake_case throughout this file, but `#[tauri::command]` reads an argument from the `invoke` payload under its name in lowerCamelCase, so a TypeScript caller passes `prepare_database_backup`'s `database_file` and `ledger_head` as `invoke('prepare_database_backup', { databaseFile, ledgerHead })` (`app/db/database-backup.ts`). Only the argument name is converted: the fields of a struct argument follow the struct's own serde attributes, which is why `TrustedPeer` carries `#[serde(rename_all = "camelCase")]` for `init_connectivity`'s `trusted_peers`. Both facts are recorded in `.claude/knowledge/tauri.md`, the entry beginning "A `#[tauri::command]` argument is read".
+- A command declares its arguments in Rust's snake_case, but `#[tauri::command]` reads an argument from the `invoke` payload under its name in lowerCamelCase, so a TypeScript caller passes `prepare_database_backup`'s `database_file` and `ledger_head` as `invoke('prepare_database_backup', { databaseFile, ledgerHead })` (`app/db/database-backup.ts`). Only the argument name is converted: the fields of a struct argument follow the struct's own serde attributes, which is why `TrustedPeer` carries `#[serde(rename_all = "camelCase")]` for `init_connectivity`'s `trusted_peers`. Both facts are recorded in `.claude/knowledge/tauri.md`, the entry beginning "A `#[tauri::command]` argument is read".
 
 ## Common Patterns
 
 ### Accessing App Data Directory
 
-```rust
-let app_data_dir = app_handle
-    .path()
-    .app_data_dir()
-    .map_err(|e| format!("Failed to get app data directory: {}", e))?;
-```
+A command resolves the app data directory through `commands::app_files::app_data_dir` and checks a caller-supplied file id with `commands::app_files::is_valid_file_id`.
 
 Code that reaches the database file resolves the app config directory instead, where tauri-plugin-sql opens it, through `commands::database_backup::database_dir`.
 
@@ -145,216 +142,25 @@ let path = app_data_dir
     .join(format!("{}.{}", id, extension));
 ```
 
-## Image Commands
+## Commands
 
-### save_image
+Read a command's arguments, return value and errors from its source under `commands/`; this file states only what holds across commands and gets no per-command entry.
 
-Copies an image file from user's filesystem to app data directory.
+## File Commands
 
-**Arguments:**
-- `source_path: String` - Path to the source file
-- `id: String` - Unique identifier (nanoid)
-- `extension: String` - File extension (validated)
-
-**Location:** `images/{id}.{extension}` in app data directory
-
-### get_image_url
-
-Gets a URL that can be used in frontend `<img>` tags.
-
-**Arguments:**
-- `id: String` - Image identifier
-- `extension: String` - File extension
-
-**Returns:** Asset protocol URL
-
-### delete_image
-
-Deletes an image file from the filesystem.
-
-**Arguments:**
-- `id: String` - Image identifier
-- `extension: String` - File extension
-
-**Behavior:** Returns success even if file doesn't exist (already gone)
-
-### check_image_file_exists
-
-Reports whether `images/{id}.{extension}` exists in the app data directory.
-
-**Arguments:** `id: String`, `extension: String`
-
-**Returns:** `Result<bool, String>`
-
-### read_image_bytes
-
-Reads `images/{id}.{extension}` from the app data directory.
-
-**Arguments:** `id: String`, `extension: String`
-
-**Returns:** `Result<String, String>` — the file's contents, base64-encoded; `Err` when the file is missing or unreadable
-
-### save_image_bytes
-
-Writes base64-encoded bytes to `images/{id}.{extension}` in the app data directory, creating `images/` if needed and overwriting an existing file.
-
-**Arguments:** `id: String`, `extension: String`, `data_base64: String`
-
-**Returns:** `Result<(), String>`
+The image and audio commands keep each file as `images/{id}.{extension}` or `audio/{id}.{extension}` in the app data directory.
 
 ## Updater Commands
 
 The updater uses a two-phase flow: `download_update` fetches and stores the binary in `PendingInstallState`; `install_and_relaunch` consumes it and restarts the app. Both commands require `PendingInstallState` to be registered in `lib.rs` via `.manage(PendingInstallState::new(None))`.
 
-### check_update
-
-Checks whether a new version is available via `tauri-plugin-updater`.
-
-**Arguments:** none
-
-**Returns:** `Result<Option<String>, String>` — `Some(version_string)` if an update is available; `None` if already up to date; `Err(message)` on network or plugin failure.
-
-### download_update
-
-Downloads the update binary and stores it in `PendingInstallState` for a subsequent `install_and_relaunch` call.
-
-**Arguments:**
-- `on_event: Channel<DownloadEvent>` — IPC channel for streaming download progress to the frontend
-
-**`DownloadEvent` variants** (serialized with `tag = "event", content = "data"`, camelCase):
-- `Progress { chunkLength: number, contentLength: number | null }` — emitted once per downloaded chunk
-
-**Returns:** `Result<(), String>` — `Ok(())` on success; `Err(message)` if no update is available or the download fails.
-
-**Behavior:** Calls `updater.check()` internally — errors if no update is available rather than no-op.
-
-### install_and_relaunch
-
-Installs the previously downloaded update and restarts the application.
-
-**Arguments:** none
-
-**Returns:** `Result<(), String>` — errors with `"No downloaded update available"` if `download_update` was not called first; otherwise does not return (`app.restart()` is diverging).
-
-**Behavior:** Takes the pending install out of state (leaving `None`), calls `update.install(bytes)`, then calls `app.restart()`. Calling this without a prior successful `download_update` is an error.
-
 ## Database Backup Commands
 
-Before pending migrations run, `backupDatabase` (`app/db/database-backup.ts`) copies the database with `VACUUM INTO` through tauri-plugin-sql, calling these three commands in order; they own the backup file names and the pruning, which need filesystem access the webview lacks. Each takes `database_file: String`, a bare file name (ASCII letters, digits, `_`, `-`, `.`, no leading `.`), and `ledger_head: String`, the highest migration id in the `_migrations` ledger (digits fitting a `u64`), returns `Err` for any other value, and works in the directory `database_dir` returns (see Common Patterns). A finished backup is named `<database_file>.bak-<ledger_head>`.
-
-### prepare_database_backup
-
-**Returns:** `Result<Option<String>, String>` — the staging path `<database_file>.bak-<ledger_head>.partial` for `VACUUM INTO` to write to, after deleting a staging file an interrupted attempt left; `None` when the finished backup for that ledger head already exists, which is then kept and no copy is taken.
-
-### finish_database_backup
-
-**Returns:** `Result<(), String>` — renames the staging copy to its backup name; `Err` when there is no staging copy.
-
-### prune_database_backups
-
-**Returns:** `Result<(), String>` — deletes finished backups of `database_file` until three remain: the one at `ledger_head` and the two others with the highest ledger heads. Staging files and every other file are left alone. The frontend logs a failure and runs the migrations anyway.
+Before pending migrations run, `backupDatabase` (`app/db/database-backup.ts`) copies the database with `VACUUM INTO` through tauri-plugin-sql, calling `prepare_database_backup`, `finish_database_backup` and `prune_database_backups` in order; they own the backup file names and the pruning, which need filesystem access the webview lacks. Each takes `database_file: String`, a bare file name (ASCII letters, digits, `_`, `-`, `.`, no leading `.`), and `ledger_head: String`, the highest migration id in the `_migrations` ledger (digits fitting a `u64`), returns `Err` for any other value, and works in the directory `database_dir` returns (see Common Patterns). A finished backup is named `<database_file>.bak-<ledger_head>`. The frontend logs a failed prune and runs the migrations anyway.
 
 ## Connectivity Commands
 
 Connectivity commands adapt `connectivity/` (the networking core — see Structure above) to the `#[tauri::command]` boundary; each command is a thin delegation with no logic of its own. All connectivity commands take `state: State<'_, ConnectivityState>`, where `ConnectivityState = Arc<Mutex<ConnectivityData>>` is registered in `lib.rs` via `.manage(ConnectivityState::default())`.
-
-### init_connectivity
-
-Initializes the connectivity endpoint and restores trusted peers.
-
-**Arguments:**
-- `app_handle: AppHandle`
-- `state: State<'_, ConnectivityState>`
-- `own_name: Option<String>`
-- `trusted_peers: Vec<TrustedPeer>` — each `{ endpointId: String, name: Option<String> }`; Rust only consumes `endpointId` (`name` persists TS-side only)
-
-**Returns:** `Result<String, String>` — own endpoint id on success
-
-**Behavior:** delegates to `connectivity::init`.
-
-### enter_pairing_mode
-
-Starts advertising this device for pairing and probes already-known peers retroactively (peers discovered before the session started are probed immediately rather than waiting for the next mDNS announcement).
-
-**Arguments:**
-- `app_handle: AppHandle`
-- `state: State<'_, ConnectivityState>`
-
-**Returns:** `Result<String, String>` — the session's 6-digit pairing code, generated when the session opens and returned unchanged to every later caller while it stays open
-
-**Behavior:** delegates to `connectivity::enter_pairing_mode`.
-
-### exit_pairing_mode
-
-**Arguments:** `state: State<'_, ConnectivityState>`
-
-**Returns:** `Result<(), String>`
-
-**Behavior:** delegates to `connectivity::exit_pairing_mode`.
-
-### submit_pairing_code
-
-Submits a pairing code as the requesting side.
-
-**Arguments:**
-- `state: State<'_, ConnectivityState>`
-- `endpoint_id: String`
-- `code: String`
-
-**Returns:** `Result<(), String>`
-
-**Behavior:** delegates to `connectivity::submit_pairing_code`.
-
-### request_pairing_code
-
-Asks the other side to display its pairing code.
-
-**Arguments:**
-- `state: State<'_, ConnectivityState>`
-- `endpoint_id: String`
-
-**Returns:** `Result<(), String>`
-
-**Behavior:** delegates to `connectivity::request_pairing_code`.
-
-### send_message
-
-**Arguments:**
-- `state: State<'_, ConnectivityState>`
-- `endpoint_id: String`
-- `envelope: String` — opaque serialized payload; Rust does not interpret its contents
-
-**Returns:** `Result<(), String>`
-
-**Behavior:** delegates to `connectivity::send_envelope`.
-
-### remove_trusted_peer
-
-**Arguments:**
-- `state: State<'_, ConnectivityState>`
-- `endpoint_id: String`
-
-**Returns:** `Result<(), String>`
-
-**Behavior:** delegates to `connectivity::remove_peer`.
-
-### get_connected_peers
-
-**Arguments:** `state: State<'_, ConnectivityState>`
-
-**Returns:** `Result<Vec<String>, String>` — connected peers' endpoint ids
-
-**Behavior:** delegates to `connectivity::connected_peers`.
-
-### update_own_name
-
-**Arguments:**
-- `state: State<'_, ConnectivityState>`
-- `name: Option<String>`
-
-**Returns:** `Result<(), String>`
-
-**Behavior:** delegates to `connectivity::set_own_name`.
 
 ## Testing
 
