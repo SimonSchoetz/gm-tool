@@ -1,7 +1,6 @@
 use std::path::PathBuf;
 use tauri::Manager;
 
-/// File ids come from nanoid over the URL-safe alphabet. Restricting to that character class keeps a peer- or webview-supplied id from carrying a path separator, a `..` sequence, or a NUL into the joined file path — `PathBuf::join` does not resolve any of them, the OS does, at open time.
 pub(crate) fn is_valid_file_id(id: &str) -> bool {
     !id.is_empty()
         && id
@@ -9,7 +8,6 @@ pub(crate) fn is_valid_file_id(id: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
 }
 
-/// The app data directory every command that stores files resolves its folder under.
 pub(crate) fn app_data_dir(app_handle: &tauri::AppHandle) -> Result<PathBuf, String> {
     app_handle
         .path()

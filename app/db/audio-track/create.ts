@@ -3,7 +3,6 @@ import { buildCreateQuery, generateDbTimestamps } from '../util';
 import { getDatabase } from '../database';
 import type { CreateAudioTrackInput } from './types';
 
-// The caller supplies the id (generateAudioTrackId), so it can record the track before its file is written (services/audioTrackService.ts). The file is copied first and the row inserted after it, so no row ever names a missing file.
 export const create = async (
   input: CreateAudioTrackInput,
   id: string,

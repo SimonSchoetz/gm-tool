@@ -76,7 +76,6 @@ const imageFile = (
   return { name, path: join(context.imagesDir, name) };
 };
 
-// The one place an audio command's `id` and `extension` become a file, as `imageFile` is for images.
 const audioFile = (
   args: Record<string, unknown>,
   context: CommandContext,
@@ -113,7 +112,7 @@ export const answerCommand = async (
       if (!isFixturePath(args.sourcePath, context.fixturePaths)) {
         throw requestRejectionError(
           400,
-          'sourcePath must be one of the fixture images the dialog offers',
+          'sourcePath must be one of the fixture files the dialog offers',
         );
       }
       mkdirSync(context.imagesDir, { recursive: true });

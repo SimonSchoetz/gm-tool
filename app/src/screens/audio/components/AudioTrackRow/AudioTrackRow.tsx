@@ -58,12 +58,10 @@ export const AudioTrackRow: FCProps<Props> = ({
     onNameBlur(track.id);
   };
 
-  // A press on the trash must not take the focus from where it is: a row that moved between the press and the release would put another row's trash under the pointer.
   const onDeleteMouseDown = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
   };
 
-  // The prevented mouse down leaves the focus elsewhere and the dialog gives the focus back to the element that was focused when it opened, so the trash takes it first.
   const onDeleteClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.currentTarget.focus();
     openDeleteDialog({

@@ -19,7 +19,6 @@ type AddProgress = {
   onTrackSaved: () => void;
 };
 
-// Removes the files of each recorded track no row names and then forgets it; a track a row names is only forgotten. A track whose removal fails stays recorded, so the next start tries again. Never rejects: the row is the only authority over the track, and a leftover file nothing names is invisible.
 const settle = async (ids: string[]): Promise<void> => {
   for (const id of ids) {
     try {
@@ -28,12 +27,11 @@ const settle = async (ids: string[]): Promise<void> => {
       }
       await systemDb.removePendingAudioTrackIds([id]);
     } catch {
-      // Swallowed on purpose: see the comment above.
+      // Never rejects: the row is the only authority over the track, and the id stays recorded for the next start. Also keeps the catch block non-empty for no-empty.
     }
   }
 };
 
-// The path's file name, split on both separators, and the part before and after its last dot.
 const parsePath = (
   path: string,
 ): { fileName: string; baseName: string; extension: string } => {
@@ -46,7 +44,6 @@ const parsePath = (
   };
 };
 
-// Records the id before the file is written and settles it when the flow ends, failed or not, so a quit part-way leaves either a complete track or a recorded leftover that the next start removes.
 const addOne = async (path: string): Promise<AudioTrackAddFailure | null> => {
   const { fileName, baseName, extension } = parsePath(path);
   try {
@@ -97,7 +94,6 @@ export const getAudioTracks = async (): Promise<AudioTrack[]> => {
   }
 };
 
-// The paths the user picked, or null when the dialog was cancelled.
 export const pickAudioFiles = async (): Promise<string[] | null> => {
   try {
     return await pickFiles({ extensions: AUDIO_FILE_EXTENSIONS });
@@ -106,7 +102,6 @@ export const pickAudioFiles = async (): Promise<string[] | null> => {
   }
 };
 
-// Adds the files one after another and reports each file's start and each saved track. A file that cannot be added is returned as a failure and never stops the others; never rejects.
 export const addAudioTracks = async (
   paths: string[],
   { onFileStart, onTrackSaved }: AddProgress,
@@ -124,7 +119,6 @@ export const addAudioTracks = async (
   return failures;
 };
 
-// Records the id, deletes the row and settles, so a quit between the row and the files leaves a recorded leftover the next start removes. A failed row delete raises and the track keeps its files: the settling only forgets an id whose row still exists. A failed file removal raises nothing and stays recorded.
 export const deleteAudioTrack = async (id: string): Promise<void> => {
   try {
     await systemDb.addPendingAudioTrackIds([id]);
@@ -149,11 +143,10 @@ export const updateAudioTrack = async (
   }
 };
 
-// Settles the tracks that a flow of this device recorded and never settled, because the app quit part-way or the settling failed. Never rejects: a failure leaves the ids recorded for the next start and must not keep the app from starting.
 export const cleanUpAbandonedAudioFiles = async (): Promise<void> => {
   try {
     await settle(await systemDb.getPendingAudioTrackIds());
   } catch {
-    // Swallowed on purpose: see the comment above.
+    // Never keeps the app from starting; the ids stay recorded for the next start. Also keeps the catch block non-empty for no-empty.
   }
 };

@@ -30,7 +30,6 @@ export const AudioScreen = () => {
   const [focusTarget, setFocusTarget] = useState<FocusTarget | null>(null);
 
   const hasTracks = tracks.length > 0;
-  // With no track the search field is not shown, so a term typed earlier is dropped here and a new list starts unfiltered. React's "adjust state during render" form, as `useSyncedInputValue` uses.
   if (!hasTracks && searchTerm !== '') {
     setSearchTerm('');
   }
@@ -49,7 +48,6 @@ export const AudioScreen = () => {
     />
   );
 
-  // The target is chosen from the rows shown now and takes the focus once the deleted row has left the list, which is also after the dialog has let go of the focus.
   const deleteAndFocus = async (trackId: string) => {
     const target = getFocusAfterDelete(visibleTracks, trackId);
     await deleteTrack(trackId);
@@ -64,7 +62,6 @@ export const AudioScreen = () => {
     setHeldTrack({ id: track.id, name: getTrackDisplayName(track) });
   };
 
-  // Released one task after the blur, never in the blur handler: the next control has to hold the focus before the row moves, or the keyboard focus is lost. Only when the held row is still the one that blurred: a focus moved to another row's field has already replaced it.
   const onNameBlur = (trackId: string) => {
     setTimeout(() => {
       setHeldTrack((held) => (held?.id === trackId ? null : held));

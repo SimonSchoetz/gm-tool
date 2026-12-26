@@ -57,7 +57,6 @@ export const DeleteDialog: FCProps<Props> = ({
     },
   );
 
-  // The one-click dialog focuses its panel, not CONFIRM: an Enter still held down from opening the dialog would activate a focused button, and reaches nothing on a container.
   useEffect(() => {
     const target = oneClickConfirm ? panelRef.current : inputRef.current;
     target?.focus();

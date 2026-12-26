@@ -7,8 +7,6 @@ import {
   SAVED_AUDIO_FILE_SIZE,
 } from './support/hostCommands';
 
-// Runs the real audioTrackService and its startup cleanup against the real in-memory database, with only the audio file commands answered by a stand-in; audioTrackService.test.ts mocks the db modules to test the service's own branching.
-
 vi.mock('@tauri-apps/plugin-sql', async () => {
   const { openTestDatabase } =
     await import('@db/__tests__/support/sqlite-test-database');

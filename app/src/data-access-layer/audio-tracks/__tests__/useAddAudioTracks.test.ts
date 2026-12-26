@@ -18,7 +18,6 @@ vi.mock('@services/audioTrackService', () => ({
   addAudioTracks,
 }));
 
-// An add that ends when the test calls the returned function, with the failures it gives.
 const deferAdd = () => {
   let finish: ((failures: AudioTrackAddFailure[]) => void) | null = null;
   const added = new Promise<AudioTrackAddFailure[]>((resolve) => {

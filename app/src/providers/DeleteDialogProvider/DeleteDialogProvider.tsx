@@ -15,7 +15,6 @@ export const DeleteDialogProvider: FCProps<Props> = ({ children }) => {
 
   // Counts the openings: it keys `DeleteDialog`, because a second opening within the closing transition keeps the old dialog mounted, which would neither take the focus again nor drop the text typed into it.
   const [openingCount, setOpeningCount] = useState(0);
-  // The control that was focused when the dialog opened, null once the dialog is confirmed.
   const openerRef = useRef<HTMLElement | null>(null);
 
   const openDeleteDialog = (props: DeleteDialogProps) => {
@@ -29,7 +28,6 @@ export const DeleteDialogProvider: FCProps<Props> = ({ children }) => {
 
   const onDeletionConfirm = () => {
     openerRef.current = null;
-    // Blurred before the caller runs, so its own focus call wins, and before the closing transition: the dialog stays rendered for it, and a focused CONFIRM would take an Enter still held down and confirm again.
     if (document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
     }
@@ -37,7 +35,6 @@ export const DeleteDialogProvider: FCProps<Props> = ({ children }) => {
     setPopupState('closed');
   };
 
-  // Closing without confirming (Escape, the overlay) hands the focus back to the opener while it is still in the document; an opener that is gone, such as an entry of a closed menu, leaves the focus where the blur put it.
   useEffect(() => {
     if (popupState !== 'closed') return;
     const opener = openerRef.current;

@@ -1,9 +1,7 @@
-// Audio-related commands
 mod delete_audio;
 mod inspect_audio;
 mod save_audio;
 
-// Re-export the command functions
 pub use delete_audio::delete_audio;
 pub use inspect_audio::inspect_audio;
 pub use save_audio::save_audio;
@@ -14,10 +12,8 @@ use crate::commands::app_files::is_valid_file_id;
 
 pub(crate) const VALID_EXTENSIONS: [&str; 6] = ["mp3", "m4a", "aac", "wav", "flac", "ogg"];
 
-/// The folder of the app data directory that holds the stored audio files.
 pub(crate) const AUDIO_DIR: &str = "audio";
 
-/// The error that names the id or the extension an audio file name cannot carry. Each command runs it before it resolves the app data directory, so a bad request is refused first.
 pub(crate) fn validate_audio_request(id: &str, extension: &str) -> Result<(), String> {
     if !is_valid_file_id(id) {
         return Err(format!("Invalid audio id: {id}"));
@@ -30,7 +26,6 @@ pub(crate) fn validate_audio_request(id: &str, extension: &str) -> Result<(), St
     Ok(())
 }
 
-/// The path of the stored audio file `<id>.<extension>` under `app_data_dir`, or the error `validate_audio_request` gives.
 pub(crate) fn audio_path(
     app_data_dir: &Path,
     id: &str,

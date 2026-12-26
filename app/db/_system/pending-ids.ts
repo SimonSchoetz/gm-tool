@@ -2,7 +2,7 @@ import { getDatabase } from '../database';
 import { get } from './get';
 import { pendingIdsSchema } from './schema';
 
-// A list is a JSON array in one `_system` row, never synced. Adding and removing are each one statement that merges with the stored list in SQL, so two flows running at once cannot overwrite each other's ids with a list read before the other wrote. The key is always one of the module-level constants of `domain/database/`, passed by the accessor files beside this one.
+// Add and remove each merge with the stored list in one SQL statement, so two flows running at once cannot overwrite each other's ids with a list read before the other wrote.
 
 export const getPendingIds = async (key: string): Promise<string[]> => {
   const raw = await get(key);

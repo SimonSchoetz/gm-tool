@@ -1,4 +1,3 @@
-// Node host: the committed fixture images and audio files, and the cycle in which the web-mode file dialog hands them out, in file-name order, one per call.
 import { readdirSync } from 'node:fs';
 import { basename, extname, join, resolve } from 'node:path';
 
@@ -11,7 +10,6 @@ export const readFixturePaths = (): string[] =>
     readdirSync(dir).map((name) => join(dir, name)),
   );
 
-// The multiple-selection dialog hands out every fixture the dialog offers, in file-name order; none counts as a cancelled dialog.
 export const listFixtures = (
   fixturePaths: readonly string[],
   extensions: readonly string[],

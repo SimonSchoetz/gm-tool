@@ -32,7 +32,7 @@ const LANDSCAPE_FIXTURE = 'landscape.png';
 const PORTRAIT_FIXTURE = 'portrait.jpg';
 const SQUARE_FIXTURE = 'square.webp';
 
-// The audio fixtures the seed adds as tracks; campfire.wav and Broken.mp3 stay out, for a check that adds them.
+// campfire.wav and Broken.mp3 stay out, for a check that adds them.
 const SEEDED_AUDIO_FIXTURES = [
   'Tavern Song.wav',
   'Track 10.wav',
@@ -106,7 +106,7 @@ const createNamedBaseEntityWithImage = async (
   return id;
 };
 
-// Expects the context's database to be freshly migrated and empty; the images go through the context's command table into its images folder. The fixtures are looked up before any row is written, so a missing one leaves the database untouched.
+// Expects the context's database to be freshly migrated and empty; the images and the audio tracks go through the context's command table into its images and audio folders. The fixtures are looked up before any row is written, so a missing one leaves the database untouched.
 export const runSeed = async (context: CommandContext): Promise<void> => {
   const landscape = fixturePathNamed(context.fixturePaths, LANDSCAPE_FIXTURE);
   const portrait = fixturePathNamed(context.fixturePaths, PORTRAIT_FIXTURE);

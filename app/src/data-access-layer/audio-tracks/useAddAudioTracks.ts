@@ -26,7 +26,7 @@ type UseAddAudioTracksReturn = AddStatus & {
 export const useAddAudioTracks = (): UseAddAudioTracksReturn => {
   const queryClient = useQueryClient();
 
-  // The status lives in the query cache, not in component state, so leaving the screen neither stops the adding nor loses its progress or its notice. `skipToken` never fetches it, so the incoming-sync invalidation of every query cannot reset it, and `gcTime: Infinity` keeps it while no screen shows it.
+  // `skipToken` never fetches it, so the incoming-sync invalidation of every query cannot reset it, and `gcTime: Infinity` keeps it while no screen shows it.
   const { data: status = IDLE_STATUS } = useQuery<AddStatus>({
     queryKey: audioTrackKeys.addStatus(),
     queryFn: skipToken,
@@ -71,7 +71,6 @@ export const useAddAudioTracks = (): UseAddAudioTracksReturn => {
     },
   });
 
-  // Read from the mutation cache, not from addMutation: the screen's button and its empty state are two hook instances, and a second call in the same call stack as the first would pass a value read from render state.
   const isAdding = useIsMutating({ mutationKey: audioTrackKeys.add() }) > 0;
 
   const addTracks = (): boolean => {

@@ -4,7 +4,6 @@ import { sortTracks } from './sortTracks';
 
 export type HeldTrack = { id: string; name: string };
 
-// The held track is ordered and matched by the display name it had when its field took focus and is always shown, so a row does not move or vanish while its name is typed.
 export const getVisibleTracks = (
   tracks: AudioTrack[],
   searchTerm: string,

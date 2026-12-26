@@ -8,7 +8,6 @@ use symphonia::core::io::MediaSourceStream;
 use symphonia::core::meta::MetadataOptions;
 use symphonia::core::units::Timestamp;
 
-/// What the app stores about an audio file besides its bytes.
 #[derive(Serialize, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct AudioInfo {
@@ -16,17 +15,8 @@ pub struct AudioInfo {
     pub duration_ms: Option<u64>,
 }
 
-/// Reads the size and the length of an audio file. The length is `None` when the file's format, track or time base cannot be read.
-///
-/// # Arguments
-/// * `source_path` - Path to the audio file
-///
-/// # Returns
-/// * `Ok(AudioInfo)` with the size in bytes and the length in milliseconds
-/// * `Err(String)` with error message when the source is not a readable file
 #[tauri::command]
 pub async fn inspect_audio(source_path: String) -> Result<AudioInfo, String> {
-    // source_path is deliberately unvalidated: no peer message routes to this command, and a compromised webview — the only caller — already holds sql:allow-execute and sql:allow-select, so constraining the path grants nothing it cannot already do. A real constraint needs a capability token tying the path to a dialog the user actually opened.
     let source = PathBuf::from(source_path);
     let file_size = file_size_of(&source)?;
     let duration_ms = tauri::async_runtime::spawn_blocking(move || audio_duration_ms(&source))
@@ -48,7 +38,7 @@ fn file_size_of(source: &Path) -> Result<u64, String> {
     Ok(metadata.len())
 }
 
-/// The length of the file's default audio track: the sum of its packets' durations, read without decoding. A header's frame count is an estimate for raw AAC, so it is never used.
+/// A header's frame count is an estimate for raw AAC, so the length sums the packets' durations instead.
 fn audio_duration_ms(path: &Path) -> Option<u64> {
     let stream = MediaSourceStream::new(Box::new(File::open(path).ok()?), Default::default());
     let mut hint = Hint::new();
@@ -83,7 +73,6 @@ mod tests {
     use super::*;
     use crate::commands::database_backup::test_dir::TestDir;
 
-    /// A canonical PCM WAV of 8-bit mono samples at 1000 Hz with a 44-byte header.
     fn wav_of(seconds: u32) -> Vec<u8> {
         let sample_rate: u32 = 1000;
         let data_len = sample_rate * seconds;

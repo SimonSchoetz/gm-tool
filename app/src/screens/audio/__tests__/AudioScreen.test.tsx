@@ -39,7 +39,6 @@ vi.mock('@services/audioTrackService', () => ({
   addAudioTracks,
 }));
 
-// What the mocked database holds: a save writes it, a reload reads it.
 let stored: AudioTrack[] = [];
 
 const nameFields = () =>

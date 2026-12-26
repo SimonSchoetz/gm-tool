@@ -35,7 +35,6 @@
   flex-shrink: 0;
 }
 
-/* Visually hidden, read by screen readers. */
 .audio-screen-progress {
   position: absolute;
   overflow: hidden;

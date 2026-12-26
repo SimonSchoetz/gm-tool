@@ -2,7 +2,6 @@ import type { AudioTrack } from '@db/audio-track';
 
 export type FocusTarget = { kind: 'trash'; trackId: string } | { kind: 'add' };
 
-// The next shown row's trash icon, else the previous one's, else "Add tracks".
 export const getFocusAfterDelete = (
   shownTracks: AudioTrack[],
   deletedId: string,

@@ -4,16 +4,6 @@ use std::path::Path;
 use super::{audio_path, validate_audio_request};
 use crate::commands::app_files::app_data_dir;
 
-/// Deletes an audio file from the app's data directory.
-///
-/// # Arguments
-/// * `app_handle` - Tauri app handle for accessing app directories
-/// * `id` - Unique identifier for the audio track
-/// * `extension` - File extension (mp3, m4a, aac, wav, flac, ogg)
-///
-/// # Returns
-/// * `Ok(())` on success (even if file doesn't exist - already gone)
-/// * `Err(String)` with error message on critical failure
 #[tauri::command]
 pub async fn delete_audio(
     app_handle: tauri::AppHandle,
@@ -64,7 +54,6 @@ mod tests {
     #[test]
     fn fails_when_the_file_cannot_be_removed_for_a_reason_other_than_being_absent() {
         let dir = TestDir::new("audio-delete-unremovable");
-        // A folder where the file belongs: remove_file fails on it, and not with NotFound.
         fs::create_dir_all(dir.path().join(AUDIO_DIR).join("abc.mp3")).unwrap();
 
         assert!(
@@ -77,7 +66,6 @@ mod tests {
     #[test]
     fn rejects_an_invalid_id_or_extension_and_deletes_nothing() {
         let dir = TestDir::new("audio-delete-invalid");
-        // The files the invalid requests would reach: `audio/../x.mp3` and `audio/abc.exe`.
         fs::write(dir.path().join("x.mp3"), b"x").unwrap();
         let audio = dir.path().join(AUDIO_DIR);
         fs::create_dir(&audio).unwrap();

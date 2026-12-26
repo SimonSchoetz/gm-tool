@@ -4,17 +4,6 @@ use std::path::{Path, PathBuf};
 use super::{AUDIO_DIR, audio_path, validate_audio_request};
 use crate::commands::app_files::app_data_dir;
 
-/// Copies an audio file from the source path into the app's data directory. A failed copy leaves its partial destination for the unfinished-file record to settle.
-///
-/// # Arguments
-/// * `app_handle` - Tauri app handle for accessing app directories
-/// * `source_path` - Path to the source audio file
-/// * `id` - Unique identifier for the audio track (nanoid)
-/// * `extension` - File extension (mp3, m4a, aac, wav, flac, ogg)
-///
-/// # Returns
-/// * `Ok(())` on success
-/// * `Err(String)` with error message on failure
 #[tauri::command]
 pub async fn save_audio(
     app_handle: tauri::AppHandle,
@@ -32,13 +21,11 @@ fn save_in(
     id: &str,
     extension: &str,
 ) -> Result<(), String> {
-    // Validates the id and the extension before anything is created
     let destination_path = audio_path(app_data_dir, id, extension)?;
 
     fs::create_dir_all(app_data_dir.join(AUDIO_DIR))
         .map_err(|e| format!("Failed to create audio directory: {e}"))?;
 
-    // source_path is deliberately unvalidated: no peer message routes to this command, and a compromised webview — the only caller — already holds sql:allow-execute and sql:allow-select, so constraining the path grants nothing it cannot already do. A real constraint needs a capability token tying the path to a dialog the user actually opened.
     let source = PathBuf::from(source_path);
     if !source.exists() {
         return Err(format!("Source file does not exist: {source_path}"));
