@@ -1,9 +1,13 @@
 import { FCProps } from '@/types/fcProps.type';
 import { HtmlProps } from '@/types/htmlProps.type';
 import { MusicIcon } from 'lucide-react';
-import './BottomBar.css';
 import { GlassPanel } from '../GlassPanel/GlassPanel';
+// After `GlassPanel`: `.bottom-bar-content` ties with `.glass-panel` over `overflow`.
+import './BottomBar.css';
 import { ScreenNavBtn } from '../ScreenNavBtn';
+import { PlayerTimeline } from './components/PlayerTimeline';
+import { PlayerTrackName } from './components/PlayerTrackName';
+import { PlayerTransport } from './components/PlayerTransport/PlayerTransport';
 
 type Props = HtmlProps<'footer'>;
 
@@ -11,9 +15,15 @@ export const BottomBar: FCProps<Props> = ({ ...props }) => {
   return (
     <footer {...props}>
       <GlassPanel className='bottom-bar-content'>
-        <div className='bottom-bar-btn'>
-          <ScreenNavBtn label='Audio' icon={<MusicIcon />} to='/audio' />
-        </div>
+        <ScreenNavBtn
+          label='Audio'
+          icon={<MusicIcon />}
+          to='/audio'
+          variant='icon'
+        />
+        <PlayerTransport />
+        <PlayerTimeline />
+        <PlayerTrackName />
       </GlassPanel>
     </footer>
   );

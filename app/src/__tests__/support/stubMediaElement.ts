@@ -114,5 +114,10 @@ export const stubMediaElement = () => {
     fail: (): void => {
       emit('error');
     },
+    // What a browser reports once it has read the file's length.
+    knowDuration: (seconds: number): void => {
+      stateOf(element()).duration = seconds;
+      emit('durationchange');
+    },
   };
 };

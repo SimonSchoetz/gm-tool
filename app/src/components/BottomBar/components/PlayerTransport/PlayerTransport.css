@@ -1,0 +1,28 @@
+.player-transport {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  flex-shrink: 0;
+}
+
+.player-transport-button {
+  display: grid;
+  place-items: center;
+  width: var(--spacing-xl);
+  height: var(--spacing-xl);
+  padding: 0;
+
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+}
+
+.player-transport-toggle {
+  border: var(--border-thin) solid var(--color-primary);
+  border-radius: 50%;
+
+  &:disabled {
+    border-color: currentcolor;
+  }
+}

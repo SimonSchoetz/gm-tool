@@ -4,7 +4,7 @@ import { Backdrop } from '@/components/Backdrop';
 import LightSource from '@/components/LightSource';
 import { SideBarNav } from '@/components/SideBarNav';
 import { Header } from '@/components/Header';
-import { BottomBar } from '@/components/BottomBar/BottomBar';
+import { BottomBar } from '@/components/BottomBar';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { GlassPanel } from '@/components/GlassPanel/GlassPanel';
 import { LoadingIcon } from '@/components/LoadingIcon/LoadingIcon';

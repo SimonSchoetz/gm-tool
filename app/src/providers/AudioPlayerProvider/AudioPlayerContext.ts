@@ -3,7 +3,15 @@ import type { AudioPlayer } from './helper/createAudioPlayer';
 
 export type AudioPlayerHandle = Pick<
   AudioPlayer,
-  'subscribe' | 'getState' | 'toggle' | 'pressTrack'
+  | 'subscribe'
+  | 'getState'
+  | 'toggle'
+  | 'pressTrack'
+  | 'previous'
+  | 'next'
+  | 'seek'
+  | 'getPosition'
+  | 'getDuration'
 >;
 
 export const AudioPlayerContext = createContext<AudioPlayerHandle | null>(null);

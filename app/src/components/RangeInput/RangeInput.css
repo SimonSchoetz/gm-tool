@@ -1,0 +1,36 @@
+.range-input {
+  appearance: none;
+  height: var(--spacing-lg);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+
+  &::-webkit-slider-runnable-track {
+    height: var(--spacing-xs);
+    border-radius: var(--radius-xs);
+    background: linear-gradient(
+      to right,
+      var(--color-primary) var(--range-input-progress),
+      var(--color-fg-faint) var(--range-input-progress)
+    );
+  }
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 0.75rem;
+    height: 0.75rem;
+    /* Centres the thumb on the track: half the difference of their heights. */
+    margin-top: calc((var(--spacing-xs) - 0.75rem) / 2);
+    border-radius: var(--radius-md);
+    background: var(--color-fg);
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.4;
+
+    &::-webkit-slider-thumb {
+      opacity: 0;
+    }
+  }
+}

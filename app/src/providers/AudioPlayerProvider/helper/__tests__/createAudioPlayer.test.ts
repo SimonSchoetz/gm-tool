@@ -336,6 +336,93 @@ describe('createAudioPlayer', () => {
     expect(listener).toHaveBeenCalledOnce();
   });
 
+  it('goes back to the start after more than 3 s or on the first track, else to the previous one, keeping the playing state', async () => {
+    const player = await createLoadedPlayer('b');
+
+    media.element().currentTime = 3.5;
+    player.previous();
+    expect(player.getState().loadedTrackId).toBe('b');
+    expect(player.getPosition()).toBe(0);
+
+    media.element().currentTime = 3;
+    player.previous();
+    await settle();
+    expect(player.getState()).toMatchObject({
+      loadedTrackId: 'a',
+      isPlaying: true,
+    });
+
+    media.element().currentTime = 1;
+    player.previous();
+    expect(player.getState().loadedTrackId).toBe('a');
+    expect(player.getPosition()).toBe(0);
+
+    player.toggle();
+    player.next();
+    await settle();
+    expect(player.getState()).toMatchObject({
+      loadedTrackId: 'b',
+      isPlaying: false,
+    });
+    expect(loadedSource()).toBe('asset://b.wav');
+    expect(media.element().paused).toBe(true);
+    expect(player.getPosition()).toBe(0);
+  });
+
+  it('stops at the start of the last track on next, and does nothing for previous or next with nothing loaded', async () => {
+    const empty = createAudioPlayer(fetchUrl);
+    empty.setLibrary(LIBRARY);
+    empty.next();
+    empty.previous();
+    expect(fetchUrl).not.toHaveBeenCalled();
+
+    const player = await createLoadedPlayer('c');
+    media.element().currentTime = 2;
+    player.next();
+
+    expect(player.getState()).toMatchObject({
+      loadedTrackId: 'c',
+      isPlaying: false,
+    });
+    expect(media.element().paused).toBe(true);
+    expect(player.getPosition()).toBe(0);
+  });
+
+  it('holds a jump made before the file arrived and applies it then, and starts the next load at 0', async () => {
+    const player = createAudioPlayer(fetchUrl);
+    player.setLibrary(LIBRARY);
+    player.pressTrack('a');
+
+    player.seek(7);
+    expect(player.getPosition()).toBe(7);
+    await settle();
+    expect(media.element().currentTime).toBe(7);
+
+    player.next();
+    expect(player.getPosition()).toBe(0);
+    await settle();
+    expect(media.element().currentTime).toBe(0);
+  });
+
+  it('reports the length only once the file gives one, and tells subscribers of time changes without changing the state', async () => {
+    const player = await createLoadedPlayer('a');
+    const state = player.getState();
+    const listener = vi.fn();
+    player.subscribe(listener);
+    expect(player.getDuration()).toBeNull();
+
+    media.knowDuration(12);
+    expect(player.getDuration()).toBe(12);
+    media.element().currentTime = 4;
+    media.element().dispatchEvent(new Event('timeupdate'));
+    expect(player.getPosition()).toBe(4);
+    player.seek(6);
+
+    expect(player.getPosition()).toBe(6);
+    expect(listener).toHaveBeenCalledTimes(3);
+    expect(player.getState()).toBe(state);
+  });
+
   it('pauses the sound when the app lets go of the player', async () => {
     const player = await createLoadedPlayer('a');
 

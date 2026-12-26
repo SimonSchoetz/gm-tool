@@ -1,0 +1,30 @@
+.player-track-name {
+  flex-shrink: 0;
+  width: clamp(180px, 18vw, 320px);
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: var(--line-height-base);
+}
+
+@media (width < 900px) {
+  .player-track-name {
+    width: 140px;
+  }
+}
+
+.player-track-name--empty {
+  color: var(--color-fg-muted);
+}
+
+.player-track-name--failed {
+  color: var(--color-warning);
+}
+
+/* Read by screen readers, shown to nobody. */
+.player-track-name-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

@@ -4,7 +4,10 @@ import type { AudioPlayerHandle } from './AudioPlayerContext';
 import type { AudioPlayerState } from './helper/createAudioPlayer';
 
 type UseAudioPlayerReturn = AudioPlayerState &
-  Pick<AudioPlayerHandle, 'toggle' | 'pressTrack'>;
+  Pick<
+    AudioPlayerHandle,
+    'toggle' | 'pressTrack' | 'previous' | 'next' | 'seek'
+  >;
 
 export const useAudioPlayer = (): UseAudioPlayerReturn => {
   const player = useContext(AudioPlayerContext);
@@ -13,5 +16,12 @@ export const useAudioPlayer = (): UseAudioPlayerReturn => {
   }
   const state = useSyncExternalStore(player.subscribe, player.getState);
 
-  return { ...state, toggle: player.toggle, pressTrack: player.pressTrack };
+  return {
+    ...state,
+    toggle: player.toggle,
+    pressTrack: player.pressTrack,
+    previous: player.previous,
+    next: player.next,
+    seek: player.seek,
+  };
 };

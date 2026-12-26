@@ -16,7 +16,7 @@ import { useDeleteDialog } from '@/providers/DeleteDialogProvider';
 import { FCProps } from '@/types/fcProps.type';
 import { blurOnEnter } from '@/util/blurOnEnter';
 import { cn } from '@/util/className';
-import { formatTrackLength } from '../../helper/formatTrackLength';
+import { formatDuration } from '@/util/formatDuration';
 import './AudioTrackRow.css';
 
 type Props = {
@@ -46,7 +46,7 @@ export const AudioTrackRow: FCProps<Props> = ({
     setValue(typed);
     updateTrack(track.id, { name: typed });
   });
-  const length = formatTrackLength(track.duration_ms);
+  const length = formatDuration(track.duration_ms);
   const displayName = shownTrackName(track.name);
   const isLoadedTrack = loadedTrackId === track.id;
   const isPlayingTrack = isLoadedTrack && isPlaying;

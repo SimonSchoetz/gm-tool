@@ -9,6 +9,7 @@
   --color-fg: rgb(248, 251, 251);
   --color-fg-hover: alpha(from var(--color-fg) / 0.7);
   --color-fg-muted: alpha(from var(--color-fg) / 0.7);
+  --color-fg-faint: alpha(from var(--color-fg) / 0.35);
 
   --color-bg: rgb(3, 19, 34);
   --color-bg-muted: alpha(from var(--color-bg) / 0.5);

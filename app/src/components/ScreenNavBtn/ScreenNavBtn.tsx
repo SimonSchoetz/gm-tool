@@ -5,6 +5,7 @@ import './ScreenNavBtn.css';
 import type { RegisteredRouter } from '@tanstack/react-router';
 import type { RouteToPath } from '@tanstack/router-core';
 import { CSSProperties, ReactNode } from 'react';
+import { cn } from '@/util/className';
 import { getNavButtonLook } from './helper/getNavButtonLook';
 
 type Props = {
@@ -13,6 +14,8 @@ type Props = {
   to: RouteToPath<RegisteredRouter>;
   isDisabled?: boolean;
   configColor?: string | null;
+  // `icon` shows no label: the label names the button and is its tooltip.
+  variant?: 'icon';
 };
 
 export const ScreenNavBtn: FCProps<Props> = ({
@@ -21,17 +24,21 @@ export const ScreenNavBtn: FCProps<Props> = ({
   to,
   isDisabled = false,
   configColor,
+  variant,
 }) => {
   // shouldThrow: false is required — omitting it causes a runtime error when the route is not active
   const isAtTarget = !!useMatch({ from: to, shouldThrow: false });
   const buttonLook = getNavButtonLook(isDisabled, isAtTarget);
+  const shownLabel = variant === 'icon' ? null : <span>{label}</span>;
 
   return (
     <GlassPanel
       reflectsLight={!isDisabled}
       intensity='bright'
       buttonLook={buttonLook}
-      className='nav-button'
+      className={cn('nav-button', variant && `nav-button--${variant}`)}
+      // On the root: the active link takes no pointer events, so a tooltip on it would never show.
+      {...(variant === 'icon' && { title: label })}
       style={
         {
           '--rt-screen-nav-btn-color': configColor ?? 'var(--color-fg)',
@@ -46,7 +53,7 @@ export const ScreenNavBtn: FCProps<Props> = ({
         className='screen-nav-btn-content content-center'
       >
         {icon}
-        <span>{label}</span>
+        {shownLabel}
       </Link>
     </GlassPanel>
   );

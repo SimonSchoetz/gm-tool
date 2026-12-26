@@ -1,10 +1,8 @@
 .bottom-bar-content {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
   padding: var(--spacing-sm) var(--spacing-md);
-}
-
-/* As wide as a sidebar button: the sidebar's width less the padding on both sides of its buttons (`SideBarNav.css`: the panel's padding-inline and the list's padding-inline, together `--spacing-md`) and the panel's border (`GlassPanel.css`: `--border-thin`). */
-.bottom-bar-btn {
-  width: calc(
-    var(--app-sidebar-width) - 2 * var(--spacing-md) - 2 * var(--border-thin)
-  );
+  /* The volume slider and the name's tooltip reach above the bar. */
+  overflow: visible;
 }
