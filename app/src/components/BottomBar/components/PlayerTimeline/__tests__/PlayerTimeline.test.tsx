@@ -67,7 +67,6 @@ describe('PlayerTimeline', () => {
     vi.useFakeTimers();
     queryClient.clear();
     media = stubMediaElement();
-    HTMLElement.prototype.setPointerCapture = vi.fn();
     getSetting.mockResolvedValue(null);
     updateSetting.mockResolvedValue();
     getAudioTracks.mockResolvedValue([

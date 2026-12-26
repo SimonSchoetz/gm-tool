@@ -104,3 +104,10 @@ Audible audio, longer spans and a minimised Tauri window are not covered.
 **Citation:** [fix_1: ran a Swift script hosting a WKWebView that plays a silent 30 s WAV from a custom `asset` scheme and reads `currentTime` twice, 3 ms apart, in one task — observed the second read differing in 37 of 50 tries]
 
 A value read straight from the element can therefore differ between two calls of one getter with no media event in between; the probe was a bare `WKWebView`, not the Tauri app.
+
+## In WKWebView on macOS 27.2.1, `setPointerCapture` on a range input keeps its thumb in drag mode after the release, so hovering over the thumb moves it, and a drag does not move the value
+
+**Verified at:** macOS 27.2.1, 2026-12-26
+**Citation:** [fix_2: ran a Swift script driving a WKWebView with mouse `NSEvent`s and `_simulateMouseMove:` against an `input type=range` with and without a capture taken on `pointerdown` — observed with it no `change` event, a value unmoved by the drag and changed by a later hover over the thumb, without it `pointerup` and `change` on the input after a release outside it] [fix_3: web fetch `https://raw.githubusercontent.com/WebKit/WebKit/main/Source/WebCore/html/shadow/SliderThumbElement.cpp` — `startDragging` on `mousedown`, `change` and `stopDragging` on `mouseup`, the value set from `mousemove` while in drag mode] [fix_4: web fetch `https://bugs.webkit.org/show_bug.cgi?id=219636` — "setPointerCapture breaks range inputs"]
+
+The thumb starts its drag on `mousedown` and ends it in its own `mouseup` handler (WebKit `Source/WebCore/html/shadow/SliderThumbElement.cpp`), which a capture on the input bypasses (WebKit bug 219636); without a capture the input still gets `pointerup` when the button is released outside it.

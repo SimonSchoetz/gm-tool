@@ -36,9 +36,9 @@ export const PlayerTimeline = () => {
     }
   };
 
-  const onPointerDown = (event: React.PointerEvent<HTMLInputElement>) => {
+  // No pointer capture here: in WebKit it leaves the thumb following the hovering mouse after the release.
+  const onPointerDown = () => {
     if (loadedTrackId === null) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
     setDrag({ trackId: loadedTrackId, seconds: null });
   };
 
