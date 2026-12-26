@@ -8,13 +8,16 @@ import { audioTrackListQueryOptions } from './audioTrackQueryOptions';
 
 type UseAudioTracksReturn = {
   tracks: AudioTrack[];
+  isLoaded: boolean;
   updateTrack: (id: string, data: UpdateAudioTrackInput) => void;
   deleteTrack: (id: string) => Promise<void>;
 };
 
 export const useAudioTracks = (): UseAudioTracksReturn => {
   const queryClient = useQueryClient();
-  const { data: tracks = [] } = useQuery(audioTrackListQueryOptions());
+  const { data: tracks = [], isSuccess: isLoaded } = useQuery(
+    audioTrackListQueryOptions(),
+  );
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateAudioTrackInput }) =>
@@ -48,5 +51,5 @@ export const useAudioTracks = (): UseAudioTracksReturn => {
     await deleteMutation.mutateAsync(id);
   };
 
-  return { tracks, updateTrack, deleteTrack };
+  return { tracks, isLoaded, updateTrack, deleteTrack };
 };

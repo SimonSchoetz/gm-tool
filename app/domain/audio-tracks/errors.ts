@@ -37,3 +37,15 @@ export const audioTrackUpdateError = (
   error.name = 'AudioTrackUpdateError';
   return error;
 };
+
+type AudioTrackUrlError = Error & { name: 'AudioTrackUrlError' };
+export const audioTrackUrlError = (
+  id: string,
+  cause?: unknown,
+): AudioTrackUrlError => {
+  const error = new Error(
+    `Failed to load audio track URL ${id}: ${String(cause)}`,
+  ) as AudioTrackUrlError;
+  error.name = 'AudioTrackUrlError';
+  return error;
+};

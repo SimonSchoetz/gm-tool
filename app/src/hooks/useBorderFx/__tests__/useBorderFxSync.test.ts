@@ -1,5 +1,6 @@
 import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { stubMatchMedia } from '@/__tests__/support/stubMatchMedia';
 import { useBorderFxSync } from '../useBorderFxSync';
 
 const { useSettingSpy, configureSpy } = vi.hoisted(() => ({
@@ -13,14 +14,6 @@ vi.mock('../helper/borderFxEngine', () => ({
 }));
 
 const stored: Record<string, boolean> = {};
-
-const preferReducedMotion = (matches: boolean) => {
-  vi.stubGlobal('matchMedia', () => ({
-    matches,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
-};
 
 const renderSync = () =>
   renderHook(() => {
@@ -40,7 +33,7 @@ beforeEach(() => {
     value: key in stored ? { enabled: stored[key] } : null,
     update: vi.fn(),
   }));
-  preferReducedMotion(false);
+  stubMatchMedia(false);
 });
 
 afterEach(() => {
@@ -73,7 +66,7 @@ describe('useBorderFxSync', () => {
   });
 
   it("stops motion but not the light while the system's Reduce motion is on", () => {
-    preferReducedMotion(true);
+    stubMatchMedia(true);
 
     renderSync();
 

@@ -4,7 +4,7 @@ const SECONDS_PER_HOUR = 3600;
 
 const pad = (value: number): string => String(value).padStart(2, '0');
 
-export const formatTrackLength = (durationMs: number | null): string => {
+export const formatDuration = (durationMs: number | null): string => {
   if (durationMs === null) {
     return '–:––';
   }

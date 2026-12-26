@@ -1,5 +1,11 @@
 // @vitest-environment node
-import { copyFileSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { createServer, request, type Server } from 'node:http';
 import { basename, join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -29,6 +35,7 @@ let temp: ReturnType<typeof createTempDirectory>;
 let server: Server;
 let port: number;
 let imagesDir: string;
+let audioDir: string;
 
 const url = (route: string) =>
   `http://127.0.0.1:${port}${DEV_DATA_SERVER_PREFIX}${route}`;
@@ -76,7 +83,7 @@ beforeAll(async () => {
   temp = createTempDirectory();
   imagesDir = join(temp.dir, 'images');
   mkdirSync(imagesDir);
-  const audioDir = join(temp.dir, 'audio');
+  audioDir = join(temp.dir, 'audio');
   mkdirSync(audioDir);
   const db = openSqliteDatabase(':memory:');
   const handler = createRequestHandler({
@@ -318,6 +325,37 @@ describe('createRequestHandler', () => {
 
     expect(served.status).toBe(200);
     expect(served.headers.get('content-type')).toBe(contentType);
+  });
+
+  it('serves the asked byte range of an audio file, so a browser can seek it, and refuses a range past its end', async () => {
+    writeFileSync(join(audioDir, 'ranged.wav'), '0123456789');
+    const audioUrl = url(`${DEV_DATA_SERVER_ROUTES.audio}ranged.wav`);
+    const rangeOf = (range: string) =>
+      fetch(audioUrl, { headers: { Range: range } });
+
+    const whole = await fetch(audioUrl);
+    const middle = await rangeOf('bytes=2-4');
+    const rest = await rangeOf('bytes=7-');
+    const beyond = await rangeOf('bytes=10-');
+
+    expect(whole.status).toBe(200);
+    await expect(whole.text()).resolves.toBe('0123456789');
+    expect(middle.status).toBe(206);
+    expect(middle.headers.get('content-range')).toBe('bytes 2-4/10');
+    await expect(middle.text()).resolves.toBe('234');
+    expect(rest.status).toBe(206);
+    await expect(rest.text()).resolves.toBe('789');
+    expect(beyond.status).toBe(416);
+  });
+
+  it('answers 404 for a missing audio file and 400 for a name that is no stored audio file', async () => {
+    const missing = await fetch(
+      url(`${DEV_DATA_SERVER_ROUTES.audio}missing.mp3`),
+    );
+    const unsafe = await fetch(url(`${DEV_DATA_SERVER_ROUTES.audio}a.png`));
+
+    expect(missing.status).toBe(404);
+    expect(unsafe.status).toBe(400);
   });
 
   it('answers dialog/open with the next fixture for the asked extensions', async () => {

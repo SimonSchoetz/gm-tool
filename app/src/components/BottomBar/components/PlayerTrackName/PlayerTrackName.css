@@ -1,0 +1,90 @@
+.player-track-name {
+  position: relative;
+  flex-shrink: 0;
+  width: clamp(180px, 18vw, 320px); /* one-off */
+  line-height: var(--line-height-base);
+}
+
+@media (width < 900px) /* one-off */ {
+  .player-track-name {
+    width: 140px; /* one-off */
+  }
+}
+
+.player-track-name--empty {
+  color: var(--color-fg-muted);
+}
+
+.player-track-name--failed {
+  color: var(--color-warning);
+}
+
+.player-track-name-box {
+  --player-track-name-fade-left: 0px; /* one-off */
+  --player-track-name-fade-right: 0px; /* one-off */
+  overflow: hidden;
+  white-space: nowrap;
+  padding-block: var(--spacing-xs);
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    var(--fade-alpha-low) calc(var(--player-track-name-fade-left) * 0.25),
+    var(--fade-alpha-mid) calc(var(--player-track-name-fade-left) * 0.5),
+    var(--fade-alpha-high) calc(var(--player-track-name-fade-left) * 0.75),
+    var(--fade-alpha-full) var(--player-track-name-fade-left),
+    var(--fade-alpha-full) calc(100% - var(--player-track-name-fade-right)),
+    var(--fade-alpha-high)
+      calc(100% - var(--player-track-name-fade-right) * 0.75),
+    var(--fade-alpha-mid) calc(100% - var(--player-track-name-fade-right) * 0.5),
+    var(--fade-alpha-low)
+      calc(100% - var(--player-track-name-fade-right) * 0.25),
+    transparent
+  );
+}
+
+.player-track-name-box[data-fade-left] {
+  --player-track-name-fade-left: var(--spacing-xl);
+}
+
+.player-track-name-box[data-fade-right] {
+  --player-track-name-fade-right: var(--spacing-xl);
+}
+
+.player-track-name-text {
+  display: inline-block;
+}
+
+.player-track-name-button {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border-radius: var(--radius-sm);
+}
+
+.player-track-name-tooltip {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  z-index: var(--most-front);
+  width: max-content;
+  max-width: 60vw; /* one-off */
+  margin-bottom: var(--spacing-sm);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  color: var(--color-fg);
+  background: var(--color-surface);
+  border: var(--border-thin) solid var(--color-border-muted);
+  border-radius: var(--radius-md);
+  visibility: hidden;
+}
+
+.player-track-name:is(:hover, :focus-within) .player-track-name-tooltip {
+  visibility: visible;
+}
+
+.player-track-name-status {
+  position: absolute;
+  width: 1px; /* one-off */
+  height: 1px; /* one-off */
+  overflow: hidden;
+  clip-path: inset(50%);
+}

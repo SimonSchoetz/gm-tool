@@ -3,7 +3,7 @@ mod connectivity;
 
 use commands::{
     PendingInstallState, check_image_file_exists, check_update, delete_audio, delete_image,
-    download_update, enter_pairing_mode, exit_pairing_mode, finish_database_backup,
+    download_update, enter_pairing_mode, exit_pairing_mode, finish_database_backup, get_audio_url,
     get_connected_peers, get_image_url, init_connectivity, inspect_audio, install_and_relaunch,
     prepare_database_backup, prune_database_backups, read_image_bytes, remove_trusted_peer,
     request_pairing_code, save_audio, save_image, save_image_bytes, send_message,
@@ -31,6 +31,7 @@ pub fn run() {
             exit_pairing_mode,
             finish_database_backup,
             get_connected_peers,
+            get_audio_url,
             get_image_url,
             init_connectivity,
             inspect_audio,

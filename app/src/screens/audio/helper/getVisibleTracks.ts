@@ -1,6 +1,5 @@
 import type { AudioTrack } from '@db/audio-track';
-import { getTrackDisplayName } from './getTrackDisplayName';
-import { sortTracks } from './sortTracks';
+import { shownTrackName, sortTracks } from '@domain/audio-tracks';
 
 export type HeldTrack = { id: string; name: string };
 
@@ -11,7 +10,7 @@ export const getVisibleTracks = (
 ): AudioTrack[] => {
   const needle = searchTerm.toLowerCase();
   const getOrderingName = (track: AudioTrack): string =>
-    track.id === held?.id ? held.name : getTrackDisplayName(track);
+    track.id === held?.id ? held.name : shownTrackName(track.name);
   const matching = tracks.filter(
     (track) =>
       track.id === held?.id ||

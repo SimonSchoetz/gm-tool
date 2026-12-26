@@ -13,6 +13,7 @@
   - time bar
   - current time / max time
   - volume slider
+  - the current track's name
   - quick access to playlists
 - Audio Screen
   - Save tracks to the app

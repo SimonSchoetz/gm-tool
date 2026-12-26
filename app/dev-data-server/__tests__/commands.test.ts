@@ -114,6 +114,14 @@ describe('answerCommand', () => {
     );
   });
 
+  it('get_audio_url answers the audio route for the file', async () => {
+    await expect(
+      answerCommand('get_audio_url', { id: 'aud1', extension: 'wav' }, context),
+    ).resolves.toBe(
+      `${DEV_DATA_SERVER_PREFIX}${DEV_DATA_SERVER_ROUTES.audio}aud1.wav`,
+    );
+  });
+
   it('save_image_bytes then read_image_bytes round-trip the bytes, and a missing file rejects', async () => {
     const bytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x00, 0xff]);
 

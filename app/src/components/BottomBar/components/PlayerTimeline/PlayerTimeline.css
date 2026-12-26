@@ -1,0 +1,22 @@
+.player-timeline {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  flex: 1;
+  min-width: 0;
+}
+
+.player-timeline-time {
+  flex-shrink: 0;
+  min-width: 4ch; /* one-off */
+  text-align: center;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-md);
+  color: var(--color-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.player-timeline-line {
+  flex: 1;
+  min-width: 6rem; /* one-off */
+}

@@ -238,3 +238,24 @@ The run passed `--ci` and was made on macOS arm64 only.
 **Citation:** [implement_1: ran `npx tauri build --no-bundle --ci` from `app/` with both variables unset (`env | grep -c TAURI_SIGNING` observed 0) — observed exit 0 after "Built application at: …/target/release/gm-tool"] [implement_2: ran `npx tauri --version` from `app/` — observed `tauri-cli 2.12.0`] [implement_3: ran `uname -sm` — observed `Darwin arm64`]
 
 The run passed `--ci` and was made on macOS arm64 only.
+
+## Tauri's asset protocol answers each range of a range request with at most 1,024,000 bytes
+
+**Verified at:** tauri 2.13.1 (Cargo.lock)
+**Citation:** [architect_9: `tauri-2.13.1/src/protocol/asset.rs` — `MAX_LEN: u64 = 1000 * 1024` applied to single and multi-part ranges]
+
+`MAX_LEN` applies to single and multi-part ranges.
+
+## Tauri's asset protocol takes an audio file's content type from its first bytes, falling back to `text/html`
+
+**Verified at:** tauri 2.13.1, tauri-utils 2.11.1 (Cargo.lock)
+**Citation:** [architect_10: `tauri-2.13.1/src/protocol/asset.rs` passes up to 8192 bytes and the path to `MimeType::parse`; `tauri-utils-2.11.1/src/mime_type.rs` — `parse_with_fallback` returns by extension for known text types, else by `infer::get(content)`, else by extension with fallback `Html`]
+
+This holds for `.wav`, `.mp3`, `.m4a`, `.aac`, `.flac` and `.ogg`, none of which is among the extensions `mime_type.rs` maps itself.
+
+## wry 0.58.2 by default requires no user gesture for media playback in WKWebView
+
+**Verified at:** wry 0.58.2 (Cargo.lock)
+**Citation:** [architect_11: `wry-0.58.2/src/lib.rs:882` (`autoplay: true`) and `src/wkwebview/mod.rs:434-437` (`setMediaTypesRequiringUserActionForPlayback(None)` when `autoplay`)]
+
+`autoplay` is a webview attribute, so a caller that sets it to false gets the platform's own setting.

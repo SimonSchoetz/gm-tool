@@ -14,7 +14,7 @@ import { runSeed } from '../seed';
 vi.mock('@platform', () => import('../seedPlatform'));
 
 describe('runSeed', () => {
-  it('creates Seed Adventure, holding every seeded base entity, three empty adventures, and the audio tracks Tavern Song, Track 10 and Track 2 with their files', async () => {
+  it('creates Seed Adventure, holding every seeded base entity, three empty adventures, and the audio tracks Tavern Song, Track 10, Track 2 and a long-named one with their files', async () => {
     const db = openTestDatabase();
     const imagesDirectory = createTempDirectory();
     onTestFinished(imagesDirectory.remove);
@@ -81,6 +81,10 @@ describe('runSeed', () => {
     expect(
       tracks.map(({ name, duration_ms }) => ({ name, duration_ms })),
     ).toEqual([
+      {
+        name: 'Campfire crackling by the old mill while the rain falls on the roof',
+        duration_ms: 65000,
+      },
       { name: 'Tavern Song', duration_ms: 3000 },
       { name: 'Track 10', duration_ms: 10000 },
       { name: 'Track 2', duration_ms: 2000 },

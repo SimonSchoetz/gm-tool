@@ -369,6 +369,60 @@
     "reason": "stays: the catch swallows a rejected IPC call to a peer, a boundary result; without it the rejection would reach the caller"
   },
   {
+    "file": "src/components/BottomBar/components/PlayerTrackName/hooks/useNameScroll.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "if (box === null || text === null) return;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "stays: the refs are typed as possibly null and both elements are always rendered; without the guard the code needs a non-null assertion"
+  },
+  {
+    "file": "src/components/BottomBar/components/PlayerTrackName/hooks/useNameScroll.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "if (box === null || text === null) return;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "stays: the refs are typed as possibly null and both elements are always rendered; without the guard the code needs a non-null assertion"
+  },
+  {
+    "file": "src/components/BottomBar/components/PlayerTrackName/hooks/useNameScroll.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "if (box === null || text === null) return;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "stays: the refs are typed as possibly null and both elements are always rendered; without the guard the code needs a non-null assertion"
+  },
+  {
+    "file": "src/components/BottomBar/components/PlayerTrackName/hooks/useNameScroll.ts",
+    "mutator": "LogicalOperator",
+    "replacement": "box === null && text === null",
+    "lineText": "if (box === null || text === null) return;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "stays: the refs are typed as possibly null and both elements are always rendered; without the guard the code needs a non-null assertion"
+  },
+  {
+    "file": "src/components/BottomBar/components/PlayerTrackName/hooks/useNameScroll.ts",
+    "mutator": "ArrayDeclaration",
+    "replacement": "[\"Stryker was here\"]",
+    "lineText": "}, []);",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: the dependency list is constant either way"
+  },
+  {
+    "file": "src/components/BottomBar/components/PlayerTrackName/hooks/useNameScroll.ts",
+    "mutator": "ArrayDeclaration",
+    "replacement": "[\"Stryker was here\"]",
+    "lineText": "[],",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: the dependency list is constant either way"
+  },
+  {
     "file": "src/components/SortableList/helper/partitionPinnedItems.ts",
     "mutator": "ConditionalExpression",
     "replacement": "true",
@@ -700,6 +754,78 @@
     "occurrence": 0,
     "lines": 1,
     "reason": "stays: `selectionStart` is declared nullable in the DOM types, and slice(0, null) type-checks only through a coercion to 0 that this test states"
+  },
+  {
+    "file": "src/providers/AudioPlayerProvider/helper/createAudioPlayer.ts",
+    "mutator": "ArrayDeclaration",
+    "replacement": "[\"Stryker was here\"]",
+    "lineText": "let library: LibraryTrack[] = [];",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "the starting list is read only through find with a track id, which matches no string element, and through libraryIds, which runs once a track from a list setLibrary gave is loaded"
+  },
+  {
+    "file": "src/providers/AudioPlayerProvider/helper/createAudioPlayer.ts",
+    "mutator": "CallExpression",
+    "replacement": ";",
+    "lineText": "media.pause();",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "removing the source and calling load() already stops the element, so no input observes the pause before them"
+  },
+  {
+    "file": "src/providers/AudioPlayerProvider/helper/createAudioPlayer.ts",
+    "mutator": "AssignmentOperator",
+    "replacement": "generation -= 1",
+    "lineText": "generation += 1;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: the number only has to differ from every earlier load's, which counting down gives too"
+  },
+  {
+    "file": "src/providers/AudioPlayerProvider/helper/createAudioPlayer.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "if (state.loadedTrackId === null) return;",
+    "occurrence": 1,
+    "lines": 1,
+    "reason": "stays: without the guard the loaded id is not a string, which getPreviousInOrder requires; with nothing loaded the press only sets the position to 0"
+  },
+  {
+    "file": "src/providers/AudioPlayerProvider/helper/createAudioPlayer.ts",
+    "mutator": "ArrayDeclaration",
+    "replacement": "[\"Stryker was here\"]",
+    "lineText": "const current = state.loadedTrackId === null ? [] : [state.loadedTrackId];",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "an unknown id in the history is skipped as no track, so no input observes it"
+  },
+  {
+    "file": "src/providers/AudioPlayerProvider/helper/createAudioPlayer.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "const current = state.loadedTrackId === null ? [] : [state.loadedTrackId];",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "stays: without it the shuffle history would hold null, which its type excludes; a null entry is skipped as an unknown track"
+  },
+  {
+    "file": "src/providers/AudioPlayerProvider/helper/createAudioPlayer.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "true",
+    "lineText": "if (state.loadedTrackId !== null && !findTrack(state.loadedTrackId)) {",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "with nothing loaded the extra branch detaches an element that has no source and sets the state it already has, so no input observes it"
+  },
+  {
+    "file": "src/providers/AudioPlayerProvider/hooks/useRememberedPlayback.ts",
+    "mutator": "ArrayDeclaration",
+    "replacement": "[]",
+    "lineText": "[player],",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "the player never changes for a mounted provider, so no input observes the dependency"
   },
   {
     "file": "src/screens/encounter/helper/buildQueueEntries.ts",

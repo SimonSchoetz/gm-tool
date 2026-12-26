@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { BASE_ENTITY_TYPES } from '@domain';
+import { REPEAT_MODES } from '@domain/audio-tracks';
 
 const SETTINGS_SCHEMAS = {
   background: z.object({ animation_enabled: z.boolean() }),
@@ -9,6 +10,14 @@ const SETTINGS_SCHEMAS = {
   borderMotion: z.object({ enabled: z.boolean() }),
   encounterAddFilter: z.object({
     entity_types: z.array(z.enum(BASE_ENTITY_TYPES)),
+  }),
+  audioPlayer: z.object({
+    volume: z.number().min(0).max(1),
+    muted: z.boolean(),
+    shuffle: z.boolean(),
+    repeat: z.enum(REPEAT_MODES),
+    track_id: z.string().nullable(),
+    position_ms: z.int().min(0),
   }),
 } as const;
 

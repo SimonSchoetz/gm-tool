@@ -7,17 +7,20 @@ export const useSetting = <K extends SettingsKey>(
   key: K,
 ): {
   value: SettingsValueMap[K] | null;
+  isLoaded: boolean;
   update: (value: SettingsValueMap[K]) => void;
 } => {
   const queryClient = useQueryClient();
 
-  const { data } = useQuery({
+  const { data, isSuccess } = useQuery({
     queryKey: settingsKeys.setting(key),
     queryFn: () => getSetting(key),
     throwOnError: true,
   });
 
   const mutation = useMutation({
+    // Writes of one key land in the order they were made.
+    scope: { id: `setting-${key}` },
     mutationFn: (value: SettingsValueMap[K]) => updateSetting(key, value),
     onSuccess: () => {
       void queryClient.invalidateQueries({
@@ -32,6 +35,7 @@ export const useSetting = <K extends SettingsKey>(
 
   return {
     value: data ?? null,
+    isLoaded: isSuccess,
     update,
   };
 };

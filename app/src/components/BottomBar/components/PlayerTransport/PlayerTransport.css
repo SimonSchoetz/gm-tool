@@ -1,0 +1,6 @@
+.player-transport {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  flex-shrink: 0;
+}

@@ -7,7 +7,6 @@
 
 .screen-nav-btn-content {
   width: 100%;
-  gap: var(--spacing-sm);
   padding: var(--spacing-sm) var(--spacing-md);
   color: var(--color-primary);
   text-decoration: none;
@@ -20,5 +19,16 @@
     cursor: default;
     pointer-events: none;
     color: var(--color-fg);
+  }
+}
+
+.nav-button--icon {
+  width: var(--spacing-3xl);
+  height: var(--spacing-2xl);
+  border-color: var(--color-border-muted);
+
+  .screen-nav-btn-content {
+    height: 100%;
+    padding: 0;
   }
 }

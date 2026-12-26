@@ -48,6 +48,20 @@ describe('useAudioTracks', () => {
     vi.useRealTimers();
   });
 
+  it('says the list is loaded only once it has been read, so an empty list is not mistaken for one still loading', async () => {
+    getAudioTracks.mockReturnValue(new Promise(() => null));
+    const pending = renderHookWithQueryClient(() => useAudioTracks());
+    await settle(0);
+
+    expect(pending.result.current.isLoaded).toBe(false);
+
+    getAudioTracks.mockResolvedValue([]);
+    const loaded = renderHookWithQueryClient(() => useAudioTracks());
+    await settle(0);
+
+    expect(loaded.result.current.isLoaded).toBe(true);
+  });
+
   it('shows an edited name in the list at once and saves it only after the autosave delay, to the edited track alone', async () => {
     const { result, queryClient } = await renderLoaded();
 

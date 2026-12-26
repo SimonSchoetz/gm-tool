@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { buildAudioTrack } from '@/__tests__/support/buildAudioTrack';
-import { getTrackDisplayName } from '../getTrackDisplayName';
+import { shownTrackName } from '../shownTrackName';
 import { sortTracks } from '../sortTracks';
 
+type Named = { id: string; name: string | null };
+
+const sortByShownName = (tracks: Named[]): Named[] =>
+  sortTracks(tracks, (track) => shownTrackName(track.name));
+
 const namesOf = (names: (string | null)[]): (string | null)[] =>
-  sortTracks(
-    names.map((name, index) => buildAudioTrack({ id: `track-${index}`, name })),
-    getTrackDisplayName,
+  sortByShownName(
+    names.map((name, index) => ({ id: `track-${index}`, name })),
   ).map((track) => track.name);
 
 describe('sortTracks', () => {
@@ -27,13 +30,10 @@ describe('sortTracks', () => {
   });
 
   it('keeps the read order of tracks whose names tie', () => {
-    const sorted = sortTracks(
-      [
-        buildAudioTrack({ id: 'first', name: 'Song' }),
-        buildAudioTrack({ id: 'second', name: 'song' }),
-      ],
-      getTrackDisplayName,
-    );
+    const sorted = sortByShownName([
+      { id: 'first', name: 'Song' },
+      { id: 'second', name: 'song' },
+    ]);
 
     expect(sorted.map((track) => track.id)).toEqual(['first', 'second']);
   });

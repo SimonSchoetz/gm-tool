@@ -12,7 +12,7 @@ This document is long-lived. When a feature adds, moves or removes a shared plac
 | --- | --- | --- | --- |
 | **Base entity type** | It is content of an adventure with a name, a description, an image and content sections, and needs no column or screen of its own | NPCs, foes, PCs, factions, locations, items | Any existing type: it is one more value of `BASE_ENTITY_TYPES`, and every module is shared |
 | **Standalone, in an adventure** | It belongs to an adventure but needs its own columns, child rows or screen | Sessions, encounters | Encounters: `db/encounter/`, `domain/encounters/`, `services/encounterService.ts`, `src/data-access-layer/encounters/`, `src/screens/encounters/` |
-| **Standalone, global** | It belongs to no adventure | Adventures, audio tracks | Audio tracks: `db/audio-track/`, `domain/audio-tracks/`, `services/audioTrackService.ts`, `src/data-access-layer/audio-tracks/`, `src/screens/audio/` |
+| **Standalone, global** | It belongs to no adventure | Adventures, audio tracks | Audio tracks: `db/audio-track/`, `domain/audio-tracks/`, `services/audioTrackService.ts`, `src/data-access-layer/audio-tracks/`, `src/providers/AudioPlayerProvider/`, `src/screens/audio/` |
 
 A base entity type cannot be global: `base_entities.adventure_id` is `NOT NULL`, and its routes, lists and pins are all per adventure.
 

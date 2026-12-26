@@ -32,11 +32,15 @@ const LANDSCAPE_FIXTURE = 'landscape.png';
 const PORTRAIT_FIXTURE = 'portrait.jpg';
 const SQUARE_FIXTURE = 'square.webp';
 
-// campfire.wav and Broken.mp3 stay out, for a check that adds them.
+const LONG_NAME_AUDIO_FIXTURE = 'campfire.wav';
+const LONG_TRACK_NAME =
+  'Campfire crackling by the old mill while the rain falls on the roof';
+
 const SEEDED_AUDIO_FIXTURES = [
   'Tavern Song.wav',
   'Track 10.wav',
   'Track 2.wav',
+  LONG_NAME_AUDIO_FIXTURE,
 ];
 
 const SEED_NPC_NAME = 'Seed NPC';
@@ -299,4 +303,14 @@ export const runSeed = async (context: CommandContext): Promise<void> => {
       `The seed could not add its audio tracks: ${JSON.stringify(audioFailures)}`,
     );
   }
+  const longNameTrack =
+    (await audioTrackService.getAudioTracks()).find(
+      (track) => track.original_filename === LONG_NAME_AUDIO_FIXTURE,
+    ) ?? null;
+  if (longNameTrack === null) {
+    throw new Error(`The seed added no track from ${LONG_NAME_AUDIO_FIXTURE}`);
+  }
+  await audioTrackService.updateAudioTrack(longNameTrack.id, {
+    name: LONG_TRACK_NAME,
+  });
 };
