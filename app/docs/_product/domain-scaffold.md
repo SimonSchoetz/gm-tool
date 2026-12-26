@@ -1,256 +1,123 @@
 # Domain Scaffold
 
-Reference document for adding a new base entity type to the shared base-entity stack. Give it to `/gimbal:lead` (or `/gimbal:plan-feature`) as story input along with the new type's identifiers; the story plus the architect's verdict is the plan that `/gimbal:implement` builds from.
+A map for adding a new domain to the app: which kind it is, what to decide first, every shared place it has to be wired into, and which of those places nothing reports when they are forgotten. It names files and conventions and copies none of their code: open the named file for the current shape. Paths are relative to `app/`.
 
-This document does not scaffold new standalone domains (a domain with its own db, domain, service, and DAL stack — e.g. Sessions, Encounters, Adventures). Those remain out of its scope; it covers only adding one more entry to `BASE_ENTITY_TYPES`.
+Give it to `/gimbal:lead` with the idea, for example: `/gimbal:lead "Add spells as a new domain, following app/docs/_product/domain-scaffold.md"`.
 
-A domain that holds an `image_id`, standalone or base, shows that image on every surface that shows the entity: its upload control (`UploadImgBtn`), the Cover column of its list (`CoverCell`), the placeholder icon for no image (`ENTITY_PLACEHOLDER_ICONS`), and its mention popup, whose body takes the image as `EntityPopupBody`'s `imageId` prop and the viewer's title as its `imageTitle` prop (the entity's name, `null` when it has none) — `imageId={null}` there is a miss, not a default — and, for the full-screen read-only viewer a click on that image opens, its `onImageOpen` prop, which a popup content passes as the popup's pin (`EncounterPopupContent` does) or leaves out to show the image without pinning. A base entity type reaches all of them through the shared modules below, and the encounter's middle column through `EntityReadOnlyView`, the shared read-only body that `BaseEntityPopupContent` renders; a standalone domain gets each one by hand, so its story lists each surface in Files affected (`EncounterPopupContent` passes `encounter.image_id` for the encounter's cover).
+This document is long-lived. When a feature adds, moves or removes a shared place a domain plugs into, it updates the matching row here in the same change.
 
-This document is long-lived. Update it when core infrastructure changes (new layers, changed conventions, new ambient systems). Do not delete it when a feature built from it is implemented.
+## 1. Which kind of domain
 
-## Usage
+| Kind | Choose it when | Existing ones | Copy from |
+| --- | --- | --- | --- |
+| **Base entity type** | It is content of an adventure with a name, a description, an image and content sections, and needs no column or screen of its own | NPCs, foes, PCs, factions, locations, items | Any existing type: it is one more value of `BASE_ENTITY_TYPES`, and every module is shared |
+| **Standalone, in an adventure** | It belongs to an adventure but needs its own columns, child rows or screen | Sessions, encounters | Encounters: `db/encounter/`, `domain/encounters/`, `services/encounterService.ts`, `src/data-access-layer/encounters/`, `src/screens/encounters/` |
+| **Standalone, global** | It belongs to no adventure | Adventures, audio tracks | Audio tracks: `db/audio-track/`, `domain/audio-tracks/`, `services/audioTrackService.ts`, `src/data-access-layer/audio-tracks/`, `src/screens/audio/` |
 
-```text
-/gimbal:lead "Register a new base entity type named [SINGULAR] (plural: [PLURAL]) following
-app/docs/_product/domain-scaffold.md.
-Customizations:
-- Display label: [PascalCase singular label, e.g. 'Foe', or an acronym like 'NPC'/'PC']
-- Table config color: [rgb string, e.g. '248, 255, 255']
-- Search hint word: [the one type-specific word shown in the list screen's search placeholder]
-- tagging_enabled: [0 or 1, default 1]
-- scope: ['adventure' or 'global', default 'adventure']"
-```
+A base entity type cannot be global: `base_entities.adventure_id` is `NOT NULL`, and its routes, lists and pins are all per adventure.
 
-The planning step verifies all paths and imports against the current codebase before the plan is written. All identifiers are derived from the naming conventions below — supply only the customizations above.
+The detail screens of sessions and encounters (`src/screens/session/`, `src/screens/encounter/`) are shaped for their own work and are no template. A new detail screen starts from `src/screens/base-entity/BaseEntityScreen.tsx`, which composes the shared parts in `src/screens/components/`.
 
-## Naming Conventions
+## 2. What to decide first
 
-Given a singular/plural pair (example: `Foe` / `Foes`), the per-type values a new base entity type supplies:
+Each answer switches rows of section 3 on or off. The user decides these; the last column is what the existing domains do.
 
-| Identifier | Rule | Example |
+| Question | What it switches on | Existing domains |
 | --- | --- | --- |
-| Entity type | plural lowercase, a `BASE_ENTITY_TYPES` member, equal to `table_config.table_name` | `'foes'` |
-| Route segment | singular lowercase | `foe` |
-| List route file | `adventure.$adventureId.[plural].tsx` | `adventure.$adventureId.foes.tsx` |
-| Detail route file | `adventure.$adventureId.[singular].$baseEntityId.tsx` | `adventure.$adventureId.foe.$baseEntityId.tsx` |
-| URL id param | always `baseEntityId` | `baseEntityId` |
-| Display label | PascalCase singular, or an acronym for `npcs`/`pcs` | `'Foe'` |
-| Breadcrumb kind | same value as the entity type | `'foes'` |
+| Is it synced to paired devices? | Sync | All but audio tracks |
+| Can text editors mention it ("tagging")? | Entity type, Mentions, List settings | All but audio tracks; adventures are entity types that cannot be mentioned |
+| Does it use the shared sortable list, with its color, columns and entry under Settings → List Configuration? | Entity type, List settings | All but audio tracks; adventures have the settings and show cards |
+| Does it have a detail screen? | Entity type, Detail screen | All but audio tracks |
+| Does it have an image? | Image | All but sessions and audio tracks |
+| Can it be pinned? | Entity type, Pinning | All but adventures and audio tracks |
+| Can it be duplicated? | Entity type, Duplicate | All but adventures and audio tracks |
+| Does it store files other than images? | Files | Audio tracks only |
+| Where is it opened from? | Navigation | The sidebar; the bottom bar for audio tracks |
 
-Every base entity type shares these modules — nothing per-type is created for any of them:
+A base entity type answers all of these by its kind. It only needs its names (plural for the type and the list route, singular for the detail route), a display label, a list color, one word for the search placeholder, an icon, its place in the sidebar, and whether tagging starts switched on.
 
-| Module | Path |
-| --- | --- |
-| DB layer | `db/base-entity/` |
-| Domain layer | `domain/base-entities/` |
-| Service layer | `services/baseEntityService.ts` |
-| Data Access Layer | `data-access-layer/base-entities/` |
-| List screen | `screens/base-entities/BaseEntitiesScreen.tsx` |
-| Detail screen | `screens/base-entity/BaseEntityScreen.tsx` with `components/BaseEntitySidebar/` |
-| Mention popup | `BaseEntityPopupContent` |
-| Duplicate and Delete actions | `BaseEntityActionRows` in `screens/components/ScreensEntityActions/` |
-| Breadcrumb crumb | `BaseEntityCrumb` |
+## 3. Where to wire it in
 
-## Shared Columns
+**Reported by** says what fails when the place is forgotten. **Nothing** marks the places to check by hand.
 
-Every base entity type is a row of `base_entities`, discriminated by `entity_type`. Do not add or remove a column without explicit user instruction.
+### Every new domain
 
-| Column | SQL type | Nullable | Zod | Notes |
-| --- | --- | --- | --- | --- |
-| `id` | `TEXT` PRIMARY KEY | No | `z.string()` | nanoid, generated in `create.ts` |
-| `adventure_id` | `TEXT` NOT NULL | No | `z.string()` | FK → `adventures.id` ON DELETE CASCADE |
-| `entity_type` | `TEXT` NOT NULL | No | `z.enum(BASE_ENTITY_TYPES)` | discriminator |
-| `name` | `TEXT` | Yes | `z.string().nullable()` | user-editable, must be nullable (auto-save rule) |
-| `description` | `TEXT` | Yes | `z.string().nullable()` | Lexical JSON; no default template |
-| `image_id` | `TEXT` | Yes | `z.string().nullable()` | FK → `images.id` ON DELETE SET NULL |
-| `pinned_order` | `INTEGER` | Yes | `z.number().nullable()` | `NULL` = unpinned; non-null = ascending pin position |
-| `created_at` | `TEXT` NOT NULL | No | `z.string()` | ISO 8601 UTC, set in `create.ts` |
-| `updated_at` | `TEXT` NOT NULL | No | `z.string()` | ISO 8601 UTC, set by `buildUpdateQuery` |
+| Place | What | Reported by |
+| --- | --- | --- |
+| `db/_migrations/` | A new migration, last in the `migrations` array of `index.ts`; the rules are in `db/CLAUDE.md` — Migrations. Paired devices stop syncing until both run a build with the same last migration (`migrationHead`) | Nothing |
+| `src/routes/` | The route files; a loader fetches what the screen needs. `pnpm run build:frontend` regenerates the gitignored `routeTree.gen.ts`, and the new route is unknown to `tsc` until then | `tsc`, at the first link to the route |
+| Navigation | In an adventure: `src/components/SideBarNav/tableNavItems.ts`, whose button takes its color from the list settings. Global: a `ScreenNavBtn` in `SideBarNav.tsx` or `src/components/BottomBar/BottomBar.tsx` | Nothing |
+| `src/components/Header/helper/buildBreadcrumbs.ts` | One case per route; a route without one shows no breadcrumb | Nothing |
+| `dev-data-server/seed/seed.ts` | Example rows, listed by name in `docs/features/web-dev-mode.md` — Seeded mode, so a check in the browser finds them | Nothing |
+| Docs | The feature page, `docs/glossary.md`, `docs/ui.md` when it brings a new look; the Domain Glossary in `app/CLAUDE.md` is an instruction file, so a new entry is left to a refine session; the exception written there covers only the columns of an entry that exists | Nothing |
 
-`app/db/CLAUDE.md` bans `.optional()` on any `zodSchema` field, and the ban applies unconditionally. `db/base-entity/schema.ts` uses `.nullable()` alone on every nullable column, including `image_id` — no field on this table is grandfathered.
+### Base entity type
 
-A base entity's summary lives in its content sections: ordered (`sort_order`) rows of `base_entity_content_sections`, each typed `'text'`, `'basic-stat-block'` or `'5e-stat-block'`, keyed by `base_entity_id` — a base entity can have several of them. A new base entity type needs no registration there.
+There is no new table, service, hook or screen. Beyond the rows above:
 
-Adding a content-section type registers it in:
+| Place | What | Reported by |
+| --- | --- | --- |
+| `domain/entities/entityTypes.ts` | The plural in `BASE_ENTITY_TYPES`. It is also the `entity_type` value, the `table_config.table_name` and the list route's last segment | Start here: it triggers the `tsc` errors below |
+| `buildEntityPath.ts`, `entityTypeLabels.ts`, `baseEntitySearchHints.ts` in `domain/entities/` | Detail route segment, label, search word | `tsc` |
+| `src/data-access-layer/mentions/mentionPrefetchByType.ts` | `prefetchBaseEntity` for the type | `tsc` |
+| `src/components/EntityPlaceholderIcon/entityPlaceholderIcons.ts` | The icon shown without an image | `tsc` |
+| `BreadcrumbListEntry.tsx` in `src/components/Header/components/BreadcrumbList/components/` | The type in the group of base types | `tsc` |
+| `src/screens/components/ScreensEntityActionsMenu/helper/getEntityRouteId.ts` | The type in the group of base types | `tsc` |
+| `src/screens/components/ScreensEntityActions/ScreensEntityActions.tsx` | The type in the group of base types; without it the row menu and the gear show no Duplicate or Delete | Nothing |
+| The migration | Only the type's `table_config` row; `base_entities` and its sync triggers exist. Without the row the list screen throws | Nothing |
+| `src/screens/adventure/components/AdventureScreenHeader/components/AdventureStats/AdventureStats.tsx` | Its count | Nothing |
+
+These follow `BASE_ENTITY_TYPES` by themselves: sync, pinning, mention search and popup, images and their removal with the adventure, content sections, and the encounter's Add tab with its type filter.
+
+### Standalone domain: its own modules
+
+In this order, each by the conventions of its layer:
+
+1. `domain/<plural>/` — errors, constants and rules, exported from `domain/index.ts` (`domain/CLAUDE.md`).
+2. `db/<singular>/` — schema, types, CRUD (`db/CLAUDE.md`). A table in an adventure has `adventure_id` with `ON DELETE CASCADE`; a child table references its parent the same way.
+3. `services/<singular>Service.ts` (`services/CLAUDE.md`).
+4. `src/data-access-layer/<plural>/` — keys, query options, hooks, exported from the layer's `index.ts` (`.claude/rules/src-data-access-layer.md`).
+5. `src/screens/<plural>/` and, with a detail screen, `src/screens/<singular>/`, exported from `src/screens/index.ts` (`.claude/rules/src-screens.md`).
+
+A domain in an adventure also gets its count in `AdventureStats.tsx`, which nothing reports.
+
+### Standalone domain: by decision
+
+| Decision | Place | What | Reported by |
+| --- | --- | --- | --- |
+| Entity type (when section 2 switches it on) | `domain/entities/entityTypes.ts` | The table name in `ENTITY_TYPES`; it must equal the table's real name, because mention search and pinning put it into their SQL | Start here |
+| | `buildEntityPath.ts` and `entityTypeLabels.ts` in `domain/entities/` | Detail route segment, label | `tsc` |
+| | `BreadcrumbListEntry.tsx`, `getEntityRouteId.ts` (paths above) | A case each, with a crumb component that shows the entity's name | `tsc` |
+| Mentions | `mentionPrefetchByType.ts` (path above) and `MentionPopupContent.tsx` in `src/components/MentionPopup/components/MentionPopupContent/` | Prefetch and popup content. Both cover every entity type but adventures; one that must not be mentioned is excluded in `domain/mentions/mentionEntityType.ts` | `tsc` |
+| | `table_config` | `tagging_enabled` 1 offers it in editors, and `scope` decides whether the search is limited to the adventure. A mention of a `global` entity links to `/<segment>/<id>`, so that route must exist | Nothing |
+| List settings | The migration | A `table_config` row, as in `db/_migrations/1786186021664_add_encounters.ts`. Every row appears under Settings → List Configuration. The table must be an entity type, or the row's settings never reach a paired device | Nothing |
+| | The list screen | `SortableList`, as in `EncountersScreen.tsx`; the route's loader fetches the list settings too | Nothing |
+| Detail screen | `ScreensEntityActions.tsx` (path above) | A case with the domain's action rows | Nothing |
+| Sync | `db/_sync/registry.ts` | The table, after its parents | Nothing, when the triggers are missing too |
+| | The migration | Three `trg_sync_<table>_…` triggers, a frozen copy as in `1786186021664_add_encounters.ts` | `registry.test`, once either half exists |
+| | Query keys | A key's first element is a string that does not start with `device`: after a sync every other query is refetched, those are not | Nothing |
+| | `SYNC_PROTOCOL_VERSION` in `domain/sync/messages.ts` | Bump it only when synced values change without a migration, because an older build would skip those rows; a new migration already pauses sync | Nothing |
+| Image | The table | `image_id` referencing `images` with `ON DELETE SET NULL`. When the table is synced, the check for images still in use finds it by itself; when it is not, `db/image-references.ts` has to learn it | Nothing |
+| | `deleteAdventure` in `services/adventureService.ts` | Its image ids join the ones collected there; otherwise deleting the adventure leaves the image files behind | Nothing |
+| | Every place that shows it | Upload control (`UploadImgBtn`), Cover column of the list, placeholder icon (`ImagePlaceholderEntityType`), mention popup (`EntityPopupBody` with `imageId`, `imageTitle` and `onImageOpen`, as in `EncounterPopupContent`) | The icon by `tsc`, once the type is added; the rest by nothing |
+| Pinning | The table | A nullable `pinned_order`. `db/pinned-order.ts` reads `adventure_id` too, so a global domain cannot be pinned without a change there | Nothing |
+| | The list's query key | Its first element is the table name, because pinning refreshes the list by it | Nothing |
+| Duplicate | `db/<singular>/duplicate.ts` and the service | `db/CLAUDE.md` — Duplication. An image is copied, never shared, and child rows are copied through `services/partialCopy.ts` | Nothing |
+| Files | `src-tauri/src/commands/<domain>/` | Commands built on `app_files.rs`, registered in `commands/mod.rs` and `lib.rs` | Nothing until it is called |
+| | `dev-data-server/` | The same commands in `commands.ts`, the file-name check in `requestGuard.ts`, the data folder in `installedAppData.ts` and `vitePlugin.ts`, and fixtures in `fixtures/` with their folder in `fixtureCycle.ts`; otherwise the browser version and the dev data copy lack the files | Nothing |
+| | `db/_system/`, its key in `domain/database/databaseNames.ts`, and `services/database.ts` | A list of unfinished files and its cleanup at startup, as audio tracks and images have, so a quit part-way leaves no stray file | Nothing |
+| | Sync and backup | Sync transfers files for images only, and the database backup holds rows, never files. Ask the user whether the new files stay on the device, as audio tracks do; anything else is a feature of its own | Nothing |
+
+## 4. Before calling it done
+
+Walk every row marked **Nothing** that applies, then try the domain in `pnpm run web:seed`: open it from the navigation, read the breadcrumb, create, rename and delete an entry, and, where they apply, mention it, pin it, duplicate it and delete its adventure. Sync, the native file dialog and stored files need the Tauri app.
+
+## Adding a content section type
+
+Not a domain, but wired into several places as well. A type is registered in:
 
 1. `BASE_ENTITY_CONTENT_SECTION_TYPES` (`domain/base-entity-content-sections/contentSectionTypes.ts`), whose order is the type menu's order.
-2. `CONTENT_SECTION_TYPE_LABELS` (`contentSectionTypeLabels.ts`).
-3. The content-schema table in `contentSectionContentSchemas.ts`: a schema that `db/base-entity-content-section/update.ts` checks on every local content write, or `null` for content stored unvalidated. A synced row was written by its peer's `update.ts` on the same `SYNC_PROTOCOL_VERSION`; inbound sync checks content only as a string.
-4. A body component under `app/src/components/ContentSectionBody/components/` and its case in the `section.type` switch of `ContentSectionBody.tsx`, when the type's body is not the plain text editor.
-5. A bump of `SYNC_PROTOCOL_VERSION` (`domain/sync/messages.ts`), because an older build's sync schema rejects the new type and skips its rows.
-
-## Implementation Notes
-
-**Validate reference implementations before replicating.** Before using any file as a pattern reference, verify it against current CLAUDE.md conventions. Convention changes retroactively invalidate previously correct code — a stale reference propagates violations to every new registration that copies it. When a violation is found during this check, fix it before using the file as a template.
-
-**`routeTree.gen.ts` is gitignored and does not need manual editing.** After creating the new route files, run `pnpm run build:frontend` once from `app/`. The `tanstackRouter` plugin registered in `vite.config.ts` rewrites `src/routeTree.gen.ts` from the route files during the build, which is what makes the new route ids available to `tsc --noEmit`, `useParams({ strict: false })`, and typed `<Link to=... />`. The file stays gitignored and is never committed.
-
-## Layer Patterns
-
-Registering a new base entity type touches every layer in `app/docs/CLAUDE.md`'s Layered breakdown order. No layer gains a new per-type file or directory — every change below is an entry added to an existing shared table, map, or switch.
-
-### Domain
-
-- Add the plural to `BASE_ENTITY_TYPES` (`domain/entities/entityTypes.ts`). `ENTITY_TYPES` is built from it, so no separate registration is needed there.
-- Add an entry to `ENTITY_SEGMENT` (`domain/entities/buildEntityPath.ts`) — the route's singular path segment.
-- Add an entry to `ENTITY_TYPE_LABELS` (`domain/entities/entityTypeLabels.ts`) — the display label shown by `entityTypeLabel`.
-- Add an entry to `BASE_ENTITY_SEARCH_HINTS` (`domain/entities/baseEntitySearchHints.ts`) — the one type-specific word the list screen's search placeholder shows.
-
-### Platform
-
-Needs no change — `app/platform/` is the host boundary every layer reaches Tauri through, and a new base entity type adds no host operation.
-
-### Database
-
-- Add a migration that inserts only the new type's `table_config` row — no table and no triggers, since `base_entities` and its sync triggers already exist. Follow the `WHERE NOT EXISTS` form in `db/_migrations/1780099200000_seed_table_config.ts`:
-
-  ```ts
-  import type { SqlDatabase } from '@platform';
-  import type { Migration } from './index.ts';
-  import { generateId, generateDbTimestamps } from '../util/index.ts';
-
-  const config = {
-    table_name: '[plural]',
-    color: '[rgb string]',
-    tagging_enabled: 1,
-    scope: 'adventure',
-    layout: {
-      searchable_columns: ['name', 'description'],
-      columns: [
-        {
-          key: 'image_id',
-          label: 'Cover',
-          sortable: false,
-          resizable: false,
-          width: 136,
-        },
-        { key: 'name', label: 'Name', width: 250 },
-        { key: 'created_at', label: 'Created At', width: 250 },
-        { key: 'updated_at', label: 'Last updated', width: 250 },
-      ],
-      sort_state: { column: 'updated_at', direction: 'desc' },
-    },
-  };
-
-  const up = async (db: SqlDatabase): Promise<void> => {
-    const id = generateId();
-    const { created_at, updated_at } = generateDbTimestamps();
-    const layout = JSON.stringify(config.layout);
-
-    await db.execute(
-      `INSERT INTO table_config
-         (id, table_name, color, layout, tagging_enabled, scope, created_at, updated_at)
-       SELECT $1, $2, $3, $4, $5, $6, $7, $8
-       WHERE NOT EXISTS (SELECT 1 FROM table_config WHERE table_name = $2)`,
-      [
-        id,
-        config.table_name,
-        config.color,
-        layout,
-        config.tagging_enabled,
-        config.scope,
-        created_at,
-        updated_at,
-      ],
-    );
-  };
-
-  export const add[Plural]TableConfigMigration: Migration = {
-    id: '[timestamp]',
-    up,
-  };
-  ```
-
-  Add the migration to the `migrations` array in `db/_migrations/index.ts`, as the last element — `migrationHead` is read as `migrations[migrations.length - 1].id` and must remain the highest id. No change to `db/_sync/registry.ts` — the new type shares `base_entities`'s existing `syncedTable` entry.
-
-### Services
-
-Needs no change — `services/baseEntityService.ts` already accepts any `BaseEntityType`.
-
-### Data Access Layer
-
-- Add a `prefetchBaseEntity('[plural]')` entry to `data-access-layer/mentions/mentionPrefetchByType.ts`'s map — `tsc` rejects the map literal until every `BaseEntityType` member (and every other `MentionEntityType` member) has an entry, so this is required, not optional.
-
-### Frontend
-
-- The two route files, in the shapes `src/routes/adventure.$adventureId.[plural].tsx` and `src/routes/adventure.$adventureId.[singular].$baseEntityId.tsx` — see the List Route and Detail Route shapes under Routes below.
-- Two cases in `src/components/Header/helper/buildBreadcrumbs.ts`'s switch (list and detail), and their assertions in `buildBreadcrumbs.test.ts`.
-- One label added to the existing grouped case in `screens/components/ScreensEntityActions/ScreensEntityActions.tsx`'s switch and in `src/components/Header/components/BreadcrumbList/components/BreadcrumbListEntry.tsx`'s switch — both already dispatch every base entity type through one shared body, so adding a type means adding its case label to the existing `case 'npcs': case 'pcs': ...` group, not writing a new branch.
-- One entry in `TABLE_NAV_ITEMS` (`src/components/SideBarNav/tableNavItems.ts`) — its `label`, its `to` route and its `tableName`, in the order the adventure-scoped buttons show — which `SideBarNav.tsx` renders through `TableNavItem`.
-- One `useBaseEntities('[plural]', adventureId)` call and one `statsMap` entry in `AdventureStats.tsx`.
-- One `[plural]` key in `ENTITY_PLACEHOLDER_ICONS` (`src/components/EntityPlaceholderIcon/entityPlaceholderIcons.ts`), the icon its lists, queue rows and Add-tab rows show for an entity with no image — the table is declared `satisfies Record<…>` over every `BaseEntityType`, so `tsc` rejects it until the key exists.
-
-**Needs no change** — `MentionPopupContent.tsx` (dispatches every base entity type through `isBaseEntityType`), `BaseEntitiesScreen`, `BaseEntityScreen`, `BaseEntitySidebar`, `BaseEntityPopupContent`, `BaseEntityActionRows`, `BaseEntityCrumb`, `services/baseEntityService.ts`, and every `db/base-entity/` CRUD file — all already accept any `BaseEntityType` as their first argument or prop.
-
-### Routes
-
-**List route** (`adventure.$adventureId.[plural].tsx`, shown for `'npcs'`):
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router';
-import { BaseEntitiesScreen } from '@/screens';
-import {
-  baseEntityListQueryOptions,
-  tableConfigListQueryOptions,
-} from '@/data-access-layer';
-
-export const Route = createFileRoute('/adventure/$adventureId/npcs')({
-  component: () => <BaseEntitiesScreen entityType='npcs' />,
-  loader: async ({ context, params }) => {
-    await Promise.all([
-      context.queryClient.ensureQueryData(
-        baseEntityListQueryOptions('npcs', params.adventureId),
-      ),
-      context.queryClient.ensureQueryData(tableConfigListQueryOptions()),
-    ]);
-  },
-});
-```
-
-**Detail route** (`adventure.$adventureId.[singular].$baseEntityId.tsx`, shown for `'npcs'`):
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router';
-import { BaseEntityScreen } from '@/screens';
-import {
-  baseEntityQueryOptions,
-  ensureImagePainted,
-} from '@/data-access-layer';
-
-export const Route = createFileRoute(
-  '/adventure/$adventureId/npc/$baseEntityId',
-)({
-  component: () => <BaseEntityScreen entityType='npcs' />,
-  loader: async ({ context, params }) => {
-    const baseEntity = await context.queryClient.ensureQueryData(
-      baseEntityQueryOptions('npcs', params.baseEntityId),
-    );
-    await ensureImagePainted(context.queryClient, baseEntity.image_id);
-  },
-});
-```
-
-The inline `component` arrow is route configuration, not an inline sub-component — it supplies the static `entityType` prop the route file alone knows, since `entityType` is not a URL param.
-
-After creating these files, run `pnpm run build:frontend` once from `app/` — see Implementation Notes above.
-
-## Detail Screen Composition
-
-`screens/base-entity/BaseEntityScreen.tsx` composes `ScreensTextEditorLayout`: the header slot renders `ScreensNameInput` for the entity's name inside `ScreensNameRow`, which puts the gear (`ScreensEntityActionsMenu`, the popup holding Duplicate and Delete) at the right end of the name's line, the sidebar slot renders `<BaseEntitySidebar entityType={entityType} />`, the body-header slot renders `BaseEntityContentSectionPanel` (`screens/base-entity/components/`, which reads the entity id from the route) keyed by the entity's id — the entity's content sections, one shown at a time, with a menu bar to add, rename, switch between and delete them — and the body slot renders the description editor. This is the reference implementation for that composition pattern.
-
-**`screens/session/` and `screens/encounter/` are deliberate exceptions** to this composition — each for its own reason, and neither is a template to copy:
-
-- `screens/session/`: its hand-rolled `SessionHeader` re-implements what `ScreensNameInput` now provides, and its custom `SessionScreen.css` layout predates the shared components below. This shape must not be copied.
-- `screens/encounter/`: `EncounterScreen` has its own `EncounterScreen.css`: a `GlassPanel` root with `EncounterHeader` above a three-column body — the combat queue with Hide defeated below it, a middle column that holds the global combat notes in a fixed-height panel and, below them, the shown item's view (`EncounterShownItem`, a combatant's or an event's) in one scroll area, and a tabbed sidebar (Add, Actions and Log) whose Add tab opens with an Entities / Other switch. `EncounterHeader` composes the shared `ScreensNameInput` inside `ScreensNameRow` rather than hand-rolling it, unlike `SessionHeader`, which lays out its own name line and shows the gear only in Prep view. The shape is justified by an encounter being a working surface with a queue, notes and a tabbed sidebar (Add, Actions and Log), not a new default pattern, so it is not to be copied either.
-
-## Customization Points
-
-Resolve these at planning time. Provide them in the `/gimbal:lead` prompt.
-
-| Point | Default | Where used |
-| --- | --- | --- |
-| Table config color | None — must specify | the new `table_config`-seeding migration |
-| `tagging_enabled` | `1` | the new `table_config`-seeding migration |
-| `scope` | `'adventure'` | the new `table_config`-seeding migration |
-| Display label | None — must specify | `domain/entities/entityTypeLabels.ts` |
-| Search hint word | None — must specify | `domain/entities/baseEntitySearchHints.ts` |
+2. `contentSectionTypeLabels.ts` beside it.
+3. `contentSectionContentSchemas.ts` beside it: the schema each local write is checked against, or `null` for content stored unchecked.
+4. The `section.type` switch of `src/components/ContentSectionBody/ContentSectionBody.tsx`, with a body component, when the plain text editor is not enough.
+5. `SYNC_PROTOCOL_VERSION`, bumped, because an older build skips rows of a type it does not know.
