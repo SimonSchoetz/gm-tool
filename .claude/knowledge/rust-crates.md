@@ -22,3 +22,10 @@ Both fields hold the bytes after the first frame position divided by the average
 **Citation:** [architect_3: `symphonia-codec-aac-0.6.1/src/adts.rs:28,183-193,231-238,283-310`] [architect_4: ran a scratch binary that probed each file by content with its extension as hint, took `default_track(TrackType::Audio)` and summed `dur` over `next_packet` until `Ok(None)` or an error, creating no decoder, on the nine `afconvert` files of the estimate entry — observed each sum, at the track's time base, equal to the packet count `afinfo` reports times 1024 / 44100]
 
 The total includes the encoder's priming and padding frames. A frame holding more than one AAC block makes the reader return an unsupported error.
+
+## In serde 1.0.230 `rename_all` on an enum renames only the variants; the fields of struct variants need `rename_all_fields`
+
+**Verified at:** serde 1.0.230 (serde_derive 1.0.230)
+**Citation:** [fix_1: ran `cargo test download_update` in `app/src-tauri` with and without `rename_all_fields = "camelCase"` on `DownloadEvent` — observed both serialisation tests pass with it and fail without it]
+
+A `#[serde(rename_all = "camelCase")]` on a single struct variant renames that variant's fields too, as `PairingFrame` in `app/src-tauri/src/connectivity/pairing.rs` does.
