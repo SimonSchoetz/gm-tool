@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { GlassPanel } from '../GlassPanel/GlassPanel';
 import { Input } from '../Input/Input';
 import { useTypographicInput } from '@/hooks/useTypographicInput';
@@ -33,6 +33,8 @@ export const DeleteDialog: FCProps<Props> = ({
   const [confirmInput, setConfirmInput] = useState('');
   const confirmText = `DELETE ${name}`.trim();
   const words = ACTION_WORDS[action];
+  const titleId = useId();
+  const panelRef = useRef<HTMLDivElement | null>(null);
 
   const handleInputChange = (input: string) => {
     const targetSubString = confirmText.substring(0, input.length);
@@ -55,12 +57,22 @@ export const DeleteDialog: FCProps<Props> = ({
     },
   );
 
+  // The one-click dialog focuses its panel, not CONFIRM: an Enter still held down from opening the dialog would activate a focused button, and reaches nothing on a container.
+  useEffect(() => {
+    const target = oneClickConfirm ? panelRef.current : inputRef.current;
+    target?.focus();
+  }, [oneClickConfirm, inputRef]);
+
   return (
     <GlassPanel
+      ref={panelRef}
       className='delete-dialog'
+      role='group'
+      aria-labelledby={titleId}
+      tabIndex={-1}
       style={{ '--delete-dialog-intensity': intensity } as React.CSSProperties}
     >
-      <h1 className='delete-dialog-title'>
+      <h1 id={titleId} className='delete-dialog-title'>
         {words.title} {name}
       </h1>
       {oneClickConfirm ? (
