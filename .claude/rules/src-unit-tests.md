@@ -6,10 +6,6 @@ paths: ["app/src/**/__tests__/**", "src/**/__tests__/**"]
 
 Whether a React component has a test at all is decided in `app/src/CLAUDE.md` — Testing Policy, before a `__tests__/` path exists to read.
 
-## Restoring stubs after a render
-
-A test file that renders and whose own `afterEach` restores spies or stubbed globals (`vi.restoreAllMocks`, `vi.unstubAllGlobals`) calls `cleanup()` from `@testing-library/react` first in that hook. The `cleanup()` in `app/src/__tests__/setup.ts` runs after the file's hook, so without this the component unmounts with the stubs already gone and jsdom can print "Not implemented" errors (`app/src/__tests__/support/__tests__/renderWithAudioPlayer.test.tsx` shows the order).
-
 ## Component tests
 
 A React component has a test only for an acceptance criterion of its feature — an outcome the user must be able to observe — that the component's own event handling alone decides (`app/src/CLAUDE.md` — Testing Policy). `app/src/components/ImageViewerDialog/components/ImagePreviewFramingOverlay/__tests__/ImagePreviewFramingOverlay.test.tsx` is an example, for a `wheel` interaction.
