@@ -52,11 +52,14 @@ describe('buildBreadcrumbs', () => {
     expect(targetsOf(match('/unknown-route'))).toEqual([]);
   });
 
-  it.each(['/adventures', '/settings'])('leads %s to itself', (routeId) => {
-    expect(targetsOf(match('__root__'), match(routeId))).toEqual([
-      { to: routeId, params: {} },
-    ]);
-  });
+  it.each(['/adventures', '/settings', '/audio'])(
+    'leads %s to itself',
+    (routeId) => {
+      expect(targetsOf(match('__root__'), match(routeId))).toEqual([
+        { to: routeId, params: {} },
+      ]);
+    },
+  );
 
   it('leads an open adventure back to the adventure list, then names the adventure', () => {
     expect(

@@ -2,7 +2,7 @@ import { FCProps } from '@/types/fcProps.type';
 import { HtmlProps } from '@/types/htmlProps.type';
 import './SideBarNav.css';
 import { GlassPanel } from '../GlassPanel/GlassPanel';
-import { ScreenNavBtn } from './components/ScreenNavBtn/ScreenNavBtn';
+import { ScreenNavBtn } from '../ScreenNavBtn';
 import { TableNavItem } from './components/TableNavItem/TableNavItem';
 import { TABLE_NAV_ITEMS } from './tableNavItems';
 import { useRouterState } from '@tanstack/react-router';

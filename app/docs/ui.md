@@ -29,6 +29,7 @@ UI/UX decisions that hold across the app: what the project's UI conventions leav
 | On a window wider than it, the encounter screen stops growing at the width of its left column, the text editor's maximum width, its right column and the screen's own gaps, paddings, borders and scrollbar room. At that width the text editors of the global combat notes and of the shown item's notes are at their maximum width, 680 px, with nothing beside them beyond the room kept for a scrollbar, 4 to 12 px depending on whether one shows | The text editors of the notes are the width that matters, and the panels around them must not be wider than an editor uses | Simon Schötz, 2026-11-27; hand test |
 | The Sessions list, the Encounters list and every base entity list stop growing when the list panel is 1200 px wide | — | Simon Schötz, 2026-11-27; hand test |
 | The card grid of the Adventures screen stops growing at the width that holds 4 cards in a row, the "Create new adventure" card counting as one, also while the grid shows a scrollbar | — | Simon Schötz, 2026-11-27; hand test |
+| The Audio screen stops growing when its panel is 1200 px wide | The width of the other list screens | Claude's call, 2026-12-26; hand test |
 | On a window narrower than its cap, each of these screens fills the available width: on the encounter screen the middle column shrinks, and in the Adventures grid the cards wrap | — | Simon Schötz, 2026-11-27; hand test |
 | However tall the window is, the rows of the Adventures grid stay together as one compact block, one card gap apart | "The rows should stay compact and centered horizontally" | Simon Schötz, 2026-11-27; hand test |
 | That block of rows is centred vertically on the screen; when the rows don't fit, the grid scrolls and starts at the first row | The same vertical placement as a grid with a single row | Claude's call, 2026-11-27; hand test |
@@ -53,6 +54,14 @@ UI/UX decisions that hold across the app: what the project's UI conventions leav
 | Settings has the switches "Glow" and "Motion", each on its own: with Glow off nothing answers the cursor's distance and every element has its plain hover look; with Motion off nothing ripples | The user wants to turn both off individually | proposed by Claude, accepted by Simon Schötz, 2026-12-04; `BorderEffectsSection.test`, `useBorderEffectSetting.test`, `useBorderFxSync.test`, hand test |
 | With the system's "Reduce motion" on, the light stays and nothing ripples, also with Motion on | — | Simon Schötz, 2026-12-03; `useBorderFxSync.test`, hand test |
 
+## Bottom bar and audio library
+
+| Rule | Why | Source |
+| --- | --- | --- |
+| Every screen shows a bottom bar across the full window width, under the sidebar and the screen, with one button at its left: a music icon and the word "Audio" | It lines up with the sidebar and leaves the rest in one piece for the player | proposed by Claude, accepted by Simon Schötz, 2026-12-26; hand test |
+| The bar has no set height: it is as high as its button and its padding need, which is `--spacing-sm` above and below and `--spacing-md` at its sides | "the bottom bar doesn't need a spelled out height, it should adjust to the height it's elements demand to fit" | Simon Schötz, 2026-12-26; hand test |
+| The Audio button is as wide as a sidebar button, has the idle, hover and active looks of the sidebar's buttons, and does nothing while the Audio screen is open | The sidebar's buttons behave the same way | Claude's call, 2026-12-26; hand test |
+
 ## Where to look
 
 - `app/src/styles/scroll-edge-fade.css` — the `scroll-edge-fade` class, its `--sm` size, the `--no-top` and `--no-bottom` modifiers for an edge with no spacing of its own, the `--own-padding` and `--shadow-gutter` modifiers that keep a scrollbar track at the length it had, and the `scroll-padding-block` that keeps a scrolled-to row clear of the fade.
@@ -60,5 +69,6 @@ UI/UX decisions that hold across the app: what the project's UI conventions leav
 - `ScrollPaddingCaretPlugin` of the text editor, with its helpers `computeCaretScrollDelta` and `revealCaretClearOfScrollPadding` and their tests — the code that keeps the caret line clear of the fade.
 - `app/src/styles/variables/dimensions-variables.css` — `--popup-content-section-height-faded`.
 - `app/src/screens/encounter/EncounterScreen.css`, `app/src/components/SortableList/SortableList.css` and `app/src/screens/adventures/AdventuresScreen.css` — the width caps and the centring of the encounter screen, the list screens and the Adventures grid.
+- `app/src/components/BottomBar/BottomBar.css`, `app/src/components/ScreenNavBtn/ScreenNavBtn.css` and `app/src/screens/audio/AudioScreen.css` — the bar's padding and its button's width, the button's looks shared with the sidebar, and the Audio screen's 1200 px cap.
 - `app/util/getDateString.ts` and `app/util/getDateTimeString.ts` — the date format.
 - `app/src/hooks/useBorderFx/` and `app/src/styles/border-fx.css` — which elements reflect the cursor and how the light and the ripple are drawn; an element opts in with one `useBorderFx` call or the `reflectsLight` prop.

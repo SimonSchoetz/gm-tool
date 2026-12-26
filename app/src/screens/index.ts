@@ -7,3 +7,4 @@ export { EncounterScreen } from './encounter';
 export { BaseEntitiesScreen } from './base-entities/BaseEntitiesScreen';
 export { BaseEntityScreen } from './base-entity';
 export { SettingsScreen } from './settings';
+export { AudioScreen } from './audio';
