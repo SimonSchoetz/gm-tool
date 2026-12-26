@@ -36,6 +36,7 @@ export const PlayerTimeline = () => {
     }
   };
 
+  // No pointer capture here: in WebKit it leaves the thumb following the hovering mouse after the release.
   const onPointerDown = () => {
     if (loadedTrackId === null) return;
     setDrag({ trackId: loadedTrackId, seconds: null });
