@@ -14,11 +14,11 @@ Encoding/decoding goes through the `Engine` trait, not free functions: `fn encod
 **Verified at:** symphonia 0.6.1 (symphonia-codec-aac 0.6.1)
 **Citation:** [architect_1: `symphonia-codec-aac-0.6.1/src/adts.rs:66-81,414-487`] [architect_2: ran a scratch binary printing the default track's `duration` in seconds on nine files (3, 60 and 600 s of tone, noise, and tone then noise, encoded from 44.1 kHz mono 16-bit WAV by `afconvert -f adts -d aac`) — observed six too long, up to 657.03 s for a 600 s file, and three equal to the frame count's length]
 
-Both fields hold the bytes after the first frame position divided by the average length of the sampled frames, times 1024; a seekable file is sampled at up to 100 frames from each of several points a quarter of the file apart. The value can therefore equal the real length or miss it widely.
+Both fields hold the bytes after the first frame position divided by the average length of the sampled frames, times 1024; a seekable file is sampled at up to 100 frames from each of several points a quarter of the file apart.
 
 ## In symphonia 0.6.1 `next_packet` gives each frame of a raw ADTS AAC file a `dur` of 1024 samples, so the sum of `dur` measures the frames read
 
 **Verified at:** symphonia 0.6.1 (symphonia-codec-aac 0.6.1)
 **Citation:** [architect_3: `symphonia-codec-aac-0.6.1/src/adts.rs:28,183-193,231-238,283-310`] [architect_4: ran a scratch binary that probed each file by content with its extension as hint, took `default_track(TrackType::Audio)` and summed `dur` over `next_packet` until `Ok(None)` or an error, creating no decoder, on the nine `afconvert` files of the estimate entry — observed each sum, at the track's time base, equal to the packet count `afinfo` reports times 1024 / 44100]
 
-The total includes the encoder's priming and padding frames (60.07 s for a 60 s source). A frame holding more than one AAC block makes the reader return an unsupported error.
+The total includes the encoder's priming and padding frames. A frame holding more than one AAC block makes the reader return an unsupported error.
