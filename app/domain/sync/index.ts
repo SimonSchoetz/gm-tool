@@ -4,7 +4,7 @@ export {
   syncPushError,
   syncChangeRecordError,
 } from './errors';
-export type { SyncChange } from './messages';
+export type { SyncChange, SyncHelloPayload } from './messages';
 export {
   SYNC_PROTOCOL_VERSION,
   syncMessageSchema,
