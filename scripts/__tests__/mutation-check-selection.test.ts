@@ -3,6 +3,7 @@ import {
   filesFailingTheRun,
   lineRangesFor,
   missingPaths,
+  scopeOfRequestedFiles,
   selectFiles,
 } from '../mutation-check-selection.ts';
 
@@ -29,7 +30,39 @@ describe('selectFiles', () => {
   });
 });
 
+describe('scopeOfRequestedFiles', () => {
+  const statusesOf = (all: boolean) =>
+    scopeOfRequestedFiles({
+      all,
+      baseBranch: 'main',
+      candidates: [],
+      changedRustFiles: ['src-tauri/src/changed.rs'],
+      requestedFiles: [
+        'src-tauri/src/changed.rs',
+        'src-tauri/src/unchanged.rs',
+        'src-tauri/build.rs',
+      ],
+      exists: () => true,
+      hasOwnTestFile: () => false,
+    }).map(({ status }) => status);
+
+  it('mutates a given Rust source that changed, or any with all, and no other .rs file', () => {
+    expect(statusesOf(false)).toEqual(['mutated', 'outOfScope', 'outOfScope']);
+    expect(statusesOf(true)).toEqual(['mutated', 'mutated', 'outOfScope']);
+  });
+});
+
 describe('filesFailingTheRun', () => {
+  it('fails an out-of-scope .rs file even when no given file is mutated', () => {
+    const outOfScope = {
+      file: 'src-tauri/src/a.rs',
+      status: 'outOfScope' as const,
+      reason: 'not changed against main',
+    };
+
+    expect(filesFailingTheRun([outOfScope])).toEqual([outOfScope]);
+  });
+
   it('fails an out-of-scope file only when another given file is mutated', () => {
     const outOfScope = {
       file: 'src/a.tsx',

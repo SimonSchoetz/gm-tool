@@ -1,5 +1,13 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { chmodSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'fs';
+import {
+  chmodSync,
+  existsSync,
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'fs';
 import { tmpdir } from 'os';
 import path from 'path';
 import { runRustMutation } from '../mutation-check-rust.ts';
@@ -28,6 +36,7 @@ const STAND_IN_CARGO = [
   '  --version) exit 0 ;;',
   '  --list) cat "$FAKE_LIST_FILE"; exit 0 ;;',
   'esac',
+  'echo "$@" > "$FAKE_ARGUMENTS_FILE"',
   'mkdir -p mutants.out',
   'cp "$FAKE_OUTCOMES_FILE" mutants.out/outcomes.json',
   'exit 2',
@@ -49,6 +58,7 @@ describe('runRustMutation with a stand-in cargo', () => {
       JSON.stringify([RUN, STOP]),
     );
     writeFileSync(path.join(toolDirectory, 'outcomes.json'), OUTCOMES);
+    vi.stubEnv('FAKE_ARGUMENTS_FILE', path.join(toolDirectory, 'arguments'));
     vi.stubEnv('PATH', `${toolDirectory}:${process.env.PATH ?? ''}`);
     vi.stubEnv('FAKE_LIST_FILE', path.join(toolDirectory, 'list.json'));
     vi.stubEnv('FAKE_OUTCOMES_FILE', path.join(toolDirectory, 'outcomes.json'));
@@ -60,10 +70,14 @@ describe('runRustMutation with a stand-in cargo', () => {
     rmSync(toolDirectory, { recursive: true, force: true });
   });
 
-  const run = (ledger: Parameters<typeof runRustMutation>[0]['ledger']) =>
+  const run = (
+    ledger: Parameters<typeof runRustMutation>[0]['ledger'],
+    files: string[] = [],
+  ) =>
     runRustMutation({
       repositoryRoot: repository,
       base: null,
+      files,
       ledger,
       hangLedger: [],
       acceptReason: null,
@@ -88,5 +102,25 @@ describe('runRustMutation with a stand-in cargo', () => {
       },
     ]);
     expect(accepted.failures).toEqual([]);
+  });
+
+  it('limits the mutating run to the given files, relative to app/src-tauri/', () => {
+    run([], ['app/src-tauri/src/lib.rs']);
+
+    expect(
+      readFileSync(path.join(toolDirectory, 'arguments'), 'utf8').trim(),
+    ).toBe('mutants --file src/lib.rs');
+  });
+
+  it('fails a given file cargo-mutants lists no mutant for, before any mutating run', () => {
+    const result = run(
+      [],
+      ['app/src-tauri/src/lib.rs', 'app/src-tauri/src/excluded.rs'],
+    );
+
+    expect(result.failures).toEqual([
+      expect.stringContaining('no mutant for app/src-tauri/src/excluded.rs:'),
+    ]);
+    expect(existsSync(path.join(toolDirectory, 'arguments'))).toBe(false);
   });
 });
