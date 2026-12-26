@@ -298,12 +298,48 @@
   },
   {
     "file": "platform/webPlatform.ts",
+    "mutator": "BlockStatement",
+    "replacement": "{}",
+    "lineText": "} catch {",
+    "occurrence": 1,
+    "lines": 3,
+    "reason": "only wording changes: openUrl still rejects and opens nothing; the protocol reads as undefined instead of null, so the message names an undefined scheme instead of saying the text is not a URL"
+  },
+  {
+    "file": "platform/webPlatform.ts",
     "mutator": "ConditionalExpression",
     "replacement": "false",
     "lineText": "if (protocol === null || !OPENABLE_URL_PROTOCOLS.includes(protocol)) {",
     "occurrence": 0,
     "lines": 1,
     "reason": "stays: the protocol comes from parsing user-supplied URL text, and removing the null test fails the type-check on includes(), which takes a string"
+  },
+  {
+    "file": "platform/webPlatform.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "`Web mode opens ${OPENABLE_URL_PROTOCOLS.join(', ')} URLs only; ${protocol === null ? `\"${url}\" is not a URL` : `the scheme of \"${url}\" is ${protocol}`}`,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only wording changes: openUrl still rejects and opens nothing; the message alone says whether the text was not a URL or had another scheme"
+  },
+  {
+    "file": "platform/webPlatform.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "true",
+    "lineText": "`Web mode opens ${OPENABLE_URL_PROTOCOLS.join(', ')} URLs only; ${protocol === null ? `\"${url}\" is not a URL` : `the scheme of \"${url}\" is ${protocol}`}`,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only wording changes: openUrl still rejects and opens nothing; the message alone says whether the text was not a URL or had another scheme"
+  },
+  {
+    "file": "platform/webPlatform.ts",
+    "mutator": "EqualityOperator",
+    "replacement": "protocol !== null",
+    "lineText": "`Web mode opens ${OPENABLE_URL_PROTOCOLS.join(', ')} URLs only; ${protocol === null ? `\"${url}\" is not a URL` : `the scheme of \"${url}\" is ${protocol}`}`,",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only wording changes: openUrl still rejects and opens nothing; the message alone says whether the text was not a URL or had another scheme"
   },
   {
     "file": "services/devicesService.ts",
