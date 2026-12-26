@@ -122,14 +122,14 @@ export const missingPaths = ({
     (givenPath) => !exists(givenPath) && !exists(`app/${givenPath}`),
   );
 
-// The existing given files that fail the run before anything is mutated: the out-of-scope ones, when another given file is mutated, and an out-of-scope `.rs` file in any case. A run given only other existing files it skips has nothing to fail on.
+// The existing given files that fail the run before anything is mutated: every out-of-scope one, and, when no given file is mutated, every other one too, so a run that mutates none of its given files never reads as a passed check.
 export const filesFailingTheRun = (
   requestedScope: ReturnType<typeof scopeOfRequestedFiles>,
 ) => {
   const anyMutated = requestedScope.some(({ status }) => status === 'mutated');
   return requestedScope.filter(
-    ({ file, status }) =>
-      status === 'outOfScope' && (anyMutated || isRustFile(file)),
+    ({ status }) =>
+      status === 'outOfScope' || (status === 'untested' && !anyMutated),
   );
 };
 
