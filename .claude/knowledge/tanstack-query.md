@@ -32,8 +32,8 @@ The correct fix keeps the mutation inside `useMutation` rather than bypassing it
 
 ## A `mutate()` called after the component unmounts still runs `mutationFn` and the hook-level callbacks; per-call callbacks do not fire and errors are not rethrown
 
-**Verified at:** @tanstack/react-query 5.103.1 / @tanstack/query-core 5.103.1, run 2026-09-19
-**Citation:** [debounce_34: app/node_modules/.pnpm/@tanstack+query-core@5.103.1/node_modules/@tanstack/query-core/build/modern/mutationObserver.js:126-132 — `mutate` builds a `Mutation` from the observer's options and calls `execute` with no listener check; :147 — per-call callbacks are gated on `this.hasListeners()`] [debounce_36: same package, mutation.js:130-219 — `execute` calls `options.mutationFn`, then `onSuccess`/`onError` and `onSettled`] [debounce_38: ran a scratch probe calling a first-render `mutate` from an unmount cleanup with `mutations.throwOnError: true` — observed `mutationFn`, hook `onSuccess` and `onSettled` running, per-call callbacks absent, and no unhandled rejection on failure]
+**Verified at:** @tanstack/query-core 5.108.7, source read 2026-12-26; the probe ran at 5.103.1, 2026-09-19
+**Citation:** [lead_1: `app/node_modules/.pnpm/@tanstack+query-core@5.108.7/node_modules/@tanstack/query-core/build/modern/mutationObserver.js:136-158` — `mutate` builds a mutation from the observer's options and calls `execute` with no listener check, and per-call callbacks are gated on `this.hasListeners()`] [lead_2: same package, `mutation.js:155-221` — `execute` calls `options.mutationFn`, then `onSuccess`/`onError` and `onSettled`] [debounce_38: ran a scratch probe calling a first-render `mutate` from an unmount cleanup with `mutations.throwOnError: true` — observed `mutationFn`, hook `onSuccess` and `onSettled` running, per-call callbacks absent, and no unhandled rejection on failure]
 
 A hook can flush a pending write from its unmount cleanup through its own `mutate`: the write and the hook-level cache invalidation still happen, but anything passed as a per-call option to that `mutate` is skipped.
 

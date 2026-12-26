@@ -1,6 +1,6 @@
 import { useTableColor } from '@/data-access-layer';
 import { FCProps } from '@/types/fcProps.type';
-import { ScreenNavBtn } from '../ScreenNavBtn/ScreenNavBtn';
+import { ScreenNavBtn } from '../../../ScreenNavBtn';
 
 type Props = {
   label: string;

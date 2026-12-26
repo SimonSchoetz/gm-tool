@@ -1,15 +1,15 @@
-import { GlassPanel } from '../../../GlassPanel/GlassPanel';
+import { GlassPanel } from '../GlassPanel/GlassPanel';
 import type { FCProps } from '@/types/fcProps.type';
 import { Link, useMatch } from '@tanstack/react-router';
-import '../NavButton.css';
 import './ScreenNavBtn.css';
 import type { RegisteredRouter } from '@tanstack/react-router';
 import type { RouteToPath } from '@tanstack/router-core';
-import { CSSProperties } from 'react';
+import { CSSProperties, ReactNode } from 'react';
 import { getNavButtonLook } from './helper/getNavButtonLook';
 
 type Props = {
   label: string;
+  icon?: ReactNode;
   to: RouteToPath<RegisteredRouter>;
   isDisabled?: boolean;
   configColor?: string | null;
@@ -17,6 +17,7 @@ type Props = {
 
 export const ScreenNavBtn: FCProps<Props> = ({
   label,
+  icon,
   to,
   isDisabled = false,
   configColor,
@@ -44,6 +45,7 @@ export const ScreenNavBtn: FCProps<Props> = ({
         aria-label={`Navigate to ${label}`}
         className='screen-nav-btn-content content-center'
       >
+        {icon}
         <span>{label}</span>
       </Link>
     </GlassPanel>

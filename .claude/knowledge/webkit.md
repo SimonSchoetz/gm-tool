@@ -41,3 +41,17 @@ Code that blurs on a canvas needs another way there.
 **Citation:** [fix_4: ran the production build of the app in a `swiftc`-built `WKWebView` and read a `takeSnapshot` — observed the border line, stroked with `color-mix(in srgb, #f8fbfb <n>%, #399cbb)`, blend from the primary colour to near white at the cursor]
 
 The SVG was a decoded blob set as `border-image-source`.
+
+## In WKWebView on macOS 27.2.1 an auto-repeated Enter keydown activates a focused button again
+
+**Verified at:** WKWebView, macOS 27.2.1
+**Citation:** [architect_6: ran a Swift probe sending `NSEvent` key events to an offscreen `WKWebView` — observed one click on a focused `<button>` after one Enter, three after two further keydowns with `isARepeat`, and none when such a keydown arrived while a `tabindex="-1"` container had focus]
+
+A dialog that moves focus to a button while the Enter that opened it is still held gets that button activated. A container that has focus instead is not activated.
+
+## In WKWebView on macOS 27.2.1 with the system's keyboard navigation off, Tab and a mouse click focus a button that has `tabindex="0"` and neither focuses one without it
+
+**Verified at:** WKWebView, macOS 27.2.1
+**Citation:** [architect_7: ran a Swift probe sending `NSEvent` Tab and mouse events to an offscreen `WKWebView` holding one `<button>` with and one without `tabindex="0"`, `AppleKeyboardUIMode` unset — observed Tab skip the plain button, and a click on it move focus to its `tabindex="-1"` parent]
+
+The probe was a bare `WKWebView`, not the Tauri app.

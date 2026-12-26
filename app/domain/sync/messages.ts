@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { ENVELOPE_VERSION } from '../devices';
 
-// Mirrors is_valid_image_id in src-tauri/src/commands/images/mod.rs. That Rust check is the trust boundary; this one rejects a malformed id at the message edge so it never reaches an invoke call. The duplication cannot be factored out across the runtime boundary — the same split already exists for ENDPOINT_ID_HEX_REGEX and decode_hex_key.
+// Mirrors is_valid_file_id in src-tauri/src/commands/app_files.rs. That Rust check is the trust boundary; this one rejects a malformed id at the message edge so it never reaches an invoke call. The duplication cannot be factored out across the runtime boundary — the same split already exists for ENDPOINT_ID_HEX_REGEX and decode_hex_key.
 const IMAGE_ID_REGEX = /^[A-Za-z0-9_-]+$/;
 
 // Peers sync only when this matches; bump it when a build starts writing synced values an older build's schemas reject, so mismatched builds pause sync instead of skipping rows.

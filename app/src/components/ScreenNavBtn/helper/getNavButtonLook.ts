@@ -1,4 +1,4 @@
-import type { GlassPanel } from '../../../../GlassPanel/GlassPanel';
+import type { GlassPanel } from '../../GlassPanel/GlassPanel';
 
 export const getNavButtonLook = (
   isDisabled: boolean,

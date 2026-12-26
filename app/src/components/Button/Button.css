@@ -33,6 +33,18 @@
   }
 }
 
+.button-label:focus-visible {
+  outline: calc(2 * var(--border-thin)) solid -webkit-focus-ring-color;
+  outline-offset: calc(-1 * var(--spacing-xs));
+}
+
+.button-label--with-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+}
+
 .button-label--danger:hover {
   color: var(--color-danger);
   text-shadow: 0 0 5px var(--color-bg);

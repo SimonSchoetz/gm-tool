@@ -3,7 +3,12 @@ import { existsSync, mkdirSync, renameSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { DATABASE_FILE, DEVICE_SYSTEM_KEY } from '../domain/database/index.ts';
-import { copyDatabase, copyImages, hasAppData } from './installedAppData.ts';
+import {
+  copyDatabase,
+  copyDataFolders,
+  DATA_FOLDERS,
+  hasAppData,
+} from './installedAppData.ts';
 
 type MirrorOutcome = 'mirrored' | 'no-installed-data';
 
@@ -115,7 +120,7 @@ export const mirrorInstalledData = ({
   mkdirSync(staging);
   try {
     copyDatabase(sourceDir, staging);
-    copyImages(sourceDir, staging);
+    copyDataFolders(sourceDir, staging);
     keepDevIdentity(
       join(staging, DATABASE_FILE),
       join(targetDir, DATABASE_FILE),
@@ -125,12 +130,13 @@ export const mirrorInstalledData = ({
       DATABASE_FILE,
       `${DATABASE_FILE}-wal`,
       `${DATABASE_FILE}-shm`,
-      'images',
+      ...DATA_FOLDERS,
     ]) {
       rmSync(join(targetDir, name), { recursive: true, force: true });
     }
-    renameSync(join(staging, DATABASE_FILE), join(targetDir, DATABASE_FILE));
-    renameSync(join(staging, 'images'), join(targetDir, 'images'));
+    for (const name of [DATABASE_FILE, ...DATA_FOLDERS]) {
+      renameSync(join(staging, name), join(targetDir, name));
+    }
   } finally {
     rmSync(staging, { recursive: true, force: true });
   }

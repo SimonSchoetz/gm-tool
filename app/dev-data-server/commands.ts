@@ -14,6 +14,7 @@ import { DEVICE_SYSTEM_KEY } from '../domain/database/index.ts';
 import { DEV_DATA_SERVER_PREFIX, DEV_DATA_SERVER_ROUTES } from './protocol.ts';
 import {
   isFixturePath,
+  isSafeAudioFileName,
   isSafeImageFileName,
   requestRejectionError,
 } from './requestGuard.ts';
@@ -22,7 +23,27 @@ import type { SqliteDatabase } from './sqliteDatabase.ts';
 export type CommandContext = {
   db: SqliteDatabase;
   imagesDir: string;
+  audioDir: string;
   fixturePaths: readonly string[];
+};
+
+const WAV_HEADER_BYTES = 44;
+
+// The web stub reads the length of a canonical 44-byte-header PCM WAV, which is what the audio fixtures are, and answers null for any other file; the Rust command reads every format.
+const wavDurationMs = (path: string): number | null => {
+  const header = readFileSync(path).subarray(0, WAV_HEADER_BYTES);
+  if (
+    header.length < WAV_HEADER_BYTES ||
+    header.toString('latin1', 0, 4) !== 'RIFF' ||
+    header.toString('latin1', 8, 12) !== 'WAVE' ||
+    header.toString('latin1', 36, 40) !== 'data' ||
+    header.readUInt16LE(20) !== 1
+  ) {
+    return null;
+  }
+  const bytesPerSecond = header.readUInt32LE(28);
+  if (bytesPerSecond === 0) return null;
+  return Math.round((header.readUInt32LE(40) / bytesPerSecond) * 1000);
 };
 
 // eslint-disable-next-line local/no-unused-exports -- tests assert the code the pairing command answers with
@@ -55,6 +76,31 @@ const imageFile = (
   return { name, path: join(context.imagesDir, name) };
 };
 
+const audioFile = (
+  args: Record<string, unknown>,
+  context: CommandContext,
+): { path: string } => {
+  const name = `${stringArgument(args, 'id')}.${stringArgument(args, 'extension')}`;
+  if (!isSafeAudioFileName(name)) {
+    throw requestRejectionError(400, `Unsafe audio file name: ${name}`);
+  }
+  return { path: join(context.audioDir, name) };
+};
+
+const fixtureSourcePath = (
+  args: Record<string, unknown>,
+  context: CommandContext,
+): string => {
+  const { sourcePath } = args;
+  if (!isFixturePath(sourcePath, context.fixturePaths)) {
+    throw requestRejectionError(
+      400,
+      'sourcePath must be one of the fixture files the dialog offers',
+    );
+  }
+  return sourcePath;
+};
+
 export const answerCommand = async (
   command: string,
   args: Record<string, unknown>,
@@ -66,7 +112,7 @@ export const answerCommand = async (
       if (!isFixturePath(args.sourcePath, context.fixturePaths)) {
         throw requestRejectionError(
           400,
-          'sourcePath must be one of the fixture images the dialog offers',
+          'sourcePath must be one of the fixture files the dialog offers',
         );
       }
       mkdirSync(context.imagesDir, { recursive: true });
@@ -96,6 +142,25 @@ export const answerCommand = async (
     case 'check_image_file_exists': {
       const { path } = imageFile(args, context);
       return existsSync(path);
+    }
+    case 'inspect_audio': {
+      const sourcePath = fixtureSourcePath(args, context);
+      return {
+        fileSize: statSync(sourcePath).size,
+        durationMs: wavDurationMs(sourcePath),
+      };
+    }
+    case 'save_audio': {
+      const { path } = audioFile(args, context);
+      const sourcePath = fixtureSourcePath(args, context);
+      mkdirSync(context.audioDir, { recursive: true });
+      copyFileSync(sourcePath, path);
+      return null;
+    }
+    case 'delete_audio': {
+      const { path } = audioFile(args, context);
+      rmSync(path, { force: true });
+      return null;
     }
     case 'init_connectivity': {
       const rows = await context.db.select<{ value: string | null }[]>(

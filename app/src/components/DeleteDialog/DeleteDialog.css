@@ -16,6 +16,11 @@
     transparent
   );
 
+  /* The panel takes the focus when the one-click dialog opens, so Tab starts at CONFIRM; no key press on it does anything, so it shows no ring. */
+  &:focus {
+    outline: none;
+  }
+
   & h1 {
     text-align: center;
   }

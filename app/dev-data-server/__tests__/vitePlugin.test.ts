@@ -116,11 +116,13 @@ describe('devDataServer configureServer and closeServer', () => {
 
   const writeAppData = (dir: string, probe: string) => {
     mkdirSync(join(dir, 'images'), { recursive: true });
+    mkdirSync(join(dir, 'audio'), { recursive: true });
     const db = new DatabaseSync(join(dir, DATABASE_FILE));
     db.exec('CREATE TABLE probe (a TEXT)');
     db.prepare('INSERT INTO probe (a) VALUES (?)').run(probe);
     db.close();
     writeFileSync(join(dir, 'images', `${probe}.png`), 'png');
+    writeFileSync(join(dir, 'audio', `${probe}.mp3`), 'mp3');
   };
 
   beforeEach(() => {
@@ -174,16 +176,17 @@ describe('devDataServer configureServer and closeServer', () => {
     ]);
     expect(context.imagesDir.startsWith(tmpdir())).toBe(true);
     expect(readdirSync(context.imagesDir)).toEqual(['dev.png']);
+    expect(context.audioDir.startsWith(tmpdir())).toBe(true);
+    expect(readdirSync(context.audioDir)).toEqual(['dev.mp3']);
     expect(context.version).toBe(
       readRepositoryJson('../package.json', z.object({ version: z.string() }))
         .version,
     );
-    const fixturesDir = resolve(import.meta.dirname, '../fixtures/images');
-    expect([...context.fixturePaths].sort()).toEqual(
-      readdirSync(fixturesDir)
-        .map((name) => join(fixturesDir, name))
-        .sort(),
-    );
+    const fixtureFiles = ['images', 'audio'].flatMap((folder) => {
+      const fixturesDir = resolve(import.meta.dirname, '../fixtures', folder);
+      return readdirSync(fixturesDir).map((name) => join(fixturesDir, name));
+    });
+    expect([...context.fixturePaths].sort()).toEqual(fixtureFiles.sort());
 
     await close();
     await expect(context.db.select('SELECT 1')).rejects.toThrow(
@@ -222,7 +225,7 @@ describe('devDataServer configureServer and closeServer', () => {
     },
   );
 
-  it('in the seeded mode, hands the request handler an images folder that exists even when the seed saves no image', async () => {
+  it('in the seeded mode, hands the request handler an images folder and an audio folder that exist even when the seed saves no file', async () => {
     vi.stubEnv('GM_TOOL_WEB_DATA', 'seed');
     seedDatabase.mockImplementationOnce(() => Promise.resolve());
     const webServerConfig = await resolveWebServerConfig();
@@ -231,6 +234,7 @@ describe('devDataServer configureServer and closeServer', () => {
 
     const [[context]] = createRequestHandler.mock.calls;
     expect(readdirSync(context.imagesDir)).toEqual([]);
+    expect(readdirSync(context.audioDir)).toEqual([]);
     await close();
   });
 

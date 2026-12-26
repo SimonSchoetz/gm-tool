@@ -38,13 +38,18 @@ const writeImage = (dir: string, name: string, content: string): void => {
   writeFileSync(join(dir, 'images', name), content);
 };
 
+const writeAudio = (dir: string, name: string, content: string): void => {
+  mkdirSync(join(dir, 'audio'), { recursive: true });
+  writeFileSync(join(dir, 'audio', name), content);
+};
+
 const listing = (dir: string): string[] =>
   readdirSync(dir, { recursive: true }).map(String).sort();
 
 const deviceValue = (id: string): string => JSON.stringify({ id });
 
 describe('mirrorInstalledData', () => {
-  it('replaces the dev content with the release content, dev edits and dev-only rows included, and the dev images with the release images', () => {
+  it('replaces the dev content with the release content, dev edits and dev-only rows included, and the dev images and audio files with the release ones', () => {
     writeAppDatabase(releaseDir, {
       notes: [
         { id: 'one', body: 'release one' },
@@ -52,6 +57,7 @@ describe('mirrorInstalledData', () => {
       ],
     });
     writeImage(releaseDir, 'release.png', 'release image');
+    writeAudio(releaseDir, 'release.mp3', 'release audio');
     mkdirSync(devDir);
     writeAppDatabase(devDir, {
       notes: [
@@ -60,6 +66,7 @@ describe('mirrorInstalledData', () => {
       ],
     });
     writeImage(devDir, 'stale.png', 'stale image');
+    writeAudio(devDir, 'stale.mp3', 'stale audio');
 
     expect(mirror()).toBe('mirrored');
 
@@ -72,6 +79,10 @@ describe('mirrorInstalledData', () => {
     expect(listing(join(devDir, 'images'))).toEqual(['release.png']);
     expect(readFileSync(join(devDir, 'images', 'release.png'), 'utf8')).toBe(
       'release image',
+    );
+    expect(listing(join(devDir, 'audio'))).toEqual(['release.mp3']);
+    expect(readFileSync(join(devDir, 'audio', 'release.mp3'), 'utf8')).toBe(
+      'release audio',
     );
   });
 
@@ -223,7 +234,7 @@ describe('mirrorInstalledData', () => {
     expect(readAppDatabaseRows(devDir, 'SELECT id FROM notes')).toEqual([
       { id: 'one' },
     ]);
-    expect(listing(devDir)).toEqual([DATABASE_FILE, 'images']);
+    expect(listing(devDir)).toEqual([DATABASE_FILE, 'audio', 'images'].sort());
   });
 
   it('applies the dev identity rows to a release database whose header says WAL mode and leaves no -wal or -shm beside the mirrored database', () => {
@@ -238,7 +249,7 @@ describe('mirrorInstalledData', () => {
 
     mirror();
 
-    expect(listing(devDir)).toEqual([DATABASE_FILE, 'images']);
+    expect(listing(devDir)).toEqual([DATABASE_FILE, 'audio', 'images'].sort());
     expect(
       readAppDatabaseRows(devDir, 'SELECT id FROM paired_devices'),
     ).toEqual([]);

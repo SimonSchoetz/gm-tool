@@ -1,5 +1,13 @@
+.nav-button {
+  font-size: var(--font-size-xl);
+  transition: 0.2s ease;
+  border-radius: var(--radius-xl);
+  flex-shrink: 0;
+}
+
 .screen-nav-btn-content {
   width: 100%;
+  gap: var(--spacing-sm);
   padding: var(--spacing-sm) var(--spacing-md);
   color: var(--color-primary);
   text-decoration: none;

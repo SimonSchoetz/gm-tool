@@ -30,6 +30,8 @@ rand = "0.10.2"
 tokio = { version = "1.52.3", features = ["sync", "time", "macros"] }
 futures-core = "0.3.32"
 base64 = "0.23.1"
+# Reads the length of an audio file by summing its packets' durations, without decoding (`commands/audio/inspect_audio.rs`).
+symphonia = { version = "0.6.1", default-features = false, features = ["mp3", "aac", "isomp4", "flac", "ogg", "vorbis", "wav", "pcm"] }
 
 # `iroh-mdns-address-lookup` never passes an interface list to swarm-discovery, so mDNS binds to whichever single interface the OS picks for multicast — on this project's Windows hosts a Hyper-V/WSL virtual switch, which kills LAN discovery silently. The vendored copy adds that call. Drop this patch once upstream exposes multicast interface selection (absent as of 0.6.0).
 [patch.crates-io]

@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { readdirSync } from 'node:fs';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { runMigrations } from '../../../db/_migrations';
 import {
@@ -13,14 +14,17 @@ import { runSeed } from '../seed';
 vi.mock('@platform', () => import('../seedPlatform'));
 
 describe('runSeed', () => {
-  it('creates Seed Adventure, holding every seeded base entity, and three empty adventures', async () => {
+  it('creates Seed Adventure, holding every seeded base entity, three empty adventures, and the audio tracks Tavern Song, Track 10 and Track 2 with their files', async () => {
     const db = openTestDatabase();
     const imagesDirectory = createTempDirectory();
     onTestFinished(imagesDirectory.remove);
+    const audioDirectory = createTempDirectory();
+    onTestFinished(audioDirectory.remove);
     await runMigrations(db, skipBackup);
     await runSeed({
       db,
       imagesDir: imagesDirectory.dir,
+      audioDir: audioDirectory.dir,
       fixturePaths: readFixturePaths(),
     });
 
@@ -62,6 +66,27 @@ describe('runSeed', () => {
         { entity_type: 'pcs', name: 'Imageless PC' },
         { entity_type: 'pcs', name: 'Seed PC' },
       ].map((row) => ({ ...row, adventure_id: seedAdventureId })),
+    );
+
+    const tracks = await db.select<
+      {
+        id: string;
+        name: string;
+        duration_ms: number;
+        file_extension: string;
+      }[]
+    >(
+      'SELECT id, name, duration_ms, file_extension FROM audio_tracks ORDER BY name',
+    );
+    expect(
+      tracks.map(({ name, duration_ms }) => ({ name, duration_ms })),
+    ).toEqual([
+      { name: 'Tavern Song', duration_ms: 3000 },
+      { name: 'Track 10', duration_ms: 10000 },
+      { name: 'Track 2', duration_ms: 2000 },
+    ]);
+    expect(readdirSync(audioDirectory.dir).sort()).toEqual(
+      tracks.map(({ id, file_extension }) => `${id}.${file_extension}`).sort(),
     );
   });
 });

@@ -1,0 +1,30 @@
+.audio-track-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding-block: var(--spacing-xs);
+
+  & + & {
+    border-top: var(--border-thin) solid var(--color-border-muted);
+  }
+}
+
+.audio-track-row-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.audio-track-row-length {
+  flex-shrink: 0;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-md);
+  color: var(--color-fg-muted);
+}
+
+.audio-track-row-delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing-xl);
+  height: var(--spacing-xl);
+}

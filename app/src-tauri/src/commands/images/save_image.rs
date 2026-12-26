@@ -1,7 +1,8 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use super::{IMAGES_DIR, app_data_dir, image_path, validate_image_request};
+use super::{IMAGES_DIR, image_path, validate_image_request};
+use crate::commands::app_files::app_data_dir;
 
 /// Saves an image file from the source path to the app's data directory.
 ///

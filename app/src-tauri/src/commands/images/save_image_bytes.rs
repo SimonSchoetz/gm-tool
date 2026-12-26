@@ -3,7 +3,8 @@ use base64::prelude::BASE64_STANDARD;
 use std::fs;
 use std::path::Path;
 
-use super::{IMAGES_DIR, app_data_dir, image_path, validate_image_request};
+use super::{IMAGES_DIR, image_path, validate_image_request};
+use crate::commands::app_files::app_data_dir;
 
 /// Writes base64-encoded image bytes to the app's data directory, overwriting any existing file.
 ///

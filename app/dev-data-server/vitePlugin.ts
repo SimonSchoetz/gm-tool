@@ -10,7 +10,8 @@ import { createFixtureCycle, readFixturePaths } from './fixtureCycle.ts';
 import {
   assertDevAppData,
   copyDatabase,
-  copyImages,
+  copyDataFolders,
+  DATA_FOLDERS,
   resolveAppDataDir,
 } from './installedAppData.ts';
 import { readAppIdentifiers, readRepositoryJson } from './repositoryJson.ts';
@@ -66,20 +67,23 @@ export const devDataServer = (): Plugin => {
       const serverDir = mkdtempSync(join(tmpdir(), TEMP_DIR_PREFIX));
       tempDir = serverDir;
       if (sourceDir === null) {
-        mkdirSync(join(serverDir, 'images'));
+        for (const folder of DATA_FOLDERS) {
+          mkdirSync(join(serverDir, folder));
+        }
       } else {
         copyDatabase(sourceDir, serverDir);
-        copyImages(sourceDir, serverDir);
+        copyDataFolders(sourceDir, serverDir);
       }
       const serverDb = openSqliteDatabase(join(serverDir, DATABASE_FILE));
       db = serverDb;
       const imagesDir = join(serverDir, 'images');
+      const audioDir = join(serverDir, 'audio');
       const fixturePaths = readFixturePaths();
       // The test support's `skipBackup` is this same no-op, but its module resolves `@db/_migrations`, an alias the config bundle cannot resolve.
       await runMigrations(serverDb, () => Promise.resolve());
       if (seeded) {
         await seedDatabase(
-          { db: serverDb, imagesDir, fixturePaths },
+          { db: serverDb, imagesDir, audioDir, fixturePaths },
           server.config,
         );
       }
@@ -91,6 +95,7 @@ export const devDataServer = (): Plugin => {
         createRequestHandler({
           db: serverDb,
           imagesDir,
+          audioDir,
           fixturePaths,
           nextFixture: createFixtureCycle(fixturePaths),
           version,

@@ -43,12 +43,16 @@ export const copyDatabase = (sourceDir: string, targetDir: string): void => {
   copyFileSync(sourcePath, targetPath);
 };
 
-export const copyImages = (sourceDir: string, targetDir: string): void => {
-  const sourceImagesDir = join(sourceDir, 'images');
-  const targetImagesDir = join(targetDir, 'images');
-  if (existsSync(sourceImagesDir)) {
-    cpSync(sourceImagesDir, targetImagesDir, { recursive: true });
-    return;
+export const DATA_FOLDERS = ['images', 'audio'] as const;
+
+export const copyDataFolders = (sourceDir: string, targetDir: string): void => {
+  for (const folder of DATA_FOLDERS) {
+    const sourceFolder = join(sourceDir, folder);
+    const targetFolder = join(targetDir, folder);
+    if (existsSync(sourceFolder)) {
+      cpSync(sourceFolder, targetFolder, { recursive: true });
+    } else {
+      mkdirSync(targetFolder, { recursive: true });
+    }
   }
-  mkdirSync(targetImagesDir, { recursive: true });
 };

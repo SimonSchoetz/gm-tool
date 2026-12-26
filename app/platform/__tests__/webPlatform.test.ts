@@ -146,6 +146,28 @@ describe('webPlatform.pickFile', () => {
   });
 });
 
+describe('webPlatform.pickFiles', () => {
+  it('posts the extensions to dialog/open-multiple and resolves the paths, null included', async () => {
+    fetchSpy
+      .mockResolvedValueOnce(
+        jsonResponse(200, { paths: ['/fixtures/a.wav', '/fixtures/b.wav'] }),
+      )
+      .mockResolvedValueOnce(jsonResponse(200, { paths: null }));
+
+    await expect(
+      webPlatform.pickFiles({ extensions: ['wav', 'mp3'] }),
+    ).resolves.toEqual(['/fixtures/a.wav', '/fixtures/b.wav']);
+    await expect(
+      webPlatform.pickFiles({ extensions: ['flac'] }),
+    ).resolves.toBeNull();
+    expect(fetchSpy).toHaveBeenNthCalledWith(
+      1,
+      url(DEV_DATA_SERVER_ROUTES.dialogOpenMultiple),
+      jsonPost({ extensions: ['wav', 'mp3'] }),
+    );
+  });
+});
+
 describe('webPlatform.getVersion', () => {
   it("rejects a non-2xx answer with the server's error string instead of an undefined version", async () => {
     fetchSpy.mockResolvedValueOnce(

@@ -6,6 +6,7 @@ import {
   type BaseEntityType,
 } from '@domain';
 import * as adventureService from '@services/adventureService';
+import * as audioTrackService from '@services/audioTrackService';
 import * as baseEntityContentSectionService from '@services/baseEntityContentSectionService';
 import * as baseEntityService from '@services/baseEntityService';
 import * as encounterLogEntryService from '@services/encounterLogEntryService';
@@ -30,6 +31,13 @@ import {
 const LANDSCAPE_FIXTURE = 'landscape.png';
 const PORTRAIT_FIXTURE = 'portrait.jpg';
 const SQUARE_FIXTURE = 'square.webp';
+
+// campfire.wav and Broken.mp3 stay out, for a check that adds them.
+const SEEDED_AUDIO_FIXTURES = [
+  'Tavern Song.wav',
+  'Track 10.wav',
+  'Track 2.wav',
+];
 
 const SEED_NPC_NAME = 'Seed NPC';
 const NESTED_BLOCKS_FOE_NAME = 'Nested Blocks Foe';
@@ -82,7 +90,7 @@ const fixturePathNamed = (
   const path =
     fixturePaths.find((candidate) => basename(candidate) === name) ?? null;
   if (path === null) {
-    throw new Error(`The seed found no fixture image named ${name}.`);
+    throw new Error(`The seed found no fixture named ${name}.`);
   }
   return path;
 };
@@ -98,7 +106,7 @@ const createNamedBaseEntityWithImage = async (
   return id;
 };
 
-// Expects the context's database to be freshly migrated and empty; the images go through the context's command table into its images folder. The fixtures are looked up before any row is written, so a missing one leaves the database untouched.
+// Expects the context's database to be freshly migrated and empty; the images and the audio tracks go through the context's command table into its images and audio folders. The fixtures are looked up before any row is written, so a missing one leaves the database untouched.
 export const runSeed = async (context: CommandContext): Promise<void> => {
   const landscape = fixturePathNamed(context.fixturePaths, LANDSCAPE_FIXTURE);
   const portrait = fixturePathNamed(context.fixturePaths, PORTRAIT_FIXTURE);
@@ -271,5 +279,24 @@ export const runSeed = async (context: CommandContext): Promise<void> => {
     const content = contentByStepKey.get(step.default_step_key ?? '') ?? null;
     if (content === null) continue;
     await sessionStepService.updateStep(step.id, { content });
+  }
+  // Last, so the ids of the rows above stay as they are.
+  const audioFailures = await audioTrackService.addAudioTracks(
+    SEEDED_AUDIO_FIXTURES.map((name) =>
+      fixturePathNamed(context.fixturePaths, name),
+    ),
+    {
+      onFileStart: () => {
+        return;
+      },
+      onTrackSaved: () => {
+        return;
+      },
+    },
+  );
+  if (audioFailures.length > 0) {
+    throw new Error(
+      `The seed could not add its audio tracks: ${JSON.stringify(audioFailures)}`,
+    );
   }
 };

@@ -2,6 +2,8 @@ export { queryClient } from './queryClient';
 export { TanstackQueryClientProvider } from './TanstackQueryClientProvider';
 export { useAdventures, useAdventure } from './adventures';
 export { adventureListQueryOptions, adventureQueryOptions } from './adventures';
+export { useAudioTracks, useAddAudioTracks } from './audio-tracks';
+export { audioTrackListQueryOptions } from './audio-tracks';
 export { useImage, useUpdateImageFrame } from './images';
 export type { ImageFrame } from './images';
 export { imageQueryOptions } from './images';

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { copyFileSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { createServer, request, type Server } from 'node:http';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createFixtureCycle } from '../fixtureCycle';
 import { DEV_DATA_SERVER_PREFIX, DEV_DATA_SERVER_ROUTES } from '../protocol';
@@ -14,6 +14,10 @@ const FIXTURES_DIR = resolve(import.meta.dirname, '../fixtures/images');
 const fixturePaths = readdirSync(FIXTURES_DIR)
   .sort()
   .map((name) => join(FIXTURES_DIR, name));
+const AUDIO_FIXTURES_DIR = resolve(import.meta.dirname, '../fixtures/audio');
+const audioFixturePaths = readdirSync(AUDIO_FIXTURES_DIR).map((name) =>
+  join(AUDIO_FIXTURES_DIR, name),
+);
 const VERSION = '9.9.9';
 const next = vi.fn();
 const fixtureCycle = createFixtureCycle(fixturePaths);
@@ -72,11 +76,14 @@ beforeAll(async () => {
   temp = createTempDirectory();
   imagesDir = join(temp.dir, 'images');
   mkdirSync(imagesDir);
+  const audioDir = join(temp.dir, 'audio');
+  mkdirSync(audioDir);
   const db = openSqliteDatabase(':memory:');
   const handler = createRequestHandler({
     db,
     imagesDir,
-    fixturePaths,
+    audioDir,
+    fixturePaths: [...fixturePaths, ...audioFixturePaths],
     nextFixture: (extensions) => nextFixture(extensions),
     version: VERSION,
   });
@@ -322,5 +329,22 @@ describe('createRequestHandler', () => {
     await expect(response.json()).resolves.toEqual({
       path: fixturePaths.find((path) => path.endsWith('.jpg')) ?? null,
     });
+  });
+
+  it('answers dialog/open-multiple with every fixture of the asked extensions in file-name order, and null when none matches', async () => {
+    const wavPaths = audioFixturePaths
+      .filter((path) => path.endsWith('.wav'))
+      .sort((a, b) => basename(a).localeCompare(basename(b)));
+
+    const some = await postJson(DEV_DATA_SERVER_ROUTES.dialogOpenMultiple, {
+      extensions: ['wav'],
+    });
+    const none = await postJson(DEV_DATA_SERVER_ROUTES.dialogOpenMultiple, {
+      extensions: ['tiff'],
+    });
+
+    expect(wavPaths.length).toBeGreaterThan(1);
+    await expect(some.json()).resolves.toEqual({ paths: wavPaths });
+    await expect(none.json()).resolves.toEqual({ paths: null });
   });
 });

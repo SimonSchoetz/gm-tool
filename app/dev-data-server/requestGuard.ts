@@ -1,6 +1,7 @@
 // Node host: the pure checks every request to the dev data server passes before it reaches the database, the images or a command.
 import type { Readable } from 'node:stream';
 // Relative rather than `@domain`: Vite's config bundle, which loads this file, resolves no path alias.
+import { AUDIO_FILE_EXTENSIONS } from '../domain/audio-tracks/index.ts';
 import { IMAGE_FILE_EXTENSIONS } from '../domain/images/index.ts';
 
 const ALLOWED_HOSTS: readonly string[] = ['localhost', '127.0.0.1', '[::1]'];
@@ -47,6 +48,13 @@ const SAFE_IMAGE_FILE_NAME = new RegExp(
 
 export const isSafeImageFileName = (name: string): boolean =>
   SAFE_IMAGE_FILE_NAME.test(name);
+
+const SAFE_AUDIO_FILE_NAME = new RegExp(
+  `^[A-Za-z0-9_-]+\\.(${AUDIO_FILE_EXTENSIONS.join('|')})$`,
+);
+
+export const isSafeAudioFileName = (name: string): boolean =>
+  SAFE_AUDIO_FILE_NAME.test(name);
 
 export const isFixturePath = (
   sourcePath: unknown,

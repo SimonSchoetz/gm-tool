@@ -26,6 +26,8 @@ export const buildBreadcrumbs = (
             params: {},
           },
         ];
+      case '/audio':
+        return [{ kind: 'static', label: 'Audio', to: '/audio', params: {} }];
       case '/settings':
         return [
           { kind: 'static', label: 'Settings', to: '/settings', params: {} },
