@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type * as settingsDb from '@db/_settings';
 import type * as service from '@services/audioTrackService';
@@ -20,6 +20,8 @@ vi.mock('@services/audioTrackService', () => ({
 const Volume = () => <span>volume {useAudioPlayer().volume}</span>;
 
 afterEach(() => {
+  // Unmounting pauses the element, so it runs while the stub still stands.
+  cleanup();
   vi.restoreAllMocks();
 });
 
