@@ -66,8 +66,20 @@ export const createAudioPlayer = (
   let generation = 0;
   let pendingPosition = 0;
   let seekedTo = 0;
+  let position = 0;
+  let duration: number | null = null;
+
+  const hasSource = (): boolean => media.hasAttribute('src');
+
+  const readPosition = (): number =>
+    hasSource() ? media.currentTime : pendingPosition;
+
+  const readDuration = (): number | null =>
+    hasSource() && Number.isFinite(media.duration) ? media.duration : null;
 
   const notify = (): void => {
+    position = readPosition();
+    duration = readDuration();
     for (const listener of listeners) listener();
   };
 
@@ -78,8 +90,6 @@ export const createAudioPlayer = (
     state = next;
     notify();
   };
-
-  const hasSource = (): boolean => media.hasAttribute('src');
 
   const detach = (): void => {
     media.pause();
@@ -94,12 +104,6 @@ export const createAudioPlayer = (
       update({ isPlaying: !media.paused });
     });
   };
-
-  const getPosition = (): number =>
-    hasSource() ? media.currentTime : pendingPosition;
-
-  const getDuration = (): number | null =>
-    hasSource() && Number.isFinite(media.duration) ? media.duration : null;
 
   const seek = (seconds: number): void => {
     seekedTo = seconds;
@@ -119,6 +123,7 @@ export const createAudioPlayer = (
     const loadGeneration = abandonLoad();
     seekedTo = 0;
     update({ loadedTrackId: track.id, isPlaying, hasFailed: false });
+    notify();
     fetchUrl(track.id, track.file_extension).then(
       (url) => {
         if (loadGeneration !== generation) return;
@@ -190,7 +195,7 @@ export const createAudioPlayer = (
       order,
     );
     const track = findTrack(preceding.id);
-    if (getPosition() > RESTART_AFTER_SECONDS || track === null) {
+    if (readPosition() > RESTART_AFTER_SECONDS || track === null) {
       seek(0);
       return;
     }
@@ -227,7 +232,7 @@ export const createAudioPlayer = (
     repeat: state.repeat,
     track_id: state.loadedTrackId,
     position_ms: Math.round(
-      getRememberedPosition(state.isPlaying, getPosition(), seekedTo) * 1000,
+      getRememberedPosition(state.isPlaying, readPosition(), seekedTo) * 1000,
     ),
   });
 
@@ -294,8 +299,8 @@ export const createAudioPlayer = (
     toggleMute: () => {
       applyVolume(state.volume, !state.isMuted);
     },
-    getPosition,
-    getDuration,
+    getPosition: () => position,
+    getDuration: () => duration,
     getRemembered,
     restore,
     stopSound: () => {
