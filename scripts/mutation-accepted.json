@@ -433,15 +433,6 @@
   },
   {
     "file": "src/components/TextEditor/plugins/BlockDragHandlePlugin/helper/resolveDropTarget.ts",
-    "mutator": "ConditionalExpression",
-    "replacement": "true",
-    "lineText": "row.list.depth === 0 &&",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "the position after the list of a deeper row is dominated by the position after its parent item, which the same gap offers first at the same threshold, so the pointer never chooses it"
-  },
-  {
-    "file": "src/components/TextEditor/plugins/BlockDragHandlePlugin/helper/resolveDropTarget.ts",
     "mutator": "EqualityOperator",
     "replacement": "clientY <= first.top",
     "lineText": "(first !== null && clientY < first.top ? first : last);",
