@@ -97,3 +97,10 @@ An `ended` handler has to be safe to run twice.
 **Citation:** [architect_6: ran a Swift script hosting a WKWebView in a window at x = -20000, files from a custom `asset` scheme, chaining five silent 8 s WAV and M4A files (the M4A started past its end) on `ended` — observed `visibilityState` `hidden`, all five chained over 34 s, `timeupdate` gaps at most 420 ms]
 
 Audible audio, longer spans and a minimised Tauri window are not covered.
+
+## In WKWebView on macOS 27.2.1, `currentTime` of a playing `<audio>` can change between two reads in one task
+
+**Verified at:** macOS 27.2.1, 2026-12-26
+**Citation:** [fix_1: ran a Swift script hosting a WKWebView that plays a silent 30 s WAV from a custom `asset` scheme and reads `currentTime` twice, 3 ms apart, in one task — observed the second read differing in 37 of 50 tries]
+
+A getter that returns `currentTime` is therefore no stable `useSyncExternalStore` snapshot: with one, the app crashed in WKWebView with React's "Maximum update depth exceeded" while a track played.
