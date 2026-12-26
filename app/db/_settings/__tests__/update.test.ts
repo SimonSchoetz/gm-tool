@@ -63,4 +63,24 @@ describe('updateSetting', () => {
 
     expect(await getSetting('encounterAddFilter')).toBeNull();
   });
+
+  it('stores the player’s state and rejects a volume above 1, leaving the stored value', async () => {
+    const { updateSetting } = await import('../update');
+    const { getSetting } = await import('../get');
+    const state = {
+      volume: 0.5,
+      muted: false,
+      shuffle: true,
+      repeat: 'all' as const,
+      track_id: null,
+      position_ms: 1500,
+    };
+
+    await updateSetting('audioPlayer', state);
+    await expect(
+      updateSetting('audioPlayer', { ...state, volume: 2 }),
+    ).rejects.toThrow();
+
+    expect(await getSetting('audioPlayer')).toEqual(state);
+  });
 });

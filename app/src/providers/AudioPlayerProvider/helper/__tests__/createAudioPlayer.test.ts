@@ -576,6 +576,65 @@ describe('createAudioPlayer', () => {
     expect(element().muted).toBe(false);
   });
 
+  const remembered = {
+    volume: 0.3,
+    muted: true,
+    shuffle: true,
+    repeat: 'one',
+    track_id: 'b',
+    position_ms: 7500,
+  } as const;
+
+  it('restores the stored track paused at its position, with shuffle history from it', async () => {
+    const player = createAudioPlayer(fetchUrl);
+    player.setLibrary(LIBRARY);
+
+    player.restore(remembered);
+    await settle();
+
+    expect(player.getRemembered()).toEqual(remembered);
+    expect(media.element().currentTime).toBe(7.5);
+    expect(media.play).not.toHaveBeenCalled();
+    player.next();
+    await settle();
+    player.previous();
+    await settle();
+    expect(player.getState().loadedTrackId).toBe('b');
+  });
+
+  it('loads nothing when the stored track is gone, and leaves a track the user loaded meanwhile', async () => {
+    const gone = createAudioPlayer(fetchUrl);
+    gone.setLibrary([LIBRARY[0]]);
+    gone.restore(remembered);
+    expect(gone.getState()).toMatchObject({
+      loadedTrackId: null,
+      volume: 0.3,
+    });
+
+    const player = await createLoadedPlayer('a');
+    player.restore(remembered);
+
+    expect(player.getState()).toMatchObject({
+      loadedTrackId: 'a',
+      isPlaying: true,
+      isShuffled: true,
+    });
+  });
+
+  it('remembers the position in steps while playing and exactly after a jump', async () => {
+    const player = await createLoadedPlayer('a');
+    media.element().currentTime = 8;
+    expect(player.getRemembered().position_ms).toBe(6000);
+
+    player.seek(7.25);
+    expect(player.getRemembered().position_ms).toBe(7250);
+
+    player.next();
+    await settle();
+    media.element().currentTime = 2;
+    expect(player.getRemembered().position_ms).toBe(0);
+  });
+
   it('pauses the sound when the app lets go of the player', async () => {
     const player = await createLoadedPlayer('a');
 

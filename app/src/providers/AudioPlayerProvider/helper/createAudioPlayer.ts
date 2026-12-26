@@ -1,7 +1,9 @@
+import type { SettingsValueMap } from '@db/_settings';
 import type { AudioTrack } from '@db/audio-track';
 import { REPEAT_MODES, type RepeatMode } from '@domain/audio-tracks';
 import { getNextInOrder, type ShuffleOrder } from './getNextInOrder';
 import { getPreviousInOrder } from './getPreviousInOrder';
+import { getRememberedPosition } from './getRememberedPosition';
 import { pruneOrder } from './pruneOrder';
 import { recordPick } from './recordPick';
 
@@ -35,6 +37,9 @@ export type AudioPlayer = {
   // Position and duration are read apart from the state, so a time tick re-renders only what reads them.
   getPosition: () => number;
   getDuration: () => number | null;
+  // What a restart brings back, and bringing it back: paused, never playing.
+  getRemembered: () => SettingsValueMap['audioPlayer'];
+  restore: (remembered: SettingsValueMap['audioPlayer']) => void;
   stopSound: () => void;
 };
 
@@ -63,6 +68,8 @@ export const createAudioPlayer = (
   let generation = 0;
   // Where the element goes once it has a file; a seek before then has nothing to act on.
   let pendingPosition = 0;
+  // Where the last jump landed in the loaded track.
+  let seekedTo = 0;
 
   const notify = (): void => {
     for (const listener of listeners) listener();
@@ -100,6 +107,7 @@ export const createAudioPlayer = (
     hasSource() && Number.isFinite(media.duration) ? media.duration : null;
 
   const seek = (seconds: number): void => {
+    seekedTo = seconds;
     if (hasSource()) media.currentTime = seconds;
     else pendingPosition = seconds;
     notify();
@@ -109,6 +117,7 @@ export const createAudioPlayer = (
     generation += 1;
     const loadGeneration = generation;
     pendingPosition = 0;
+    seekedTo = 0;
     detach();
     update({ loadedTrackId: track.id, isPlaying, hasFailed: false });
     fetchUrl(track.id, track.file_extension).then(
@@ -194,7 +203,7 @@ export const createAudioPlayer = (
   const advanceAtEnd = (): void => {
     if (!media.ended || !state.isPlaying) return;
     if (state.repeat === 'one') {
-      media.currentTime = 0;
+      seek(0);
       play();
       return;
     }
@@ -213,10 +222,35 @@ export const createAudioPlayer = (
     update({ repeat: REPEAT_MODES[nextIndex % REPEAT_MODES.length] });
   };
 
+  const getRemembered = (): SettingsValueMap['audioPlayer'] => ({
+    volume: state.volume,
+    muted: state.isMuted,
+    shuffle: state.isShuffled,
+    repeat: state.repeat,
+    track_id: state.loadedTrackId,
+    position_ms: Math.round(
+      getRememberedPosition(state.isPlaying, getPosition(), seekedTo) * 1000,
+    ),
+  });
+
   const applyVolume = (volume: number, isMuted: boolean): void => {
     media.volume = volume;
     media.muted = isMuted;
     update({ volume, isMuted });
+  };
+
+  const restore = (remembered: SettingsValueMap['audioPlayer']): void => {
+    applyVolume(remembered.volume, remembered.muted);
+    update({ repeat: remembered.repeat });
+    // A track the user loaded meanwhile stays.
+    const track =
+      state.loadedTrackId === null ? findTrack(remembered.track_id) : null;
+    if (track !== null) {
+      load(track, false);
+      seek(remembered.position_ms / 1000);
+    }
+    // After the load, so that the shuffle history starts with the loaded track.
+    if (remembered.shuffle !== state.isShuffled) toggleShuffle();
   };
 
   media.addEventListener('ended', advanceAtEnd);
@@ -269,6 +303,8 @@ export const createAudioPlayer = (
     },
     getPosition,
     getDuration,
+    getRemembered,
+    restore,
     stopSound: () => {
       media.pause();
     },

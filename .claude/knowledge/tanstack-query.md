@@ -106,3 +106,10 @@ A query function that reaches no network, such as a host command, needs one of t
 **Citation:** [implement_1: ran `node` on a script that calls `onlineManager.setOnline(false)` and then `queryClient.query` with no `networkMode` and with `'always'` — the first stayed pending after 200 ms, the second resolved]
 
 A query function that calls a host command reaches no network, so it needs `'always'` to load offline.
+
+## Mutations sharing a `scope.id` run one after another in call order
+
+**Verified at:** @tanstack/query-core 5.108.7
+**Citation:** [architect_12: ran two `MutationObserver` mutations in node, the first slower — with one scope they finished first then second, unscoped second then first]
+
+The scope serialises writes whose mutation functions would otherwise finish out of order.

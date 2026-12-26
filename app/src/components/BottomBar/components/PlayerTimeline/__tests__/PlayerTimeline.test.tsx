@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildAudioTrack } from '@/__tests__/support/buildAudioTrack';
 import { renderWithAudioPlayer } from '@/__tests__/support/renderWithAudioPlayer';
 import { stubMediaElement } from '@/__tests__/support/stubMediaElement';
+import type * as settingsDb from '@db/_settings';
 import type * as service from '@services/audioTrackService';
 import { queryClient } from '@/data-access-layer';
 import { useAudioPlayer } from '@/providers/AudioPlayerProvider';
@@ -13,6 +14,12 @@ const getAudioTrackUrl = vi.hoisted(() =>
   vi.fn<typeof service.getAudioTrackUrl>(),
 );
 
+const getSetting = vi.hoisted(() => vi.fn<typeof settingsDb.getSetting>());
+const updateSetting = vi.hoisted(() =>
+  vi.fn<typeof settingsDb.updateSetting>(),
+);
+
+vi.mock('@db/_settings', () => ({ getSetting, updateSetting }));
 vi.mock('@services/audioTrackService', () => ({
   getAudioTracks,
   getAudioTrackUrl,
@@ -62,6 +69,8 @@ describe('PlayerTimeline', () => {
     queryClient.clear();
     media = stubMediaElement();
     HTMLElement.prototype.setPointerCapture = vi.fn();
+    getSetting.mockResolvedValue(null);
+    updateSetting.mockResolvedValue();
     getAudioTracks.mockResolvedValue([
       buildAudioTrack({ id: 'a', name: 'Alpha' }),
       buildAudioTrack({ id: 'b', name: 'Beta' }),
