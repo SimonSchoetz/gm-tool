@@ -10,14 +10,12 @@ export const getVisibleTracks = (
   held: HeldTrack | null,
 ): AudioTrack[] => {
   const needle = searchTerm.toLowerCase();
-  const asOrdered = tracks.map((track) =>
-    track.id === held?.id ? { ...track, name: held.name } : track,
-  );
-  const matching = asOrdered.filter(
+  const getOrderingName = (track: AudioTrack): string =>
+    track.id === held?.id ? held.name : getTrackDisplayName(track);
+  const matching = tracks.filter(
     (track) =>
       track.id === held?.id ||
-      getTrackDisplayName(track).toLowerCase().includes(needle),
+      getOrderingName(track).toLowerCase().includes(needle),
   );
-  const byId = new Map(tracks.map((track) => [track.id, track]));
-  return sortTracks(matching).map((track) => byId.get(track.id) ?? track);
+  return sortTracks(matching, getOrderingName);
 };
