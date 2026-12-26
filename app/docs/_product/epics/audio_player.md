@@ -5,6 +5,11 @@
 - Bottom bar audio player
   - go back to start of track / skip back
   - skip to next
+  - start/stop
+  - repeat
+    - current tack
+    - all of the current playlist
+  - shuffle mode
   - time bar
   - current time / max time
   - volume slider
