@@ -10,6 +10,7 @@ export const DEV_DATA_SERVER_ROUTES = {
   dialogOpen: '/dialog/open',
   dialogOpenMultiple: '/dialog/open-multiple',
   images: '/images/',
+  audio: '/audio/',
 } as const;
 
 export type SqlRequest = { query: string; bindValues: unknown[] };

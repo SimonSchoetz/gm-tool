@@ -1,8 +1,10 @@
 mod delete_audio;
+mod get_audio_url;
 mod inspect_audio;
 mod save_audio;
 
 pub use delete_audio::delete_audio;
+pub use get_audio_url::get_audio_url;
 pub use inspect_audio::inspect_audio;
 pub use save_audio::save_audio;
 

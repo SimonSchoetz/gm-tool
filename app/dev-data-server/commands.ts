@@ -79,12 +79,12 @@ const imageFile = (
 const audioFile = (
   args: Record<string, unknown>,
   context: CommandContext,
-): { path: string } => {
+): { name: string; path: string } => {
   const name = `${stringArgument(args, 'id')}.${stringArgument(args, 'extension')}`;
   if (!isSafeAudioFileName(name)) {
     throw requestRejectionError(400, `Unsafe audio file name: ${name}`);
   }
-  return { path: join(context.audioDir, name) };
+  return { name, path: join(context.audioDir, name) };
 };
 
 const fixtureSourcePath = (
@@ -156,6 +156,10 @@ export const answerCommand = async (
       mkdirSync(context.audioDir, { recursive: true });
       copyFileSync(sourcePath, path);
       return null;
+    }
+    case 'get_audio_url': {
+      const { name } = audioFile(args, context);
+      return `${DEV_DATA_SERVER_PREFIX}${DEV_DATA_SERVER_ROUTES.audio}${name}`;
     }
     case 'delete_audio': {
       const { path } = audioFile(args, context);

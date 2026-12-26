@@ -55,3 +55,31 @@ A dialog that moves focus to a button while the Enter that opened it is still he
 **Citation:** [architect_7: ran a Swift probe sending `NSEvent` Tab and mouse events to an offscreen `WKWebView` holding one `<button>` with and one without `tabindex="0"`, `AppleKeyboardUIMode` unset — observed Tab skip the plain button, and a click on it move focus to its `tabindex="-1"` parent]
 
 The probe was a bare `WKWebView`, not the Tauri app.
+
+## In WKWebView on macOS 27.2.1, `<audio>` plays and seeks WAV, AAC, FLAC and MP3 files served by a custom URL scheme that answers `Range` with 206, under `media-src asset: http://asset.localhost`
+
+**Verified at:** macOS 27.2.1, 2026-12-26
+**Citation:** [architect_1: ran a Swift script hosting a WKWebView, page from a custom `tauri` scheme with that `media-src`, files from a custom `asset` scheme answering 206 as tauri 2.13.1 `protocol/asset.rs` does, on a 60 s WAV, AAC in M4A and in ADTS, FLAC, MP3 and a WAV labelled `text/html` — observed for each `seeked` at 80 % of the duration, `play()` resolved and `currentTime` advancing]
+
+The WAV labelled `text/html` played like the others. The script stands in for Tauri's asset protocol, so OGG and the Tauri app itself are not covered.
+
+## In WKWebView on macOS 27.2.1, a `default-src 'self'` policy without `media-src` blocks an `<audio>` load from a custom URL scheme
+
+**Verified at:** macOS 27.2.1, 2026-12-26
+**Citation:** [architect_2: ran a Swift script hosting a WKWebView with `default-src 'self'` and no `media-src`, loading audio from a custom `asset` scheme — observed a `securitypolicyviolation` for `media-src`, media error code 4 and `play()` rejected with `NotSupportedError`]
+
+The same page with `media-src asset: http://asset.localhost` played the files.
+
+## WKWebView on macOS 27.2.1 keeps playing and seeking audio when a 206 answer is shorter than the range it asked for
+
+**Verified at:** macOS 27.2.1, 2026-12-26
+**Citation:** [architect_3: ran a Swift script hosting a WKWebView whose custom `asset` scheme capped every 206 at 65,536 bytes — observed 9 answers shorter than requested (WAV files up to 5.3 MB), with `seeked` and advancing `currentTime`]
+
+With the cap at 1,024,000 bytes no request for these files was large enough to reach it; the largest was 176,402 bytes.
+
+## In WKWebView on macOS 27.2.1, a 3 s 8-bit 1000 Hz PCM WAV reaches `ended === true` with `paused === false` and fires no `pause` or `ended` event
+
+**Verified at:** macOS 27.2.1, 2026-12-26
+**Citation:** [architect_4: ran a Swift script hosting a WKWebView with files from a custom `asset` scheme, playing 8-bit mono 1000 Hz WAV files of 3 s and 10 s — observed for the 3 s file `ended` true and `paused` false 3 s after its end with no events; the 10 s file stalled at 6.48 s for about 6 s, then ended with `paused` true and both events]
+
+A player that advances only on the `ended` event stops on the 3 s file. An 8000 Hz file of 3 s fired `pause` and `ended`.

@@ -12,6 +12,18 @@
     "reason": "the command only takes the directory from the AppHandle and calls delete_in, whose logic the tests cover; the AppHandle the command takes is the Wry runtime's, and the mock runtime of tauri::test makes a handle of another type, so no test can pass one to the command"
   },
   {
+    "file": "src/commands/audio/get_audio_url.rs",
+    "mutant": "replace get_audio_url -> Result<String, String> with Ok(\"xyzzy\".into())",
+    "occurrence": 0,
+    "reason": "the command only takes the directory from the AppHandle and calls audio_path, whose logic the tests cover; the AppHandle the command takes is the Wry runtime's, and the mock runtime of tauri::test makes a handle of another type, so no test can pass one to the command"
+  },
+  {
+    "file": "src/commands/audio/get_audio_url.rs",
+    "mutant": "replace get_audio_url -> Result<String, String> with Ok(String::new())",
+    "occurrence": 0,
+    "reason": "the command only takes the directory from the AppHandle and calls audio_path, whose logic the tests cover; the AppHandle the command takes is the Wry runtime's, and the mock runtime of tauri::test makes a handle of another type, so no test can pass one to the command"
+  },
+  {
     "file": "src/commands/audio/save_audio.rs",
     "mutant": "replace save_audio -> Result<(), String> with Ok(())",
     "occurrence": 0,

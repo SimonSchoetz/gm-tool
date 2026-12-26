@@ -1,10 +1,11 @@
-// Node host: the dev data server's HTTP surface — body reading, routing, status mapping and image serving in front of the command table and the adapter.
+// Node host: the dev data server's HTTP surface — body reading, routing, status mapping and image and audio serving in front of the command table and the adapter.
 import { existsSync, readFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { extname, join } from 'node:path';
 import type { Connect } from 'vite';
 import { z } from 'zod';
 // Relative rather than `@domain`: Vite's config bundle, which loads this file, resolves no path alias.
+import { AUDIO_FILE_EXTENSIONS } from '../domain/audio-tracks/index.ts';
 import {
   IMAGE_FILE_EXTENSIONS,
   isImageFileExtension,
@@ -28,6 +29,7 @@ import {
   isAllowedHost,
   isJsonContentType,
   isRequestRejectionError,
+  isSafeAudioFileName,
   isSafeImageFileName,
   MAX_JSON_BODY_BYTES,
   readJsonBody,
@@ -59,6 +61,18 @@ const IMAGE_CONTENT_TYPES: Record<
   png: 'image/png',
   webp: 'image/webp',
   gif: 'image/gif',
+};
+
+const AUDIO_CONTENT_TYPES: Record<
+  (typeof AUDIO_FILE_EXTENSIONS)[number],
+  string
+> = {
+  mp3: 'audio/mpeg',
+  m4a: 'audio/mp4',
+  aac: 'audio/aac',
+  wav: 'audio/wav',
+  flac: 'audio/flac',
+  ogg: 'audio/ogg',
 };
 
 const sendJson = (res: ServerResponse, status: number, body: unknown): void => {
@@ -130,6 +144,52 @@ const serveImage = (
   res.end(readFileSync(path));
 };
 
+const serveAudio = (
+  res: ServerResponse,
+  file: string,
+  audioDir: string,
+  rangeHeader: string | null,
+): void => {
+  if (!isSafeAudioFileName(file)) {
+    throw requestRejectionError(400, `Unsafe audio file name: ${file}`);
+  }
+  const path = join(audioDir, file);
+  if (!existsSync(path)) {
+    sendEmpty(res, 404);
+    return;
+  }
+  const bytes = readFileSync(path);
+  res.setHeader(
+    'Content-Type',
+    AUDIO_CONTENT_TYPES[
+      extname(file).slice(1) as (typeof AUDIO_FILE_EXTENSIONS)[number]
+    ],
+  );
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Accept-Ranges', 'bytes');
+  const range = /^bytes=(\d+)-(\d*)$/.exec(rangeHeader ?? '');
+  if (range === null) {
+    res.statusCode = 200;
+    res.setHeader('Content-Length', bytes.length);
+    res.end(bytes);
+    return;
+  }
+  const start = Number(range[1]);
+  const end = Math.min(
+    range[2] === '' ? bytes.length - 1 : Number(range[2]),
+    bytes.length - 1,
+  );
+  if (start > end) {
+    res.setHeader('Content-Range', `bytes */${bytes.length}`);
+    sendEmpty(res, 416);
+    return;
+  }
+  res.statusCode = 206;
+  res.setHeader('Content-Range', `bytes ${start}-${end}/${bytes.length}`);
+  res.setHeader('Content-Length', end - start + 1);
+  res.end(bytes.subarray(start, end + 1));
+};
+
 const handle = async (
   req: IncomingMessage,
   res: ServerResponse,
@@ -160,6 +220,15 @@ const handle = async (
         res,
         route.slice(DEV_DATA_SERVER_ROUTES.images.length),
         context.imagesDir,
+      );
+      return;
+    }
+    if (route.startsWith(DEV_DATA_SERVER_ROUTES.audio)) {
+      serveAudio(
+        res,
+        route.slice(DEV_DATA_SERVER_ROUTES.audio.length),
+        context.audioDir,
+        req.headers.range ?? null,
       );
       return;
     }

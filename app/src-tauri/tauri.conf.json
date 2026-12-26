@@ -26,6 +26,7 @@
         "style-src": "'self' 'unsafe-inline'",
         "font-src": "'self'",
         "img-src": "'self' asset: http://asset.localhost blob: data:",
+        "media-src": "asset: http://asset.localhost",
         "connect-src": "'self' ipc: http://ipc.localhost",
         "object-src": "'none'",
         "frame-src": "'none'",
@@ -38,6 +39,7 @@
         "style-src": "'self' 'unsafe-inline'",
         "font-src": "'self'",
         "img-src": "'self' asset: http://asset.localhost blob: data:",
+        "media-src": "asset: http://asset.localhost",
         "connect-src": "'self' ipc: http://ipc.localhost ws://localhost:1420 http://localhost:1420",
         "object-src": "'none'",
         "frame-src": "'none'",
@@ -46,7 +48,7 @@
       },
       "assetProtocol": {
         "enable": true,
-        "scope": ["$APPDATA/images/*"]
+        "scope": ["$APPDATA/images/*", "$APPDATA/audio/*"]
       }
     }
   },
