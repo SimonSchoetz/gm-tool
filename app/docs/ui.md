@@ -78,7 +78,7 @@ UI/UX decisions that hold across the app: what the project's UI conventions leav
 | --- | --- | --- |
 | Every delete dialog of the app takes the keyboard focus when it opens: the one that asks to type DELETE puts it in its text field; the one-click dialog puts it on the dialog itself, so that one Tab reaches CONFIRM and an Enter still held down from opening the dialog confirms nothing | Focus on CONFIRM would let an Enter still held down from opening the dialog delete at once | Simon Schötz, 2026-12-26; `DeleteDialogProvider.test` |
 | When a delete dialog is closed without deleting, the focus returns to the control that opened it, or, when that control is gone (an entry of a closed menu), to where the app puts it today | A keyboard user goes on where they were | Simon Schötz, 2026-12-26; `DeleteDialogProvider.test` |
-| The one-click dialog shows no focus ring around itself while it holds the focus | The dialog is a container, and no key press on it does anything; the focus only sets where Tab starts | Claude's call, 2026-12-26; no test |
+| The one-click dialog shows no focus ring and no glow around itself while it holds the focus, and looks as it does once the focus has moved on | The dialog is a container, and no key press on it does anything; the focus only sets where Tab starts | Claude's call, 2026-12-26; "fix all three": Simon Schötz, 2026-12-26; hand test |
 | A delete dialog does not keep the focus inside: Shift+Tab reaches the page behind | Keeping it inside is a change of its own | Claude's call, 2026-12-26; no test |
 
 ## Where to look
