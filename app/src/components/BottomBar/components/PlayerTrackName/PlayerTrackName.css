@@ -56,10 +56,7 @@
   position: absolute;
   inset: 0;
   padding: 0;
-  background: none;
-  border: none;
   border-radius: var(--radius-sm);
-  cursor: pointer;
 }
 
 .player-track-name-tooltip {

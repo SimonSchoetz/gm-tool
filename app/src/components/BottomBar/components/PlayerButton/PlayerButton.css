@@ -10,3 +10,29 @@
     height: 1.125rem;
   }
 }
+
+.player-button--toggle {
+  border: var(--border-thin) solid var(--color-primary);
+  border-radius: 50%;
+
+  &:disabled {
+    border-color: currentcolor;
+  }
+}
+
+.player-button--mode {
+  position: relative;
+}
+
+.player-button--on {
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: calc(50% - var(--spacing-xs) / 2);
+    width: var(--spacing-xs);
+    height: var(--spacing-xs);
+    border-radius: 50%;
+    background: currentcolor;
+  }
+}

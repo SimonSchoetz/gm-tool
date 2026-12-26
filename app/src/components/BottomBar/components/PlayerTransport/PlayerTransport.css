@@ -4,29 +4,3 @@
   gap: var(--spacing-xs);
   flex-shrink: 0;
 }
-
-.player-transport-toggle {
-  border: var(--border-thin) solid var(--color-primary);
-  border-radius: 50%;
-
-  &:disabled {
-    border-color: currentcolor;
-  }
-}
-
-.player-transport-mode {
-  position: relative;
-}
-
-.player-transport-mode--on {
-  &::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: calc(50% - var(--spacing-xs) / 2);
-    width: var(--spacing-xs);
-    height: var(--spacing-xs);
-    border-radius: 50%;
-    background: currentcolor;
-  }
-}

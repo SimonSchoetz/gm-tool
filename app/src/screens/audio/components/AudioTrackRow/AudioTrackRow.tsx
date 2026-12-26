@@ -17,7 +17,7 @@ import { FCProps } from '@/types/fcProps.type';
 import { blurOnEnter } from '@/util/blurOnEnter';
 import { cn } from '@/util/className';
 import { formatDuration } from '@/util/formatDuration';
-import { getPlayLabel } from './helper/getPlayLabel';
+import { getPlayPauseLabel } from '@/util/getPlayPauseLabel';
 import './AudioTrackRow.css';
 
 type Props = {
@@ -52,7 +52,7 @@ export const AudioTrackRow: FCProps<Props> = ({
   const isLoadedTrack = loadedTrackId === track.id;
   const isPlayingTrack = isLoadedTrack && isPlaying;
   const playIcon = isPlayingTrack ? <PauseIcon /> : <PlayIcon />;
-  const playLabel = getPlayLabel(isPlayingTrack, displayName);
+  const playLabel = `${getPlayPauseLabel(isPlayingTrack)} ${displayName}`;
   const emptyNamePlaceholder = shownTrackName(null);
 
   useEffect(() => {

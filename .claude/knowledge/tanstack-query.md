@@ -100,12 +100,12 @@ A second `mutate()` call made in the same synchronous call stack as the first, b
 
 A query function that reaches no network, such as a host command, needs one of the two to load offline.
 
-## `queryClient.query` stays pending while `onlineManager` reports offline under the default `networkMode`, and runs under `'always'`
+## `queryClient.query` is still pending after 200 ms while `onlineManager` reports offline under the default `networkMode`, and runs under `'always'`
 
 **Verified at:** @tanstack/react-query 5.108.7
 **Citation:** [implement_1: ran `node` on a script that calls `onlineManager.setOnline(false)` and then `queryClient.query` with no `networkMode` and with `'always'` — the first stayed pending after 200 ms, the second resolved]
 
-A query function that calls a host command reaches no network, so it needs `'always'` to load offline.
+A query function that calls a host command reaches no network; `'always'` loads it offline.
 
 ## Mutations sharing a `scope.id` run one after another in call order
 

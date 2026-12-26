@@ -9,9 +9,8 @@ import {
 } from 'lucide-react';
 import type { RepeatMode } from '@domain/audio-tracks';
 import { useAudioPlayer } from '@/providers/AudioPlayerProvider';
-import { cn } from '@/util/className';
+import { getPlayPauseLabel } from '@/util/getPlayPauseLabel';
 import { PlayerButton } from '../PlayerButton/PlayerButton';
-import { getToggleLabel } from './helper/getToggleLabel';
 import './PlayerTransport.css';
 
 const REPEAT_LABELS: Record<RepeatMode, string> = {
@@ -34,7 +33,7 @@ export const PlayerTransport = () => {
   } = useAudioPlayer();
   const isEmpty = loadedTrackId === null;
   const toggleIcon = isPlaying ? <PauseIcon /> : <PlayIcon />;
-  const toggleLabel = getToggleLabel(isPlaying);
+  const toggleLabel = getPlayPauseLabel(isPlaying);
   const repeatIcon = repeat === 'one' ? <Repeat1Icon /> : <RepeatIcon />;
   const repeatLabel = REPEAT_LABELS[repeat];
   const isRepeating = repeat !== 'off';
@@ -48,7 +47,7 @@ export const PlayerTransport = () => {
         onClick={previous}
       />
       <PlayerButton
-        className='player-transport-toggle'
+        variant='toggle'
         icon={toggleIcon}
         label={toggleLabel}
         disabled={isEmpty}
@@ -61,10 +60,7 @@ export const PlayerTransport = () => {
         onClick={next}
       />
       <PlayerButton
-        className={cn(
-          'player-transport-mode',
-          isShuffled && 'player-transport-mode--on',
-        )}
+        variant='mode'
         icon={<ShuffleIcon />}
         label='Shuffle'
         aria-pressed={isShuffled}
@@ -72,10 +68,7 @@ export const PlayerTransport = () => {
         onClick={toggleShuffle}
       />
       <PlayerButton
-        className={cn(
-          'player-transport-mode',
-          isRepeating && 'player-transport-mode--on',
-        )}
+        variant='mode'
         icon={repeatIcon}
         label={repeatLabel}
         isActive={isRepeating}

@@ -20,7 +20,6 @@ vi.mock('@services/audioTrackService', () => ({
 const Volume = () => <span>volume {useAudioPlayer().volume}</span>;
 
 afterEach(() => {
-  // Unmounting pauses the element, so it runs while the stub still stands.
   cleanup();
   vi.restoreAllMocks();
 });

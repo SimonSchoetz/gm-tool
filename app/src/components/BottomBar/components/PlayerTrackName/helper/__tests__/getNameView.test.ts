@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getNameView } from '../getNameView';
 
 describe('getNameView', () => {
-  it('says that nothing is loaded', () => {
+  it('announces nothing while nothing is loaded', () => {
     expect(getNameView(null, false)).toMatchObject({
       look: 'empty',
       announcement: '',

@@ -108,12 +108,16 @@ export const createAudioPlayer = (
     notify();
   };
 
-  const load = (track: LibraryTrack, isPlaying: boolean): void => {
+  const abandonLoad = (): number => {
     generation += 1;
-    const loadGeneration = generation;
     pendingPosition = 0;
-    seekedTo = 0;
     detach();
+    return generation;
+  };
+
+  const load = (track: LibraryTrack, isPlaying: boolean): void => {
+    const loadGeneration = abandonLoad();
+    seekedTo = 0;
     update({ loadedTrackId: track.id, isPlaying, hasFailed: false });
     fetchUrl(track.id, track.file_extension).then(
       (url) => {
@@ -273,10 +277,7 @@ export const createAudioPlayer = (
       library = tracks;
       if (order !== null) order = pruneOrder(order, libraryIds());
       if (state.loadedTrackId !== null && !findTrack(state.loadedTrackId)) {
-        generation += 1;
-        pendingPosition = 0;
-        seekedTo = 0;
-        detach();
+        abandonLoad();
         update(NOTHING_LOADED);
       }
     },

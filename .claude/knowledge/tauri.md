@@ -244,7 +244,7 @@ The run passed `--ci` and was made on macOS arm64 only.
 **Verified at:** tauri 2.13.1 (Cargo.lock)
 **Citation:** [architect_9: `tauri-2.13.1/src/protocol/asset.rs` — `MAX_LEN: u64 = 1000 * 1024` applied to single and multi-part ranges]
 
-A request without a `Range` header is answered with the whole file.
+`MAX_LEN` applies to single and multi-part ranges.
 
 ## Tauri's asset protocol takes an audio file's content type from its first bytes, falling back to `text/html`
 

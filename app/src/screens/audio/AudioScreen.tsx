@@ -7,7 +7,7 @@ import { SearchInput } from '@/components/SearchInput/SearchInput';
 import { useAddAudioTracks, useAudioTracks } from '@/data-access-layer';
 import { AudioAddButton } from './components/AudioAddButton/AudioAddButton';
 import { AudioAddNotice } from './components/AudioAddNotice/AudioAddNotice';
-import { AudioTrackRow } from './components/AudioTrackRow';
+import { AudioTrackRow } from './components/AudioTrackRow/AudioTrackRow';
 import { formatAddProgress } from './helper/formatAddProgress';
 import {
   getFocusAfterDelete,
