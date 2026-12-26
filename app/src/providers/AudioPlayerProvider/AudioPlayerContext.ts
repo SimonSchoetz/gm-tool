@@ -10,6 +10,10 @@ export type AudioPlayerHandle = Pick<
   | 'previous'
   | 'next'
   | 'seek'
+  | 'toggleShuffle'
+  | 'cycleRepeat'
+  | 'setVolume'
+  | 'toggleMute'
   | 'getPosition'
   | 'getDuration'
 >;

@@ -6,7 +6,15 @@ import type { AudioPlayerState } from './helper/createAudioPlayer';
 type UseAudioPlayerReturn = AudioPlayerState &
   Pick<
     AudioPlayerHandle,
-    'toggle' | 'pressTrack' | 'previous' | 'next' | 'seek'
+    | 'toggle'
+    | 'pressTrack'
+    | 'previous'
+    | 'next'
+    | 'seek'
+    | 'toggleShuffle'
+    | 'cycleRepeat'
+    | 'setVolume'
+    | 'toggleMute'
   >;
 
 export const useAudioPlayer = (): UseAudioPlayerReturn => {
@@ -23,5 +31,9 @@ export const useAudioPlayer = (): UseAudioPlayerReturn => {
     previous: player.previous,
     next: player.next,
     seek: player.seek,
+    toggleShuffle: player.toggleShuffle,
+    cycleRepeat: player.cycleRepeat,
+    setVolume: player.setVolume,
+    toggleMute: player.toggleMute,
   };
 };

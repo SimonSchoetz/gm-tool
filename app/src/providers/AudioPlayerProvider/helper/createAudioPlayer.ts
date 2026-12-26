@@ -1,4 +1,9 @@
 import type { AudioTrack } from '@db/audio-track';
+import { REPEAT_MODES, type RepeatMode } from '@domain/audio-tracks';
+import { getNextInOrder, type ShuffleOrder } from './getNextInOrder';
+import { getPreviousInOrder } from './getPreviousInOrder';
+import { pruneOrder } from './pruneOrder';
+import { recordPick } from './recordPick';
 
 type LibraryTrack = Pick<AudioTrack, 'id' | 'file_extension'>;
 
@@ -7,6 +12,11 @@ export type AudioPlayerState = {
   // What the UI shows: set by the controls at once and corrected from what the media element reports.
   isPlaying: boolean;
   hasFailed: boolean;
+  isShuffled: boolean;
+  repeat: RepeatMode;
+  // 0 to 1; muting keeps it.
+  volume: number;
+  isMuted: boolean;
 };
 
 export type AudioPlayer = {
@@ -18,6 +28,10 @@ export type AudioPlayer = {
   previous: () => void;
   next: () => void;
   seek: (seconds: number) => void;
+  toggleShuffle: () => void;
+  cycleRepeat: () => void;
+  setVolume: (volume: number) => void;
+  toggleMute: () => void;
   // Position and duration are read apart from the state, so a time tick re-renders only what reads them.
   getPosition: () => number;
   getDuration: () => number | null;
@@ -28,6 +42,10 @@ const NOTHING_LOADED: AudioPlayerState = {
   loadedTrackId: null,
   isPlaying: false,
   hasFailed: false,
+  isShuffled: false,
+  repeat: 'off',
+  volume: 1,
+  isMuted: false,
 };
 
 const RESTART_AFTER_SECONDS = 3;
@@ -39,6 +57,8 @@ export const createAudioPlayer = (
   const listeners = new Set<() => void>();
   let state = NOTHING_LOADED;
   let library: LibraryTrack[] = [];
+  // Null while shuffle is off.
+  let order: ShuffleOrder | null = null;
   // Counts loads, so the answer for a load that another one replaced is dropped.
   let generation = 0;
   // Where the element goes once it has a file; a seek before then has nothing to act on.
@@ -50,13 +70,8 @@ export const createAudioPlayer = (
 
   const update = (change: Partial<AudioPlayerState>): void => {
     const next = { ...state, ...change };
-    if (
-      next.loadedTrackId === state.loadedTrackId &&
-      next.isPlaying === state.isPlaying &&
-      next.hasFailed === state.hasFailed
-    ) {
-      return;
-    }
+    const keys = Object.keys(next) as (keyof AudioPlayerState)[];
+    if (keys.every((key) => next[key] === state[key])) return;
     state = next;
     notify();
   };
@@ -133,17 +148,25 @@ export const createAudioPlayer = (
       return;
     }
     const track = findTrack(id);
-    if (track !== null) load(track, true);
+    if (track === null) return;
+    if (order !== null) order = recordPick(order, id, libraryIds());
+    load(track, true);
   };
 
-  const loadedIndex = (): number =>
-    library.findIndex((track) => track.id === state.loadedTrackId);
+  const libraryIds = (): string[] => library.map((track) => track.id);
 
   const next = (): void => {
     if (state.loadedTrackId === null) return;
-    const following = library.at(loadedIndex() + 1) ?? null;
-    if (following !== null) {
-      load(following, state.isPlaying);
+    const following = getNextInOrder(
+      libraryIds(),
+      state.loadedTrackId,
+      order,
+      state.repeat === 'all',
+    );
+    order = following.order;
+    const track = findTrack(following.id);
+    if (track !== null) {
+      load(track, state.isPlaying);
       return;
     }
     update({ isPlaying: false });
@@ -153,18 +176,47 @@ export const createAudioPlayer = (
 
   const previous = (): void => {
     if (state.loadedTrackId === null) return;
-    const index = loadedIndex();
-    if (getPosition() > RESTART_AFTER_SECONDS || index === 0) {
+    const preceding = getPreviousInOrder(
+      libraryIds(),
+      state.loadedTrackId,
+      order,
+    );
+    const track = findTrack(preceding.id);
+    if (getPosition() > RESTART_AFTER_SECONDS || track === null) {
       seek(0);
       return;
     }
-    load(library[index - 1], state.isPlaying);
+    order = preceding.order;
+    load(track, state.isPlaying);
   };
 
   // `media.ended` and the intent together make a second end event of the same track do nothing.
   const advanceAtEnd = (): void => {
     if (!media.ended || !state.isPlaying) return;
+    if (state.repeat === 'one') {
+      media.currentTime = 0;
+      play();
+      return;
+    }
     next();
+  };
+
+  const toggleShuffle = (): void => {
+    const current = state.loadedTrackId === null ? [] : [state.loadedTrackId];
+    order =
+      order === null ? { history: current, cursor: 0, round: current } : null;
+    update({ isShuffled: order !== null });
+  };
+
+  const cycleRepeat = (): void => {
+    const nextIndex = REPEAT_MODES.indexOf(state.repeat) + 1;
+    update({ repeat: REPEAT_MODES[nextIndex % REPEAT_MODES.length] });
+  };
+
+  const applyVolume = (volume: number, isMuted: boolean): void => {
+    media.volume = volume;
+    media.muted = isMuted;
+    update({ volume, isMuted });
   };
 
   media.addEventListener('ended', advanceAtEnd);
@@ -194,6 +246,7 @@ export const createAudioPlayer = (
     getState: () => state,
     setLibrary: (tracks) => {
       library = tracks;
+      if (order !== null) order = pruneOrder(order, libraryIds());
       if (state.loadedTrackId !== null && !findTrack(state.loadedTrackId)) {
         generation += 1;
         pendingPosition = 0;
@@ -206,6 +259,14 @@ export const createAudioPlayer = (
     previous,
     next,
     seek,
+    toggleShuffle,
+    cycleRepeat,
+    setVolume: (volume) => {
+      applyVolume(volume, false);
+    },
+    toggleMute: () => {
+      applyVolume(state.volume, !state.isMuted);
+    },
     getPosition,
     getDuration,
     stopSound: () => {

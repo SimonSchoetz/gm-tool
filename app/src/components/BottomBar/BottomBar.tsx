@@ -8,6 +8,7 @@ import { ScreenNavBtn } from '../ScreenNavBtn';
 import { PlayerTimeline } from './components/PlayerTimeline';
 import { PlayerTrackName } from './components/PlayerTrackName';
 import { PlayerTransport } from './components/PlayerTransport/PlayerTransport';
+import { PlayerVolume } from './components/PlayerVolume/PlayerVolume';
 
 type Props = HtmlProps<'footer'>;
 
@@ -23,6 +24,7 @@ export const BottomBar: FCProps<Props> = ({ ...props }) => {
         />
         <PlayerTransport />
         <PlayerTimeline />
+        <PlayerVolume />
         <PlayerTrackName />
       </GlassPanel>
     </footer>

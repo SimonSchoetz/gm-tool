@@ -6,13 +6,24 @@ import './RangeInput.css';
 type Props = {
   // Filled share of the track, 0 to 1.
   progress: number;
+  orientation?: 'vertical';
 } & Omit<HtmlProps<'input'>, 'type'>;
 
 // A bare input: `Input` sets a tooltip and typing attributes that a slider must not have.
-export const RangeInput = ({ progress, className, style, ...props }: Props) => (
+export const RangeInput = ({
+  progress,
+  orientation,
+  className,
+  style,
+  ...props
+}: Props) => (
   <input
     type='range'
-    className={cn('range-input', className)}
+    className={cn(
+      'range-input',
+      orientation && `range-input--${orientation}`,
+      className,
+    )}
     tabIndex={0}
     style={
       {

@@ -34,3 +34,26 @@
     }
   }
 }
+
+/* Fills upwards; the consumer sets the height. */
+.range-input--vertical {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: var(--spacing-lg);
+
+  &::-webkit-slider-runnable-track {
+    width: var(--spacing-xs);
+    height: 100%;
+    background: linear-gradient(
+      to top,
+      var(--color-primary) var(--range-input-progress),
+      var(--color-fg-faint) var(--range-input-progress)
+    );
+  }
+
+  &::-webkit-slider-thumb {
+    margin-top: 0;
+    /* Centres the thumb on the track, as `margin-top` does on the flat one. */
+    margin-left: calc((var(--spacing-xs) - 0.75rem) / 2);
+  }
+}

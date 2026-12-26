@@ -26,3 +26,18 @@
     border-color: currentcolor;
   }
 }
+
+.player-transport-button--on {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: calc(50% - var(--spacing-xs) / 2);
+    width: var(--spacing-xs);
+    height: var(--spacing-xs);
+    border-radius: 50%;
+    background: currentcolor;
+  }
+}

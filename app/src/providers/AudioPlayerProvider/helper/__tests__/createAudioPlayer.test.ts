@@ -129,7 +129,7 @@ describe('createAudioPlayer', () => {
 
     media.fail();
 
-    expect(player.getState()).toEqual({
+    expect(player.getState()).toMatchObject({
       loadedTrackId: 'a',
       isPlaying: false,
       hasFailed: true,
@@ -160,7 +160,7 @@ describe('createAudioPlayer', () => {
 
     const player = await createLoadedPlayer('a');
 
-    expect(player.getState()).toEqual({
+    expect(player.getState()).toMatchObject({
       loadedTrackId: 'a',
       isPlaying: false,
       hasFailed: true,
@@ -193,7 +193,7 @@ describe('createAudioPlayer', () => {
     expect(media.element().paused).toBe(false);
 
     player.setLibrary([LIBRARY[2]]);
-    expect(player.getState()).toEqual({
+    expect(player.getState()).toMatchObject({
       loadedTrackId: null,
       isPlaying: false,
       hasFailed: false,
@@ -238,7 +238,7 @@ describe('createAudioPlayer', () => {
     for (const reject of rejections) reject(new Error('aborted'));
     await settle();
 
-    expect(player.getState()).toEqual({
+    expect(player.getState()).toMatchObject({
       loadedTrackId: 'c',
       isPlaying: true,
       hasFailed: false,
@@ -273,7 +273,7 @@ describe('createAudioPlayer', () => {
     player.toggle();
     player.pressTrack('unknown');
 
-    expect(player.getState()).toEqual({
+    expect(player.getState()).toMatchObject({
       loadedTrackId: null,
       isPlaying: false,
       hasFailed: false,
@@ -421,6 +421,159 @@ describe('createAudioPlayer', () => {
     expect(player.getPosition()).toBe(6);
     expect(listener).toHaveBeenCalledTimes(3);
     expect(player.getState()).toBe(state);
+  });
+
+  it('keeps every track of a shuffled round to one play and goes back through what was played', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const player = await createLoadedPlayer('b');
+    player.toggleShuffle();
+    expect(player.getState().isShuffled).toBe(true);
+
+    player.next();
+    await settle();
+    expect(player.getState().loadedTrackId).toBe('a');
+    player.next();
+    await settle();
+    expect(player.getState().loadedTrackId).toBe('c');
+    player.previous();
+    await settle();
+    expect(player.getState().loadedTrackId).toBe('a');
+    player.next();
+    await settle();
+    player.next();
+    expect(player.getState()).toMatchObject({
+      loadedTrackId: 'c',
+      isPlaying: false,
+    });
+  });
+
+  it('counts a picked track into the shuffle history', async () => {
+    const player = await createLoadedPlayer('b');
+    player.toggleShuffle();
+
+    player.pressTrack('c');
+    await settle();
+    player.previous();
+    await settle();
+
+    expect(player.getState().loadedTrackId).toBe('b');
+  });
+
+  it('starts the history with the first pick when shuffle was turned on with nothing loaded', async () => {
+    const player = createAudioPlayer(fetchUrl);
+    player.setLibrary(LIBRARY);
+    player.toggleShuffle();
+    player.pressTrack('b');
+    await settle();
+
+    player.previous();
+
+    expect(player.getState().loadedTrackId).toBe('b');
+  });
+
+  it('goes on in library order from the loaded track once shuffle is off again', async () => {
+    const player = await createLoadedPlayer('a');
+    player.toggleShuffle();
+    player.toggleShuffle();
+    expect(player.getState().isShuffled).toBe(false);
+
+    player.next();
+
+    expect(player.getState().loadedTrackId).toBe('b');
+  });
+
+  it('forgets a removed track in the shuffle history', async () => {
+    const player = await createLoadedPlayer('a');
+    player.toggleShuffle();
+    player.pressTrack('b');
+    player.pressTrack('c');
+    await settle();
+
+    player.setLibrary([LIBRARY[0], LIBRARY[2]]);
+    player.previous();
+
+    expect(player.getState().loadedTrackId).toBe('a');
+  });
+
+  it('starts with shuffle and repeat off at full volume', () => {
+    expect(createAudioPlayer(fetchUrl).getState()).toMatchObject({
+      isShuffled: false,
+      repeat: 'off',
+      volume: 1,
+      isMuted: false,
+    });
+  });
+
+  it('steps repeat through off, all tracks, this track and off', () => {
+    const player = createAudioPlayer(fetchUrl);
+    const seen = [player.getState().repeat];
+
+    for (let press = 0; press < 3; press += 1) {
+      player.cycleRepeat();
+      seen.push(player.getState().repeat);
+    }
+
+    expect(seen).toEqual(['off', 'all', 'one', 'off']);
+  });
+
+  it('starts over after the last track when all tracks repeat', async () => {
+    const player = await createLoadedPlayer('c');
+    player.cycleRepeat();
+
+    media.finish();
+    await settle();
+
+    expect(player.getState()).toMatchObject({
+      loadedTrackId: 'a',
+      isPlaying: true,
+    });
+  });
+
+  it('plays a repeated track again at its end, once, while next still moves and stops after the last', async () => {
+    const player = await createLoadedPlayer('b');
+    player.cycleRepeat();
+    player.cycleRepeat();
+    media.element().currentTime = 9;
+
+    media.finish();
+    media.element().dispatchEvent(new Event('ended'));
+
+    expect(media.element().currentTime).toBe(0);
+    expect(media.element().paused).toBe(false);
+    expect(player.getState()).toMatchObject({
+      loadedTrackId: 'b',
+      isPlaying: true,
+    });
+    expect(fetchUrl).toHaveBeenCalledOnce();
+
+    player.next();
+    await settle();
+    player.next();
+    expect(player.getState()).toMatchObject({
+      loadedTrackId: 'c',
+      isPlaying: false,
+    });
+  });
+
+  it('sets the volume and unmutes, and mutes without losing the volume', () => {
+    const player = createAudioPlayer(fetchUrl);
+    const element = () => media.element();
+    player.setLibrary(LIBRARY);
+    player.pressTrack('a');
+    expect(player.getState()).toMatchObject({ volume: 1, isMuted: false });
+
+    player.setVolume(0.4);
+    player.toggleMute();
+    expect(player.getState()).toMatchObject({ volume: 0.4, isMuted: true });
+    expect(element().volume).toBe(0.4);
+    expect(element().muted).toBe(true);
+
+    player.setVolume(0.6);
+    expect(player.getState()).toMatchObject({ volume: 0.6, isMuted: false });
+    expect(element().muted).toBe(false);
+    player.toggleMute();
+    player.toggleMute();
+    expect(element().muted).toBe(false);
   });
 
   it('pauses the sound when the app lets go of the player', async () => {
