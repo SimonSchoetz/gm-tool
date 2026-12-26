@@ -53,34 +53,32 @@ describe('scopeOfRequestedFiles', () => {
 });
 
 describe('filesFailingTheRun', () => {
-  it('fails an out-of-scope .rs file even when no given file is mutated', () => {
-    const outOfScope = {
-      file: 'src-tauri/src/a.rs',
-      status: 'outOfScope' as const,
-      reason: 'not changed against main',
-    };
+  const outOfScope = {
+    file: 'dev-data-server/a.ts',
+    status: 'outOfScope' as const,
+    reason: 'not a production source',
+  };
+  const untested = {
+    file: 'util/b.ts',
+    status: 'untested' as const,
+    reason: 'no own test file',
+  };
+  const mutated = {
+    file: 'util/c.ts',
+    status: 'mutated' as const,
+    reason: null,
+  };
 
+  it('fails every given file when none is mutated', () => {
     expect(filesFailingTheRun([outOfScope])).toEqual([outOfScope]);
+    expect(filesFailingTheRun([untested])).toEqual([untested]);
+    expect(filesFailingTheRun([outOfScope, untested])).toEqual([
+      outOfScope,
+      untested,
+    ]);
   });
 
-  it('fails an out-of-scope file only when another given file is mutated', () => {
-    const outOfScope = {
-      file: 'src/a.tsx',
-      status: 'outOfScope' as const,
-      reason: 'not a production source',
-    };
-    const untested = {
-      file: 'util/b.ts',
-      status: 'untested' as const,
-      reason: 'no own test file',
-    };
-    const mutated = {
-      file: 'util/c.ts',
-      status: 'mutated' as const,
-      reason: null,
-    };
-
-    expect(filesFailingTheRun([outOfScope, untested])).toEqual([]);
+  it('fails only the out-of-scope files when another given file is mutated', () => {
     expect(filesFailingTheRun([outOfScope, untested, mutated])).toEqual([
       outOfScope,
     ]);
