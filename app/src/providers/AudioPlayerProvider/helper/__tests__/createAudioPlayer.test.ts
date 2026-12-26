@@ -1,0 +1,346 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AudioTrack } from '@db/audio-track';
+import { stubMediaElement } from '@/__tests__/support/stubMediaElement';
+import { createAudioPlayer } from '../createAudioPlayer';
+
+const LIBRARY: Pick<AudioTrack, 'id' | 'file_extension'>[] = [
+  { id: 'a', file_extension: 'mp3' },
+  { id: 'b', file_extension: 'wav' },
+  { id: 'c', file_extension: 'ogg' },
+];
+
+const fetchUrl = vi.fn<(id: string, extension: string) => Promise<string>>();
+
+let media: ReturnType<typeof stubMediaElement>;
+
+// Lets the awaited URL and whatever follows it run.
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+const createLoadedPlayer = async (id: string) => {
+  const player = createAudioPlayer(fetchUrl);
+  player.setLibrary(LIBRARY);
+  player.pressTrack(id);
+  await settle();
+  return player;
+};
+
+const loadedSource = () => media.element().getAttribute('src');
+
+describe('createAudioPlayer', () => {
+  beforeEach(() => {
+    media = stubMediaElement();
+    fetchUrl
+      .mockReset()
+      .mockImplementation((id, extension) =>
+        Promise.resolve(`asset://${id}.${extension}`),
+      );
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('plays a pressed track from its file, and a second press pauses and resumes it without loading it again', async () => {
+    const player = await createLoadedPlayer('b');
+
+    expect(loadedSource()).toBe('asset://b.wav');
+    expect(media.element().paused).toBe(false);
+    media.element().currentTime = 5;
+
+    player.pressTrack('b');
+    expect(player.getState().isPlaying).toBe(false);
+    expect(media.element().paused).toBe(true);
+
+    player.toggle();
+    expect(player.getState().isPlaying).toBe(true);
+    expect(media.element().paused).toBe(false);
+    expect(media.element().currentTime).toBe(5);
+    expect(fetchUrl).toHaveBeenCalledOnce();
+  });
+
+  it('drops the file of a load that another press replaced', async () => {
+    const releases: ((url: string) => void)[] = [];
+    fetchUrl.mockImplementation(
+      () => new Promise((resolve) => releases.push(resolve)),
+    );
+    const player = createAudioPlayer(fetchUrl);
+    player.setLibrary(LIBRARY);
+
+    player.pressTrack('a');
+    player.pressTrack('b');
+    releases[1]('asset://b.wav');
+    releases[0]('asset://a.mp3');
+    await settle();
+
+    expect(player.getState().loadedTrackId).toBe('b');
+    expect(loadedSource()).toBe('asset://b.wav');
+  });
+
+  it('stays paused when paused while the file is still being fetched', async () => {
+    const player = createAudioPlayer(fetchUrl);
+    player.setLibrary(LIBRARY);
+
+    player.pressTrack('a');
+    player.toggle();
+    await settle();
+
+    expect(loadedSource()).toBe('asset://a.mp3');
+    expect(media.play).not.toHaveBeenCalled();
+    expect(player.getState().isPlaying).toBe(false);
+  });
+
+  it('goes on to the next track in library order at the end, once, and after the last stops at its start with it loaded', async () => {
+    const player = await createLoadedPlayer('b');
+
+    media.finish();
+    media.element().dispatchEvent(new Event('ended'));
+    await settle();
+
+    expect(player.getState()).toMatchObject({
+      loadedTrackId: 'c',
+      isPlaying: true,
+    });
+    expect(loadedSource()).toBe('asset://c.ogg');
+
+    media.element().currentTime = 9;
+    media.finish();
+    await settle();
+
+    expect(player.getState()).toMatchObject({
+      loadedTrackId: 'c',
+      isPlaying: false,
+    });
+    expect(media.element().currentTime).toBe(0);
+    expect(fetchUrl).toHaveBeenCalledTimes(2);
+  });
+
+  it('goes on at the end of a file that reports no end event', async () => {
+    const player = await createLoadedPlayer('a');
+
+    media.finishSilently();
+    await settle();
+
+    expect(player.getState().loadedTrackId).toBe('b');
+    expect(loadedSource()).toBe('asset://b.wav');
+  });
+
+  it('keeps a track that cannot be played loaded and stopped, skips nothing, and tries it again on the next press', async () => {
+    const player = await createLoadedPlayer('a');
+
+    media.fail();
+
+    expect(player.getState()).toEqual({
+      loadedTrackId: 'a',
+      isPlaying: false,
+      hasFailed: true,
+    });
+    expect(fetchUrl).toHaveBeenCalledOnce();
+
+    player.pressTrack('a');
+    await settle();
+
+    expect(player.getState()).toMatchObject({
+      isPlaying: true,
+      hasFailed: false,
+    });
+    expect(fetchUrl).toHaveBeenCalledTimes(2);
+  });
+
+  it('reports a failure of a paused track', async () => {
+    const player = await createLoadedPlayer('a');
+    player.toggle();
+
+    media.fail();
+
+    expect(player.getState().hasFailed).toBe(true);
+  });
+
+  it('marks a track failed when its file URL cannot be fetched', async () => {
+    fetchUrl.mockRejectedValue(new Error('no such file'));
+
+    const player = await createLoadedPlayer('a');
+
+    expect(player.getState()).toEqual({
+      loadedTrackId: 'a',
+      isPlaying: false,
+      hasFailed: true,
+    });
+  });
+
+  it('follows the element when playing is refused, or paused or resumed from outside the app', async () => {
+    media.play.mockRejectedValueOnce(new Error('NotAllowedError'));
+    const player = await createLoadedPlayer('a');
+
+    expect(player.getState()).toMatchObject({
+      isPlaying: false,
+      hasFailed: false,
+    });
+
+    await media.element().play();
+    expect(player.getState().isPlaying).toBe(true);
+    media.element().pause();
+    expect(player.getState().isPlaying).toBe(false);
+  });
+
+  it('returns to nothing loaded and silent when the loaded track leaves the library, and keeps playing when another one does', async () => {
+    const player = await createLoadedPlayer('b');
+
+    player.setLibrary([LIBRARY[1], LIBRARY[2]]);
+    expect(player.getState()).toMatchObject({
+      loadedTrackId: 'b',
+      isPlaying: true,
+    });
+    expect(media.element().paused).toBe(false);
+
+    player.setLibrary([LIBRARY[2]]);
+    expect(player.getState()).toEqual({
+      loadedTrackId: null,
+      isPlaying: false,
+      hasFailed: false,
+    });
+    expect(media.element().paused).toBe(true);
+    expect(loadedSource()).toBeNull();
+  });
+
+  it('never gives a removed track’s late answer to a track loaded after it', async () => {
+    const releases: ((url: string) => void)[] = [];
+    fetchUrl.mockImplementation(
+      () => new Promise((resolve) => releases.push(resolve)),
+    );
+    const player = createAudioPlayer(fetchUrl);
+    player.setLibrary(LIBRARY);
+    player.pressTrack('a');
+    player.setLibrary([LIBRARY[1]]);
+    player.pressTrack('b');
+
+    releases[0]('asset://a.mp3');
+    await settle();
+
+    expect(loadedSource()).toBeNull();
+  });
+
+  it('ignores the failure of a load that another press replaced, whether fetching or playing it failed', async () => {
+    const rejections: ((cause: Error) => void)[] = [];
+    fetchUrl.mockImplementationOnce(
+      () => new Promise((_resolve, reject) => rejections.push(reject)),
+    );
+    media.play.mockImplementationOnce(
+      () => new Promise((_resolve, reject) => rejections.push(reject)),
+    );
+    const player = createAudioPlayer(fetchUrl);
+    player.setLibrary(LIBRARY);
+
+    player.pressTrack('a');
+    player.pressTrack('b');
+    await settle();
+    fetchUrl.mockImplementationOnce(() => new Promise(() => null));
+    player.pressTrack('c');
+    for (const reject of rejections) reject(new Error('aborted'));
+    await settle();
+
+    expect(player.getState()).toEqual({
+      loadedTrackId: 'c',
+      isPlaying: true,
+      hasFailed: false,
+    });
+  });
+
+  it('stays stopped when playing is refused after the track was reported unplayable', async () => {
+    let refuse: (cause: Error) => void = () => null;
+    media.play.mockImplementationOnce(
+      () => new Promise((_resolve, reject) => (refuse = reject)),
+    );
+    const player = await createLoadedPlayer('a');
+
+    player.toggle();
+    player.toggle();
+    media.fail();
+    // A browser leaves `paused` false on a source it cannot play.
+    Object.defineProperty(media.element(), 'paused', { get: () => false });
+    refuse(new Error('NotSupportedError'));
+    await settle();
+
+    expect(player.getState()).toMatchObject({
+      isPlaying: false,
+      hasFailed: true,
+    });
+  });
+
+  it('does nothing for a toggle with nothing loaded or a press on a track the library lacks', () => {
+    const player = createAudioPlayer(fetchUrl);
+    player.setLibrary(LIBRARY);
+
+    player.toggle();
+    player.pressTrack('unknown');
+
+    expect(player.getState()).toEqual({
+      loadedTrackId: null,
+      isPlaying: false,
+      hasFailed: false,
+    });
+    expect(fetchUrl).not.toHaveBeenCalled();
+  });
+
+  it('plays once the file arrives after a pause and resume while it was being fetched', async () => {
+    const player = createAudioPlayer(fetchUrl);
+    player.setLibrary(LIBRARY);
+    player.pressTrack('a');
+
+    player.toggle();
+    player.toggle();
+    expect(media.play).not.toHaveBeenCalled();
+    await settle();
+
+    expect(media.play).toHaveBeenCalledOnce();
+    expect(player.getState().isPlaying).toBe(true);
+  });
+
+  it('stops at the end of the last track also when the file reports no end event', async () => {
+    const player = await createLoadedPlayer('c');
+
+    media.finishSilently();
+
+    expect(media.element().paused).toBe(true);
+    expect(player.getState().isPlaying).toBe(false);
+  });
+
+  it('ignores reports that contradict the element or arrive without a file', async () => {
+    const player = await createLoadedPlayer('a');
+
+    media.element().dispatchEvent(new Event('pause'));
+    expect(player.getState().isPlaying).toBe(true);
+
+    player.toggle();
+    media.element().dispatchEvent(new Event('play'));
+    expect(player.getState().isPlaying).toBe(false);
+
+    player.setLibrary([]);
+    media.fail();
+    expect(player.getState().hasFailed).toBe(false);
+  });
+
+  it('tells its subscribers once per change and not after they unsubscribed, keeping the state object while nothing changes', async () => {
+    const player = await createLoadedPlayer('a');
+    const listener = vi.fn();
+    const unsubscribe = player.subscribe(listener);
+
+    player.toggle();
+    const paused = player.getState();
+    player.setLibrary(LIBRARY);
+
+    expect(listener).toHaveBeenCalledOnce();
+    expect(player.getState()).toBe(paused);
+
+    unsubscribe();
+    player.toggle();
+    expect(listener).toHaveBeenCalledOnce();
+  });
+
+  it('pauses the sound when the app lets go of the player', async () => {
+    const player = await createLoadedPlayer('a');
+
+    player.stopSound();
+
+    expect(media.element().paused).toBe(true);
+  });
+});

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { AudioTrack } from '@db/audio-track';
+import { shownTrackName } from '@domain/audio-tracks';
 import { GlassPanel } from '@/components/GlassPanel/GlassPanel';
 import { SearchInput } from '@/components/SearchInput/SearchInput';
 import { useAddAudioTracks, useAudioTracks } from '@/data-access-layer';
@@ -12,7 +13,6 @@ import {
   getFocusAfterDelete,
   type FocusTarget,
 } from './helper/getFocusAfterDelete';
-import { getTrackDisplayName } from './helper/getTrackDisplayName';
 import { getVisibleTracks, type HeldTrack } from './helper/getVisibleTracks';
 import './AudioScreen.css';
 
@@ -62,7 +62,7 @@ export const AudioScreen = () => {
   };
 
   const onNameFocus = (track: AudioTrack) => {
-    setHeldTrack({ id: track.id, name: getTrackDisplayName(track) });
+    setHeldTrack({ id: track.id, name: shownTrackName(track.name) });
   };
 
   const onNameBlur = (trackId: string) => {

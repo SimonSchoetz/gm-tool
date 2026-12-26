@@ -1,17 +1,13 @@
-import {
-  act,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as settingsDb from '@db/_settings';
 import type { AudioTrack } from '@db/audio-track';
 import { buildAudioTrack } from '@/__tests__/support/buildAudioTrack';
+import { renderWithAudioPlayer } from '@/__tests__/support/renderWithAudioPlayer';
+import { stubMediaElement } from '@/__tests__/support/stubMediaElement';
 import type * as service from '@services/audioTrackService';
-import { queryClient, TanstackQueryClientProvider } from '@/data-access-layer';
+import { queryClient } from '@/data-access-layer';
 import { DeleteDialogProvider } from '@/providers/DeleteDialogProvider';
 import { AudioScreen } from '../AudioScreen';
 
@@ -24,6 +20,9 @@ const deleteAudioTrack = vi.hoisted(() =>
 );
 const pickAudioFiles = vi.hoisted(() => vi.fn<typeof service.pickAudioFiles>());
 const addAudioTracks = vi.hoisted(() => vi.fn<typeof service.addAudioTracks>());
+const getAudioTrackUrl = vi.hoisted(() =>
+  vi.fn<typeof service.getAudioTrackUrl>(),
+);
 
 const getSetting = vi.hoisted(() => vi.fn<typeof settingsDb.getSetting>());
 const updateSetting = vi.hoisted(() =>
@@ -37,6 +36,7 @@ vi.mock('@services/audioTrackService', () => ({
   deleteAudioTrack,
   pickAudioFiles,
   addAudioTracks,
+  getAudioTrackUrl,
 }));
 
 const scrollIntoView = vi.fn();
@@ -49,12 +49,10 @@ const nameFields = () =>
     .map((field) => (field as HTMLInputElement).value);
 
 const renderScreen = async () => {
-  render(
-    <TanstackQueryClientProvider>
-      <DeleteDialogProvider>
-        <AudioScreen />
-      </DeleteDialogProvider>
-    </TanstackQueryClientProvider>,
+  renderWithAudioPlayer(
+    <DeleteDialogProvider>
+      <AudioScreen />
+    </DeleteDialogProvider>,
   );
   await screen.findAllByRole('textbox', { name: 'Track name' });
 };
@@ -65,6 +63,10 @@ describe('AudioScreen', () => {
     scrollIntoView.mockReset();
     Element.prototype.scrollIntoView = scrollIntoView;
     queryClient.clear();
+    stubMediaElement();
+    getAudioTrackUrl.mockImplementation((id) =>
+      Promise.resolve(`asset://${id}`),
+    );
     getSetting.mockResolvedValue(null);
     updateSetting.mockReset().mockResolvedValue();
     stored = [
@@ -148,6 +150,37 @@ describe('AudioScreen', () => {
 
     expect(screen.queryByRole('textbox', { name: 'Track name' })).toBeNull();
     expect(screen.getByText('No results found')).toBeInTheDocument();
+  });
+
+  it('plays the track of the pressed row, shows Pause on that row alone, and turns the button back on a second press', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    await renderScreen();
+
+    await user.click(screen.getByRole('button', { name: 'Play Beta' }));
+
+    expect(
+      screen.getByRole('button', { name: 'Pause Beta' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Play Alpha' }),
+    ).toBeInTheDocument();
+    expect(getAudioTrackUrl).toHaveBeenCalledExactlyOnceWith('b', 'wav');
+
+    await user.click(screen.getByRole('button', { name: 'Pause Beta' }));
+
+    expect(
+      screen.getByRole('button', { name: 'Play Beta' }),
+    ).toBeInTheDocument();
+  });
+
+  it('prevents the default action of a mouse down on a play button, so the press takes no focus and re-orders nothing', async () => {
+    await renderScreen();
+
+    const notPrevented = fireEvent.mouseDown(
+      screen.getByRole('button', { name: 'Play Beta' }),
+    );
+
+    expect(notPrevented).toBe(false);
   });
 
   it('prevents the default action of a mouse down on a trash icon, so the press takes no focus', async () => {

@@ -252,3 +252,10 @@ A request without a `Range` header is answered with the whole file.
 **Citation:** [architect_10: `tauri-2.13.1/src/protocol/asset.rs` passes up to 8192 bytes and the path to `MimeType::parse`; `tauri-utils-2.11.1/src/mime_type.rs` — `parse_with_fallback` returns by extension for known text types, else by `infer::get(content)`, else by extension with fallback `Html`]
 
 This holds for `.wav`, `.mp3`, `.m4a`, `.aac`, `.flac` and `.ogg`, none of which is among the extensions `mime_type.rs` maps itself.
+
+## wry 0.58.2 by default requires no user gesture for media playback in WKWebView
+
+**Verified at:** wry 0.58.2 (Cargo.lock)
+**Citation:** [architect_11: `wry-0.58.2/src/lib.rs:882` (`autoplay: true`) and `src/wkwebview/mod.rs:434-437` (`setMediaTypesRequiringUserActionForPlayback(None)` when `autoplay`)]
+
+`autoplay` is a webview attribute, so a caller that sets it to false gets the platform's own setting.

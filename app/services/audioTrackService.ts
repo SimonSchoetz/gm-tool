@@ -1,4 +1,4 @@
-import { invoke, pickFiles } from '@platform';
+import { convertFileSrc, invoke, pickFiles } from '@platform';
 import * as audioTrackDb from '@db/audio-track';
 import * as systemDb from '@db/_system';
 import type { AudioTrack, UpdateAudioTrackInput } from '@db/audio-track';
@@ -8,6 +8,7 @@ import {
   audioTrackLoadError,
   audioTrackPickError,
   audioTrackUpdateError,
+  audioTrackUrlError,
   isAudioFileExtension,
   type AudioTrackAddFailure,
 } from '@domain';
@@ -91,6 +92,18 @@ export const getAudioTracks = async (): Promise<AudioTrack[]> => {
     return await audioTrackDb.getAll();
   } catch (cause) {
     throw audioTrackLoadError(cause);
+  }
+};
+
+export const getAudioTrackUrl = async (
+  id: string,
+  extension: string,
+): Promise<string> => {
+  try {
+    const path = await invoke<string>('get_audio_url', { id, extension });
+    return convertFileSrc(path);
+  } catch (cause) {
+    throw audioTrackUrlError(id, cause);
   }
 };
 

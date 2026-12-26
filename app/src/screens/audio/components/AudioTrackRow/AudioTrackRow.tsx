@@ -1,16 +1,22 @@
 import { useEffect, useRef } from 'react';
-import { Trash2Icon } from 'lucide-react';
+import {
+  Pause as PauseIcon,
+  Play as PlayIcon,
+  Trash2 as Trash2Icon,
+} from 'lucide-react';
 import type { AudioTrack } from '@db/audio-track';
+import { shownTrackName } from '@domain/audio-tracks';
 import { ClickableIcon } from '@/components/ClickableIcon/ClickableIcon';
 import { Input } from '@/components/Input/Input';
 import { useAudioTracks } from '@/data-access-layer';
 import { useSyncedInputValue } from '@/hooks/useSyncedInputValue';
 import { useTypographicInput } from '@/hooks/useTypographicInput';
+import { useAudioPlayer } from '@/providers/AudioPlayerProvider';
 import { useDeleteDialog } from '@/providers/DeleteDialogProvider';
 import { FCProps } from '@/types/fcProps.type';
 import { blurOnEnter } from '@/util/blurOnEnter';
+import { cn } from '@/util/className';
 import { formatTrackLength } from '../../helper/formatTrackLength';
-import { getTrackDisplayName } from '../../helper/getTrackDisplayName';
 import './AudioTrackRow.css';
 
 type Props = {
@@ -32,6 +38,7 @@ export const AudioTrackRow: FCProps<Props> = ({
 }) => {
   const { updateTrack } = useAudioTracks();
   const { openDeleteDialog } = useDeleteDialog();
+  const { loadedTrackId, isPlaying, pressTrack } = useAudioPlayer();
   const deleteRef = useRef<HTMLButtonElement | null>(null);
   // The stored name, not the shown one: a blank name shows as the placeholder, but the field holds what the user typed.
   const { value, setValue, focusProps } = useSyncedInputValue(track.name ?? '');
@@ -40,7 +47,11 @@ export const AudioTrackRow: FCProps<Props> = ({
     updateTrack(track.id, { name: typed });
   });
   const length = formatTrackLength(track.duration_ms);
-  const displayName = getTrackDisplayName(track);
+  const displayName = shownTrackName(track.name);
+  const isLoadedTrack = loadedTrackId === track.id;
+  const isPlayingTrack = isLoadedTrack && isPlaying;
+  const playIcon = isPlayingTrack ? <PauseIcon /> : <PlayIcon />;
+  const playLabel = `${isPlayingTrack ? 'Pause' : 'Play'} ${displayName}`;
 
   useEffect(() => {
     if (!takesFocus) return;
@@ -58,8 +69,13 @@ export const AudioTrackRow: FCProps<Props> = ({
     onNameBlur(track.id);
   };
 
-  const onDeleteMouseDown = (event: React.MouseEvent<HTMLButtonElement>) => {
+  // A press must take no focus: a name field that loses it re-orders the rows before the click lands.
+  const onButtonMouseDown = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
+  };
+
+  const onPlayClick = () => {
+    pressTrack(track.id);
   };
 
   const onDeleteClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -74,7 +90,21 @@ export const AudioTrackRow: FCProps<Props> = ({
   };
 
   return (
-    <li className='audio-track-row'>
+    <li
+      className={cn(
+        'audio-track-row',
+        isLoadedTrack && 'audio-track-row--loaded',
+      )}
+      aria-current={isLoadedTrack}
+    >
+      <ClickableIcon
+        className='audio-track-row-play'
+        icon={playIcon}
+        label={playLabel}
+        type='button'
+        onMouseDown={onButtonMouseDown}
+        onClick={onPlayClick}
+      />
       <Input
         ref={inputRef}
         className='audio-track-row-name'
@@ -94,7 +124,7 @@ export const AudioTrackRow: FCProps<Props> = ({
         variant='danger'
         label={`Delete ${displayName}`}
         type='button'
-        onMouseDown={onDeleteMouseDown}
+        onMouseDown={onButtonMouseDown}
         onClick={onDeleteClick}
       />
     </li>

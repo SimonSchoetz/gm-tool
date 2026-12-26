@@ -1,12 +1,12 @@
 # Audio tracks
 
-**Purpose.** The game master saves audio files from the computer into the app and finds, renames and deletes them on an Audio screen reached from a bar on every screen, so the audio player, built next, has tracks to play. The look of the bar, the screen's list, its notice and its inputs is on [UI](../ui.md), under "Bottom bar and audio library".
+**Purpose.** The game master saves audio files from the computer into the app and finds, renames and deletes them on an Audio screen reached from a bar on every screen, so the audio player has tracks to play. The look of the bar, the screen's list, its notice and its inputs is on [UI](../ui.md), under "Bottom bar and audio library".
 
 **Users.** The GM, as everywhere in the app.
 
 ## How it works
 
-The bottom bar's "Audio" button opens the Audio screen from anywhere. With no track the screen invites adding some; "Add tracks" opens the system's file dialog, and each picked file is copied into the app, listed as soon as it is saved and shown with its length. The list is alphabetical, each row's name is an input saved as it is typed, a search narrows the list and a trash icon deletes a track after one confirmation.
+The bottom bar's "Audio" button opens the Audio screen from anywhere. With no track the screen invites adding some; "Add tracks" opens the system's file dialog, and each picked file is copied into the app, listed as soon as it is saved and shown with its length. Each row's play button plays its track, and playback goes on while the user changes screens. The list is alphabetical, each row's name is an input saved as it is typed, a search narrows the list and a trash icon deletes a track after one confirmation.
 
 Where the user waits: while files are added, "Add tracks" reads how far the adding is and stays disabled; the rest of the app stays usable. Files that could not be added are named with their reasons in a notice above the list.
 
@@ -34,9 +34,9 @@ A track is a global record, not tied to an adventure: its name (empty allowed), 
 | A second copy of the app started during an add can still remove the file being added, which leaves a track without its file | Images have the same exposure, and the images' way of cleaning up is the one taken | Claude's call, 2026-12-26; no test |
 | Tracks belong to no adventure: the same list shows whichever adventure was open, and duplicating or deleting an adventure changes no track | — | Simon Schötz, 2026-12-26; `audioTrackService.test` |
 | Tracks and their files stay on the device they were added on: a paired device shows none of them, and everything else keeps syncing | Audio files are much larger than images, and the backlog holds an open bug where an image arrived incomplete on the other device; sync can come later as its own feature | proposed by Claude, accepted by Simon Schötz, 2026-12-26; hand test |
-| The Audio screen works by keyboard and screen reader: Tab reaches the search field, "Add tracks", then each row's name field and trash icon; a name field is announced as "Track name" with its value, a trash icon as "Delete `name`", the notice's close button as "Dismiss"; progress and the notice are announced when they appear | — | Simon Schötz, 2026-12-26; `AudioScreen.test`, hand test |
+| The Audio screen works by keyboard and screen reader: Tab reaches the search field, "Add tracks", then each row's play button, name field and trash icon; a play button is announced as "Play `name`" or, while that track plays, "Pause `name`", a name field as "Track name" with its value, a trash icon as "Delete `name`", the notice's close button as "Dismiss"; progress and the notice are announced when they appear | — | Simon Schötz, 2026-12-26; `AudioScreen.test`, hand test |
 | After a delete confirmed by keyboard, an Enter that is still held down can open the next row's delete dialog; it deletes nothing | The focus goes to the next row's trash icon, as the previous rule asks | Claude's call, 2026-12-26; hand test |
 | Tracks cannot be tagged: the text editors' mention suggestions never offer one, and the List Configuration section in Settings has no entry for them | — | Simon Schötz, 2026-12-26; no test |
 | The screen is a search field, an add button and one plain list; a track has no kind (music, ambiance, sound FX) | "let's keep it simple and not bring in the concept of 3 tracks already. Just the search, the add button and the list" | Simon Schötz, 2026-12-26; no test |
-| A track cannot be played or previewed anywhere | The app window's security settings stay as they are until the player exists | proposed by Claude, accepted by Simon Schötz, 2026-12-26; no test |
+| A track is played from its row on the Audio screen: a click plays it from its start, replacing what played; on the loaded track the button pauses and resumes it | — | Simon Schötz, 2026-12-26; `createAudioPlayer.test`, `AudioScreen.test` |
 | The host commands that inspect and save an audio file accept any source path, as the image command does | "let's add that to the backlog as something we have to look closer at before we go public with this app" | Simon Schötz, 2026-12-26; no test |

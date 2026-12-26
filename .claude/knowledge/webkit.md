@@ -83,3 +83,17 @@ With the cap at 1,024,000 bytes no request for these files was large enough to r
 **Citation:** [architect_4: ran a Swift script hosting a WKWebView with files from a custom `asset` scheme, playing 8-bit mono 1000 Hz WAV files of 3 s and 10 s — observed for the 3 s file `ended` true and `paused` false 3 s after its end with no events; the 10 s file stalled at 6.48 s for about 6 s, then ended with `paused` true and both events]
 
 A player that advances only on the `ended` event stops on the 3 s file. An 8000 Hz file of 3 s fired `pause` and `ended`.
+
+## In WKWebView on macOS 27.2.1, an ADTS AAC file can fire `ended` twice after a seek near its end
+
+**Verified at:** macOS 27.2.1, 2026-12-26
+**Citation:** [architect_5: ran a Swift script hosting a WKWebView with files from a custom `asset` scheme, seeking a 40 s ADTS AAC and a 40 s M4A AAC file to 39.5 s, three times each — observed two `ended` events about 150 ms apart with `duration` differing far behind the decimal point for ADTS in all three, one `ended` for M4A in all three]
+
+An `ended` handler has to be safe to run twice.
+
+## In WKWebView on macOS 27.2.1, a page in an off-screen window that plays silent audio at volume 1 keeps receiving media events and can start the next file
+
+**Verified at:** macOS 27.2.1, 2026-12-26
+**Citation:** [architect_6: ran a Swift script hosting a WKWebView in a window at x = -20000, files from a custom `asset` scheme, chaining five silent 8 s WAV and M4A files (the M4A started past its end) on `ended` — observed `visibilityState` `hidden`, all five chained over 34 s, `timeupdate` gaps at most 420 ms]
+
+Audible audio, longer spans and a minimised Tauri window are not covered.

@@ -92,3 +92,17 @@ A filter `{ mutationKey: ['a'] }` matches a pending mutation keyed `['a', 'b']`,
 **Citation:** [spec-writer_2: `app/node_modules/.pnpm/@tanstack+query-core@5.104.0/node_modules/@tanstack/query-core/src/mutation.ts:284,324` — `execute` is `async` and dispatches `{ type: 'pending' }` before its first `await`; `src/queryClient.ts:168-172` — `isMutating` returns `this.#mutationCache.findAll({ ...filters, status: 'pending' }).length`; `src/mutationObserver.ts:208-220` — `mutate()` builds the mutation and returns `execute(variables)` in the same call]
 
 A second `mutate()` call made in the same synchronous call stack as the first, before React re-renders, already sees `queryClient.isMutating({ mutationKey })` greater than 0. A hook-local `isPending` flag or a `useIsMutating` value read from render state lags the call by a render.
+
+## `fetchQuery` stays pending while `onlineManager` reports offline under the default `networkMode` `'online'`, and runs under `'offlineFirst'` or `'always'`
+
+**Verified at:** @tanstack/query-core 5.108.7
+**Citation:** [architect_13: ran `fetchQuery` in node after `onlineManager.setOnline(false)` with no `networkMode`, `'online'`, `'offlineFirst'` and `'always'` — the first two stayed pending, the last two resolved]
+
+A query function that reaches no network, such as a host command, needs one of the two to load offline.
+
+## `queryClient.query` stays pending while `onlineManager` reports offline under the default `networkMode`, and runs under `'always'`
+
+**Verified at:** @tanstack/react-query 5.108.7
+**Citation:** [implement_1: ran `node` on a script that calls `onlineManager.setOnline(false)` and then `queryClient.query` with no `networkMode` and with `'always'` — the first stayed pending after 200 ms, the second resolved]
+
+A query function that calls a host command reaches no network, so it needs `'always'` to load offline.

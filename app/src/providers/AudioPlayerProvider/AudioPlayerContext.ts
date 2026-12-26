@@ -1,0 +1,9 @@
+import { createContext } from 'react';
+import type { AudioPlayer } from './helper/createAudioPlayer';
+
+export type AudioPlayerHandle = Pick<
+  AudioPlayer,
+  'subscribe' | 'getState' | 'toggle' | 'pressTrack'
+>;
+
+export const AudioPlayerContext = createContext<AudioPlayerHandle | null>(null);

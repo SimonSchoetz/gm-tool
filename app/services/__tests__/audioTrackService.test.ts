@@ -4,6 +4,7 @@ import { audioProgressSpies } from './support/audioProgressSpies';
 import type * as audioTrackDb from '@db/audio-track';
 import type * as systemDb from '@db/_system';
 import type {
+  convertFileSrc as convertFileSrcType,
   invoke as invokeType,
   pickFiles as pickFilesType,
 } from '@platform';
@@ -27,6 +28,7 @@ const getPendingAudioTrackIds = vi.hoisted(() =>
   vi.fn<typeof systemDb.getPendingAudioTrackIds>(),
 );
 const invoke = vi.hoisted(() => vi.fn<typeof invokeType>());
+const convertFileSrc = vi.hoisted(() => vi.fn<typeof convertFileSrcType>());
 const pickFiles = vi.hoisted(() => vi.fn<typeof pickFilesType>());
 
 vi.mock('@db/audio-track', () => ({
@@ -43,7 +45,7 @@ vi.mock('@db/_system', () => ({
   removePendingAudioTrackIds,
   getPendingAudioTrackIds,
 }));
-vi.mock('@platform', () => ({ invoke, pickFiles }));
+vi.mock('@platform', () => ({ invoke, pickFiles, convertFileSrc }));
 
 beforeEach(() => {
   vi.resetModules();
@@ -59,6 +61,28 @@ beforeEach(() => {
   getPendingAudioTrackIds.mockReset().mockResolvedValue([]);
   invoke.mockReset().mockResolvedValue({ fileSize: 1000, durationMs: 3000 });
   pickFiles.mockReset().mockResolvedValue(null);
+  convertFileSrc.mockReset().mockImplementation((path) => `asset://${path}`);
+});
+
+describe('getAudioTrackUrl', () => {
+  it('answers the URL of the stored file of that id and extension, and names the id when the command fails', async () => {
+    const { getAudioTrackUrl } = await import('../audioTrackService');
+    invoke.mockResolvedValueOnce('/data/audio/a.mp3');
+
+    await expect(getAudioTrackUrl('a', 'mp3')).resolves.toBe(
+      'asset:///data/audio/a.mp3',
+    );
+    expect(invoke).toHaveBeenCalledWith('get_audio_url', {
+      id: 'a',
+      extension: 'mp3',
+    });
+
+    invoke.mockRejectedValueOnce(new Error('denied'));
+    await expect(getAudioTrackUrl('b', 'mp3')).rejects.toMatchObject({
+      name: 'AudioTrackUrlError',
+      message: expect.stringContaining('b') as string,
+    });
+  });
 });
 
 describe('addAudioTracks', () => {
