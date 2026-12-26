@@ -33,6 +33,13 @@ The diff must therefore be taken against the working tree that cargo-mutants cop
 
 `exclude_globs` entries with a path separator match from the package directory (`src/commands/connectivity/**`); `exclude_re` is matched against a mutant's full name, `<file>:<line>:<column>: <change>`.
 
+## A `cargo mutants --in-diff` run on an empty diff exits 0 and leaves an earlier run's `mutants.out/outcomes.json` in place
+
+**Verified at:** cargo-mutants 27.1.0
+**Citation:** [fix_1: ran `cargo mutants --in-diff <empty file>` in `app/src-tauri/` with a `mutants.out/outcomes.json` present — observed "Diff file is empty", exit 0 and the file's size and time unchanged]
+
+A reader of that file after a run removes it before the run.
+
 ## `cargo mutants --list --json` in `app/src-tauri/` lists no mutant in `vendor/` or `tests/`
 
 **Verified at:** cargo-mutants 27.1.0
