@@ -204,7 +204,6 @@ describe('useEncounterSelection', () => {
       'keydown',
       expect.any(Function),
     );
-    removeEventListener.mockRestore();
   });
 
   it('shows the clicked id', () => {

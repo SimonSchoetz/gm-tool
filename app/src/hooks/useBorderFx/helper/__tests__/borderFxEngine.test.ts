@@ -55,7 +55,6 @@ afterEach(() => {
   unregisters = [];
   document.documentElement.dispatchEvent(new MouseEvent('mouseleave'));
   settle();
-  vi.unstubAllGlobals();
 });
 
 describe('borderFxEngine', () => {

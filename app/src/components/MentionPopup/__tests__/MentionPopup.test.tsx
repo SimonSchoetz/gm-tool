@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { stubResizeObserver } from '@/__tests__/support/stubResizeObserver';
 import { MentionPopup, type PopupMode } from '../MentionPopup';
 
@@ -62,10 +62,6 @@ const renderPopup = (mode: PopupMode) => {
 
 beforeEach(() => {
   stubResizeObserver();
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
 });
 
 describe('MentionPopup dismissal', () => {

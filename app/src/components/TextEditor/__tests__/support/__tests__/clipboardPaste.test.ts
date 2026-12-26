@@ -1,11 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { pasteEvent, stubClipboardEvents } from '../clipboardPaste';
 
 describe('clipboardPaste', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
   it("stubs the DragEvent global Lexical's paste handler checks for, which jsdom lacks", () => {
     stubClipboardEvents();
 

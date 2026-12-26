@@ -176,7 +176,5 @@ describe('useEscapeDismiss', () => {
     expect(keydownRemoves).toHaveLength(1);
     expect(keydownRemoves[0]?.[1]).toBe(keydownAdds[0]?.[1]);
     expect(keydownRemoves[0]?.[2]).toBe(true);
-    add.mockRestore();
-    remove.mockRestore();
   });
 });

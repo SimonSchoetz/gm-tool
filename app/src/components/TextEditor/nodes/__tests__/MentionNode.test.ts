@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   $createParagraphNode,
   $getRoot,
@@ -94,10 +94,6 @@ const boldItalicMara = () =>
   new MentionNode('npc-1', 'npcs', 'Mara', 'adventure-1', ['bold', 'italic']);
 
 describe('MentionNode', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
   it('serializes a mention with its type, version, entity and display name, and its adventure and formats only where it has them', () => {
     const mentions = serializedMentions(() => [
       new MentionNode('npc-1', 'npc', 'Mara', 'adventure-1', ['bold']),

@@ -1,5 +1,5 @@
-import { cleanup, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import type * as settingsDb from '@db/_settings';
 import type * as service from '@services/audioTrackService';
 import { useAudioPlayer } from '@/providers/AudioPlayerProvider';
@@ -18,11 +18,6 @@ vi.mock('@services/audioTrackService', () => ({
 }));
 
 const Volume = () => <span>volume {useAudioPlayer().volume}</span>;
-
-afterEach(() => {
-  cleanup();
-  vi.restoreAllMocks();
-});
 
 describe('renderWithAudioPlayer', () => {
   it('renders below a player', () => {

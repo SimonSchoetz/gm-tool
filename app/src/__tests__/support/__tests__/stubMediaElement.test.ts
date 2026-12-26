@@ -1,11 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { stubMediaElement } from '../stubMediaElement';
 
 describe('stubMediaElement', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it('plays, pauses and reports the events of each, with a repeated pause silent', async () => {
     const media = stubMediaElement();
     const audio = new Audio();

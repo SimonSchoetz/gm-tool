@@ -28,7 +28,6 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  vi.unstubAllGlobals();
   fetchSpy.mockReset();
 });
 
@@ -201,7 +200,6 @@ describe('webPlatform.openUrl', () => {
       await webPlatform.openUrl(url);
 
       expect(open).toHaveBeenCalledWith(url, '_blank', 'noopener');
-      open.mockRestore();
     },
   );
 
@@ -213,7 +211,6 @@ describe('webPlatform.openUrl', () => {
     await expect(webPlatform.openUrl('not a url')).rejects.toThrow();
 
     expect(open).not.toHaveBeenCalled();
-    open.mockRestore();
   });
 });
 

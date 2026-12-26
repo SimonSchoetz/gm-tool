@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ContentEditable } from '@lexical/react/LexicalContentEditable';
 import { LexicalComposer } from '@lexical/react/LexicalComposer';
 import { HistoryPlugin } from '@lexical/react/LexicalHistoryPlugin';
@@ -151,10 +151,6 @@ class TestDragEvent extends MouseEvent {
 
 beforeEach(() => {
   vi.stubGlobal('DragEvent', TestDragEvent);
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
 });
 
 const dragEvent = (

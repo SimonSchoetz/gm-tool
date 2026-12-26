@@ -110,7 +110,6 @@ describe('ImagePreviewFramingOverlay', () => {
     view.unmount();
 
     expect(removeListener.mock.calls.map(([type]) => type)).toContain('wheel');
-    removeListener.mockRestore();
   });
 
   it('saves a changed frame for the image the overlay shows now when the image changes', async () => {
