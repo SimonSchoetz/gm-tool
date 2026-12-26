@@ -18,16 +18,20 @@ const syncChangeSchema = z.object({
 
 export type SyncChange = z.infer<typeof syncChangeSchema>;
 
+const syncHelloPayloadSchema = z.object({
+  syncProtocolVersion: z.number(),
+  migrationHead: z.string(),
+  // A reply hello, sent once in response to an initial hello, so the handshake completes in both directions without looping. Optional for forward compatibility with peers that predate the field.
+  isReply: z.boolean().optional(),
+});
+
+export type SyncHelloPayload = z.infer<typeof syncHelloPayloadSchema>;
+
 export const syncMessageSchema = z.discriminatedUnion('type', [
   z.object({
     v: z.number(),
     type: z.literal('sync-hello'),
-    payload: z.object({
-      syncProtocolVersion: z.number(),
-      migrationHead: z.string(),
-      // A reply hello, sent once in response to an initial hello, so the handshake completes in both directions without looping. Optional for forward compatibility with peers that predate the field.
-      isReply: z.boolean().optional(),
-    }),
+    payload: syncHelloPayloadSchema,
   }),
   z.object({
     v: z.number(),

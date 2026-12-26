@@ -24,7 +24,7 @@ const asConstOverEnum = {
   message: 'Use "as const" objects instead of enums.',
 };
 
-// app/CLAUDE.md — TypeScript Coding Style bans `undefined` as a value, a local variable's type and a return type in business logic. A comparison against `undefined` (`x !== undefined`, `case undefined:`) reads an optional field and stays allowed; a type member written `?: T | undefined` is not a local variable and is not matched.
+// app/CLAUDE.md — TypeScript Coding Style bans `undefined` as a value, a local variable's type, a return type and the type of an optional member or parameter (`?: T | undefined`; `?: T` already admits an omitted one). A comparison against `undefined` (`x !== undefined`, `case undefined:`) reads an optional field and stays allowed. A mapped type's `?` modifier is not matched: under `exactOptionalPropertyTypes` a patch type such as `mergeUpdate`'s needs `| undefined` to accept a key that is present and undefined.
 const undefinedTypeBans = [
   {
     selector:
@@ -36,6 +36,12 @@ const undefinedTypeBans = [
     selector: ':function > TSTypeAnnotation.returnType TSUndefinedKeyword',
     message:
       'A function in this layer never returns `undefined`; return `null` for "no value" (app/CLAUDE.md — TypeScript Coding Style).',
+  },
+  {
+    selector:
+      ':matches(TSPropertySignature, PropertyDefinition, Identifier, ObjectPattern, ArrayPattern)[optional=true] > TSTypeAnnotation > TSUnionType > TSUndefinedKeyword',
+    message:
+      'An optional member or parameter is written `?: T`, which already admits an omitted one; drop `| undefined` (app/CLAUDE.md — TypeScript Coding Style).',
   },
 ];
 
@@ -140,7 +146,12 @@ const noDefaultInputType = [
 ];
 
 const nonUiLayerGroups = [writtenUndefined, restrictedClasses];
-const srcFileGroups = [restrictedClasses, noRawReactTypes, noDefaultInputType];
+const srcFileGroups = [
+  restrictedClasses,
+  noRawReactTypes,
+  noDefaultInputType,
+  undefinedTypeBans,
+];
 
 /**
  * @param {{ selector: string, message: string }[][]} groups
@@ -334,7 +345,7 @@ export default defineConfig(
     rules: { 'local/no-inline-jsx-values': 'error' },
   },
   {
-    // The non-UI layers and the platform module take the class bans and the written-`undefined` ban. `src/` takes the class bans through `srcFileGroups` but not the `undefined` ban (its tests take `local/no-written-undefined`), since it may write `undefined` where a third-party argument, a DOM attribute or a style object takes it by its own contract (app/CLAUDE.md — TypeScript Coding Style).
+    // The non-UI layers and the platform module take the class bans and the written-`undefined` ban. `src/` takes the class bans and the `undefined` type bans through `srcFileGroups` but not the written-`undefined` ban (its tests take `local/no-written-undefined`), since it may write `undefined` where a third-party argument, a DOM attribute or a style object takes it by its own contract (app/CLAUDE.md — TypeScript Coding Style).
     files: [
       'db/**/*.{ts,tsx}',
       'domain/**/*.{ts,tsx}',
@@ -379,6 +390,7 @@ export default defineConfig(
       'no-restricted-syntax': syntaxRules(
         restrictedClasses,
         noDefaultInputType,
+        undefinedTypeBans,
       ),
     },
   },

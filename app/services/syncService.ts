@@ -14,6 +14,7 @@ import {
   syncApplyError,
   syncPushError,
   type SyncChange,
+  type SyncHelloPayload,
 } from '@domain';
 
 type SyncMessageOutcome =
@@ -67,11 +68,7 @@ const chunkBase64 = (base64: string): string[] => {
 
 const handleSyncHello = async (
   endpointId: string,
-  payload: {
-    syncProtocolVersion: number;
-    migrationHead: string;
-    isReply?: boolean | undefined;
-  },
+  payload: SyncHelloPayload,
 ): Promise<SyncMessageOutcome> => {
   const compat: 'compatible' | 'incompatible' =
     payload.syncProtocolVersion === SYNC_PROTOCOL_VERSION &&
