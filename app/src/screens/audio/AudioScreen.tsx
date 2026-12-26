@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { AudioTrack } from '@db/audio-track';
 import { GlassPanel } from '@/components/GlassPanel/GlassPanel';
 import { SearchInput } from '@/components/SearchInput/SearchInput';
@@ -28,6 +29,8 @@ export const AudioScreen = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [heldTrack, setHeldTrack] = useState<HeldTrack | null>(null);
   const [focusTarget, setFocusTarget] = useState<FocusTarget | null>(null);
+  const listRef = useRef<HTMLUListElement | null>(null);
+  const leftByKeyRef = useRef(false);
 
   const hasTracks = tracks.length > 0;
   if (!hasTracks && searchTerm !== '') {
@@ -64,8 +67,26 @@ export const AudioScreen = () => {
 
   const onNameBlur = (trackId: string) => {
     setTimeout(() => {
-      setHeldTrack((held) => (held?.id === trackId ? null : held));
+      flushSync(() => {
+        setHeldTrack((held) => (held?.id === trackId ? null : held));
+      });
+      const focused = document.activeElement;
+      if (
+        leftByKeyRef.current &&
+        focused &&
+        listRef.current?.contains(focused)
+      ) {
+        focused.scrollIntoView({ block: 'nearest' });
+      }
     }, 0);
+  };
+
+  const onListKeyDown = (event: React.KeyboardEvent<HTMLUListElement>) => {
+    leftByKeyRef.current = event.key === 'Tab';
+  };
+
+  const onListPointerDown = () => {
+    leftByKeyRef.current = false;
   };
 
   return (
@@ -89,7 +110,12 @@ export const AudioScreen = () => {
         )}
       </div>
       {hasTracks ? (
-        <ul className='audio-screen-list scroll-edge-fade scroll-edge-fade--shadow-gutter'>
+        <ul
+          ref={listRef}
+          className='audio-screen-list scroll-edge-fade scroll-edge-fade--shadow-gutter'
+          onKeyDown={onListKeyDown}
+          onPointerDown={onListPointerDown}
+        >
           {visibleTracks.map((track) => (
             <AudioTrackRow
               key={track.id}

@@ -94,3 +94,10 @@ A class added to a React-rendered element outside React, such as by `classList.a
 **Citation:** [refine-claude_1: <https://react.dev/reference/react-dom/components/common> — fetched 2026-12-04 — read, `ref` callback function: a different callback makes React run the previous one's cleanup, then call the new one with the DOM node]
 
 A callback created anew on every render is therefore cleaned up and called again on every re-render; returning a cleanup needs React 19.
+
+## React DOM 19.3.1 calls `focus()` again after a commit's mutations on the element focused before them, when another element is then active and the document still contains it
+
+**Verified at:** react-dom 19.3.1
+**Citation:** [architect_5: `app/node_modules/react-dom/cjs/react-dom-client.development.js:14898,19683-19780` and `react-dom-client.production.js:9826,13005-13098,17913`]
+
+This was read in the development and the production build, not observed in a browser. React also turns its event dispatch off from before the mutations until after this call, so its `onFocus` and `onBlur` handlers do not run for focus changes the reorder or the call causes.
