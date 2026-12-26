@@ -6,14 +6,14 @@
   padding: 0;
 
   svg {
-    width: 1.125rem;
-    height: 1.125rem;
+    width: var(--icon-size);
+    height: var(--icon-size);
   }
 }
 
 .player-button--toggle {
   border: var(--border-thin) solid var(--color-primary);
-  border-radius: 50%;
+  border-radius: 50%; /* one-off */
 
   &:disabled {
     border-color: currentcolor;
@@ -32,7 +32,7 @@
     left: calc(50% - var(--spacing-xs) / 2);
     width: var(--spacing-xs);
     height: var(--spacing-xs);
-    border-radius: 50%;
+    border-radius: 50%; /* one-off */
     background: currentcolor;
   }
 }

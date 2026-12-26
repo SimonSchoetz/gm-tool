@@ -96,6 +96,7 @@ UI/UX decisions that hold across the app: what the project's UI conventions leav
 - `app/src/hooks/useScrollEdgeFadeSync.ts`, called once in `AppContent` — marks every faded area that does not overflow, so its reach is dropped when its content or size changes.
 - `ScrollPaddingCaretPlugin` of the text editor, with its helpers `computeCaretScrollDelta` and `revealCaretClearOfScrollPadding` and their tests — the code that keeps the caret line clear of the fade.
 - `app/src/styles/variables/dimensions-variables.css` — `--popup-content-section-height-faded`.
+- `app/src/styles/variables/misc-variables.css` — the `--fade-alpha-*` values of the ease-in curve.
 - `app/src/screens/encounter/EncounterScreen.css`, `app/src/components/SortableList/SortableList.css` and `app/src/screens/adventures/AdventuresScreen.css` — the width caps and the centring of the encounter screen, the list screens and the Adventures grid.
 - `app/src/components/BottomBar/` with its `components/`, `app/src/components/RangeInput/`, `app/src/components/ScreenNavBtn/ScreenNavBtn.css` and `app/src/screens/audio/AudioScreen.css` — the bar's layout and controls, the slider's look, the button's looks shared with the sidebar, and the Audio screen's 1200 px cap.
 - `app/src/components/DeleteDialog/DeleteDialog.tsx` and `app/src/providers/DeleteDialogProvider/DeleteDialogProvider.tsx` — where a delete dialog takes the focus and returns it to its opener.

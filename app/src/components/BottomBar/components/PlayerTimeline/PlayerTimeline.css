@@ -8,7 +8,7 @@
 
 .player-timeline-time {
   flex-shrink: 0;
-  min-width: 4ch;
+  min-width: 4ch; /* one-off */
   text-align: center;
   font-family: var(--font-family-mono);
   font-size: var(--font-size-md);
@@ -18,5 +18,5 @@
 
 .player-timeline-line {
   flex: 1;
-  min-width: 6rem;
+  min-width: 6rem; /* one-off */
 }

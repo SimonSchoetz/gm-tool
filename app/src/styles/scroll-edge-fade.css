@@ -25,10 +25,6 @@
   --scroll-edge-fade-bottom: calc(
     var(--scroll-edge-fade-inset-bottom) + var(--scroll-edge-fade-reach-bottom)
   );
-  /* Ease-in: the squares of 0.25, 0.5 and 0.75, placed at those fractions of each fade. */
-  --scroll-edge-fade-alpha-low: rgb(0 0 0 / 0.06);
-  --scroll-edge-fade-alpha-mid: rgb(0 0 0 / 0.25);
-  --scroll-edge-fade-alpha-high: rgb(0 0 0 / 0.56);
   overflow-y: auto;
   padding-block: var(--scroll-edge-fade-inset-top)
     var(--scroll-edge-fade-inset-bottom);
@@ -42,21 +38,17 @@
     linear-gradient(
       to bottom,
       transparent,
-      var(--scroll-edge-fade-alpha-low) calc(var(--scroll-edge-fade-top) * 0.25),
-      var(--scroll-edge-fade-alpha-mid) calc(var(--scroll-edge-fade-top) * 0.5),
-      var(--scroll-edge-fade-alpha-high)
-        calc(var(--scroll-edge-fade-top) * 0.75),
-      black var(--scroll-edge-fade-top),
-      black calc(100% - var(--scroll-edge-fade-bottom)),
-      var(--scroll-edge-fade-alpha-high)
-        calc(100% - var(--scroll-edge-fade-bottom) * 0.75),
-      var(--scroll-edge-fade-alpha-mid)
-        calc(100% - var(--scroll-edge-fade-bottom) * 0.5),
-      var(--scroll-edge-fade-alpha-low)
-        calc(100% - var(--scroll-edge-fade-bottom) * 0.25),
+      var(--fade-alpha-low) calc(var(--scroll-edge-fade-top) * 0.25),
+      var(--fade-alpha-mid) calc(var(--scroll-edge-fade-top) * 0.5),
+      var(--fade-alpha-high) calc(var(--scroll-edge-fade-top) * 0.75),
+      var(--fade-alpha-full) var(--scroll-edge-fade-top),
+      var(--fade-alpha-full) calc(100% - var(--scroll-edge-fade-bottom)),
+      var(--fade-alpha-high) calc(100% - var(--scroll-edge-fade-bottom) * 0.75),
+      var(--fade-alpha-mid) calc(100% - var(--scroll-edge-fade-bottom) * 0.5),
+      var(--fade-alpha-low) calc(100% - var(--scroll-edge-fade-bottom) * 0.25),
       transparent
     ),
-    linear-gradient(black, black);
+    linear-gradient(var(--fade-alpha-full), var(--fade-alpha-full));
   mask-size:
     calc(100% - var(--spacing-sm)) 100%,
     var(--spacing-sm) 100%;

@@ -1,6 +1,11 @@
 :root {
   --blur: 5px;
   --most-front: 1000;
+  /* Ease-in: the squares of 0.25, 0.5 and 0.75, placed at those fractions of each fade. */
+  --fade-alpha-low: rgb(0 0 0 / 0.06);
+  --fade-alpha-mid: rgb(0 0 0 / 0.25);
+  --fade-alpha-high: rgb(0 0 0 / 0.56);
+  --fade-alpha-full: black;
   /* Matches `IMAGE_OUTSET` in `buildBorderSvg.ts`. */
   --reflection-surround: 16px;
 }

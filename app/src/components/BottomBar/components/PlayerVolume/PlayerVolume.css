@@ -33,5 +33,5 @@
 }
 
 .player-volume-slider {
-  height: 7.5rem;
+  height: 7.5rem; /* one-off */
 }
