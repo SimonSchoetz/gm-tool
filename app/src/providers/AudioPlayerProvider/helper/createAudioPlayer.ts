@@ -78,7 +78,6 @@ export const createAudioPlayer = (
     hasSource() && Number.isFinite(media.duration) ? media.duration : null;
 
   const notify = (): void => {
-    // React store snapshots: WebKit advances `currentTime` between two reads in one task, so a getter that reads the element loops rendering.
     position = readPosition();
     duration = readDuration();
     for (const listener of listeners) listener();
@@ -123,12 +122,7 @@ export const createAudioPlayer = (
   const load = (track: LibraryTrack, isPlaying: boolean): void => {
     const loadGeneration = abandonLoad();
     seekedTo = 0;
-    state = {
-      ...state,
-      loadedTrackId: track.id,
-      isPlaying,
-      hasFailed: false,
-    };
+    update({ loadedTrackId: track.id, isPlaying, hasFailed: false });
     notify();
     fetchUrl(track.id, track.file_extension).then(
       (url) => {

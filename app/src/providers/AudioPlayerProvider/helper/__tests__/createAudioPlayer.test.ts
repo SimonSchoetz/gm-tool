@@ -457,12 +457,13 @@ describe('createAudioPlayer', () => {
     expect(player.getPosition()).toBeGreaterThan(position);
   });
 
-  it('tells its subscribers the new position when the same track is loaded again', async () => {
+  it('tells its subscribers the new position when the same paused track is loaded again', async () => {
     const player = createAudioPlayer(fetchUrl);
     player.setLibrary([LIBRARY[0]]);
     player.cycleRepeat();
     player.pressTrack('a');
     await settle();
+    player.toggle();
     media.element().currentTime = 4;
     media.element().dispatchEvent(new Event('timeupdate'));
     const listener = vi.fn();

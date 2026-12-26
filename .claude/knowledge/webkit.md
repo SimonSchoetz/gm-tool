@@ -103,4 +103,4 @@ Audible audio, longer spans and a minimised Tauri window are not covered.
 **Verified at:** macOS 27.2.1, 2026-12-26
 **Citation:** [fix_1: ran a Swift script hosting a WKWebView that plays a silent 30 s WAV from a custom `asset` scheme and reads `currentTime` twice, 3 ms apart, in one task — observed the second read differing in 37 of 50 tries]
 
-A getter that returns `currentTime` is therefore no stable `useSyncExternalStore` snapshot: with one, the app crashed in WKWebView with React's "Maximum update depth exceeded" while a track played.
+A value read straight from the element can therefore differ between two calls of one getter with no media event in between; the probe was a bare `WKWebView`, not the Tauri app.
