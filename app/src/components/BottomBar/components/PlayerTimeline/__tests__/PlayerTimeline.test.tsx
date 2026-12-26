@@ -67,7 +67,6 @@ describe('PlayerTimeline', () => {
     vi.useFakeTimers();
     queryClient.clear();
     media = stubMediaElement();
-    HTMLElement.prototype.setPointerCapture = vi.fn();
     getSetting.mockResolvedValue(null);
     updateSetting.mockResolvedValue();
     getAudioTracks.mockResolvedValue([
@@ -104,6 +103,16 @@ describe('PlayerTimeline', () => {
 
     fireEvent.pointerUp(line());
     expect(media.element().currentTime).toBe(60);
+  });
+
+  it('takes no pointer capture, which in WebKit leaves the line following the mouse after the release', async () => {
+    const setPointerCapture = vi.fn();
+    HTMLElement.prototype.setPointerCapture = setPointerCapture;
+    await renderPlaying();
+
+    fireEvent.pointerDown(line());
+
+    expect(setPointerCapture).not.toHaveBeenCalled();
   });
 
   it('does not jump in a track that was loaded while the pointer was held', async () => {

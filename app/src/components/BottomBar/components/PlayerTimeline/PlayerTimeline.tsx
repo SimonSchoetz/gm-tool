@@ -36,9 +36,8 @@ export const PlayerTimeline = () => {
     }
   };
 
-  const onPointerDown = (event: React.PointerEvent<HTMLInputElement>) => {
+  const onPointerDown = () => {
     if (loadedTrackId === null) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
     setDrag({ trackId: loadedTrackId, seconds: null });
   };
 
