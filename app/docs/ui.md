@@ -70,7 +70,16 @@ UI/UX decisions that hold across the app: what the project's UI conventions leav
 | A row whose name field has focus keeps its place in the list and, under a search, stays shown; when focus leaves the field it moves to its alphabetical place, or is hidden when it no longer matches | A row that moves while one types in it would be lost | proposed by Claude, accepted by Simon Schötz, 2026-12-26; `AudioScreen.test`, hand test |
 | Each row ends with a trash icon in a `--spacing-xl` square, `--color-primary` at rest and `--color-danger` on hover; a press on it takes no focus from where it is, and a click opens the one-click delete dialog named for the track | One action needs no menu, and a list that re-orders between press and release must not put another row's trash under the pointer | proposed by Claude, accepted by Simon Schötz, 2026-12-26; `AudioScreen.test`, hand test |
 | After a track is deleted, the focus is on the trash icon of the next row, else of the previous row, else on "Add tracks" | A keyboard user goes on where they were | Simon Schötz, 2026-12-26; `AudioScreen.test`, `getFocusAfterDelete.test` |
-| The "Search tracks" field fills the top row left of "Add tracks"; it shows the tracks whose name contains the typed text in any case, and "No results found" in the list's place when none does | The other list screens search by the text of a name too | Claude's call, 2026-12-26; `getVisibleTracks.test`, `AudioScreen.test` |
+| The "Search tracks" field fills the top row left of "Add tracks"; it shows the tracks whose name contains the typed text in any case, and "No results found" in the list's place when none does | The other list screens search by the text of a name too | Simon Schötz, 2026-12-26; `getVisibleTracks.test`, `AudioScreen.test` |
+
+## Delete dialogs
+
+| Rule | Why | Source |
+| --- | --- | --- |
+| Every delete dialog of the app takes the keyboard focus when it opens: the one that asks to type DELETE puts it in its text field; the one-click dialog puts it on the dialog itself, so that one Tab reaches CONFIRM and an Enter still held down from opening the dialog confirms nothing | Focus on CONFIRM would let an Enter still held down from opening the dialog delete at once | Simon Schötz, 2026-12-26; `DeleteDialogProvider.test` |
+| When a delete dialog is closed without deleting, the focus returns to the control that opened it, or, when that control is gone (an entry of a closed menu), to where the app puts it today | A keyboard user goes on where they were | Simon Schötz, 2026-12-26; `DeleteDialogProvider.test` |
+| The one-click dialog shows no focus ring around itself while it holds the focus | The dialog is a container, and no key press on it does anything; the focus only sets where Tab starts | Claude's call, 2026-12-26; no test |
+| A delete dialog does not keep the focus inside: Shift+Tab reaches the page behind | Keeping it inside is a change of its own | Claude's call, 2026-12-26; no test |
 
 ## Where to look
 
@@ -80,5 +89,6 @@ UI/UX decisions that hold across the app: what the project's UI conventions leav
 - `app/src/styles/variables/dimensions-variables.css` — `--popup-content-section-height-faded`.
 - `app/src/screens/encounter/EncounterScreen.css`, `app/src/components/SortableList/SortableList.css` and `app/src/screens/adventures/AdventuresScreen.css` — the width caps and the centring of the encounter screen, the list screens and the Adventures grid.
 - `app/src/components/BottomBar/BottomBar.css`, `app/src/components/ScreenNavBtn/ScreenNavBtn.css` and `app/src/screens/audio/AudioScreen.css` — the bar's padding and its button's width, the button's looks shared with the sidebar, and the Audio screen's 1200 px cap.
+- `app/src/components/DeleteDialog/DeleteDialog.tsx` and `app/src/providers/DeleteDialogProvider/DeleteDialogProvider.tsx` — where a delete dialog takes the focus and returns it to its opener.
 - `app/util/getDateString.ts` and `app/util/getDateTimeString.ts` — the date format.
 - `app/src/hooks/useBorderFx/` and `app/src/styles/border-fx.css` — which elements reflect the cursor and how the light and the ripple are drawn; an element opts in with one `useBorderFx` call or the `reflectsLight` prop.
