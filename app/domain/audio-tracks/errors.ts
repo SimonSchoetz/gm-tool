@@ -16,6 +16,17 @@ export const audioTrackPickError = (cause?: unknown): AudioTrackPickError => {
   return error;
 };
 
+type AudioTrackDeleteError = Error & { name: 'AudioTrackDeleteError' };
+export const audioTrackDeleteError = (
+  cause?: unknown,
+): AudioTrackDeleteError => {
+  const error = new Error(
+    `Failed to delete audio track: ${String(cause)}`,
+  ) as AudioTrackDeleteError;
+  error.name = 'AudioTrackDeleteError';
+  return error;
+};
+
 type AudioTrackUpdateError = Error & { name: 'AudioTrackUpdateError' };
 export const audioTrackUpdateError = (
   cause?: unknown,

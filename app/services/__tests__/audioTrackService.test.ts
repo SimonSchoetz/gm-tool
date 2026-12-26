@@ -13,6 +13,7 @@ const get = vi.hoisted(() => vi.fn<typeof audioTrackDb.get>());
 const create = vi.hoisted(() => vi.fn<typeof audioTrackDb.create>());
 const removeFiles = vi.hoisted(() => vi.fn<typeof audioTrackDb.removeFiles>());
 const update = vi.hoisted(() => vi.fn<typeof audioTrackDb.update>());
+const remove = vi.hoisted(() => vi.fn<typeof audioTrackDb.remove>());
 const generateAudioTrackId = vi.hoisted(() =>
   vi.fn<typeof audioTrackDb.generateAudioTrackId>(),
 );
@@ -34,6 +35,7 @@ vi.mock('@db/audio-track', () => ({
   create,
   removeFiles,
   update,
+  remove,
   generateAudioTrackId,
 }));
 vi.mock('@db/_system', () => ({
@@ -50,6 +52,7 @@ beforeEach(() => {
   create.mockReset().mockResolvedValue('new-track');
   removeFiles.mockReset().mockResolvedValue();
   update.mockReset().mockResolvedValue();
+  remove.mockReset().mockResolvedValue();
   generateAudioTrackId.mockReset().mockReturnValue('new-track');
   addPendingAudioTrackIds.mockReset().mockResolvedValue();
   removePendingAudioTrackIds.mockReset().mockResolvedValue();
@@ -224,6 +227,66 @@ describe('updateAudioTrack', () => {
     await expect(
       updateAudioTrack('track-1', { name: 'x' }),
     ).rejects.toMatchObject({ name: 'AudioTrackUpdateError' });
+  });
+});
+
+describe('deleteAudioTrack', () => {
+  it('records the id, deletes the row, then removes the files of the id and forgets it', async () => {
+    const { deleteAudioTrack } = await import('../audioTrackService');
+
+    await deleteAudioTrack('track-1');
+
+    expect(addPendingAudioTrackIds).toHaveBeenCalledWith(['track-1']);
+    expect(removeFiles).toHaveBeenCalledWith('track-1');
+    expect(removePendingAudioTrackIds).toHaveBeenCalledWith(['track-1']);
+    expect(addPendingAudioTrackIds.mock.invocationCallOrder[0]).toBeLessThan(
+      remove.mock.invocationCallOrder[0],
+    );
+    expect(remove.mock.invocationCallOrder[0]).toBeLessThan(
+      removeFiles.mock.invocationCallOrder[0],
+    );
+  });
+
+  it('keeps the files and raises a delete error when the row cannot be deleted', async () => {
+    const { deleteAudioTrack } = await import('../audioTrackService');
+    remove.mockRejectedValueOnce(new Error('locked'));
+    get.mockResolvedValue({
+      id: 'track-1',
+      name: 'Song',
+      file_extension: 'wav',
+      original_filename: 'Song.wav',
+      file_size: 1,
+      duration_ms: 1,
+      created_at: '',
+      updated_at: '',
+    });
+
+    await expect(deleteAudioTrack('track-1')).rejects.toMatchObject({
+      name: 'AudioTrackDeleteError',
+    });
+
+    expect(removeFiles).not.toHaveBeenCalled();
+    expect(removePendingAudioTrackIds).toHaveBeenCalledWith(['track-1']);
+  });
+
+  it('raises nothing and leaves the id recorded when the files cannot be removed', async () => {
+    const { deleteAudioTrack } = await import('../audioTrackService');
+    removeFiles.mockRejectedValueOnce(new Error('busy'));
+
+    await expect(deleteAudioTrack('track-1')).resolves.toBeUndefined();
+
+    expect(removePendingAudioTrackIds).not.toHaveBeenCalled();
+  });
+
+  it('raises a delete error and deletes no row when the id cannot be recorded', async () => {
+    const { deleteAudioTrack } = await import('../audioTrackService');
+    addPendingAudioTrackIds.mockRejectedValueOnce(new Error('locked'));
+
+    await expect(deleteAudioTrack('track-1')).rejects.toMatchObject({
+      name: 'AudioTrackDeleteError',
+    });
+
+    expect(remove).not.toHaveBeenCalled();
   });
 });
 

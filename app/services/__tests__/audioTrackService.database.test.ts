@@ -127,6 +127,52 @@ describe('adding tracks against the database', () => {
     expect(await audioTrackDb.getAll()).toHaveLength(1);
   });
 
+  it('deletes the row and the files of a track, leaves the other track, and empties the record', async () => {
+    const { audioTrackService, audioTrackDb, systemDb } = await load();
+    await audioTrackService.addAudioTracks(
+      ['/m/One.wav', '/m/Two.wav'],
+      audioProgressSpies(),
+    );
+    const [one, two] = await audioTrackDb.getAll();
+    invoke.mockClear();
+
+    await audioTrackService.deleteAudioTrack(one.id);
+
+    expect((await audioTrackDb.getAll()).map((track) => track.id)).toEqual([
+      two.id,
+    ]);
+    expect(deletedFileIds()).toEqual([one.id]);
+    expect(await systemDb.getPendingAudioTrackIds()).toEqual([]);
+  });
+
+  it('keeps the track and its files when the row cannot be deleted, and forgets the record', async () => {
+    const { audioTrackService, audioTrackDb, systemDb } = await load();
+    await audioTrackService.addAudioTracks(
+      ['/m/One.wav'],
+      audioProgressSpies(),
+    );
+    const [track] = await audioTrackDb.getAll();
+    invoke.mockClear();
+    const { getDatabase } = await import('@db/database');
+    const db = await getDatabase();
+    const execute = db.execute.bind(db);
+    vi.spyOn(db, 'execute').mockImplementation((query, bindValues) =>
+      query.startsWith('DELETE FROM audio_tracks')
+        ? Promise.reject(new Error('Injected failure: track row delete'))
+        : execute(query, bindValues),
+    );
+
+    await expect(
+      audioTrackService.deleteAudioTrack(track.id),
+    ).rejects.toMatchObject({ name: 'AudioTrackDeleteError' });
+
+    expect((await audioTrackDb.getAll()).map((row) => row.id)).toEqual([
+      track.id,
+    ]);
+    expect(deletedFileIds()).toEqual([]);
+    expect(await systemDb.getPendingAudioTrackIds()).toEqual([]);
+  });
+
   it('removes the copied file and the record when the row cannot be inserted, and the next start finds nothing left', async () => {
     const { audioTrackService, audioTrackDb, systemDb } = await load();
     const { getDatabase } = await import('@db/database');

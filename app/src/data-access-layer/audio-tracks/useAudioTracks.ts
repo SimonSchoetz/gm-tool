@@ -10,6 +10,8 @@ type UseAudioTracksReturn = {
   tracks: AudioTrack[];
   loading: boolean;
   updateTrack: (id: string, data: UpdateAudioTrackInput) => void;
+  // Resolves once the list no longer holds the track.
+  deleteTrack: (id: string) => Promise<void>;
 };
 
 export const useAudioTracks = (): UseAudioTracksReturn => {
@@ -27,6 +29,13 @@ export const useAudioTracks = (): UseAudioTracksReturn => {
     },
   });
 
+  // The id is the mutation's variable, since it is unknown when the hook is built. Returning the invalidation makes the mutation resolve after the list has been read again.
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => service.deleteAudioTrack(id),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: audioTrackKeys.list() }),
+  });
+
   const saveQueue = useAutosaveQueue<UpdateAudioTrackInput>(
     (_pending, patch) => patch,
     (id, data) => {
@@ -41,5 +50,9 @@ export const useAudioTracks = (): UseAudioTracksReturn => {
     saveQueue.schedule(id, data);
   };
 
-  return { tracks, loading, updateTrack };
+  const deleteTrack = async (id: string): Promise<void> => {
+    await deleteMutation.mutateAsync(id);
+  };
+
+  return { tracks, loading, updateTrack, deleteTrack };
 };

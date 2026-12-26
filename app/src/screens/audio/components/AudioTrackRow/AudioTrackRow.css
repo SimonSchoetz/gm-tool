@@ -20,3 +20,11 @@
   font-size: var(--font-size-md);
   color: var(--color-fg-muted);
 }
+
+.audio-track-row-delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing-xl);
+  height: var(--spacing-xl);
+}

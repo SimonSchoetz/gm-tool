@@ -4,6 +4,7 @@ import * as systemDb from '@db/_system';
 import type { AudioTrack, UpdateAudioTrackInput } from '@db/audio-track';
 import {
   AUDIO_FILE_EXTENSIONS,
+  audioTrackDeleteError,
   audioTrackLoadError,
   audioTrackPickError,
   audioTrackUpdateError,
@@ -121,6 +122,20 @@ export const addAudioTracks = async (
     }
   }
   return failures;
+};
+
+// Records the id, deletes the row and settles, so a quit between the row and the files leaves a recorded leftover the next start removes. A failed row delete raises and the track keeps its files: the settling only forgets an id whose row still exists. A failed file removal raises nothing and stays recorded.
+export const deleteAudioTrack = async (id: string): Promise<void> => {
+  try {
+    await systemDb.addPendingAudioTrackIds([id]);
+    try {
+      await audioTrackDb.remove(id);
+    } finally {
+      await settle([id]);
+    }
+  } catch (cause) {
+    throw audioTrackDeleteError(cause);
+  }
 };
 
 export const updateAudioTrack = async (

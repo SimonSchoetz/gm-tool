@@ -1,4 +1,10 @@
-import { act, render, screen } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as settingsDb from '@db/_settings';
@@ -6,11 +12,15 @@ import type { AudioTrack } from '@db/audio-track';
 import { buildAudioTrack } from '@/__tests__/support/buildAudioTrack';
 import type * as service from '@services/audioTrackService';
 import { queryClient, TanstackQueryClientProvider } from '@/data-access-layer';
+import { DeleteDialogProvider } from '@/providers/DeleteDialogProvider';
 import { AudioScreen } from '../AudioScreen';
 
 const getAudioTracks = vi.hoisted(() => vi.fn<typeof service.getAudioTracks>());
 const updateAudioTrack = vi.hoisted(() =>
   vi.fn<typeof service.updateAudioTrack>(),
+);
+const deleteAudioTrack = vi.hoisted(() =>
+  vi.fn<typeof service.deleteAudioTrack>(),
 );
 const pickAudioFiles = vi.hoisted(() => vi.fn<typeof service.pickAudioFiles>());
 const addAudioTracks = vi.hoisted(() => vi.fn<typeof service.addAudioTracks>());
@@ -24,6 +34,7 @@ vi.mock('@db/_settings', () => ({ getSetting, updateSetting }));
 vi.mock('@services/audioTrackService', () => ({
   getAudioTracks,
   updateAudioTrack,
+  deleteAudioTrack,
   pickAudioFiles,
   addAudioTracks,
 }));
@@ -37,7 +48,13 @@ const nameFields = () =>
     .map((field) => (field as HTMLInputElement).value);
 
 const renderScreen = async () => {
-  render(<AudioScreen />, { wrapper: TanstackQueryClientProvider });
+  render(
+    <TanstackQueryClientProvider>
+      <DeleteDialogProvider>
+        <AudioScreen />
+      </DeleteDialogProvider>
+    </TanstackQueryClientProvider>,
+  );
   await screen.findAllByRole('textbox', { name: 'Track name' });
 };
 
@@ -57,6 +74,10 @@ describe('AudioScreen', () => {
       stored = stored.map((track) =>
         track.id === id ? { ...track, ...data } : track,
       );
+      return Promise.resolve();
+    });
+    deleteAudioTrack.mockReset().mockImplementation((id) => {
+      stored = stored.filter((track) => track.id !== id);
       return Promise.resolve();
     });
   });
@@ -102,5 +123,60 @@ describe('AudioScreen', () => {
 
     expect(screen.queryByRole('textbox', { name: 'Track name' })).toBeNull();
     expect(screen.getByText('No results found')).toBeInTheDocument();
+  });
+
+  it('prevents the default action of a mouse down on a trash icon, so the press takes no focus', async () => {
+    await renderScreen();
+
+    const notPrevented = fireEvent.mouseDown(
+      screen.getByRole('button', { name: 'Delete Beta' }),
+    );
+
+    expect(notPrevented).toBe(false);
+  });
+
+  it('changes nothing when the dialog is closed, and returns the focus to the trash icon clicked', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    await renderScreen();
+    const trash = screen.getByRole('button', { name: 'Delete Beta' });
+
+    await user.click(trash);
+    expect(screen.getByRole('button', { name: 'CONFIRM' })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await act(() => vi.runOnlyPendingTimersAsync());
+
+    expect(trash).toHaveFocus();
+    expect(deleteAudioTrack).not.toHaveBeenCalled();
+    expect(nameFields()).toEqual(['Alpha', 'Beta', 'Gamma']);
+  });
+
+  it('removes a confirmed track from the list and puts the focus on the next row\'s trash icon, else the previous one\'s, else "Add tracks"', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    await renderScreen();
+
+    await user.click(screen.getByRole('button', { name: 'Delete Beta' }));
+    await user.click(screen.getByRole('button', { name: 'CONFIRM' }));
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: 'Delete Gamma' }),
+      ).toHaveFocus();
+    });
+    expect(nameFields()).toEqual(['Alpha', 'Gamma']);
+    expect(deleteAudioTrack).toHaveBeenLastCalledWith('b');
+
+    await user.click(screen.getByRole('button', { name: 'Delete Gamma' }));
+    await user.click(screen.getByRole('button', { name: 'CONFIRM' }));
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: 'Delete Alpha' }),
+      ).toHaveFocus();
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Delete Alpha' }));
+    await user.click(screen.getByRole('button', { name: 'CONFIRM' }));
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Add tracks' })).toHaveFocus();
+    });
+    expect(screen.getByText('No tracks yet.')).toBeInTheDocument();
   });
 });

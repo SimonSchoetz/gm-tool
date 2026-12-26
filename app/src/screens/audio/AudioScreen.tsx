@@ -7,12 +7,16 @@ import { AudioAddButton } from './components/AudioAddButton/AudioAddButton';
 import { AudioAddNotice } from './components/AudioAddNotice/AudioAddNotice';
 import { AudioTrackRow } from './components/AudioTrackRow/AudioTrackRow';
 import { formatAddProgress } from './helper/formatAddProgress';
+import {
+  getFocusAfterDelete,
+  type FocusTarget,
+} from './helper/getFocusAfterDelete';
 import { getTrackDisplayName } from './helper/getTrackDisplayName';
 import { getVisibleTracks, type HeldTrack } from './helper/getVisibleTracks';
 import './AudioScreen.css';
 
 export const AudioScreen = () => {
-  const { tracks } = useAudioTracks();
+  const { tracks, deleteTrack } = useAudioTracks();
   const {
     progress,
     failures,
@@ -23,6 +27,7 @@ export const AudioScreen = () => {
   } = useAddAudioTracks();
   const [searchTerm, setSearchTerm] = useState('');
   const [heldTrack, setHeldTrack] = useState<HeldTrack | null>(null);
+  const [focusTarget, setFocusTarget] = useState<FocusTarget | null>(null);
 
   const hasTracks = tracks.length > 0;
   // With no track the search field is not shown, so a term typed earlier is dropped here and a new list starts unfiltered. React's "adjust state during render" form, as `useSyncedInputValue` uses.
@@ -31,9 +36,29 @@ export const AudioScreen = () => {
   }
   const visibleTracks = getVisibleTracks(tracks, searchTerm, heldTrack);
   const progressText = formatAddProgress(progress) ?? '';
+  const onFocusTaken = () => {
+    setFocusTarget(null);
+  };
   const addButton = (
-    <AudioAddButton progress={progress} isAdding={isAdding} onAdd={addTracks} />
+    <AudioAddButton
+      progress={progress}
+      isAdding={isAdding}
+      onAdd={addTracks}
+      takesFocus={focusTarget?.kind === 'add'}
+      onFocusTaken={onFocusTaken}
+    />
   );
+
+  // The target is chosen from the rows shown now and takes the focus once the deleted row has left the list, which is also after the dialog has let go of the focus.
+  const deleteAndFocus = async (trackId: string) => {
+    const target = getFocusAfterDelete(visibleTracks, trackId);
+    await deleteTrack(trackId);
+    setFocusTarget(target);
+  };
+
+  const onDelete = (trackId: string) => {
+    void deleteAndFocus(trackId);
+  };
 
   const onNameFocus = (track: AudioTrack) => {
     setHeldTrack({ id: track.id, name: getTrackDisplayName(track) });
@@ -74,6 +99,12 @@ export const AudioScreen = () => {
               track={track}
               onNameFocus={onNameFocus}
               onNameBlur={onNameBlur}
+              onDelete={onDelete}
+              takesFocus={
+                focusTarget?.kind === 'trash' &&
+                focusTarget.trackId === track.id
+              }
+              onFocusTaken={onFocusTaken}
             />
           ))}
           {visibleTracks.length === 0 && (

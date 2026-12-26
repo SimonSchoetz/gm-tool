@@ -15,10 +15,14 @@ const getAudioTracks = vi.hoisted(() => vi.fn<typeof service.getAudioTracks>());
 const updateAudioTrack = vi.hoisted(() =>
   vi.fn<typeof service.updateAudioTrack>(),
 );
+const deleteAudioTrack = vi.hoisted(() =>
+  vi.fn<typeof service.deleteAudioTrack>(),
+);
 
 vi.mock('@services/audioTrackService', () => ({
   getAudioTracks,
   updateAudioTrack,
+  deleteAudioTrack,
 }));
 
 const TRACKS = [
@@ -37,6 +41,7 @@ describe('useAudioTracks', () => {
     vi.useFakeTimers();
     getAudioTracks.mockReset().mockResolvedValue(TRACKS);
     updateAudioTrack.mockReset().mockResolvedValue();
+    deleteAudioTrack.mockReset().mockResolvedValue();
   });
 
   afterEach(() => {
@@ -121,5 +126,21 @@ describe('useAudioTracks', () => {
     expect(invalidateQueries).toHaveBeenCalledWith({
       queryKey: audioTrackKeys.list(),
     });
+  });
+
+  it('deletes the track whose id is passed and resolves only after the list has been read again', async () => {
+    const { result, invalidateQueries } = await renderLoaded();
+    getAudioTracks.mockClear();
+    getAudioTracks.mockResolvedValue([TRACKS[1]]);
+
+    await act(() => result.current.deleteTrack('a'));
+    await settle(0);
+
+    expect(deleteAudioTrack).toHaveBeenCalledExactlyOnceWith('a');
+    expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({
+      queryKey: audioTrackKeys.list(),
+    });
+    expect(getAudioTracks).toHaveBeenCalledTimes(1);
+    expect(result.current.tracks.map((track) => track.id)).toEqual(['b']);
   });
 });
