@@ -39,7 +39,6 @@ vi.mock('@services/audioTrackService', () => ({
   addAudioTracks,
 }));
 
-// jsdom has no `scrollIntoView`.
 const scrollIntoView = vi.fn();
 
 let stored: AudioTrack[] = [];
