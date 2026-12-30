@@ -8,13 +8,16 @@ import {
 import type { FCProps } from '@/types/fcProps.type';
 import { AudioPlayerContext } from './AudioPlayerContext';
 import { createAudioPlayer } from './helper/createAudioPlayer';
+import { createFadeClock } from './helper/createFadeClock';
 import { useRememberedPlayback } from './hooks/useRememberedPlayback';
 
 type Props = { children: ReactNode };
 
 export const AudioPlayerProvider: FCProps<Props> = ({ children }) => {
   const { fetchAudioTrackUrl } = useFetchAudioTrackUrl();
-  const [player] = useState(() => createAudioPlayer(fetchAudioTrackUrl));
+  const [player] = useState(() =>
+    createAudioPlayer(fetchAudioTrackUrl, createFadeClock()),
+  );
   const { tracks, isLoaded } = useAudioTracks();
 
   useEffect(() => {

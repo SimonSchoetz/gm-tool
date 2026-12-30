@@ -3,6 +3,7 @@ import type { AudioTrack } from '@db/audio-track';
 import type { PlayablePlaylist, PlaylistPlace } from '@domain/playlists';
 import { stubMediaElement } from '@/__tests__/support/stubMediaElement';
 import { createAudioPlayer, type AudioPlayer } from '../createAudioPlayer';
+import { fakeFadeClock } from './support/fakeFadeClock';
 
 const LIBRARY: Pick<AudioTrack, 'id' | 'file_extension'>[] = [
   { id: 'a', file_extension: 'mp3' },
@@ -13,11 +14,12 @@ const LIBRARY: Pick<AudioTrack, 'id' | 'file_extension'>[] = [
 const fetchUrl = vi.fn<(id: string, extension: string) => Promise<string>>();
 
 let media: ReturnType<typeof stubMediaElement>;
+let fade: ReturnType<typeof fakeFadeClock>;
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 const createLoadedPlayer = async (id: string) => {
-  const player = createAudioPlayer(fetchUrl);
+  const player = createAudioPlayer(fetchUrl, fade.clock);
   player.setLibrary(LIBRARY);
   player.pressTrack(id);
   await settle();
@@ -29,6 +31,7 @@ const loadedSource = () => media.element().getAttribute('src');
 describe('createAudioPlayer', () => {
   beforeEach(() => {
     media = stubMediaElement();
+    fade = fakeFadeClock();
     fetchUrl
       .mockReset()
       .mockImplementation((id, extension) =>
@@ -59,7 +62,7 @@ describe('createAudioPlayer', () => {
     fetchUrl.mockImplementation(
       () => new Promise((resolve) => releases.push(resolve)),
     );
-    const player = createAudioPlayer(fetchUrl);
+    const player = createAudioPlayer(fetchUrl, fade.clock);
     player.setLibrary(LIBRARY);
 
     player.pressTrack('a');
@@ -73,7 +76,7 @@ describe('createAudioPlayer', () => {
   });
 
   it('stays paused when paused while the file is still being fetched', async () => {
-    const player = createAudioPlayer(fetchUrl);
+    const player = createAudioPlayer(fetchUrl, fade.clock);
     player.setLibrary(LIBRARY);
 
     player.pressTrack('a');
@@ -221,7 +224,7 @@ describe('createAudioPlayer', () => {
     fetchUrl.mockImplementation(
       () => new Promise((resolve) => releases.push(resolve)),
     );
-    const player = createAudioPlayer(fetchUrl);
+    const player = createAudioPlayer(fetchUrl, fade.clock);
     player.setLibrary(LIBRARY);
     player.pressTrack('a');
     player.setLibrary([LIBRARY[1]]);
@@ -241,7 +244,7 @@ describe('createAudioPlayer', () => {
     media.play.mockImplementationOnce(
       () => new Promise((_resolve, reject) => rejections.push(reject)),
     );
-    const player = createAudioPlayer(fetchUrl);
+    const player = createAudioPlayer(fetchUrl, fade.clock);
     player.setLibrary(LIBRARY);
 
     player.pressTrack('a');
@@ -281,7 +284,7 @@ describe('createAudioPlayer', () => {
   });
 
   it('does nothing for a toggle with nothing loaded or a press on a track the library lacks', () => {
-    const player = createAudioPlayer(fetchUrl);
+    const player = createAudioPlayer(fetchUrl, fade.clock);
     player.setLibrary(LIBRARY);
 
     player.toggle();
@@ -296,7 +299,7 @@ describe('createAudioPlayer', () => {
   });
 
   it('plays once the file arrives after a pause and resume while it was being fetched', async () => {
-    const player = createAudioPlayer(fetchUrl);
+    const player = createAudioPlayer(fetchUrl, fade.clock);
     player.setLibrary(LIBRARY);
     player.pressTrack('a');
 
@@ -384,7 +387,7 @@ describe('createAudioPlayer', () => {
   });
 
   it('stops at the start of the last track on next, and does nothing for previous or next with nothing loaded', async () => {
-    const empty = createAudioPlayer(fetchUrl);
+    const empty = createAudioPlayer(fetchUrl, fade.clock);
     empty.setLibrary(LIBRARY);
     empty.next();
     empty.previous();
@@ -403,7 +406,7 @@ describe('createAudioPlayer', () => {
   });
 
   it('holds a jump made before the file arrived and applies it then, and starts the next load at 0', async () => {
-    const player = createAudioPlayer(fetchUrl);
+    const player = createAudioPlayer(fetchUrl, fade.clock);
     player.setLibrary(LIBRARY);
     player.pressTrack('a');
 
@@ -459,7 +462,7 @@ describe('createAudioPlayer', () => {
   });
 
   it('tells its subscribers the new position when the same paused track is loaded again', async () => {
-    const player = createAudioPlayer(fetchUrl);
+    const player = createAudioPlayer(fetchUrl, fade.clock);
     player.setLibrary([LIBRARY[0]]);
     player.cycleRepeat();
     player.pressTrack('a');
@@ -513,7 +516,7 @@ describe('createAudioPlayer', () => {
   });
 
   it('starts the history with the first pick when shuffle was turned on with nothing loaded', async () => {
-    const player = createAudioPlayer(fetchUrl);
+    const player = createAudioPlayer(fetchUrl, fade.clock);
     player.setLibrary(LIBRARY);
     player.toggleShuffle();
     player.pressTrack('b');
@@ -549,7 +552,7 @@ describe('createAudioPlayer', () => {
   });
 
   it('starts with shuffle and repeat off at full volume', () => {
-    expect(createAudioPlayer(fetchUrl).getState()).toMatchObject({
+    expect(createAudioPlayer(fetchUrl, fade.clock).getState()).toMatchObject({
       isShuffled: false,
       repeat: 'off',
       volume: 1,
@@ -558,7 +561,7 @@ describe('createAudioPlayer', () => {
   });
 
   it('steps repeat through off, all tracks, this track and off', () => {
-    const player = createAudioPlayer(fetchUrl);
+    const player = createAudioPlayer(fetchUrl, fade.clock);
     const seen = [player.getState().repeat];
 
     for (let press = 0; press < 3; press += 1) {
@@ -609,7 +612,7 @@ describe('createAudioPlayer', () => {
   });
 
   it('sets the volume and unmutes, and mutes without losing the volume', () => {
-    const player = createAudioPlayer(fetchUrl);
+    const player = createAudioPlayer(fetchUrl, fade.clock);
     const element = () => media.element();
     player.setLibrary(LIBRARY);
     player.pressTrack('a');
@@ -640,7 +643,7 @@ describe('createAudioPlayer', () => {
   } as const;
 
   it('restores the stored track paused at its position, with shuffle history from it', async () => {
-    const player = createAudioPlayer(fetchUrl);
+    const player = createAudioPlayer(fetchUrl, fade.clock);
     player.setLibrary(LIBRARY);
 
     player.restore(remembered);
@@ -657,7 +660,7 @@ describe('createAudioPlayer', () => {
   });
 
   it('loads nothing when the stored track is gone, and leaves a track the user loaded meanwhile', async () => {
-    const gone = createAudioPlayer(fetchUrl);
+    const gone = createAudioPlayer(fetchUrl, fade.clock);
     gone.setLibrary([LIBRARY[0]]);
     gone.restore(remembered);
     expect(gone.getState()).toMatchObject({
@@ -706,6 +709,8 @@ const playlist = (
   id,
   trackIds,
   starts_with: 'resume',
+  comes_in: 'full',
+  between_tracks: 'none',
   shuffle: 0,
   repeat_mode: 'all',
   resume_track_id: null,
@@ -714,7 +719,7 @@ const playlist = (
 });
 
 const createPlaylistPlayer = (...playlists: PlayablePlaylist[]) => {
-  const player = createAudioPlayer(fetchUrl);
+  const player = createAudioPlayer(fetchUrl, fade.clock);
   const places = vi.fn<(id: string, place: PlaylistPlace | null) => void>();
   player.subscribePlace(places);
   player.setLibrary(LIBRARY);
@@ -722,14 +727,10 @@ const createPlaylistPlayer = (...playlists: PlayablePlaylist[]) => {
   return { player, places };
 };
 
-// A browser sends the pause of a source being replaced only after the next one is in place; the stub sends it at once.
-const holdBackPause = () => {
-  Object.defineProperty(media.element(), 'pause', { value: vi.fn() });
-};
-
 describe('createAudioPlayer with playlists', () => {
   beforeEach(() => {
     media = stubMediaElement();
+    fade = fakeFadeClock();
     fetchUrl
       .mockReset()
       .mockImplementation((id, extension) =>
@@ -798,8 +799,6 @@ describe('createAudioPlayer with playlists', () => {
     player.startPlaylist('calm');
     await settle();
     media.element().currentTime = 7.25;
-    holdBackPause();
-
     player.startPlaylist('combat');
     expect(places).toHaveBeenCalledWith('calm', {
       trackId: 'a',
@@ -964,8 +963,6 @@ describe('createAudioPlayer with playlists', () => {
     player.startPlaylist('calm');
     await settle();
     media.element().currentTime = 7.25;
-    holdBackPause();
-
     takeOver(player);
 
     expect(places).toHaveBeenCalledWith('calm', {
@@ -980,8 +977,6 @@ describe('createAudioPlayer with playlists', () => {
     );
     player.startPlaylist('calm');
     await settle();
-    holdBackPause();
-
     player.setLibrary([LIBRARY[1]]);
 
     expect(places).toHaveBeenLastCalledWith('calm', {
@@ -1125,4 +1120,231 @@ describe('createAudioPlayer with playlists', () => {
       expect(places.mock.lastCall?.[1]).toMatchObject({ trackId: 'a' });
     },
   );
+});
+
+describe('createAudioPlayer with fades', () => {
+  beforeEach(() => {
+    media = stubMediaElement();
+    fade = fakeFadeClock();
+    fetchUrl
+      .mockReset()
+      .mockImplementation((id, extension) =>
+        Promise.resolve(`asset://${id}.${extension}`),
+      );
+  });
+
+  const startCalm = async (
+    settings: Partial<PlayablePlaylist> = {},
+    trackIds = ['a', 'b'],
+  ) => {
+    const calm = playlist('calm', trackIds, {
+      between_tracks: 'crossfade',
+      ...settings,
+    });
+    const { player, places } = createPlaylistPlayer(
+      calm,
+      playlist('soft', ['c'], { comes_in: 'crossfade' }),
+    );
+    player.startPlaylist('calm');
+    await settle();
+    return { player, places, calm };
+  };
+
+  const playTo = async (seconds: number, length = 60) => {
+    media.knowDuration(length);
+    media.element().currentTime = seconds;
+    media.element().dispatchEvent(new Event('timeupdate'));
+    await settle();
+  };
+
+  it('brings a cross-fading playlist in a second after the old sound began to go, showing it at once', async () => {
+    const { player } = await startCalm();
+    const old = media.element();
+
+    player.startPlaylist('soft');
+    await settle();
+
+    expect(player.getState()).toMatchObject({
+      playlistId: 'soft',
+      loadedTrackId: 'c',
+      isPlaying: true,
+    });
+    const next = media.element();
+    expect(next.getAttribute('src')).toBe('asset://c.ogg');
+    expect(next.paused).toBe(true);
+    expect(old.paused).toBe(false);
+
+    fade.advance(1000);
+
+    expect(next.paused).toBe(false);
+  });
+
+  it('stays silent when paused while the next playlist waits, and plays only that one on', async () => {
+    const { player } = await startCalm();
+    const old = media.element();
+    player.startPlaylist('soft');
+    await settle();
+
+    player.toggle();
+    fade.advance(1000);
+    expect([old.paused, media.element().paused]).toEqual([true, true]);
+    player.toggle();
+
+    expect([old.paused, media.element().paused]).toEqual([true, false]);
+  });
+
+  it('starts a row of a cross-fading playlist at once', async () => {
+    const { player } = await startCalm();
+
+    player.pressPlaylistTrack('soft', 'c');
+    await settle();
+
+    expect(media.element().paused).toBe(false);
+    expect(media.element().volume).toBe(1);
+  });
+
+  it('cross-fades into the next track 3 s before the end, once', async () => {
+    const { player } = await startCalm();
+    const old = media.element();
+
+    await playTo(56.9);
+    expect(player.getState().loadedTrackId).toBe('a');
+    await playTo(57);
+
+    expect(player.getState().loadedTrackId).toBe('b');
+    expect(old.paused).toBe(false);
+    old.dispatchEvent(new Event('timeupdate'));
+    expect(player.getState().loadedTrackId).toBe('b');
+    fade.advance(1000);
+    expect(media.element().paused).toBe(false);
+  });
+
+  it.each([
+    ['a track shorter than 12 s', {}, 11.9, 10],
+    ['a track of unknown length', {}, Number.NaN, 10],
+    ['a playlist set to no fade', { between_tracks: 'none' } as const, 60, 58],
+    ['repeat this track', { repeat_mode: 'one' } as const, 60, 58],
+    ['the last track without repeat', { repeat_mode: 'off' } as const, 60, 58],
+  ])('makes no cross-fade for %s', async (name, settings, length, seconds) => {
+    const last = name === 'the last track without repeat';
+    const { player } = await startCalm(settings, last ? ['a'] : ['a', 'b']);
+
+    await playTo(seconds, length);
+
+    expect(player.getState()).toMatchObject({
+      loadedTrackId: 'a',
+      isPlaying: true,
+    });
+  });
+
+  it('cross-fades a track of 12 s', async () => {
+    const { player } = await startCalm();
+
+    await playTo(10, 12);
+
+    expect(player.getState().loadedTrackId).toBe('b');
+  });
+
+  it('makes no cross-fade while paused, nor for a track from the library', async () => {
+    const { player } = await startCalm();
+    player.toggle();
+    await playTo(58);
+    expect(player.getState().loadedTrackId).toBe('a');
+
+    player.pressTrack('b');
+    await settle();
+    await playTo(58);
+
+    expect(player.getState().loadedTrackId).toBe('b');
+  });
+
+  it.each([
+    ['the running playlist is deleted', [] as PlayablePlaylist[]],
+    ['the loaded track’s file fails', null],
+  ])('silences the fading sound too when %s', async (_case, lists) => {
+    const { player } = await startCalm();
+    const old = media.element();
+    await playTo(58);
+
+    if (lists === null) media.fail();
+    else player.setPlaylists(lists);
+
+    expect(old.hasAttribute('src')).toBe(false);
+    expect(player.getState().isPlaying).toBe(false);
+  });
+
+  it('silences the fading sound of a track deleted from the library', async () => {
+    const { player } = await startCalm();
+    const old = media.element();
+    await playTo(58);
+
+    player.setLibrary([LIBRARY[1], LIBRARY[2]]);
+
+    expect(old.hasAttribute('src')).toBe(false);
+    expect(player.getState().loadedTrackId).toBe('b');
+  });
+
+  it('stops everything when the old sound is paused from outside', async () => {
+    const { player } = await startCalm();
+    const old = media.element();
+    await playTo(58);
+
+    old.pause();
+
+    expect(player.getState().isPlaying).toBe(false);
+    expect(old.hasAttribute('src')).toBe(false);
+    fade.advance(1000);
+    expect(media.element().paused).toBe(true);
+  });
+
+  it('plays a delayed playlist only once its file is there', async () => {
+    const { player } = await startCalm();
+    fetchUrl.mockImplementation(() => new Promise(() => null));
+    player.startPlaylist('soft');
+    media.play.mockClear();
+
+    fade.advance(1000);
+
+    expect(media.play).not.toHaveBeenCalled();
+  });
+
+  it('lets a sound fade on when the library changes without losing its track', async () => {
+    const { player } = await startCalm();
+    const old = media.element();
+    await playTo(58);
+
+    player.setLibrary([LIBRARY[0], LIBRARY[1]]);
+
+    expect(old.hasAttribute('src')).toBe(true);
+  });
+
+  it('never gives a deleted track its late file', async () => {
+    let release: (url: string) => void = () => null;
+    fetchUrl.mockImplementation(
+      () => new Promise((resolve) => (release = resolve)),
+    );
+    const player = createAudioPlayer(fetchUrl, fade.clock);
+    player.setLibrary(LIBRARY);
+    player.pressTrack('a');
+
+    player.setLibrary([LIBRARY[1]]);
+    release('asset://a.mp3');
+    await settle();
+
+    expect(media.element().getAttribute('src')).toBeNull();
+  });
+
+  it('keeps the replaced sound going for half a second after next', async () => {
+    const { player } = await startCalm();
+    const old = media.element();
+
+    player.next();
+    await settle();
+
+    expect(media.element()).not.toBe(old);
+    expect(media.element().paused).toBe(false);
+    expect(old.paused).toBe(false);
+    fade.advance(500);
+    expect(old.hasAttribute('src')).toBe(false);
+  });
 });

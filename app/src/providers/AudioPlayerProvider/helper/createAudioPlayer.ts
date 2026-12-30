@@ -6,6 +6,9 @@ import {
   type PlayablePlaylist,
   type PlaylistPlace,
 } from '@domain/playlists';
+import type { FadeClock } from './createFadeClock';
+import { createVoiceMixer } from './createVoiceMixer';
+import { CROSSFADE_SECONDS, getFadePlan, type Transition } from './getFadePlan';
 import { getNextInOrder, type ShuffleOrder } from './getNextInOrder';
 import { getPlayingOrder } from './getPlayingOrder';
 import { getPlaylistPlace } from './getPlaylistPlace';
@@ -70,6 +73,7 @@ const INITIAL_STATE: AudioPlayerState = {
 };
 
 const RESTART_AFTER_SECONDS = 3;
+const MIN_FADED_SECONDS = 12;
 
 const shuffleFrom = (id: string): ShuffleOrder => ({
   history: [id],
@@ -79,8 +83,41 @@ const shuffleFrom = (id: string): ShuffleOrder => ({
 
 export const createAudioPlayer = (
   fetchUrl: (id: string, extension: string) => Promise<string>,
+  clock: FadeClock,
 ): AudioPlayer => {
-  const media = new Audio();
+  const mixer = createVoiceMixer(clock, {
+    start: () => {
+      if (state.isPlaying && hasSource()) play();
+    },
+    ended: () => {
+      advanceAtEnd();
+    },
+    timeupdate: () => {
+      advanceAtEnd();
+      fadeIntoNext();
+      notify();
+    },
+    durationchange: () => {
+      notify();
+    },
+    pause: () => {
+      const media = mixer.getElement();
+      if (hasSource() && media.paused && !media.ended) interrupt();
+    },
+    interrupt: () => {
+      interrupt();
+    },
+    play: () => {
+      if (hasSource() && !mixer.getElement().paused) {
+        update({ isPlaying: true });
+      }
+    },
+    error: () => {
+      if (!hasSource()) return;
+      update({ isPlaying: false, hasFailed: true });
+      mixer.pause();
+    },
+  });
   const listeners = new Set<() => void>();
   let state = INITIAL_STATE;
   const placeListeners = new Set<PlaceListener>();
@@ -97,13 +134,15 @@ export const createAudioPlayer = (
   let position = 0;
   let duration: number | null = null;
 
-  const hasSource = (): boolean => media.hasAttribute('src');
+  const hasSource = (): boolean => mixer.getElement().hasAttribute('src');
 
   const readPosition = (): number =>
-    hasSource() ? media.currentTime : pendingPosition;
+    hasSource() ? mixer.getElement().currentTime : pendingPosition;
 
-  const readDuration = (): number | null =>
-    hasSource() && Number.isFinite(media.duration) ? media.duration : null;
+  const readDuration = (): number | null => {
+    const { duration } = mixer.getElement();
+    return hasSource() && Number.isFinite(duration) ? duration : null;
+  };
 
   const findTrack = (id: string | null): LibraryTrack | null =>
     library.find((track) => track.id === id) ?? null;
@@ -162,14 +201,10 @@ export const createAudioPlayer = (
     notify();
   };
 
-  const detach = (): void => {
-    media.pause();
-    media.removeAttribute('src');
-    media.load();
-  };
-
   const play = (): void => {
+    if (mixer.isWaiting()) return;
     const playedGeneration = generation;
+    const media = mixer.getElement();
     media.play().catch(() => {
       if (playedGeneration !== generation || state.hasFailed) return;
       update({ isPlaying: !media.paused });
@@ -178,7 +213,7 @@ export const createAudioPlayer = (
 
   const moveTo = (seconds: number): void => {
     seekedTo = seconds;
-    if (hasSource()) media.currentTime = seconds;
+    if (hasSource()) mixer.getElement().currentTime = seconds;
     else pendingPosition = seconds;
     notify();
   };
@@ -186,7 +221,6 @@ export const createAudioPlayer = (
   const abandonLoad = (): number => {
     generation += 1;
     pendingPosition = 0;
-    detach();
     return generation;
   };
 
@@ -195,8 +229,10 @@ export const createAudioPlayer = (
     isPlaying: boolean,
     startSeconds = 0,
     change: Partial<AudioPlayerState> = {},
+    transition: Transition = 'press',
   ): void => {
     const loadGeneration = abandonLoad();
+    mixer.change(track.id, getFadePlan(transition, mixer.isSounding()));
     pendingPosition = startSeconds;
     seekedTo = startSeconds;
     hasRunOut = false;
@@ -214,6 +250,7 @@ export const createAudioPlayer = (
     fetchUrl(track.id, track.file_extension).then(
       (url) => {
         if (loadGeneration !== generation) return;
+        const media = mixer.getElement();
         media.src = url;
         media.currentTime = pendingPosition;
         if (state.isPlaying) play();
@@ -232,12 +269,17 @@ export const createAudioPlayer = (
       load(loaded, true);
     } else if (state.isPlaying) {
       update({ isPlaying: false });
-      media.pause();
+      mixer.pause();
     } else {
       hasRunOut = false;
       update({ isPlaying: true });
       if (hasSource()) play();
     }
+  };
+
+  const interrupt = (): void => {
+    update({ isPlaying: false });
+    mixer.pause();
   };
 
   // Before another queue takes over: the playlist in the bar keeps the exact place it is left at.
@@ -264,16 +306,19 @@ export const createAudioPlayer = (
   const start = (
     playlist: PlayablePlaylist,
     { trackId, seconds }: PlaylistPlace,
+    transition: Transition,
   ): void => {
     const track = findTrack(trackId);
     if (track === null) return;
     const isShuffled = playlist.shuffle === 1;
     order = isShuffled ? shuffleFrom(trackId) : null;
-    load(track, true, seconds, {
-      playlistId: playlist.id,
-      isShuffled,
-      repeat: playlist.repeat_mode,
-    });
+    load(
+      track,
+      true,
+      seconds,
+      { playlistId: playlist.id, isShuffled, repeat: playlist.repeat_mode },
+      transition,
+    );
   };
 
   const startPlaylist = (playlistId: string): void => {
@@ -285,14 +330,16 @@ export const createAudioPlayer = (
       ...playlist,
       trackIds: membersOf(playlistId),
     });
-    if (place !== null) start(playlist, place);
+    if (place !== null) start(playlist, place, playlist.comes_in);
   };
 
   const pressPlaylistTrack = (playlistId: string, trackId: string): void => {
     if (playlistId !== state.playlistId) {
       leavePlaylist();
       const playlist = findPlaylist(playlistId);
-      if (playlist !== null) start(playlist, { trackId, seconds: 0 });
+      if (playlist !== null) {
+        start(playlist, { trackId, seconds: 0 }, 'press');
+      }
       return;
     }
     if (trackId === state.loadedTrackId) {
@@ -305,28 +352,53 @@ export const createAudioPlayer = (
     load(track, true);
   };
 
-  const next = (): void => {
-    if (state.loadedTrackId === null) return;
+  const getFollowing = (loadedTrackId: string) => {
     const isEmptied =
       state.playlistId !== null && membersOf(state.playlistId).length === 0;
-    const following = isEmptied
-      ? { id: null, order }
-      : getNextInOrder(
-          queueIds(),
-          state.loadedTrackId,
-          order,
-          state.repeat === 'all',
-        );
+    if (isEmptied) return { track: null, order };
+    const following = getNextInOrder(
+      queueIds(),
+      loadedTrackId,
+      order,
+      state.repeat === 'all',
+    );
+    return { track: findTrack(following.id), order: following.order };
+  };
+
+  const next = (): void => {
+    if (state.loadedTrackId === null) return;
+    const following = getFollowing(state.loadedTrackId);
     order = following.order;
-    const track = findTrack(following.id);
-    if (track !== null) {
-      load(track, state.isPlaying);
+    if (following.track !== null) {
+      load(following.track, state.isPlaying);
       return;
     }
     hasRunOut = true;
     update({ isPlaying: false });
-    media.pause();
+    mixer.pause();
     moveTo(0);
+  };
+
+  const fadeIntoNext = (): void => {
+    const { loadedTrackId, playlistId, isPlaying, repeat } = state;
+    if (
+      findPlaylist(playlistId)?.between_tracks !== 'crossfade' ||
+      loadedTrackId === null ||
+      !isPlaying ||
+      repeat === 'one' ||
+      mixer.isWaiting()
+    ) {
+      return;
+    }
+    const length = readDuration();
+    if (length === null || length < MIN_FADED_SECONDS) return;
+    const media = mixer.getElement();
+    const secondsLeft = length - media.currentTime;
+    if (media.ended || secondsLeft > CROSSFADE_SECONDS) return;
+    const following = getFollowing(loadedTrackId);
+    if (following.track === null) return;
+    order = following.order;
+    load(following.track, true, 0, {}, { secondsLeft });
   };
 
   const previous = (): void => {
@@ -346,7 +418,7 @@ export const createAudioPlayer = (
   };
 
   const advanceAtEnd = (): void => {
-    if (!media.ended || !state.isPlaying) return;
+    if (!mixer.getElement().ended || !state.isPlaying) return;
     // A track removed from the playlist in the bar plays once to its end.
     const isRemoved =
       state.playlistId !== null &&
@@ -381,6 +453,7 @@ export const createAudioPlayer = (
     const { playlistId, loadedTrackId } = state;
     const before = JSON.stringify(membersOf(playlistId));
     change();
+    mixer.drop((id) => findTrack(id) === null);
     if (order !== null) order = pruneOrder(order, libraryIds());
     if (loadedTrackId === null) return;
     const isGone =
@@ -389,6 +462,7 @@ export const createAudioPlayer = (
     if (isGone) {
       leavePlaylist();
       abandonLoad();
+      mixer.silence();
       update(NOTHING_LOADED);
       return;
     }
@@ -412,8 +486,7 @@ export const createAudioPlayer = (
   });
 
   const applyVolume = (volume: number, isMuted: boolean): void => {
-    media.volume = volume;
-    media.muted = isMuted;
+    mixer.setVolume(volume, isMuted);
     update({ volume, isMuted });
   };
 
@@ -435,22 +508,6 @@ export const createAudioPlayer = (
     if (remembered.shuffle !== state.isShuffled) toggleShuffle();
     isRestoring = false;
   };
-
-  media.addEventListener('ended', advanceAtEnd);
-  media.addEventListener('timeupdate', advanceAtEnd);
-  media.addEventListener('timeupdate', notify);
-  media.addEventListener('durationchange', notify);
-  media.addEventListener('pause', () => {
-    if (hasSource() && media.paused && !media.ended) {
-      update({ isPlaying: false });
-    }
-  });
-  media.addEventListener('play', () => {
-    if (hasSource() && !media.paused) update({ isPlaying: true });
-  });
-  media.addEventListener('error', () => {
-    if (hasSource()) update({ isPlaying: false, hasFailed: true });
-  });
 
   return {
     subscribe: (listener) => {
@@ -496,7 +553,7 @@ export const createAudioPlayer = (
     getRemembered,
     restore,
     stopSound: () => {
-      media.pause();
+      mixer.pause();
     },
   };
 };

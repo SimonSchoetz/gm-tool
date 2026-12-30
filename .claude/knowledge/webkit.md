@@ -111,3 +111,31 @@ A value read straight from the element can therefore differ between two calls of
 **Citation:** [fix_2: ran a Swift script driving a WKWebView with mouse `NSEvent`s and `_simulateMouseMove:` against an `input type=range` with and without a capture taken on `pointerdown` — observed with it no `change` event, a value unmoved by the drag and changed by a later hover over the thumb, without it `pointerup` and `change` on the input after a release outside it] [fix_3: web fetch `https://raw.githubusercontent.com/WebKit/WebKit/main/Source/WebCore/html/shadow/SliderThumbElement.cpp` — `startDragging` on `mousedown`, `change` and `stopDragging` on `mouseup`, the value set from `mousemove` while in drag mode] [fix_4: web fetch `https://bugs.webkit.org/show_bug.cgi?id=219636` — "setPointerCapture breaks range inputs"]
 
 The thumb starts its drag on `mousedown` and ends it in its own `mouseup` handler (WebKit `Source/WebCore/html/shadow/SliderThumbElement.cpp`), which a capture on the input bypasses (WebKit bug 219636); without a capture the input still gets `pointerup` when the button is released outside it.
+
+## In WKWebView on macOS 27.2.1 with `mediaTypesRequiringUserActionForPlayback = []`, two `<audio>` elements play at once and the second can be started from a `setTimeout` callback
+
+**Verified at:** macOS 27.2.1, 2026-12-30
+**Citation:** [architect_1: ran a Swift script hosting an off-screen WKWebView with that setting, page `visibilityState` `hidden`, files from a custom `asset` scheme, calling `play()` on a second `<audio>` after a `setTimeout` of 1 s that followed the start of a volume ramp on the first — observed `currentTime` +1.00 and +0.72 within the next second and both `paused` false]
+
+No gesture occurred at any point, and in the same run a second element also started from a `timeupdate` handler and a third from an `ended` handler. The tones were near-silent, so audible mixing was not checked.
+
+## In WKWebView on macOS 27.2.1, an off-screen page reading `hidden` runs a 20 ms `setInterval` once a second while audio plays, and a dedicated worker's 20 ms interval keeps its rate
+
+**Verified at:** macOS 27.2.1, 2026-12-30
+**Citation:** [architect_6: ran a Swift script hosting an off-screen WKWebView playing one unmuted element, timing a page interval and a same-origin worker's interval under `script-src 'self'` over the same 3 s — observed `visibilityState` `hidden`, 8 page ticks with a largest gap of 1000 ms, and 127 worker messages with a largest gap of 29 ms]
+
+Of these two clocks, only the worker's can step a fade every 20 ms in that state. A minimised window, a hidden app and other ways of driving a ramp were not tried.
+
+## In WKWebView on macOS 27.2.1, an off-screen page reading `hidden` that plays one element muted or at volume 0 gets no `timeupdate` after about 7 s, while the element keeps playing
+
+**Verified at:** macOS 27.2.1, 2026-12-30
+**Citation:** [architect_7: ran a Swift script hosting an off-screen WKWebView playing a 40 s file, muted in one run and at `volume` 0 in another, read by the host 30 s after load — observed `visibilityState` `hidden`, `paused` false, `currentTime` 31.00 and 30.94, and the last `timeupdate` at 7.0 s and 6.9 s; an unmuted control still received them at 31 s]
+
+Events arrived again after the host had run script in the page.
+
+## In WKWebView on macOS 27.2.1, a hidden off-screen page playing muted or at volume 0 does not start the next file from `ended` until something runs the page again
+
+**Verified at:** macOS 27.2.1, 2026-12-30
+**Citation:** [architect_8: ran a Swift script hosting an off-screen WKWebView chaining 8 s files from `ended`, muted in one run and at `volume` 0 in another, with a 20 ms worker interval — observed at 30 s the first file `ended` true with no `ended` handler run and the last worker message at 7.1 s; the next file started at 31 s, after the host's read; an unmuted control had started its fourth file by 25 s]
+
+The worker's messages stop with the media events, so a worker clock does not prevent this. The only thing tried that ran the page again was a script call from the host, not showing the window or a media key.

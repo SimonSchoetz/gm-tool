@@ -7,6 +7,8 @@ const PLAYLIST: PlayablePlaylist = {
   id: 'playlist-1',
   trackIds: ['a', 'b'],
   starts_with: 'resume',
+  comes_in: 'full',
+  between_tracks: 'none',
   shuffle: 0,
   repeat_mode: 'all',
   resume_track_id: 'b',

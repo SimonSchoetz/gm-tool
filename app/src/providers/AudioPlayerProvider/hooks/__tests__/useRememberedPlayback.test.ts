@@ -6,6 +6,7 @@ import { buildPlaylist } from '@/__tests__/support/buildPlaylist';
 import { stubMediaElement } from '@/__tests__/support/stubMediaElement';
 import { queryClient, TanstackQueryClientProvider } from '@/data-access-layer';
 import { createAudioPlayer } from '../../helper/createAudioPlayer';
+import { fakeFadeClock } from '../../helper/__tests__/support/fakeFadeClock';
 import { useRememberedPlayback } from '../useRememberedPlayback';
 
 const getSetting = vi.hoisted(() => vi.fn<typeof settingsDb.getSetting>());
@@ -37,7 +38,10 @@ const STORED = {
 let media: ReturnType<typeof stubMediaElement>;
 
 const renderMemory = async () => {
-  const player = createAudioPlayer((id) => Promise.resolve(`asset://${id}`));
+  const player = createAudioPlayer(
+    (id) => Promise.resolve(`asset://${id}`),
+    fakeFadeClock().clock,
+  );
   const view = renderHook(
     ({ isLibraryLoaded }) => {
       useRememberedPlayback(player, isLibraryLoaded);
