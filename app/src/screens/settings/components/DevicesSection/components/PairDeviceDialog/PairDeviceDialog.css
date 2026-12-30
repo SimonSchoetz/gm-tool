@@ -49,10 +49,6 @@
 .pair-device-dialog--code-input {
   width: calc(var(--font-size-xl) * 6);
   align-self: center;
-  padding: var(--spacing-sm);
-  border: solid var(--border-thin) var(--color-primary);
-  border-radius: var(--radius-md);
-  font-family: var(--font-family-mono);
   font-size: var(--font-size-xl);
   letter-spacing: 7px; /* one-off*/
   text-align: center;

@@ -96,6 +96,7 @@ export const DeleteDialog: FCProps<Props> = ({
           <Input
             ref={inputRef}
             className='delete-dialog-input'
+            variant='danger'
             glowColor='danger'
             placeholder={confirmText}
             value={confirmInput}

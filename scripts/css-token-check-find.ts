@@ -1,7 +1,14 @@
 // Finds raw values in a stylesheet that equal what a design token resolves to, comparing canonical forms: colours as `r,g,b,a` whether written as hex, `rgb()` or `alpha(from … / …)`, lengths as px at a 16px root.
 // A value is compared only with the token family its property belongs to, so `border-radius: 8px` matches `--radius-md` and never `--spacing-sm`: an exact match inside a family is a real duplicate, one across families a numeric coincidence. A property in no family is not checked. A token in no family, or whose value is compound (a shadow, a `calc()`), is skipped.
-// Also finds each custom property a component stylesheet uses without the prefix of its component or of one above it in the same module.
+// Also finds each custom property a component stylesheet uses, or a `.ts` or `.tsx` file declares, without the prefix of its component or of one above it in the same module.
 import path from 'path';
+import { isTestFile, SOURCE_ROOT } from './app-source-files.ts';
+import {
+  descendantsOf,
+  parseTypeScript,
+  positionOf,
+  ts,
+} from './parse-typescript.ts';
 
 type TokenIndex = Map<string, string[]>;
 
@@ -12,7 +19,7 @@ type RawValueHit = {
   tokens: string[];
 };
 
-type PrefixHit = {
+export type PrefixHit = {
   line: number;
   column: number;
   name: string;
@@ -23,7 +30,6 @@ const ROOT_FONT_SIZE_PX = 16;
 const ONE_OFF_MARKER = 'one-off';
 const OPAQUE_ALPHA = 1;
 
-const STYLESHEETS_ROOT = 'app/src/';
 const NON_COMPONENT_STYLES_ROOT = 'app/src/styles/';
 
 const BORDER_SIDE =
@@ -64,8 +70,13 @@ const familyOfToken = (name: string) =>
 
 export const isComponentStylesheet = (repositoryPath: string) =>
   repositoryPath.endsWith('.css') &&
-  repositoryPath.startsWith(STYLESHEETS_ROOT) &&
+  repositoryPath.startsWith(SOURCE_ROOT) &&
   !repositoryPath.startsWith(NON_COMPONENT_STYLES_ROOT);
+
+export const isComponentSource = (repositoryPath: string) =>
+  /\.tsx?$/.test(repositoryPath) &&
+  repositoryPath.startsWith(SOURCE_ROOT) &&
+  !isTestFile(repositoryPath);
 
 const NON_DECLARATION_TEXT =
   /\/\*[\s\S]*?\*\/|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|url\([^)]*\)/g;
@@ -139,7 +150,7 @@ const canonicalKey = (value: string) => {
 };
 
 // Comments, strings and url() contents are blanked in place, so offsets into the result are offsets into the source.
-const blankNonDeclarationText = (css: string) => {
+export const blankNonDeclarationText = (css: string) => {
   const oneOffLines = new Set<number>();
   const text = css.replace(NON_DECLARATION_TEXT, (match, offset: number) => {
     if (match.startsWith('/*')) {
@@ -155,10 +166,10 @@ const blankNonDeclarationText = (css: string) => {
   return { text, oneOffLines };
 };
 
-const lineAt = (text: string, offset: number) =>
+export const lineAt = (text: string, offset: number) =>
   text.slice(0, offset).split('\n').length;
 
-const columnAt = (text: string, offset: number) =>
+export const columnAt = (text: string, offset: number) =>
   offset - text.lastIndexOf('\n', offset - 1);
 
 const declarationsOf = (text: string) =>
@@ -278,21 +289,26 @@ const kebabCase = (componentName: string) =>
 const isAboveInModule = (componentFile: string, stylesheet: string) => {
   const directory = `${path.posix.dirname(componentFile)}/`;
   return (
-    directory !== STYLESHEETS_ROOT &&
+    directory !== SOURCE_ROOT &&
     path.posix.basename(directory) !== COMPONENTS_FOLDER &&
     stylesheet.startsWith(directory)
   );
 };
 
-const ownersOf = (stylesheet: string, componentFiles: string[]) => {
-  const ownerFiles = componentFiles.filter((file) =>
-    isAboveInModule(file, stylesheet),
+// A helper, hook or constants file is named for no component, so only the components above it own what it declares.
+const isNamedForComponent = (file: string) =>
+  !file.endsWith('.ts') ||
+  /^[A-Z][A-Za-z0-9]*$/.test(path.posix.parse(file).name);
+
+const ownersOf = (file: string, componentFiles: string[]) => {
+  const ownerFiles = componentFiles.filter((componentFile) =>
+    isAboveInModule(componentFile, file),
   );
   return [
     ...new Set(
-      [stylesheet, ...ownerFiles].map((file) =>
-        kebabCase(path.posix.parse(file).name),
-      ),
+      [file, ...ownerFiles]
+        .filter(isNamedForComponent)
+        .map((owner) => kebabCase(path.posix.parse(owner).name)),
     ),
   ];
 };
@@ -320,5 +336,57 @@ export const findPrefixHits = (
     const position = match.index + match[0].length - name.length;
     const line = lineAt(text, position);
     return [{ line, column: columnAt(text, position), name, owners }];
+  });
+};
+
+const literalsOf = (node: ts.Node): ts.StringLiteralLike[] => {
+  if (ts.isStringLiteralLike(node)) return [node];
+  if (
+    ts.isAsExpression(node) ||
+    ts.isSatisfiesExpression(node) ||
+    ts.isParenthesizedExpression(node)
+  ) {
+    return literalsOf(node.expression);
+  }
+  return ts.isConditionalExpression(node)
+    ? [node.whenTrue, node.whenFalse].flatMap(literalsOf)
+    : [];
+};
+
+// A style object's key or the first argument of `setProperty`; a name held by a variable is not seen.
+const declaredNameNode = (node: ts.Node): ts.Node | null => {
+  if (ts.isPropertyAssignment(node)) {
+    return ts.isComputedPropertyName(node.name)
+      ? node.name.expression
+      : node.name;
+  }
+  if (
+    ts.isCallExpression(node) &&
+    ts.isPropertyAccessExpression(node.expression) &&
+    node.expression.name.text === 'setProperty'
+  ) {
+    return node.arguments.at(0) ?? null;
+  }
+  return null;
+};
+
+export const findDeclaredPrefixHits = (
+  source: string,
+  file: string,
+  componentFiles: string[],
+): PrefixHit[] => {
+  const owners = ownersOf(file, componentFiles);
+  return descendantsOf(parseTypeScript(file, source)).flatMap((node) => {
+    const nameNode = declaredNameNode(node);
+    if (!nameNode) return [];
+    return literalsOf(nameNode)
+      .filter(
+        ({ text }) => text.startsWith('--') && !hasOwnerPrefix(text, owners),
+      )
+      .map((literal) => ({
+        ...positionOf(literal),
+        name: literal.text,
+        owners,
+      }));
   });
 };

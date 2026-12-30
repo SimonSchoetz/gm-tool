@@ -54,3 +54,37 @@
   color: var(--color-fg-muted);
   cursor: not-allowed;
 }
+
+/* The variants tie in specificity with the rules above, so they stay below them. */
+.input--danger:focus {
+  color: var(--color-danger);
+}
+
+.input--bare {
+  border-bottom: none;
+  line-height: normal;
+}
+
+.input--bare,
+.input--bare:focus,
+.input--bare:hover:not(:read-only) {
+  color: var(--color-text);
+}
+
+.input--bare:hover:not(:read-only) {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.input--bare:hover:not(:read-only)::placeholder {
+  color: var(--color-text-muted);
+}
+
+.input--inset {
+  padding: 0 var(--spacing-sm);
+}
+
+.input--code {
+  border: var(--border-thin) solid var(--color-primary);
+  font-family: var(--font-family-mono);
+}
