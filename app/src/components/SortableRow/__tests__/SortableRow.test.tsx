@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ReorderableNavList } from '../ReorderableNavList';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { stubScrollIntoView } from '@/__tests__/support/stubScrollIntoView';
+import { waitOutDrag } from '@/__tests__/support/waitOutDrag';
+import { ReorderableNavList } from '../../ReorderableNavList';
 
 const onSelect = vi.fn();
 const onReorder = vi.fn();
 const scrollIntoView = vi.fn();
 
-// Applies each save, as the data layer's cache write does.
 const StatefulList = ({ labels }: { labels: string[] }) => {
   const [ids, setIds] = useState(labels);
   return (
@@ -37,22 +38,12 @@ const entry = (name: string) => screen.getByRole('menuitem', { name });
 
 const queryMenu = () => screen.queryByRole('menu');
 
-// dnd-kit keeps its document click listener for 50 ms after a drag ends.
-const waitOutDrag = () =>
-  new Promise((resolve) => {
-    setTimeout(resolve, 60);
-  });
-
-describe('ReorderableNavList move menu', () => {
+describe('SortableRow move menu', () => {
   beforeEach(() => {
     onSelect.mockReset();
     onReorder.mockReset();
     scrollIntoView.mockReset();
-    Element.prototype.scrollIntoView = scrollIntoView;
-  });
-
-  afterEach(() => {
-    Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+    stubScrollIntoView(scrollIntoView);
   });
 
   it('opens on a click of the handle without selecting the row, with the moves that change nothing disabled', async () => {

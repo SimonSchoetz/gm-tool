@@ -9,6 +9,8 @@ import type * as queueService from '@services/encounterQueueService';
 import type * as tableConfigService from '@services/tableConfigService';
 import { buildEncounter } from '@/__tests__/support/buildEncounter';
 import { buildEncounterQueueItem } from '@/__tests__/support/buildEncounterQueueItem';
+import { stubScrollIntoView } from '@/__tests__/support/stubScrollIntoView';
+import { waitOutDrag } from '@/__tests__/support/waitOutDrag';
 import { queryClient, TanstackQueryClientProvider } from '@/data-access-layer';
 import { EncounterQueue } from '../EncounterQueue';
 
@@ -97,10 +99,8 @@ describe('EncounterQueue', () => {
 
   afterEach(async () => {
     vi.useRealTimers();
-    // dnd-kit keeps its document click listener, which swallows the click that follows a drag, for 50 ms after the drag ends; a click in the next test must not meet it.
-    await new Promise((resolve) => {
-      setTimeout(resolve, 60);
-    });
+    // A click in the next test must not meet dnd-kit's click stopper.
+    await waitOutDrag();
   });
 
   it('saves a dragged selected entry with the other selected entries adjacent in their original order', async () => {
@@ -306,7 +306,7 @@ describe('EncounterQueue', () => {
 
   it('scrolls to the handle after a keyboard move that leaves the chosen entry at its position', async () => {
     const scrollIntoView = vi.fn();
-    Element.prototype.scrollIntoView = scrollIntoView;
+    stubScrollIntoView(scrollIntoView);
     const user = userEvent.setup();
     await renderQueue(['item-1', 'item-5']);
 
@@ -319,6 +319,5 @@ describe('EncounterQueue', () => {
     expect(reorderQueueItems.mock.calls).toEqual([
       [['item-2', 'item-3', 'item-4', 'item-1', 'item-5']],
     ]);
-    Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
   });
 });

@@ -58,7 +58,6 @@ export const SortableRow = ({
     if (isDragging) draggedSincePressRef.current = true;
   }, [isDragging]);
 
-  // Joined, since the queue passes a new `items` array on every render; a move of a block can leave this row's own index unchanged.
   const order = items.join();
   useEffect(() => {
     if (!scrollRequestedRef.current) return;

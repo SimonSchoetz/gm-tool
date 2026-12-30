@@ -49,7 +49,7 @@ export const GlassPanel = ({
       )}
       style={{
         ...style,
-        ...(engagedTint && { '--border-fx-tint': engagedTint }),
+        ...(engagedTint && { '--rt-glass-panel-tint': engagedTint }),
       }}
       {...props}
     >

@@ -1,7 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
-import { AnchoredPopup } from '@/components/AnchoredPopup/AnchoredPopup';
-import { MenuOptionRow } from '@/components/MenuOptionRow/MenuOptionRow';
-import { PopupSurface } from '@/components/PopupSurface/PopupSurface';
+import { AnchoredPopup } from '../../../AnchoredPopup/AnchoredPopup';
+import { MenuOptionRow } from '../../../MenuOptionRow/MenuOptionRow';
+import { PopupSurface } from '../../../PopupSurface/PopupSurface';
 import { FCProps } from '@/types/fcProps.type';
 import type { MoveOrders } from '@/util/getMoveOrders';
 import { focusMenuEntry } from './helper/focusMenuEntry';
@@ -74,7 +74,9 @@ export const RowMoveMenu: FCProps<Props> = ({
           aria-label={`Move ${rowName}`}
           onKeyDown={onKeyDown}
         >
-          {heading && <div className='row-move-menu-heading'>{heading}</div>}
+          {heading && (
+            <div className='row-move-menu-heading label'>{heading}</div>
+          )}
           {ROW_MOVE_ENTRIES.map(({ move, label, Icon }) => (
             <MenuOptionRow
               key={move}

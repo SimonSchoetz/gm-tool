@@ -4,7 +4,4 @@
 
 .row-move-menu-heading {
   padding: var(--spacing-xs);
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-md);
-  color: var(--color-fg-muted);
 }

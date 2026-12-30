@@ -83,3 +83,10 @@ A press without movement therefore already counts as a drag: in the run, a click
 **Citation:** [architect_3: ran `npx vitest run` on a scratch `DndContext` with `PointerSensor` and that constraint, one sortable item, its handle `div` inside its row `div`, each with an `onClick`, and a `user.click` on the handle — observed the handle's `onClick`, then the row's, and no `onDragStart`]
 
 A handle can therefore carry a click action of its own, which has to stop propagation when the row's `onClick` must not run.
+
+## `@dnd-kit/core`'s `KeyboardSensor` replaces its default `keyboardCodes` with the given object, without merging the two
+
+**Verified at:** @dnd-kit/core 6.3.1
+**Citation:** [code-reviewer_1: `app/node_modules/@dnd-kit/core/dist/core.esm.js:1183,1347` — both reads take `keyboardCodes = defaultKeyboardCodes` in a destructuring, so the default applies only when the option is absent]
+
+An object that changes one of `start`, `cancel` and `end` has to name all three.
