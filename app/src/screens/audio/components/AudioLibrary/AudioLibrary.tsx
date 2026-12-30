@@ -5,9 +5,11 @@ import type { AudioTrack } from '@db/audio-track';
 import { shownTrackName } from '@domain/audio-tracks';
 import { SearchInput } from '@/components/SearchInput/SearchInput';
 import { useAddAudioTracks, useAudioTracks } from '@/data-access-layer';
+import { useLibrarySort } from '@/hooks/useLibrarySort';
 import { AudioAddButton } from '../AudioAddButton/AudioAddButton';
 import { AudioAddStatus } from '../AudioAddStatus/AudioAddStatus';
 import { AudioTrackRow } from './components/AudioTrackRow';
+import { LibrarySortLine } from './components/LibrarySortLine';
 import {
   getFocusAfterDelete,
   type FocusTarget,
@@ -28,6 +30,7 @@ export const AudioLibrary = () => {
     addTracks,
     dismissFailures,
   } = useAddAudioTracks(null);
+  const { sort, setSort } = useLibrarySort();
   const [searchTerm, setSearchTerm] = useState('');
   const [heldTrack, setHeldTrack] = useState<HeldTrack | null>(null);
   const [focusTarget, setFocusTarget] = useState<FocusTarget | null>(null);
@@ -38,7 +41,7 @@ export const AudioLibrary = () => {
   if (!hasTracks && searchTerm !== '') {
     setSearchTerm('');
   }
-  const visibleTracks = getVisibleTracks(tracks, searchTerm, heldTrack);
+  const visibleTracks = getVisibleTracks(tracks, searchTerm, heldTrack, sort);
   const onFocusTaken = () => {
     setFocusTarget(null);
   };
@@ -109,6 +112,7 @@ export const AudioLibrary = () => {
         pickedTotal={pickedTotal}
         onDismiss={dismissFailures}
       />
+      {hasTracks && <LibrarySortLine sort={sort} onSort={setSort} />}
       {hasTracks ? (
         <ul
           ref={listRef}

@@ -1,0 +1,30 @@
+.library-sort-line {
+  display: flex;
+  gap: var(--spacing-md);
+  padding-inline: var(--spacing-sm);
+}
+
+.library-sort-line-button {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs) 0;
+  color: var(--color-primary);
+
+  &:hover {
+    color: var(--color-fg);
+  }
+}
+
+.library-sort-line-chevron {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.library-sort-line-chevron--inactive {
+  color: transparent;
+}
+
+.library-sort-line-chevron--ascending {
+  rotate: 180deg;
+}

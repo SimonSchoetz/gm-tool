@@ -1,10 +1,11 @@
 import { ReactNode, useEffect, useState } from 'react';
-import { shownTrackName, sortTracks } from '@domain/audio-tracks';
+import { shownTrackName, sortLibraryTracks } from '@domain/audio-tracks';
 import {
   useAudioTracks,
   useFetchAudioTrackUrl,
   usePlaylists,
 } from '@/data-access-layer';
+import { useLibrarySort } from '@/hooks/useLibrarySort';
 import type { FCProps } from '@/types/fcProps.type';
 import { AudioPlayerContext } from './AudioPlayerContext';
 import { createAudioPlayer } from './helper/createAudioPlayer';
@@ -18,14 +19,16 @@ export const AudioPlayerProvider: FCProps<Props> = ({ children }) => {
   const [player] = useState(() =>
     createAudioPlayer(fetchAudioTrackUrl, createFadeClock()),
   );
-  const { tracks, isLoaded } = useAudioTracks();
+  const { tracks, isLoaded: areTracksLoaded } = useAudioTracks();
+  const { sort, isLoaded: isSortLoaded } = useLibrarySort();
+  const isLibraryLoaded = areTracksLoaded && isSortLoaded;
 
   useEffect(() => {
-    if (!isLoaded) return;
+    if (!isLibraryLoaded) return;
     player.setLibrary(
-      sortTracks(tracks, (track) => shownTrackName(track.name)),
+      sortLibraryTracks(tracks, sort, (track) => shownTrackName(track.name)),
     );
-  }, [player, tracks, isLoaded]);
+  }, [player, tracks, sort, isLibraryLoaded]);
 
   const { playlists, isLoaded: arePlaylistsLoaded } = usePlaylists();
 
@@ -34,7 +37,7 @@ export const AudioPlayerProvider: FCProps<Props> = ({ children }) => {
   }, [player, playlists, arePlaylistsLoaded]);
 
   // Below the effects above: the player needs the library and the playlists before it can restore a track.
-  useRememberedPlayback(player, isLoaded && arePlaylistsLoaded);
+  useRememberedPlayback(player, isLibraryLoaded && arePlaylistsLoaded);
 
   useEffect(
     () => () => {

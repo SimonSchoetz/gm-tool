@@ -13,3 +13,8 @@ export { REPEAT_MODES } from './repeatModes.ts';
 export type { RepeatMode } from './repeatModes.ts';
 export { shownTrackName } from './shownTrackName.ts';
 export { sortTracks } from './sortTracks.ts';
+export {
+  DEFAULT_LIBRARY_SORT,
+  sortLibraryTracks,
+} from './sortLibraryTracks.ts';
+export type { LibrarySort } from './sortLibraryTracks.ts';

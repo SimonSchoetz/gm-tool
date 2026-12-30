@@ -21,6 +21,10 @@ const SETTINGS_SCHEMAS = {
     playlist_id: z.string().nullable().default(null),
     position_ms: z.int().min(0),
   }),
+  audioLibrarySort: z.object({
+    key: z.enum(['name', 'added']),
+    direction: z.enum(['asc', 'desc']),
+  }),
 } as const;
 
 export type SettingsKey = keyof typeof SETTINGS_SCHEMAS;

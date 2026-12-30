@@ -8,7 +8,7 @@ import { SearchInput } from '@/components/SearchInput/SearchInput';
 import { useAudioTracks, usePlaylists } from '@/data-access-layer';
 import { FCProps } from '@/types/fcProps.type';
 import { formatDuration } from '@/util/formatDuration';
-import { shownTrackName } from '@domain/audio-tracks';
+import { DEFAULT_LIBRARY_SORT, shownTrackName } from '@domain/audio-tracks';
 import { getVisibleTracks } from '../../../../helper/getVisibleTracks';
 import { getAddButtonLabel } from './helper/getAddButtonLabel';
 import { toggleTickedId } from './helper/toggleTickedId';
@@ -35,7 +35,12 @@ export const AddFromLibraryDialog: FCProps<Props> = ({
   const title = `Add to ${playlistName}`;
   const memberIds =
     playlists.find(({ id }) => id === playlistId)?.trackIds ?? [];
-  const visibleTracks = getVisibleTracks(tracks, searchTerm, null);
+  const visibleTracks = getVisibleTracks(
+    tracks,
+    searchTerm,
+    null,
+    DEFAULT_LIBRARY_SORT,
+  );
   const addLabel = getAddButtonLabel(tickedIds.length);
 
   const changePopupState: Dispatch<SetStateAction<'open' | 'closed'>> = (

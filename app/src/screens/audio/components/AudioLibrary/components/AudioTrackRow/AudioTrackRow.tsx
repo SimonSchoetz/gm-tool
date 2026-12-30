@@ -7,6 +7,7 @@ import {
 import type { AudioTrack } from '@db/audio-track';
 import { shownTrackName } from '@domain/audio-tracks';
 import { shownPlaylistName } from '@domain/playlists';
+import { getDateString } from '@util';
 import { ClickableIcon } from '@/components/ClickableIcon/ClickableIcon';
 import { Input } from '@/components/Input/Input';
 import { useAudioTracks, usePlaylists } from '@/data-access-layer';
@@ -51,6 +52,7 @@ export const AudioTrackRow: FCProps<Props> = ({
     setValue(typed);
     updateTrack(track.id, { name: typed });
   });
+  const added = getDateString(track.created_at);
   const length = formatDuration(track.duration_ms);
   const displayName = shownTrackName(track.name);
   const isLoadedTrack = loadedTrackId === track.id;
@@ -125,6 +127,7 @@ export const AudioTrackRow: FCProps<Props> = ({
         onBlur={onBlur}
         onKeyDown={blurOnEnter}
       />
+      <span className='audio-track-row-added'>{added}</span>
       <span className='audio-track-row-length'>{length}</span>
       <TrackPlaylistsButton trackId={track.id} trackName={displayName} />
       <ClickableIcon

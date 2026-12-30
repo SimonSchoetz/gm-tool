@@ -14,11 +14,23 @@
   min-width: 0;
 }
 
+.audio-track-row-added,
 .audio-track-row-length {
   flex-shrink: 0;
   font-family: var(--font-family-mono);
   font-size: var(--font-size-md);
   color: var(--color-fg-muted);
+}
+
+.audio-track-row-added {
+  width: 12ch;
+  text-align: right;
+}
+
+@media (width < 900px) /* one-off */ {
+  .audio-track-row-added {
+    display: none;
+  }
 }
 
 .audio-track-row--loaded .audio-track-row-name {
