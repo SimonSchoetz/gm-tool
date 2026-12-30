@@ -17,6 +17,7 @@ export type AudioPlayerHandle = Pick<
   | 'setVolume'
   | 'toggleMute'
   | 'getPosition'
+  | 'previewPosition'
   | 'getDuration'
 >;
 

@@ -51,6 +51,7 @@ export type AudioPlayer = {
   setVolume: (volume: number) => void;
   toggleMute: () => void;
   getPosition: () => number;
+  previewPosition: (seconds: number | null) => void;
   getDuration: () => number | null;
   getRemembered: () => SettingsValueMap['audioPlayer'];
   restore: (remembered: SettingsValueMap['audioPlayer']) => void;
@@ -132,6 +133,8 @@ export const createAudioPlayer = (
   let pendingPosition = 0;
   let seekedTo = 0;
   let position = 0;
+  // Keyed by its track, so a track loaded meanwhile shows its own place.
+  let preview: { trackId: string | null; seconds: number } | null = null;
   let duration: number | null = null;
 
   const hasSource = (): boolean => mixer.getElement().hasAttribute('src');
@@ -448,6 +451,12 @@ export const createAudioPlayer = (
     moveTo(seconds);
   };
 
+  const previewPosition = (seconds: number | null): void => {
+    preview =
+      seconds === null ? null : { trackId: state.loadedTrackId, seconds };
+    for (const listener of listeners) listener();
+  };
+
   // A list change that leaves the loaded track's playlist as it was touches neither order nor place.
   const followLists = (change: () => void): void => {
     const { playlistId, loadedTrackId } = state;
@@ -548,7 +557,9 @@ export const createAudioPlayer = (
     toggleMute: () => {
       applyVolume(state.volume, !state.isMuted);
     },
-    getPosition: () => position,
+    getPosition: () =>
+      preview?.trackId === state.loadedTrackId ? preview.seconds : position,
+    previewPosition,
     getDuration: () => duration,
     getRemembered,
     restore,

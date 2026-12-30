@@ -405,6 +405,30 @@ describe('createAudioPlayer', () => {
     expect(player.getPosition()).toBe(0);
   });
 
+  it('gives a previewed position in place of the played one without remembering it, and not for a track loaded meanwhile', async () => {
+    const player = await createLoadedPlayer('a');
+    const listener = vi.fn();
+    player.subscribe(listener);
+    media.element().currentTime = 20;
+    media.element().dispatchEvent(new Event('timeupdate'));
+    listener.mockClear();
+    const remembered = player.getRemembered().position_ms;
+
+    player.previewPosition(60);
+
+    expect(listener).toHaveBeenCalled();
+    expect(player.getPosition()).toBe(60);
+    expect(player.getRemembered().position_ms).toBe(remembered);
+
+    player.previewPosition(null);
+    expect(player.getPosition()).toBe(20);
+    player.previewPosition(60);
+
+    player.pressTrack('b');
+    await settle();
+    expect(player.getPosition()).toBe(0);
+  });
+
   it('holds a jump made before the file arrived and applies it then, and starts the next load at 0', async () => {
     const player = createAudioPlayer(fetchUrl, fade.clock);
     player.setLibrary(LIBRARY);

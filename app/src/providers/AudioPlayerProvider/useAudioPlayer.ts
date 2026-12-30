@@ -13,6 +13,7 @@ type UseAudioPlayerReturn = AudioPlayerState &
     | 'previous'
     | 'next'
     | 'seek'
+    | 'previewPosition'
     | 'toggleShuffle'
     | 'cycleRepeat'
     | 'setVolume'
@@ -32,6 +33,7 @@ export const useAudioPlayer = (): UseAudioPlayerReturn => {
     previous: player.previous,
     next: player.next,
     seek: player.seek,
+    previewPosition: player.previewPosition,
     toggleShuffle: player.toggleShuffle,
     cycleRepeat: player.cycleRepeat,
     setVolume: player.setVolume,

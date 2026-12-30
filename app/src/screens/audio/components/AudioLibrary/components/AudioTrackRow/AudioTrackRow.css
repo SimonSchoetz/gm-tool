@@ -33,8 +33,9 @@
   }
 }
 
-.audio-track-row--loaded .audio-track-row-name {
-  color: var(--color-primary);
+.audio-track-row--loaded {
+  position: relative;
+  isolation: isolate;
 }
 
 .audio-track-row-play,

@@ -13,11 +13,13 @@ import './TrackPlaylistsButton.css';
 type Props = {
   trackId: string;
   trackName: string;
+  isRowLoaded: boolean;
 };
 
 export const TrackPlaylistsButton: FCProps<Props> = ({
   trackId,
   trackName,
+  isRowLoaded,
 }) => {
   const { playlists, addTracks, removeTrack } = usePlaylists();
   const [isOpen, setIsOpen] = useState(false);
@@ -50,6 +52,7 @@ export const TrackPlaylistsButton: FCProps<Props> = ({
         ref={buttonRef}
         className='track-playlists-button'
         icon={listIcon}
+        isActive={isRowLoaded}
         label={`Playlists of ${trackName}`}
         type='button'
         aria-haspopup='dialog'

@@ -1,4 +1,6 @@
 import { formatDuration } from '@/util/formatDuration';
+import { getDurationSeconds } from '@/util/getDurationSeconds';
+import { getProgressPercent } from '@/util/getProgressPercent';
 
 const MS_PER_SECOND = 1000;
 
@@ -21,11 +23,10 @@ export const getTimelineView = (
   storedDurationMs: number | null,
 ): TimelineView => {
   const isLoaded = loadedTrackId !== null;
-  const storedDuration =
-    storedDurationMs === null ? null : storedDurationMs / MS_PER_SECOND;
-  const duration = isLoaded ? (elementDuration ?? storedDuration) : null;
-  const length = duration ?? 0;
-  const value = Math.min(position, length);
+  const duration = isLoaded
+    ? getDurationSeconds(elementDuration, storedDurationMs)
+    : null;
+  const value = Math.min(position, duration ?? 0);
   const playedText = formatSeconds(isLoaded ? position : null);
   const durationText = formatSeconds(duration);
 
@@ -35,6 +36,6 @@ export const getTimelineView = (
     valueText: `${playedText} of ${durationText}`,
     value,
     duration,
-    progress: length === 0 ? 0 : value / length,
+    progress: getProgressPercent(position, duration) / 100,
   };
 };

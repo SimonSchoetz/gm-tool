@@ -20,6 +20,7 @@ import { blurOnEnter } from '@/util/blurOnEnter';
 import { cn } from '@/util/className';
 import { formatDuration } from '@/util/formatDuration';
 import { getPlayPauseLabel } from '@/util/getPlayPauseLabel';
+import { LoadedRowFill } from '../../../LoadedRowFill/LoadedRowFill';
 import { TrackPlaylistsButton } from './components/TrackPlaylistsButton/TrackPlaylistsButton';
 import { getDeleteTrackMessage } from './helper/getDeleteTrackMessage';
 import './AudioTrackRow.css';
@@ -108,9 +109,11 @@ export const AudioTrackRow: FCProps<Props> = ({
       )}
       aria-current={isLoadedTrack}
     >
+      {isLoadedTrack && <LoadedRowFill storedDurationMs={track.duration_ms} />}
       <ClickableIcon
         className='audio-track-row-play'
         icon={playIcon}
+        isActive={isLoadedTrack}
         label={playLabel}
         type='button'
         onMouseDown={onButtonMouseDown}
@@ -129,12 +132,17 @@ export const AudioTrackRow: FCProps<Props> = ({
       />
       <span className='audio-track-row-added'>{added}</span>
       <span className='audio-track-row-length'>{length}</span>
-      <TrackPlaylistsButton trackId={track.id} trackName={displayName} />
+      <TrackPlaylistsButton
+        trackId={track.id}
+        trackName={displayName}
+        isRowLoaded={isLoadedTrack}
+      />
       <ClickableIcon
         ref={deleteRef}
         className='audio-track-row-delete'
         icon={<Trash2Icon />}
         variant='danger'
+        isActive={isLoadedTrack}
         label={`Delete ${displayName}`}
         type='button'
         onMouseDown={onButtonMouseDown}

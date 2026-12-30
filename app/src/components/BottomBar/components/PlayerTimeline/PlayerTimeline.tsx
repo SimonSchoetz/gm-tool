@@ -12,7 +12,7 @@ import { getTimelineView } from './helper/getTimelineView';
 import './PlayerTimeline.css';
 
 export const PlayerTimeline = () => {
-  const { loadedTrackId, seek } = useAudioPlayer();
+  const { loadedTrackId, seek, previewPosition } = useAudioPlayer();
   const { position, duration } = useAudioPlayerTime();
   const { tracks } = useAudioTracks();
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -20,7 +20,7 @@ export const PlayerTimeline = () => {
   const preview = getDragPreview(drag, loadedTrackId);
   const view = getTimelineView(
     loadedTrackId,
-    preview ?? position,
+    position,
     duration,
     loadedTrack?.duration_ms ?? null,
   );
@@ -33,6 +33,7 @@ export const PlayerTimeline = () => {
       seek(seconds);
     } else if (drag.trackId === loadedTrackId) {
       setDrag({ ...drag, seconds });
+      previewPosition(seconds);
     }
   };
 
@@ -43,11 +44,13 @@ export const PlayerTimeline = () => {
   };
 
   const onPointerUp = () => {
+    previewPosition(null);
     if (preview !== null) seek(preview);
     setDrag(null);
   };
 
   const onPointerCancel = () => {
+    previewPosition(null);
     setDrag(null);
   };
 

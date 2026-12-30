@@ -23,8 +23,10 @@
   color: var(--color-fg-muted);
 }
 
-.playlist-track-item--loaded .playlist-track-item-name {
-  color: var(--color-primary);
+.playlist-track-item--loaded {
+  position: relative;
+  isolation: isolate;
+  color: var(--color-fg);
 }
 
 .playlist-track-item-play,

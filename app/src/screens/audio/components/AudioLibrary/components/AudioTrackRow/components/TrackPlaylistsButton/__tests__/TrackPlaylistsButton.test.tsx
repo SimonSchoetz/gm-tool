@@ -33,9 +33,16 @@ describe('TrackPlaylistsButton', () => {
 
   it('adds the track on a tick and removes it on an untick, the popup staying open', async () => {
     const user = userEvent.setup();
-    render(<TrackPlaylistsButton trackId='a' trackName='Alpha' />, {
-      wrapper: TanstackQueryClientProvider,
-    });
+    render(
+      <TrackPlaylistsButton
+        trackId='a'
+        trackName='Alpha'
+        isRowLoaded={false}
+      />,
+      {
+        wrapper: TanstackQueryClientProvider,
+      },
+    );
     await user.click(
       screen.getByRole('button', { name: 'Playlists of Alpha' }),
     );

@@ -10,6 +10,7 @@ import { cn } from '@/util/className';
 import { formatDuration } from '@/util/formatDuration';
 import type { MoveOrders } from '@/util/getMoveOrders';
 import { getPlayPauseLabel } from '@/util/getPlayPauseLabel';
+import { LoadedRowFill } from '../../../LoadedRowFill/LoadedRowFill';
 import './PlaylistTrackItem.css';
 
 type Props = {
@@ -82,9 +83,11 @@ export const PlaylistTrackItem: FCProps<Props> = ({
       menuZIndex={null}
       onMove={onMove}
     >
+      {isLoadedTrack && <LoadedRowFill storedDurationMs={track.duration_ms} />}
       <ClickableIcon
         className='playlist-track-item-play'
         icon={playIcon}
+        isActive={isLoadedTrack}
         label={playLabel}
         type='button'
         onClick={onPlayClick}
@@ -99,6 +102,7 @@ export const PlaylistTrackItem: FCProps<Props> = ({
         className='playlist-track-item-remove'
         icon={removeIcon}
         variant='danger'
+        isActive={isLoadedTrack}
         label={`Remove ${name} from ${playlistName}`}
         type='button'
         onClick={onRemoveClick}

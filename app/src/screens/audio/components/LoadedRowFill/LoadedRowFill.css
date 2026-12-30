@@ -1,0 +1,21 @@
+/* Lies behind the row's content: the row is positioned and isolated, so the fill stays above the row's own ground. */
+.loaded-row-fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    alpha(from var(--color-primary) / 0.12) var(--loaded-row-fill-progress),
+    alpha(from var(--color-primary) / 0.05) var(--loaded-row-fill-progress)
+  );
+}
+
+.loaded-row-fill--playing {
+  background: linear-gradient(
+    to right,
+    alpha(from var(--color-primary) / 0.2) var(--loaded-row-fill-progress),
+    alpha(from var(--color-primary) / 0.06) var(--loaded-row-fill-progress)
+  );
+}
