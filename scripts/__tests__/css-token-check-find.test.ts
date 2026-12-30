@@ -112,6 +112,13 @@ describe('component prefix in a component file', () => {
     ]);
   });
 
+  it('reads a name through a type cast and in both branches of a condition', () => {
+    const source = `const style = { ['--width' as string]: 1 };
+      element.style.setProperty(on ? '--a' : '--b', '1');`;
+
+    expect(reportedNames(source)).toEqual(['--width', '--a', '--b']);
+  });
+
   it('leaves out a name that is only read, compared or commented', () => {
     const source = `// '--width': 1
       const color = style.getPropertyValue('--width');

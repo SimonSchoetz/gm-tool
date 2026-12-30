@@ -40,7 +40,7 @@ const stagedPaths = () =>
     .split('\0')
     .filter(Boolean);
 
-const componentFiles = sourcePaths('.tsx');
+const componentFiles = ['.tsx', 'Plugin.ts'].flatMap(sourcePaths);
 const checkedPaths = process.argv.includes('--staged')
   ? stagedPaths()
   : ['.css', '.ts', '.tsx'].flatMap(sourcePaths);

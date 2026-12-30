@@ -12,7 +12,7 @@ import {
 
 const INPUT_STYLESHEET = 'app/src/components/Input/Input.css';
 
-// The coming playlists work removes the loaded state's colour; the entry goes with it.
+// `AudioTrackRow` colours the name of the loaded track itself instead of through a variant, because that loaded state is due to be removed with the change to playlists. Never add a second entry: another field takes a variant.
 const EXCEPTION = {
   selector: '.audio-track-row--loaded .audio-track-row-name',
   property: 'color',

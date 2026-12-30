@@ -339,7 +339,21 @@ export const findPrefixHits = (
   });
 };
 
-// The literal a style object's key or the first argument of `setProperty` holds; a name held by a variable is not seen.
+const literalsOf = (node: ts.Node): ts.StringLiteralLike[] => {
+  if (ts.isStringLiteralLike(node)) return [node];
+  if (
+    ts.isAsExpression(node) ||
+    ts.isSatisfiesExpression(node) ||
+    ts.isParenthesizedExpression(node)
+  ) {
+    return literalsOf(node.expression);
+  }
+  return ts.isConditionalExpression(node)
+    ? [node.whenTrue, node.whenFalse].flatMap(literalsOf)
+    : [];
+};
+
+// A style object's key or the first argument of `setProperty`; a name held by a variable is not seen.
 const declaredNameNode = (node: ts.Node): ts.Node | null => {
   if (ts.isPropertyAssignment(node)) {
     return ts.isComputedPropertyName(node.name)
@@ -364,9 +378,15 @@ export const findDeclaredPrefixHits = (
   const owners = ownersOf(file, componentFiles);
   return descendantsOf(parseTypeScript(file, source)).flatMap((node) => {
     const nameNode = declaredNameNode(node);
-    if (!nameNode || !ts.isStringLiteralLike(nameNode)) return [];
-    const name = nameNode.text;
-    if (!name.startsWith('--') || hasOwnerPrefix(name, owners)) return [];
-    return [{ ...positionOf(nameNode), name, owners }];
+    if (!nameNode) return [];
+    return literalsOf(nameNode)
+      .filter(
+        ({ text }) => text.startsWith('--') && !hasOwnerPrefix(text, owners),
+      )
+      .map((literal) => ({
+        ...positionOf(literal),
+        name: literal.text,
+        owners,
+      }));
   });
 };
