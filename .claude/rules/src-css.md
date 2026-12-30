@@ -18,6 +18,10 @@ A class (or an attribute a hook sets, such as `data-border-fx`) in `src/styles/`
 
 **A component's stylesheet sets only the classes of its own block.** A look of a child component that differs between its users is a variant of the child — a union-typed prop and a modifier class, as `.claude/rules/src-components.md` — Variant system states — held in the child's own stylesheet, never a rule in the parent's stylesheet on the child's class.
 
+## A class passed to `Input` or `SyncedInput`
+
+**A class a component passes to `Input` or `SyncedInput` never sets, on the field or its placeholder, in any state, a property that `app/src/components/Input/Input.css` sets there, shorthands and longhands included; `font-size` and `width` are the two exceptions.** That stylesheet owns how every text field looks, and a passed class changes the look in one place only. What it does not set, such as `flex`, `min-width`, `align-self`, `text-align` or `font-weight`, stays the caller's. A field that needs another look gets a variant held by `Input`, as "A component never styles a child component's classes" states. Changing how an existing field looks in order to meet this rule is the user's decision.
+
 ## Class naming — flat BEM-ish
 
 - Root element: `block-name` (e.g. `button-wrapper`, `search-input`).
