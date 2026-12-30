@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'fs';
 import path from 'path';
 
 export const REPOSITORY_ROOT = path.resolve(import.meta.dirname, '..');
-const SOURCE_ROOT = 'app/src/';
+export const SOURCE_ROOT = 'app/src/';
 
 const TESTS_FOLDER = '__tests__/';
 

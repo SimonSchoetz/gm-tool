@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import {
   buildTokenIndex,
+  findDeclaredPrefixHits,
   findPrefixHits,
   findRawValueHits,
+  isComponentSource,
   tokenNamesOf,
 } from '../css-token-check-find.ts';
 
@@ -86,5 +88,55 @@ describe('component prefix', () => {
     expect(reportedNames('.a { --color-primary: red; }')).toEqual([
       '--color-primary',
     ]);
+  });
+});
+
+describe('component prefix in a component file', () => {
+  const FOLDER = 'app/src/components/HoloImg';
+  const componentFiles = [`${FOLDER}/HoloImg.tsx`];
+  const reportedNames = (source: string, file = componentFiles[0]) =>
+    findDeclaredPrefixHits(source, file, componentFiles).map((hit) => hit.name);
+
+  it('reports a style key and a setProperty name without the prefix, design tokens included, and accepts the prefixed ones', () => {
+    const source = `const A = () => {
+      element?.style.setProperty('--tilt', '1');
+      element.style.setProperty('--rt-holo-img-tilt', '1');
+      return <img style={{ '--width': 1, ['--color-primary']: 2, '--holo-img-width': 3, ...(on && { '--rt-height': 4 }) }} />;
+    };`;
+
+    expect(reportedNames(source)).toEqual([
+      '--tilt',
+      '--width',
+      '--color-primary',
+      '--rt-height',
+    ]);
+  });
+
+  it('leaves out a name that is only read, compared or commented', () => {
+    const source = `// '--width': 1
+      const color = style.getPropertyValue('--width');
+      const name = on ? '--width' : '--height';`;
+
+    expect(reportedNames(source)).toEqual([]);
+  });
+
+  it('takes the prefix of a helper from the component above it, never from the helper’s own name', () => {
+    const source = `const style = { '--holo-img-x': 1, '--build-style-x': 2 };`;
+
+    expect(reportedNames(source, `${FOLDER}/helper/buildStyle.ts`)).toEqual([
+      '--build-style-x',
+    ]);
+  });
+
+  it('reads the component files under app/src/ and no test', () => {
+    expect(
+      [
+        `${FOLDER}/HoloImg.tsx`,
+        `${FOLDER}/helper/buildStyle.ts`,
+        `${FOLDER}/__tests__/HoloImg.test.tsx`,
+        'app/services/audioService.ts',
+        `${FOLDER}/HoloImg.css`,
+      ].filter(isComponentSource),
+    ).toEqual([`${FOLDER}/HoloImg.tsx`, `${FOLDER}/helper/buildStyle.ts`]);
   });
 });

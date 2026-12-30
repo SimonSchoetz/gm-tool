@@ -1,4 +1,4 @@
-// Reports, in the component stylesheets under `app/src/`, every raw value that equals a token of its property's family in `app/src/styles/variables/` and every custom property that lacks its component's prefix, and exits 1 when there is one. `--staged` limits the report to the stylesheets staged for commit.
+// Reports, in the component stylesheets under `app/src/`, every raw value that equals a token of its property's family in `app/src/styles/variables/` and every custom property that lacks its component's prefix, and, in the `.ts` and `.tsx` files there that are no tests, every custom property declared without that prefix; exits 1 when there is one. `--staged` limits the report to the files staged for commit.
 import { execFileSync } from 'child_process';
 import {
   readRepositoryFile,
@@ -7,10 +7,13 @@ import {
 } from './app-source-files.ts';
 import {
   buildTokenIndex,
+  findDeclaredPrefixHits,
   findPrefixHits,
   findRawValueHits,
+  isComponentSource,
   isComponentStylesheet,
   tokenNamesOf,
+  type PrefixHit,
 } from './css-token-check-find.ts';
 
 const VARIABLES_ROOT = 'app/src/styles/variables/';
@@ -38,13 +41,28 @@ const stagedPaths = () =>
     .filter(Boolean);
 
 const componentFiles = sourcePaths('.tsx');
-const stylesheets = (
-  process.argv.includes('--staged') ? stagedPaths() : sourcePaths('.css')
-).filter(isComponentStylesheet);
+const checkedPaths = process.argv.includes('--staged')
+  ? stagedPaths()
+  : ['.css', '.ts', '.tsx'].flatMap(sourcePaths);
 
 let rawValueCount = 0;
 let prefixCount = 0;
-for (const stylesheet of stylesheets) {
+
+const reportPrefixHits = (file: string, hits: PrefixHit[]) => {
+  for (const hit of hits) {
+    prefixCount++;
+    const prefixes = hit.owners
+      .map((owner) => `--${owner}- or --rt-${owner}-`)
+      .join(', ');
+    const fault =
+      prefixes === ''
+        ? 'is declared where no component owns it'
+        : `is no design token and does not start with ${prefixes}`;
+    console.log(`${file}:${hit.line}:${hit.column} ${hit.name} ${fault}`);
+  }
+};
+
+for (const stylesheet of checkedPaths.filter(isComponentStylesheet)) {
   const css = readRepositoryFile(stylesheet);
   for (const hit of findRawValueHits(css, index)) {
     rawValueCount++;
@@ -52,20 +70,16 @@ for (const stylesheet of stylesheets) {
       `${stylesheet}:${hit.line}:${hit.column} ${hit.value} equals ${hit.tokens.join(', ')}`,
     );
   }
-  for (const hit of findPrefixHits(
-    css,
+  reportPrefixHits(
     stylesheet,
-    componentFiles,
-    tokenNames,
-  )) {
-    prefixCount++;
-    const prefixes = hit.owners
-      .map((owner) => `--${owner}- or --rt-${owner}-`)
-      .join(', ');
-    console.log(
-      `${stylesheet}:${hit.line}:${hit.column} ${hit.name} is no design token and does not start with ${prefixes}`,
-    );
-  }
+    findPrefixHits(css, stylesheet, componentFiles, tokenNames),
+  );
+}
+for (const file of checkedPaths.filter(isComponentSource)) {
+  reportPrefixHits(
+    file,
+    findDeclaredPrefixHits(readRepositoryFile(file), file, componentFiles),
+  );
 }
 
 if (rawValueCount > 0) {
