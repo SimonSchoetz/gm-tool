@@ -59,7 +59,6 @@
   outline: var(--reflection-surround) solid transparent;
 }
 
-/* So a host inside an element with its own light colour keeps the primary colour. */
 @property --border-fx-color {
   syntax: '*';
   inherits: false;

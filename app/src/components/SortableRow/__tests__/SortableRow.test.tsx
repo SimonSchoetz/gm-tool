@@ -157,7 +157,6 @@ describe('SortableRow move menu', () => {
     expect(queryMenu()).not.toBeInTheDocument();
 
     await user.keyboard('{Escape}');
-    await waitOutDrag();
   });
 
   it('opens no menu when a cancelled drag is released over the handle', async () => {

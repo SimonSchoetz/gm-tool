@@ -13,8 +13,10 @@ type Props = {
   label: string;
   to: RouteToPath<RegisteredRouter>;
   isDisabled?: boolean;
-  configColor?: string | null;
-} & ({ variant: 'icon'; icon: ReactNode } | { variant?: never; icon?: never });
+} & (
+  | { variant: 'icon'; icon: ReactNode; configColor?: never }
+  | { variant?: never; icon?: never; configColor: string | null }
+);
 
 export const ScreenNavBtn: FCProps<Props> = ({
   label,

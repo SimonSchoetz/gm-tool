@@ -99,7 +99,6 @@ describe('EncounterQueue', () => {
 
   afterEach(async () => {
     vi.useRealTimers();
-    // A click in the next test must not meet dnd-kit's click stopper.
     await waitOutDrag();
   });
 

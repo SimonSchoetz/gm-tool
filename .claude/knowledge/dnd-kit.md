@@ -90,3 +90,10 @@ A handle can therefore carry a click action of its own, which has to stop propag
 **Citation:** [code-reviewer_1: `app/node_modules/@dnd-kit/core/dist/core.esm.js:1183,1347` — both reads take `keyboardCodes = defaultKeyboardCodes` in a destructuring, so the default applies only when the option is absent]
 
 An object that changes one of `start`, `cancel` and `end` has to name all three.
+
+## `@dnd-kit/core`'s `KeyboardSensor` adds no `click` listener, unlike the pointer sensor
+
+**Verified at:** @dnd-kit/core 6.3.1
+**Citation:** [code-reviewer_2: `app/node_modules/@dnd-kit/core/dist/core.esm.js:1133-1343,1506` — the `KeyboardSensor` class adds no `click` listener; the one in the file is added by the pointer sensor's `handleStart`]
+
+A test therefore has no click stopper to wait out after a keyboard drag.

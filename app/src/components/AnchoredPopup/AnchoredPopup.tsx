@@ -45,7 +45,6 @@ export const AnchoredPopup: FCProps<Props> = ({
       if (isMarkedInside(event)) return;
       // The opener's own click toggles the popup, so closing on its mousedown would reopen it on the click.
       if (openerRef?.current?.contains(event.target as Node)) return;
-      // A popup with no anchor rect draws nothing, and a press does not dismiss what is not drawn.
       if (popupRef.current) onDismiss();
     };
     document.addEventListener('mousedown', handleMouseDown);
