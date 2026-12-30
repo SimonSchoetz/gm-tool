@@ -6,9 +6,10 @@ import {
 } from 'lucide-react';
 import type { AudioTrack } from '@db/audio-track';
 import { shownTrackName } from '@domain/audio-tracks';
+import { shownPlaylistName } from '@domain/playlists';
 import { ClickableIcon } from '@/components/ClickableIcon/ClickableIcon';
 import { Input } from '@/components/Input/Input';
-import { useAudioTracks } from '@/data-access-layer';
+import { useAudioTracks, usePlaylists } from '@/data-access-layer';
 import { useSyncedInputValue } from '@/hooks/useSyncedInputValue';
 import { useTypographicInput } from '@/hooks/useTypographicInput';
 import { useAudioPlayer } from '@/providers/AudioPlayerProvider';
@@ -18,6 +19,8 @@ import { blurOnEnter } from '@/util/blurOnEnter';
 import { cn } from '@/util/className';
 import { formatDuration } from '@/util/formatDuration';
 import { getPlayPauseLabel } from '@/util/getPlayPauseLabel';
+import { TrackPlaylistsButton } from './components/TrackPlaylistsButton/TrackPlaylistsButton';
+import { getDeleteTrackMessage } from './helper/getDeleteTrackMessage';
 import './AudioTrackRow.css';
 
 type Props = {
@@ -38,6 +41,7 @@ export const AudioTrackRow: FCProps<Props> = ({
   onFocusTaken,
 }) => {
   const { updateTrack } = useAudioTracks();
+  const { playlists } = usePlaylists();
   const { openDeleteDialog } = useDeleteDialog();
   const { loadedTrackId, isPlaying, pressTrack } = useAudioPlayer();
   const deleteRef = useRef<HTMLButtonElement | null>(null);
@@ -81,9 +85,13 @@ export const AudioTrackRow: FCProps<Props> = ({
 
   const onDeleteClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.currentTarget.focus();
+    const playlistNames = playlists
+      .filter(({ trackIds }) => trackIds.includes(track.id))
+      .map((playlist) => shownPlaylistName(playlist.name));
     openDeleteDialog({
       name: displayName,
       oneClickConfirm: true,
+      message: getDeleteTrackMessage(playlistNames),
       onDeletionConfirm: () => {
         onDelete(track.id);
       },
@@ -118,6 +126,7 @@ export const AudioTrackRow: FCProps<Props> = ({
         onKeyDown={blurOnEnter}
       />
       <span className='audio-track-row-length'>{length}</span>
+      <TrackPlaylistsButton trackId={track.id} trackName={displayName} />
       <ClickableIcon
         ref={deleteRef}
         className='audio-track-row-delete'

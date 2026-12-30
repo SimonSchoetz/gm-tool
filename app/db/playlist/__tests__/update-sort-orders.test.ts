@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { seedPlaylist } from './support/playlistRows';
+import { seedPlaylist } from '@db/__tests__/support/playlistRows';
 
 vi.mock('@tauri-apps/plugin-sql', async () => {
   const { openTestDatabase } =

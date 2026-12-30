@@ -12,6 +12,7 @@ import * as baseEntityService from '@services/baseEntityService';
 import * as encounterLogEntryService from '@services/encounterLogEntryService';
 import * as encounterQueueService from '@services/encounterQueueService';
 import * as encounterService from '@services/encounterService';
+import * as playlistService from '@services/playlistService';
 import * as sessionService from '@services/sessionService';
 import * as sessionStepService from '@services/sessionStepService';
 import type { CommandContext } from '../commands';
@@ -41,6 +42,7 @@ const SEEDED_AUDIO_FIXTURES = [
   'Track 10.wav',
   'Track 2.wav',
   LONG_NAME_AUDIO_FIXTURE,
+  'rain.wav',
 ];
 
 const SEED_NPC_NAME = 'Seed NPC';
@@ -290,6 +292,7 @@ export const runSeed = async (context: CommandContext): Promise<void> => {
       fixturePathNamed(context.fixturePaths, name),
     ),
     {
+      playlistId: null,
       onFileStart: () => {
         return;
       },
@@ -303,14 +306,42 @@ export const runSeed = async (context: CommandContext): Promise<void> => {
       `The seed could not add its audio tracks: ${JSON.stringify(audioFailures)}`,
     );
   }
-  const longNameTrack =
-    (await audioTrackService.getAudioTracks()).find(
-      (track) => track.original_filename === LONG_NAME_AUDIO_FIXTURE,
-    ) ?? null;
-  if (longNameTrack === null) {
-    throw new Error(`The seed added no track from ${LONG_NAME_AUDIO_FIXTURE}`);
-  }
-  await audioTrackService.updateAudioTrack(longNameTrack.id, {
-    name: LONG_TRACK_NAME,
+  const seededTracks = await audioTrackService.getAudioTracks();
+  const seededTrackId = (fixtureName: string): string => {
+    const track =
+      seededTracks.find(
+        ({ original_filename }) => original_filename === fixtureName,
+      ) ?? null;
+    if (track === null) {
+      throw new Error(`The seed added no track from ${fixtureName}`);
+    }
+    return track.id;
+  };
+  await audioTrackService.updateAudioTrack(
+    seededTrackId(LONG_NAME_AUDIO_FIXTURE),
+    { name: LONG_TRACK_NAME },
+  );
+
+  // A dark colour, so the lifted colour and the chosen one can be told apart.
+  const explorationId = await playlistService.createPlaylist();
+  await playlistService.updatePlaylist(explorationId, {
+    name: 'Seed Exploration',
+    color: '20, 20, 90',
   });
+  await playlistService.addTracksToPlaylist(explorationId, [
+    seededTrackId(LONG_NAME_AUDIO_FIXTURE),
+    seededTrackId('rain.wav'),
+  ]);
+
+  const combatId = await playlistService.createPlaylist();
+  await playlistService.updatePlaylist(combatId, {
+    name: 'Seed Combat',
+    color: '217, 83, 79',
+    starts_with: 'first',
+    comes_in: 'full',
+  });
+  await playlistService.addTracksToPlaylist(combatId, [
+    seededTrackId('Tavern Song.wav'),
+    seededTrackId('Track 10.wav'),
+  ]);
 };

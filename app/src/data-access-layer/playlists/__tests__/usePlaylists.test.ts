@@ -21,13 +21,36 @@ const reorderPlaylists = vi.hoisted(() =>
 );
 const deletePlaylist = vi.hoisted(() => vi.fn<typeof service.deletePlaylist>());
 
+const addTracksToPlaylist = vi.hoisted(() =>
+  vi.fn<typeof service.addTracksToPlaylist>(),
+);
+const removeTrackFromPlaylist = vi.hoisted(() =>
+  vi.fn<typeof service.removeTrackFromPlaylist>(),
+);
+const reorderPlaylistTracks = vi.hoisted(() =>
+  vi.fn<typeof service.reorderPlaylistTracks>(),
+);
+
 vi.mock('@services/playlistService', () => ({
+  addTracksToPlaylist,
+  removeTrackFromPlaylist,
+  reorderPlaylistTracks,
   getPlaylists,
   updatePlaylist,
   createPlaylist,
   reorderPlaylists,
   deletePlaylist,
 }));
+
+// A failed write throws to the app's Error Boundary, so the hook needs one above it.
+const boundedWrapper =
+  (queryClient: ReturnType<typeof createQueryClient>) =>
+  ({ children }: { children: ReactNode }) =>
+    createElement(
+      ErrorBoundary,
+      { fallback: null },
+      createElement(QueryClientProvider, { client: queryClient }, children),
+    );
 
 const first = buildPlaylist({ id: 'playlist-1', name: 'Exploration' });
 const second = buildPlaylist({ id: 'playlist-2', name: 'Combat' });
@@ -46,6 +69,9 @@ describe('usePlaylists', () => {
     createPlaylist.mockResolvedValue('playlist-3');
     reorderPlaylists.mockResolvedValue();
     deletePlaylist.mockResolvedValue();
+    addTracksToPlaylist.mockResolvedValue();
+    removeTrackFromPlaylist.mockResolvedValue();
+    reorderPlaylistTracks.mockResolvedValue();
   });
 
   afterEach(() => {
@@ -104,13 +130,9 @@ describe('usePlaylists', () => {
     reorderPlaylists.mockRejectedValue(new Error('locked'));
     const queryClient = createQueryClient();
     const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries');
-    const wrapper = ({ children }: { children: ReactNode }) =>
-      createElement(
-        ErrorBoundary,
-        { fallback: null },
-        createElement(QueryClientProvider, { client: queryClient }, children),
-      );
-    const { result } = renderHook(() => usePlaylists(), { wrapper });
+    const { result } = renderHook(() => usePlaylists(), {
+      wrapper: boundedWrapper(queryClient),
+    });
     await settle(0);
 
     act(() => {
@@ -136,6 +158,86 @@ describe('usePlaylists', () => {
     });
 
     expect(listedAtResolve).toEqual(['playlist-3', [added]]);
+  });
+
+  it('adds and removes tracks of the playlist passed, answering only once the list is read again', async () => {
+    const holding = { ...first, trackIds: ['a'] };
+    getPlaylists.mockResolvedValue([first]);
+    const { result, queryClient } = await renderPlaylists();
+    const listedAfter: unknown[] = [];
+
+    getPlaylists.mockResolvedValue([holding]);
+    await act(async () => {
+      await result.current.addTracks('playlist-1', ['a']);
+      listedAfter.push(queryClient.getQueryData(['playlists']));
+    });
+    getPlaylists.mockResolvedValue([first]);
+    await act(async () => {
+      await result.current.removeTrack('playlist-1', 'a');
+      listedAfter.push(queryClient.getQueryData(['playlists']));
+    });
+
+    expect(addTracksToPlaylist).toHaveBeenCalledWith('playlist-1', ['a']);
+    expect(removeTrackFromPlaylist).toHaveBeenCalledWith('playlist-1', 'a');
+    expect(listedAfter).toEqual([[holding], [first]]);
+  });
+
+  it('shows a new track order at once on that playlist only, and saves it', async () => {
+    getPlaylists.mockResolvedValue([
+      { ...first, trackIds: ['a', 'b'] },
+      { ...second, trackIds: ['c'] },
+    ]);
+    const { result } = await renderPlaylists();
+
+    act(() => {
+      result.current.reorderTracks('playlist-1', ['b', 'a']);
+    });
+    await settle(0);
+
+    expect(result.current.playlists).toEqual([
+      { ...first, trackIds: ['b', 'a'] },
+      { ...second, trackIds: ['c'] },
+    ]);
+    expect(reorderPlaylistTracks).toHaveBeenCalledWith('playlist-1', [
+      'b',
+      'a',
+    ]);
+  });
+
+  it('reads the stored track order again when a new one cannot be saved', async () => {
+    getPlaylists.mockResolvedValue([first]);
+    reorderPlaylistTracks.mockRejectedValue(new Error('locked'));
+    const queryClient = createQueryClient();
+    const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries');
+    const { result } = renderHook(() => usePlaylists(), {
+      wrapper: boundedWrapper(queryClient),
+    });
+    await settle(0);
+
+    act(() => {
+      result.current.reorderTracks('playlist-1', ['b', 'a']);
+    });
+    await settle(0);
+
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['playlists'],
+    });
+  });
+
+  it('keeps a track order made before the list was read', async () => {
+    getPlaylists.mockReturnValue(new Promise(() => null));
+    const { result, queryClient } = await renderPlaylists();
+
+    act(() => {
+      result.current.reorderTracks('playlist-1', ['b', 'a']);
+    });
+    await settle(0);
+
+    expect(queryClient.getQueryData(['playlists'])).toBeUndefined();
+    expect(reorderPlaylistTracks).toHaveBeenCalledWith('playlist-1', [
+      'b',
+      'a',
+    ]);
   });
 
   it('deletes the playlist of the id passed and drops it from the list before answering', async () => {

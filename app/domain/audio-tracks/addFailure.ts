@@ -1,4 +1,5 @@
-export type AudioTrackAddFailureReason = 'unsupported' | 'duplicate' | 'failed';
+export type AudioTrackAddFailureReason =
+  'unsupported' | 'duplicate' | 'in-playlist' | 'failed';
 
 export type AudioTrackAddFailure = {
   fileName: string;

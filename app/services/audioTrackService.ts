@@ -10,12 +10,15 @@ import {
   audioTrackUpdateError,
   audioTrackUrlError,
   isAudioFileExtension,
+  sortTracks,
   type AudioTrackAddFailure,
 } from '@domain';
+import * as playlistService from '@services/playlistService';
 
 type InspectedAudio = { fileSize: number; durationMs: number | null };
 
-type AddProgress = {
+type AddOptions = {
+  playlistId: string | null;
   onFileStart: (position: number, total: number) => void;
   onTrackSaved: () => void;
 };
@@ -45,7 +48,24 @@ const parsePath = (
   };
 };
 
-const addOne = async (path: string): Promise<AudioTrackAddFailure | null> => {
+const addSavedTrack = async (
+  playlistId: string,
+  trackId: string,
+  fileName: string,
+): Promise<AudioTrackAddFailure | null> => {
+  const playlists = await playlistService.getPlaylists();
+  const playlist = playlists.find(({ id }) => id === playlistId) ?? null;
+  if (playlist?.trackIds.includes(trackId)) {
+    return { fileName, reason: 'in-playlist' };
+  }
+  await playlistService.addTracksToPlaylist(playlistId, [trackId]);
+  return null;
+};
+
+const addOne = async (
+  path: string,
+  playlistId: string | null,
+): Promise<AudioTrackAddFailure | null> => {
   const { fileName, baseName, extension } = parsePath(path);
   try {
     if (!isAudioFileExtension(extension)) {
@@ -56,13 +76,15 @@ const addOne = async (path: string): Promise<AudioTrackAddFailure | null> => {
       { sourcePath: path },
     );
     const stored = await audioTrackDb.getAll();
-    if (
-      stored.some(
+    const saved =
+      stored.find(
         (track) =>
           track.original_filename === fileName && track.file_size === fileSize,
-      )
-    ) {
-      return { fileName, reason: 'duplicate' };
+      ) ?? null;
+    if (saved !== null) {
+      return playlistId === null
+        ? { fileName, reason: 'duplicate' }
+        : await addSavedTrack(playlistId, saved.id, fileName);
     }
     const id = audioTrackDb.generateAudioTrackId();
     await systemDb.addPendingAudioTrackIds([id]);
@@ -80,6 +102,10 @@ const addOne = async (path: string): Promise<AudioTrackAddFailure | null> => {
       );
     } finally {
       await settle([id]);
+    }
+    // Only after the file is saved, so a playlist deleted meanwhile leaves the track in the library.
+    if (playlistId !== null) {
+      await playlistService.addTracksToPlaylist(playlistId, [id]);
     }
     return null;
   } catch {
@@ -117,12 +143,17 @@ export const pickAudioFiles = async (): Promise<string[] | null> => {
 
 export const addAudioTracks = async (
   paths: string[],
-  { onFileStart, onTrackSaved }: AddProgress,
+  { playlistId, onFileStart, onTrackSaved }: AddOptions,
 ): Promise<AudioTrackAddFailure[]> => {
+  // A playlist plays in the order its tracks were added, so several files go in by name.
+  const orderedPaths =
+    playlistId === null
+      ? paths
+      : sortTracks(paths, (path) => parsePath(path).fileName);
   const failures: AudioTrackAddFailure[] = [];
-  for (const [index, path] of paths.entries()) {
-    onFileStart(index + 1, paths.length);
-    const result = await addOne(path);
+  for (const [index, path] of orderedPaths.entries()) {
+    onFileStart(index + 1, orderedPaths.length);
+    const result = await addOne(path, playlistId);
     if (result === null) {
       onTrackSaved();
     } else {

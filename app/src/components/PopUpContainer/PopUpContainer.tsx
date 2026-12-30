@@ -7,11 +7,13 @@ import './PopUpContainer.css';
 type Props = {
   state: 'open' | 'closed';
   setState: Dispatch<SetStateAction<'open' | 'closed'>>;
+  label?: string;
 } & HtmlProps<'div'>;
 
 const PopUpContainer = ({
   state,
   setState,
+  label = 'Popup dialog',
   className = '',
   children,
   ...props
@@ -56,7 +58,7 @@ const PopUpContainer = ({
       onClick={handleOverlayClick}
       role='dialog'
       aria-modal='true'
-      aria-label='Popup dialog'
+      aria-label={label}
     >
       <div
         className={cn(

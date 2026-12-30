@@ -1,8 +1,8 @@
 import { Navigate, useParams, useRouterState } from '@tanstack/react-router';
 import { GlassPanel } from '@/components/GlassPanel/GlassPanel';
 import { AudioLibrary } from './components/AudioLibrary';
-import { PlaylistColumn } from './components/PlaylistColumn/PlaylistColumn';
-import { PlaylistView } from './components/PlaylistView/PlaylistView';
+import { PlaylistColumn } from './components/PlaylistColumn';
+import { PlaylistView } from './components/PlaylistView';
 import './AudioScreen.css';
 
 export const AudioScreen = () => {

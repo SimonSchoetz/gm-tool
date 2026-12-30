@@ -1,6 +1,9 @@
-import type { Playlist } from '@db/playlist';
+import type { PlaylistWithTracks } from '@services/playlistService';
 
-export const buildPlaylist = (overrides: Partial<Playlist> = {}): Playlist => ({
+export const buildPlaylist = (
+  overrides: Partial<PlaylistWithTracks> = {},
+): PlaylistWithTracks => ({
+  trackIds: [],
   id: 'playlist-1',
   name: 'Exploration',
   color: '57, 156, 187',

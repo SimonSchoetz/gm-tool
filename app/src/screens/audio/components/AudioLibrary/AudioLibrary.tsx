@@ -1,18 +1,21 @@
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { Plus as PlusIcon } from 'lucide-react';
 import type { AudioTrack } from '@db/audio-track';
 import { shownTrackName } from '@domain/audio-tracks';
 import { SearchInput } from '@/components/SearchInput/SearchInput';
 import { useAddAudioTracks, useAudioTracks } from '@/data-access-layer';
 import { AudioAddButton } from '../AudioAddButton/AudioAddButton';
-import { AudioAddNotice } from '../AudioAddNotice/AudioAddNotice';
-import { AudioTrackRow } from './components/AudioTrackRow/AudioTrackRow';
-import { formatAddProgress } from '../../helper/formatAddProgress';
+import { AudioAddStatus } from '../AudioAddStatus/AudioAddStatus';
+import { AudioTrackRow } from './components/AudioTrackRow';
 import {
   getFocusAfterDelete,
   type FocusTarget,
 } from '../../helper/getFocusAfterDelete';
-import { getVisibleTracks, type HeldTrack } from './helper/getVisibleTracks';
+import {
+  getVisibleTracks,
+  type HeldTrack,
+} from '../../helper/getVisibleTracks';
 import './AudioLibrary.css';
 
 export const AudioLibrary = () => {
@@ -24,7 +27,7 @@ export const AudioLibrary = () => {
     isAdding,
     addTracks,
     dismissFailures,
-  } = useAddAudioTracks();
+  } = useAddAudioTracks(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [heldTrack, setHeldTrack] = useState<HeldTrack | null>(null);
   const [focusTarget, setFocusTarget] = useState<FocusTarget | null>(null);
@@ -36,12 +39,14 @@ export const AudioLibrary = () => {
     setSearchTerm('');
   }
   const visibleTracks = getVisibleTracks(tracks, searchTerm, heldTrack);
-  const progressText = formatAddProgress(progress) ?? '';
   const onFocusTaken = () => {
     setFocusTarget(null);
   };
+  const plusIcon = <PlusIcon />;
   const addButton = (
     <AudioAddButton
+      label='Add tracks'
+      icon={plusIcon}
       progress={progress}
       isAdding={isAdding}
       onAdd={addTracks}
@@ -98,16 +103,12 @@ export const AudioLibrary = () => {
           {addButton}
         </div>
       )}
-      <div role='status' className='audio-library-status'>
-        <span className='audio-library-progress'>{progressText}</span>
-        {failures.length > 0 && (
-          <AudioAddNotice
-            failures={failures}
-            pickedTotal={pickedTotal}
-            onDismiss={dismissFailures}
-          />
-        )}
-      </div>
+      <AudioAddStatus
+        progress={progress}
+        failures={failures}
+        pickedTotal={pickedTotal}
+        onDismiss={dismissFailures}
+      />
       {hasTracks ? (
         <ul
           ref={listRef}

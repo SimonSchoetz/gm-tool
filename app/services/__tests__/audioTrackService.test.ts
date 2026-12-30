@@ -86,6 +86,20 @@ describe('getAudioTrackUrl', () => {
 });
 
 describe('addAudioTracks', () => {
+  it('takes files for the library alone in the order picked, not by name', async () => {
+    const { addAudioTracks } = await import('../audioTrackService');
+
+    const failures = await addAudioTracks(
+      ['/m/b.pdf', '/m/a.pdf'],
+      audioProgressSpies(),
+    );
+
+    expect(failures.map(({ fileName }) => fileName)).toEqual([
+      'b.pdf',
+      'a.pdf',
+    ]);
+  });
+
   it('names a file with another extension "unsupported" without inspecting, recording or saving it', async () => {
     const { addAudioTracks } = await import('../audioTrackService');
 

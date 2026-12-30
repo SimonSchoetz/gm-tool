@@ -7,7 +7,9 @@ import { buildAudioTrack } from '@/__tests__/support/buildAudioTrack';
 import { renderWithAudioPlayer } from '@/__tests__/support/renderWithAudioPlayer';
 import { stubMediaElement } from '@/__tests__/support/stubMediaElement';
 import { stubScrollIntoView } from '@/__tests__/support/stubScrollIntoView';
+import { buildPlaylist } from '@/__tests__/support/buildPlaylist';
 import type * as service from '@services/audioTrackService';
+import type * as playlistService from '@services/playlistService';
 import { queryClient } from '@/data-access-layer';
 import { DeleteDialogProvider } from '@/providers/DeleteDialogProvider';
 import { AudioLibrary } from '../AudioLibrary';
@@ -30,7 +32,12 @@ const updateSetting = vi.hoisted(() =>
   vi.fn<typeof settingsDb.updateSetting>(),
 );
 
+const getPlaylists = vi.hoisted(() =>
+  vi.fn<typeof playlistService.getPlaylists>(),
+);
+
 vi.mock('@db/_settings', () => ({ getSetting, updateSetting }));
+vi.mock('@services/playlistService', () => ({ getPlaylists }));
 vi.mock('@services/audioTrackService', () => ({
   getAudioTracks,
   updateAudioTrack,
@@ -76,6 +83,10 @@ describe('AudioLibrary', () => {
       buildAudioTrack({ id: 'c', name: 'Gamma' }),
     ];
     getAudioTracks.mockImplementation(() => Promise.resolve(stored));
+    getPlaylists.mockResolvedValue([
+      buildPlaylist({ id: 'calm', name: 'Exploration', trackIds: ['b'] }),
+      buildPlaylist({ id: 'war', name: 'Combat', trackIds: ['a'] }),
+    ]);
     updateAudioTrack.mockImplementation((id, data) => {
       stored = stored.map((track) =>
         track.id === id ? { ...track, ...data } : track,
@@ -110,7 +121,7 @@ describe('AudioLibrary', () => {
 
     expect(scrollIntoView).toHaveBeenCalledOnce();
     expect(scrollIntoView.mock.contexts[0]).toBe(
-      screen.getByRole('button', { name: 'Delete Zzx' }),
+      screen.getByRole('button', { name: 'Playlists of Zzx' }),
     );
   });
 
@@ -192,6 +203,19 @@ describe('AudioLibrary', () => {
     );
 
     expect(notPrevented).toBe(false);
+  });
+
+  it('names in the delete dialog the playlists that hold the track, and no other', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    await renderScreen();
+    await act(() => vi.runOnlyPendingTimersAsync());
+
+    await user.click(screen.getByRole('button', { name: 'Delete Beta' }));
+
+    expect(
+      screen.getByText(/removed from all playlists: Exploration\./),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Combat/)).toBeNull();
   });
 
   it('changes nothing when the dialog is closed, and returns the focus to the trash icon clicked', async () => {

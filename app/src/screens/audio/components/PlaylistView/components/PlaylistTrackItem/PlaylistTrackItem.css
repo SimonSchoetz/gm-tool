@@ -1,0 +1,31 @@
+.playlist-track-item {
+  gap: var(--spacing-sm);
+  padding-block: var(--spacing-xs);
+  cursor: default;
+}
+
+.playlist-track-item-name {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-fg);
+}
+
+.playlist-track-item-length {
+  flex-shrink: 0;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-md);
+  color: var(--color-fg-muted);
+}
+
+.playlist-track-item--loaded .playlist-track-item-name {
+  color: var(--color-primary);
+}
+
+.playlist-track-item-play,
+.playlist-track-item-remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing-xl);
+  height: var(--spacing-xl);
+}

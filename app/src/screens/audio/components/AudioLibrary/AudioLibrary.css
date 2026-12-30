@@ -25,20 +25,6 @@
   font-family: var(--font-family-mono);
 }
 
-.audio-library-status {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-  flex-shrink: 0;
-}
-
-.audio-library-progress {
-  position: absolute;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .audio-library-list {
   flex: 1;
   min-height: 0;

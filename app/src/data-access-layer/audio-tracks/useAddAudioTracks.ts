@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-query';
 import type { AudioTrackAddFailure } from '@domain';
 import * as service from '@services/audioTrackService';
+import { playlistListQueryOptions } from '../playlists';
 import { audioTrackKeys } from './audioTrackKeys';
 
 type AddStatus = {
@@ -23,7 +24,10 @@ type UseAddAudioTracksReturn = AddStatus & {
   dismissFailures: () => void;
 };
 
-export const useAddAudioTracks = (): UseAddAudioTracksReturn => {
+// With a playlist, the added files also go into it; the progress and the notice are one status for every caller.
+export const useAddAudioTracks = (
+  playlistId: string | null,
+): UseAddAudioTracksReturn => {
   const queryClient = useQueryClient();
 
   // `skipToken` never fetches it, so the incoming-sync invalidation of every query cannot reset it, and `gcTime: Infinity` keeps it while no screen shows it.
@@ -55,6 +59,7 @@ export const useAddAudioTracks = (): UseAddAudioTracksReturn => {
         pickedTotal: paths.length,
       }));
       const failures = await service.addAudioTracks(paths, {
+        playlistId,
         onFileStart: (current, total) => {
           updateStatus((previous) => ({
             ...previous,
@@ -65,6 +70,11 @@ export const useAddAudioTracks = (): UseAddAudioTracksReturn => {
           void queryClient.invalidateQueries({
             queryKey: audioTrackKeys.list(),
           });
+          if (playlistId !== null) {
+            void queryClient.invalidateQueries({
+              queryKey: playlistListQueryOptions().queryKey,
+            });
+          }
         },
       });
       updateStatus((previous) => ({ ...previous, progress: null, failures }));

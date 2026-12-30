@@ -3,6 +3,7 @@ import type { AudioTrack, UpdateAudioTrackInput } from '@db/audio-track';
 import * as service from '@services/audioTrackService';
 import { useAutosaveQueue } from '../useAutosaveQueue';
 import { mergeUpdate } from '../mergeUpdate';
+import { playlistListQueryOptions } from '../playlists';
 import { audioTrackKeys } from './audioTrackKeys';
 import { audioTrackListQueryOptions } from './audioTrackQueryOptions';
 
@@ -29,8 +30,14 @@ export const useAudioTracks = (): UseAudioTracksReturn => {
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => service.deleteAudioTrack(id),
+    // The deleted track also left every playlist that held it.
     onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: audioTrackKeys.list() }),
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: audioTrackKeys.list() }),
+        queryClient.invalidateQueries({
+          queryKey: playlistListQueryOptions().queryKey,
+        }),
+      ]),
   });
 
   const saveQueue = useAutosaveQueue<UpdateAudioTrackInput>(
