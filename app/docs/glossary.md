@@ -68,3 +68,4 @@ Terms the feature pages in `features/` use. The entity vocabulary grounded in th
 - **Border effects** — The light the borders of interactive elements reflect from the cursor, or from a hovered element, and the ripple they run when the cursor crosses them; checkboxes, clickable icons and the up/down arrows take no part. The Settings section "Border Effects" holds its two switches. See `features/border-effects.md`.
 - **Glow** — The switch in the Settings section "Border Effects" for the light that follows the cursor's distance. See `features/border-effects.md`.
 - **Motion** — The switch in the Settings section "Border Effects" for the ripple of borders; the system's "Reduce motion" overrides it. See `features/border-effects.md`.
+- **Move menu** — The menu a click on the drag handle of a session's step, a content section or an encounter queue entry opens, with "Move to top", "Move up", "Move down" and "Move to bottom". See `ui.md`, "Reordering by drag".
