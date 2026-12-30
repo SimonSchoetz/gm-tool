@@ -21,7 +21,7 @@ type Props = {
   getAnchorRect: () => DOMRect | null;
   children: ReactNode;
   zIndex?: number | null;
-  side?: 'above' | 'left' | 'below-end';
+  side?: 'above' | 'left' | 'below-end' | 'below-start';
 } & Dismissal;
 
 export const AnchoredPopup: FCProps<Props> = ({
@@ -36,9 +36,15 @@ export const AnchoredPopup: FCProps<Props> = ({
   // One anchor name per instance: with a shared `anchor-name`, every open popup would bind to the last anchor in tree order.
   const anchorName = `--anchored-popup-${useId().replace(/[^A-Za-z0-9_-]/g, '')}`;
 
+  const insideEventRef = useRef<Event | null>(null);
+  const markInside = (event: React.MouseEvent) => {
+    insideEventRef.current = event.nativeEvent;
+  };
+
   useEffect(() => {
     if (!onDismiss) return;
     const handleMouseDown = (event: MouseEvent) => {
+      if (event === insideEventRef.current) return;
       // The opener's own click toggles the popup, so closing on its mousedown would reopen it on the click.
       if (openerRef?.current?.contains(event.target as Node)) return;
       if (
@@ -86,6 +92,7 @@ export const AnchoredPopup: FCProps<Props> = ({
         ref={popupRef}
         className={cn('anchored-popup', `anchored-popup--${side}`)}
         style={popupStyle}
+        onMouseDown={markInside}
       >
         {children}
       </div>

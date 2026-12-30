@@ -286,4 +286,39 @@ describe('EncounterQueue', () => {
       ['item-5', { shift: true, toggle: false }],
     ]);
   });
+
+  it('moves the whole selection from the menu of a selected entry and leaves the selection alone', async () => {
+    const onSelect = vi.fn();
+    const user = userEvent.setup();
+    await renderQueue(['item-1', 'item-3'], onSelect);
+
+    await user.click(handleOf('Troll'));
+    expect(screen.getByRole('menu')).toHaveTextContent('2 selected entries');
+    await user.click(screen.getByRole('menuitem', { name: 'Move to bottom' }));
+
+    await waitFor(() => {
+      expect(reorderQueueItems.mock.calls).toEqual([
+        [['item-2', 'item-4', 'item-5', 'item-1', 'item-3']],
+      ]);
+    });
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it('scrolls to the handle after a keyboard move that leaves the chosen entry at its position', async () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    const user = userEvent.setup();
+    await renderQueue(['item-1', 'item-5']);
+
+    handleOf('Wolf').focus();
+    await user.keyboard('{Enter}{ArrowDown}{ArrowDown}{Enter}');
+
+    await waitFor(() => {
+      expect(scrollIntoView.mock.contexts).toEqual([handleOf('Wolf')]);
+    });
+    expect(reorderQueueItems.mock.calls).toEqual([
+      [['item-2', 'item-3', 'item-4', 'item-1', 'item-5']],
+    ]);
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+  });
 });

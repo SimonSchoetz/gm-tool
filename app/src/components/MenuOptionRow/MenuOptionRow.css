@@ -45,11 +45,17 @@
   }
 }
 
-.menu-option-row:hover .menu-option-row-icon,
+.menu-option-row:not(:disabled):hover .menu-option-row-icon,
 .menu-option-row--selected .menu-option-row-icon {
   box-shadow: var(--box-shadow-active);
   background-color: var(--color-bg);
   transition:
     color var(--transition-fast),
     background-color var(--transition-fast);
+}
+
+.menu-option-row:disabled {
+  cursor: default;
+  color: var(--color-fg-faint);
+  background-color: transparent;
 }

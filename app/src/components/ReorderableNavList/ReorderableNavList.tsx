@@ -1,14 +1,6 @@
-import {
-  DndContext,
-  closestCenter,
-  PointerSensor,
-  KeyboardSensor,
-  useSensor,
-  useSensors,
-} from '@dnd-kit/core';
+import { DndContext, closestCenter } from '@dnd-kit/core';
 import {
   SortableContext,
-  sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import type { DragEndEvent } from '@dnd-kit/core';
@@ -17,6 +9,8 @@ import { FCProps } from '@/types/fcProps.type';
 import { GlassPanel } from '../GlassPanel/GlassPanel';
 import { NewItemBtn } from '../NewItemBtn';
 import { ReorderableNavListItem } from './components/ReorderableNavListItem/ReorderableNavListItem';
+import { useReorderSensors } from '@/hooks/useReorderSensors';
+import { getMoveOrders } from '@/util/getMoveOrders';
 import { reorderIds } from '@/util/reorderIds';
 import { getItemVariant } from './helper/getItemVariant';
 import './ReorderableNavList.css';
@@ -28,6 +22,7 @@ type Props = {
   onReorder: (orderedIds: string[]) => void;
   newItem: { label: string; onClick: () => void } | null;
   newItemRef: Ref<HTMLButtonElement>;
+  menuZIndex: number | null;
 };
 
 export const ReorderableNavList: FCProps<Props> = ({
@@ -37,13 +32,9 @@ export const ReorderableNavList: FCProps<Props> = ({
   onReorder,
   newItem,
   newItemRef,
+  menuZIndex,
 }) => {
-  const sensors = useSensors(
-    useSensor(PointerSensor),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    }),
-  );
+  const sensors = useReorderSensors();
 
   const itemIds = items.map((item) => item.id);
 
@@ -70,6 +61,9 @@ export const ReorderableNavList: FCProps<Props> = ({
                 label={item.label}
                 variant={getItemVariant(item.id, activeId, item.isChecked)}
                 onSelect={onSelect}
+                moveOrders={getMoveOrders(itemIds, [item.id], item.id, itemIds)}
+                menuZIndex={menuZIndex}
+                onMove={onReorder}
               />
             ))}
           </div>

@@ -1,15 +1,7 @@
 import { useState } from 'react';
-import {
-  DndContext,
-  closestCenter,
-  PointerSensor,
-  KeyboardSensor,
-  useSensor,
-  useSensors,
-} from '@dnd-kit/core';
+import { DndContext, closestCenter } from '@dnd-kit/core';
 import {
   SortableContext,
-  sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import type { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
@@ -17,7 +9,10 @@ import { useParams } from '@tanstack/react-router';
 import { GlassPanel } from '@/components/GlassPanel/GlassPanel';
 import { LoadingIcon } from '@/components/LoadingIcon/LoadingIcon';
 import { useEncounterQueueItems } from '@/data-access-layer';
+import { useReorderSensors } from '@/hooks/useReorderSensors';
 import { FCProps } from '@/types/fcProps.type';
+import { getMoveOrders } from '@/util/getMoveOrders';
+import { reorderIdsAsBlock } from '@/util/reorderIdsAsBlock';
 import type { SelectionModifiers } from '../../helper/applySelectionClick';
 import { useEncounterQueueEntries } from '../../hooks/useEncounterQueueEntries';
 import { EncounterQueueEntry } from './components/EncounterQueueEntry';
@@ -25,7 +20,6 @@ import { countOtherDragged } from './helper/countOtherDragged';
 import { foldBlockDrag } from './helper/foldBlockDrag';
 import { getBlockDragOtherIds } from './helper/getBlockDragOtherIds';
 import { getDraggedIds } from './helper/getDraggedIds';
-import { reorderIdsAsBlock } from './helper/reorderIdsAsBlock';
 // After the GlassPanel import: .encounter-queue and .glass-panel set border-radius at equal specificity, and the later stylesheet wins.
 import './EncounterQueue.css';
 
@@ -43,12 +37,7 @@ export const EncounterQueue: FCProps<Props> = ({ selectedIds, onSelect }) => {
   const { entries, loading } = useEncounterQueueEntries();
   const { queueItems, reorderQueueItems } = useEncounterQueueItems(encounterId);
 
-  const sensors = useSensors(
-    useSensor(PointerSensor),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    }),
-  );
+  const sensors = useReorderSensors();
 
   const [blockDrag, setBlockDrag] = useState<BlockDrag | null>(null);
 
@@ -59,6 +48,9 @@ export const EncounterQueue: FCProps<Props> = ({ selectedIds, onSelect }) => {
       </div>
     );
   }
+
+  // The full list in the DAL's order, never the shown ids: a shown-only list would rewrite sort_order for the shown items alone, and the cache update would drop the hidden and removed items.
+  const queueIds = queueItems.map((item) => item.id);
 
   const handleDragStart = (event: DragStartEvent) => {
     const activeId = String(event.active.id);
@@ -82,10 +74,9 @@ export const EncounterQueue: FCProps<Props> = ({ selectedIds, onSelect }) => {
     setBlockDrag(null);
     if (!over || active.id === over.id) return;
 
-    // The full list in the DAL's order, never the shown ids: a shown-only list would rewrite sort_order for the shown items alone, and the cache update would drop the hidden and removed items.
     reorderQueueItems(
       reorderIdsAsBlock(
-        queueItems.map((item) => item.id),
+        queueIds,
         getDraggedIds(String(active.id), blockDrag),
         String(active.id),
         String(over.id),
@@ -113,15 +104,26 @@ export const EncounterQueue: FCProps<Props> = ({ selectedIds, onSelect }) => {
           strategy={verticalListSortingStrategy}
         >
           <div className='encounter-queue-list scroll-edge-fade scroll-edge-fade--sm scroll-edge-fade--no-top scroll-edge-fade--no-bottom scroll-edge-fade--shadow-gutter'>
-            {shownEntries.map((entry) => (
-              <EncounterQueueEntry
-                key={entry.id}
-                {...entry}
-                selected={selectedIds.includes(entry.id)}
-                otherDraggedCount={countOtherDragged(entry.id, blockDrag)}
-                onSelect={onSelect}
-              />
-            ))}
+            {shownEntries.map((entry) => {
+              const movedWith = getBlockDragOtherIds(selectedIds, entry.id);
+              return (
+                <EncounterQueueEntry
+                  key={entry.id}
+                  {...entry}
+                  selected={selectedIds.includes(entry.id)}
+                  otherDraggedCount={countOtherDragged(entry.id, blockDrag)}
+                  onSelect={onSelect}
+                  moveBlockSize={movedWith.length + 1}
+                  moveOrders={getMoveOrders(
+                    queueIds,
+                    [entry.id, ...movedWith],
+                    entry.id,
+                    shownIds,
+                  )}
+                  onMove={reorderQueueItems}
+                />
+              );
+            })}
           </div>
         </SortableContext>
       </DndContext>

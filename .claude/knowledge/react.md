@@ -97,7 +97,14 @@ A callback created anew on every render is therefore cleaned up and called again
 
 ## React DOM 19.3.1 calls `focus()` again after a commit's mutations on the element focused before them, when another element is then active and the document still contains it
 
-**Verified at:** react-dom 19.3.1
-**Citation:** [architect_5: `app/node_modules/react-dom/cjs/react-dom-client.development.js:14898,19683-19780` and `react-dom-client.production.js:9826,13005-13098,17913`]
+**Verified at:** react-dom 19.3.1, Chrome 159.0.8154.113, ran 2026-12-30
+**Citation:** [architect_5: `app/node_modules/react-dom/cjs/react-dom-client.development.js:14898,19683-19780` and `react-dom-client.production.js:9826,13005-13098,17913`] [architect_6: ran headless Chrome on a production build that focused a keyed `tabindex` `div` and reordered its list from `abcd` to `bcda`, with a `MutationObserver` on the list — observed the focused node removed from the list and `document.activeElement` still that node afterwards]
 
-This was read in the development and the production build, not observed in a browser. React also turns its event dispatch off from before the mutations until after this call, so its `onFocus` and `onBlur` handlers do not run for focus changes the reorder or the call causes.
+In headless Chrome 159 a focused keyed element that such a reorder removed and re-inserted was still the active element afterwards. React also turns its event dispatch off from before the mutations until after this `focus()` call, which was read in the builds: its `onFocus` and `onBlur` handlers do not run for focus changes the reorder or the call causes.
+
+## A React `onMouseDown` on a popup runs for a press in a portal rendered below it in the React tree before a bubble-phase `mousedown` listener on `document` runs
+
+**Verified at:** react-dom 19.3.1, vitest 5.1.2 (jsdom), ran 2026-12-30
+**Citation:** [architect_4: ran `npx vitest run` on two nested `createPortal` calls into `document.body`, the outer `div` with an `onMouseDown` that stores `event.nativeEvent`, and a `document` `mousedown` listener added without capture — observed, for a press on a button in the inner portal, the listener receiving the stored event while the outer `div`'s `contains(event.target)` was false]
+
+A dismiss-on-outside-press listener can treat such a press as inside by storing `event.nativeEvent` in the popup's `onMouseDown` and ignoring, in the `document` listener, an event identical to the stored one.
