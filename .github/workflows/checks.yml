@@ -45,6 +45,10 @@ jobs:
         run: node scripts/css-token-check.ts
         working-directory: .
 
+      - name: input-class-check
+        run: node scripts/input-class-check.ts
+        working-directory: .
+
   test-app:
     if: github.event_name != 'pull_request' || inputs.docs-only != 'true'
     runs-on: ubuntu-latest

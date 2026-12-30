@@ -14,19 +14,6 @@
       color: var(--color-primary);
     }
   }
-
-  /* Overrides `.input`, which this element also carries. */
-  & .search-input-field {
-    color: var(--color-text);
-    line-height: normal;
-    border-bottom: none;
-
-    &:hover::placeholder {
-      color: var(--color-text-muted);
-      background-color: transparent;
-      box-shadow: none;
-    }
-  }
 }
 
 .search-input-icon {
@@ -34,16 +21,6 @@
   height: 1rem;
   color: var(--color-text-muted);
   flex-shrink: 0;
-}
-
-.search-input .search-input-field:hover,
-.search-input .search-input-field:focus {
-  color: var(--color-text);
-}
-
-.search-input-field:hover:not(:read-only) {
-  background-color: transparent;
-  box-shadow: none;
 }
 
 .search-input-clear {

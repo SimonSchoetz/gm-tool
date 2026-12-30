@@ -139,7 +139,7 @@ const canonicalKey = (value: string) => {
 };
 
 // Comments, strings and url() contents are blanked in place, so offsets into the result are offsets into the source.
-const blankNonDeclarationText = (css: string) => {
+export const blankNonDeclarationText = (css: string) => {
   const oneOffLines = new Set<number>();
   const text = css.replace(NON_DECLARATION_TEXT, (match, offset: number) => {
     if (match.startsWith('/*')) {
@@ -155,10 +155,10 @@ const blankNonDeclarationText = (css: string) => {
   return { text, oneOffLines };
 };
 
-const lineAt = (text: string, offset: number) =>
+export const lineAt = (text: string, offset: number) =>
   text.slice(0, offset).split('\n').length;
 
-const columnAt = (text: string, offset: number) =>
+export const columnAt = (text: string, offset: number) =>
   offset - text.lastIndexOf('\n', offset - 1);
 
 const declarationsOf = (text: string) =>

@@ -50,7 +50,7 @@ export const SearchInput: FCProps<Props> = ({ onSearch, placeholder }) => {
       <Input
         ref={inputRef}
         reflectsLight={false}
-        className='search-input-field'
+        variant='bare'
         value={value}
         onChange={handleChange}
         placeholder={placeholder}

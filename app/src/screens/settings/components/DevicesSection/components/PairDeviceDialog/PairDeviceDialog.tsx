@@ -127,6 +127,7 @@ export const PairDeviceDialog: FCProps<Props> = ({ onClose }) => {
 
           <Input
             className='pair-device-dialog--code-input'
+            variant='code'
             value={codeInput}
             onChange={onCodeChange}
           />

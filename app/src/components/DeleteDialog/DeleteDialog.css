@@ -37,10 +37,6 @@
 .delete-dialog-input {
   text-shadow: 0 0 5px var(--color-bg);
   text-align: center;
-
-  &:focus {
-    color: var(--color-danger);
-  }
 }
 
 .one-click-confirm-btn {

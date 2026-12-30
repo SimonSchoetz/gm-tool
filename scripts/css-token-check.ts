@@ -1,7 +1,10 @@
 // Reports, in the component stylesheets under `app/src/`, every raw value that equals a token of its property's family in `app/src/styles/variables/` and every custom property that lacks its component's prefix, and exits 1 when there is one. `--staged` limits the report to the stylesheets staged for commit.
 import { execFileSync } from 'child_process';
-import { readdirSync, readFileSync } from 'fs';
-import path from 'path';
+import {
+  readRepositoryFile,
+  REPOSITORY_ROOT,
+  sourcePaths,
+} from './app-source-files.ts';
 import {
   buildTokenIndex,
   findPrefixHits,
@@ -10,18 +13,11 @@ import {
   tokenNamesOf,
 } from './css-token-check-find.ts';
 
-const repositoryRoot = path.resolve(import.meta.dirname, '..');
-const sourceRoot = path.join(repositoryRoot, 'app/src');
-const variablesRoot = path.join(sourceRoot, 'styles/variables');
+const VARIABLES_ROOT = 'app/src/styles/variables/';
 
-const filesUnder = (directory: string, extension: string) =>
-  readdirSync(directory, { recursive: true, encoding: 'utf8' })
-    .filter((file) => file.endsWith(extension))
-    .map((file) => path.join(directory, file));
-
-const read = (file: string) => readFileSync(file, 'utf8');
-
-const variableSheets = filesUnder(variablesRoot, '.css').map(read);
+const variableSheets = sourcePaths('.css')
+  .filter((file) => file.startsWith(VARIABLES_ROOT))
+  .map(readRepositoryFile);
 const index = buildTokenIndex(variableSheets);
 const tokenNames = tokenNamesOf(variableSheets);
 
@@ -36,15 +32,10 @@ const stagedPaths = () =>
       '--diff-filter=d',
       '-z',
     ],
-    { cwd: repositoryRoot, encoding: 'utf8' },
+    { cwd: REPOSITORY_ROOT, encoding: 'utf8' },
   )
     .split('\0')
     .filter(Boolean);
-
-const sourcePaths = (extension: string) =>
-  filesUnder(sourceRoot, extension).map((file) =>
-    path.relative(repositoryRoot, file),
-  );
 
 const componentFiles = sourcePaths('.tsx');
 const stylesheets = (
@@ -54,7 +45,7 @@ const stylesheets = (
 let rawValueCount = 0;
 let prefixCount = 0;
 for (const stylesheet of stylesheets) {
-  const css = read(path.join(repositoryRoot, stylesheet));
+  const css = readRepositoryFile(stylesheet);
   for (const hit of findRawValueHits(css, index)) {
     rawValueCount++;
     console.log(

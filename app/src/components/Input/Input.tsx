@@ -10,13 +10,17 @@ import {
   type GlowColor,
 } from '@/hooks/useBorderFx';
 
+type InputVariant = 'danger' | 'bare' | 'inset' | 'code';
+
 type Props = HtmlProps<'input'> & {
+  variant?: InputVariant;
   reflectsLight?: boolean;
   glowColor?: GlowColor;
 };
 
 export const Input: FCProps<Props> = ({
   className,
+  variant,
   reflectsLight = true,
   glowColor = 'primary',
   ref,
@@ -35,6 +39,7 @@ export const Input: FCProps<Props> = ({
       className={cn(
         'input',
         reflectsLight && 'input--framed',
+        variant && `input--${variant}`,
         getGlowColorClass(glowColor),
         className,
       )}
