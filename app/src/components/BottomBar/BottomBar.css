@@ -6,9 +6,3 @@
   /* The volume slider and the name's tooltip reach above the bar. */
   overflow: visible;
 }
-
-@media (width < 900px) /* one-off */ {
-  .bottom-bar-content {
-    gap: var(--spacing-sm);
-  }
-}

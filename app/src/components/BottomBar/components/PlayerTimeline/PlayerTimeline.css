@@ -18,5 +18,7 @@
 
 .player-timeline-line {
   flex: 1;
+  /* Without it the range input's built-in width counts into the bar's minimum width, and the bar overflows with times over an hour. */
+  width: 0;
   min-width: 6rem; /* one-off */
 }
