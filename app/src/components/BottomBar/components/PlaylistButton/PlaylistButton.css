@@ -6,7 +6,6 @@
       var(--spacing-3xl)
   );
   height: var(--spacing-2xl);
-  border-color: var(--color-border-muted);
   border-radius: var(--radius-xl);
 }
 

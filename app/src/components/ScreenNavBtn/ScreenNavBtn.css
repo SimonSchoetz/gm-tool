@@ -25,7 +25,6 @@
 .nav-button--icon {
   width: var(--spacing-3xl);
   height: var(--spacing-2xl);
-  border-color: var(--color-border-muted);
 
   .screen-nav-btn-content {
     height: 100%;

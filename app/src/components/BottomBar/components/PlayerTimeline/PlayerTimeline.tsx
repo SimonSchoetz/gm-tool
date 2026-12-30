@@ -60,7 +60,9 @@ export const PlayerTimeline = () => {
 
   return (
     <div className='player-timeline'>
-      <span className='player-timeline-time'>{view.playedText}</span>
+      <span className='player-timeline-time list-tint-text'>
+        {view.playedText}
+      </span>
       <RangeInput
         className='player-timeline-line'
         aria-label='Position'
@@ -77,7 +79,9 @@ export const PlayerTimeline = () => {
         onPointerCancel={onPointerCancel}
         onKeyDown={onKeyDown}
       />
-      <span className='player-timeline-time'>{view.durationText}</span>
+      <span className='player-timeline-time list-tint-text'>
+        {view.durationText}
+      </span>
     </div>
   );
 };

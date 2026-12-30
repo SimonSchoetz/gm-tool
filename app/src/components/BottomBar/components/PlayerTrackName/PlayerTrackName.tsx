@@ -1,4 +1,5 @@
 import type { MouseEvent } from 'react';
+import { TriangleAlert as TriangleAlertIcon } from 'lucide-react';
 import { ActionContainer } from '@/components/ActionContainer/ActionContainer';
 import { useAudioTracks } from '@/data-access-layer';
 import { useAudioPlayer } from '@/providers/AudioPlayerProvider';
@@ -36,6 +37,7 @@ export const PlayerTrackName = () => {
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
     >
+      {look === 'failed' ? <TriangleAlertIcon aria-hidden='true' /> : null}
       <div ref={boxRef} className='player-track-name-box'>
         <span
           ref={textRef}

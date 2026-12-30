@@ -3,6 +3,8 @@
  * - It takes its colour from `--color-primary`, or inherits it: inside `list-tint--colored` that is the list's colour, lifted to a lightness that reads on the dark ground.
  * - A token derived from `--color-primary` is re-declared for `.list-tint--colored` in `variables/color-variables.css`, since one declared on `:root` alone keeps the app's primary colour.
  * - A colour the user chose that is to show as chosen is not read from `--color-primary`.
+ * - Text with a colour of its own that is to take the list's colour carries `list-tint-text`.
+ * A framed button inside `list-tint`, coloured or not, gets its background tint and two-tone border here, and a glass panel that is the coloured wrapper's child gets the border; neither sets `border` or `border-color` on them.
  */
 .list-tint {
   display: contents;
@@ -11,5 +13,27 @@
 .list-tint--colored {
   --color-primary: oklch(from rgb(var(--rt-list-tint-color)) max(l, 0.76) c h);
 
+  color: var(--color-primary);
+}
+
+/* Longhands only: a `border` shorthand would reset the light's `border-image` (`border-fx.css`). */
+.list-tint .global-btn-styles.glass-fx,
+.list-tint--colored > .glass-fx {
+  border-top-color: alpha(from var(--color-primary) / 0.55);
+  border-left-color: alpha(from var(--color-primary) / 0.55);
+  border-right-color: alpha(from var(--color-primary) / 0.15);
+  border-bottom-color: alpha(from var(--color-primary) / 0.15);
+}
+
+.list-tint .global-btn-styles.glass-fx:not(:hover, .active, .disabled) {
+  background-color: alpha(from var(--color-primary) / 0.12);
+}
+
+.list-tint--colored [data-border-fx] {
+  --border-fx-color: var(--color-primary);
+}
+
+.list-tint--colored .list-tint-text,
+.list-tint--colored .clickable-icon--active:not(:hover) {
   color: var(--color-primary);
 }

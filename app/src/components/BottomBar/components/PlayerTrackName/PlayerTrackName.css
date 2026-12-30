@@ -16,7 +16,20 @@
 }
 
 .player-track-name--failed {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
   color: var(--color-warning);
+
+  svg {
+    flex-shrink: 0;
+    width: var(--icon-size);
+    height: var(--icon-size);
+  }
+
+  .player-track-name-box {
+    min-width: 0;
+  }
 }
 
 .player-track-name-box {
