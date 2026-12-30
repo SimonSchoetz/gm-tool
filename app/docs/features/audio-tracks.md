@@ -6,7 +6,7 @@
 
 ## How it works
 
-The bottom bar's music-icon button opens the Audio screen from anywhere. With no track the screen invites adding some; "Add tracks" opens the system's file dialog, and each picked file is copied into the app, listed as soon as it is saved and shown with its length. Each row's play button plays its track in the [audio player](audio-player.md). The list is alphabetical, each row's name is an input saved as it is typed, a search narrows the list, an icon puts the track into or takes it out of playlists and a trash icon deletes a track after one confirmation. A playlist's page adds saved tracks from a dialog and uploads files straight into the playlist.
+The bottom bar's music-icon button opens the Audio screen from anywhere. With no track the screen invites adding some; "Add tracks" opens the system's file dialog, and each picked file is copied into the app, listed as soon as it is saved and shown with its length. Each row's play button plays its track in the [audio player](audio-player.md). The list is sorted by name or by the date added, each row's name is an input saved as it is typed, a search narrows the list, an icon puts the track into or takes it out of playlists and a trash icon deletes a track after one confirmation. A playlist's page adds saved tracks from a dialog and uploads files straight into the playlist.
 
 Where the user waits: while files are added, "Add tracks" reads how far the adding is and stays disabled; the rest of the app stays usable. Files that could not be added are named with their reasons in a notice above the list.
 
