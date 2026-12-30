@@ -1,7 +1,7 @@
 /*
  * What an element that carries `data-border-fx` owes it:
  * - `useBorderFx` sets the attribute.
- * - Its light is `--color-primary`, or the colour of the `border-fx--danger` or `border-fx--success` class it carries.
+ * - Its light is `--color-primary`, or the colour of the `border-fx--danger` or `border-fx--success` class it carries. With `border-fx--engaged-tint` it takes the colour of `--border-fx-tint`, which its consumer declares inline, for its light and border while it is hovered or `.active` and not `.disabled`.
  * - Under `:root[data-border-glow='on']` its stylesheet drops its hover shadow and outline.
  * - No rule sets `border-image` on it, nor `border` with two or more classes, which resets it.
  * - An element whose children paint up to its edge takes the `border-fx--above-children` modifier (`GlassPanel`: `reflectsLight='above-children'`), which draws the light over them from its `::after`. Such an element has a `--border-thin` border and no `::after` of its own, and its overflow is visible while it carries the effect, so whatever it clipped goes into a `border-fx-clip` wrapper, with `border-fx-clip--fill` when the wrapper covers the element.
@@ -71,4 +71,11 @@
 
 .border-fx--success {
   --border-fx-color: var(--color-success);
+}
+
+:root .border-fx--engaged-tint:not(.disabled):is(:hover, .active) {
+  --border-fx-color: var(--border-fx-tint);
+  border-color: alpha(from var(--border-fx-tint) / 0.15);
+  border-top-color: alpha(from var(--border-fx-tint) / 0.55);
+  border-left-color: alpha(from var(--border-fx-tint) / 0.55);
 }

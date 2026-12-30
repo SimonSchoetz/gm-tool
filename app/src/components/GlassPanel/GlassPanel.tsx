@@ -14,6 +14,7 @@ type GlassPanelProps = {
   reflectsLight?: boolean | 'above-children';
   glowColor?: GlowColor;
   buttonLook?: 'idle' | 'active' | 'disabled';
+  engagedTint?: string | null;
 } & HtmlProps<'div'>;
 
 export const GlassPanel = ({
@@ -23,6 +24,8 @@ export const GlassPanel = ({
   reflectsLight = false,
   glowColor = 'primary',
   buttonLook,
+  engagedTint,
+  style,
   ref,
   ...props
 }: GlassPanelProps) => {
@@ -41,8 +44,13 @@ export const GlassPanel = ({
         buttonLook && 'global-btn-styles',
         buttonLook !== 'idle' && buttonLook,
         reflectsLight === 'above-children' && LIGHT_ABOVE_CHILDREN_CLASS,
+        engagedTint && 'border-fx--engaged-tint',
         className,
       )}
+      style={{
+        ...style,
+        ...(engagedTint && { '--border-fx-tint': engagedTint }),
+      }}
       {...props}
     >
       <LightSource intensity={intensity} />
