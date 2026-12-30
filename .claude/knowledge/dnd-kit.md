@@ -73,7 +73,7 @@ A drop is therefore decided against the list as it stands when the drop happens,
 ## `@dnd-kit/core`'s `PointerSensor` without an activation constraint activates the drag on `pointerdown`
 
 **Verified at:** @dnd-kit/core 6.3.1, react-dom 19.3.1, vitest 5.1.2 (jsdom), ran 2026-12-30
-**Citation:** [architect_1: `app/node_modules/@dnd-kit/core/dist/core.esm.js:1425-1472,1495-1509,1632-1648` — the activator is `onPointerDown`, `attach` calls `handleStart` when no constraint is given, and `handleStart` adds a capturing `click` listener on the document that stops propagation] [architect_2: ran `npx vitest run` on a scratch `DndContext` with one sortable item, its handle `div` inside its row `div`, each with an `onClick`, and a `user.click` on the handle — observed `onDragStart` and `onDragEnd` fired and neither `onClick`]
+**Citation:** [architect_1: `app/node_modules/@dnd-kit/core/dist/core.esm.js:1425-1472,1495-1509,1632-1648` — the activator is `onPointerDown`, `attach` calls `handleStart` when no constraint is given, and `handleStart` adds a capturing `click` listener on the document that stops propagation] [architect_2: ran `npx vitest run` on a scratch `DndContext` without an activation constraint, with one sortable item, its handle `div` inside its row `div`, each with an `onClick`, and a `user.click` on the handle — observed `onDragStart` and `onDragEnd` fired and neither `onClick`]
 
 A press without movement therefore already counts as a drag: in the run, a click on a sortable handle reached neither the handle's `onClick` nor its parent row's.
 
