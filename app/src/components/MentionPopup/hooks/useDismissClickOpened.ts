@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useEscapeDismiss } from '@/hooks/useEscapeDismiss';
+import { useInsideEventMark } from '@/hooks/useInsideEventMark';
 
 type Args = {
   isActive: boolean;
@@ -12,18 +13,13 @@ export const useDismissClickOpened = ({
   anchorEntityId,
   onDismiss,
 }: Args): { markInside: (event: React.MouseEvent) => void } => {
-  // React's root listener runs before the document listener, so an inside click is marked before the listener sees it; comparing the event (not a flag) cannot go stale when a click never reaches document.
-  const insideEventRef = useRef<Event | null>(null);
-
-  const markInside = (event: React.MouseEvent) => {
-    insideEventRef.current = event.nativeEvent;
-  };
+  const { markInside, isMarkedInside } = useInsideEventMark();
 
   useEffect(() => {
     if (!isActive) return;
 
     const handleClick = (event: MouseEvent) => {
-      if (event === insideEventRef.current) return;
+      if (isMarkedInside(event)) return;
       const isOnOwnBadge =
         event.target instanceof Element &&
         event.target
@@ -37,7 +33,7 @@ export const useDismissClickOpened = ({
     return () => {
       document.removeEventListener('click', handleClick);
     };
-  }, [isActive, anchorEntityId, onDismiss]);
+  }, [isActive, anchorEntityId, onDismiss, isMarkedInside]);
 
   useEscapeDismiss(onDismiss, isActive);
 

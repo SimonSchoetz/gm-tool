@@ -49,6 +49,7 @@ export const SessionStepsNav = () => {
       onReorder={bulkReorder}
       newItemRef={null}
       newItem={newItemAction}
+      menuZIndex={null}
     />
   );
 };

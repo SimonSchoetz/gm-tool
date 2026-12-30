@@ -15,6 +15,7 @@ import {
   type LexicalEditor,
 } from 'lexical';
 import { stubResizeObserver } from '@/__tests__/support/stubResizeObserver';
+import { stubScrollIntoView } from '@/__tests__/support/stubScrollIntoView';
 import { $isMentionNode, MentionNode } from '../../../nodes/MentionNode';
 import { EditorHandle } from '../../__tests__/support/EditorHandle';
 import { MentionTypeaheadPlugin } from '../MentionTypeaheadPlugin';
@@ -53,16 +54,12 @@ beforeEach(() => {
     configurable: true,
     value: () => new DOMRect(),
   });
-  Object.defineProperty(Element.prototype, 'scrollIntoView', {
-    configurable: true,
-    value: vi.fn(),
-  });
+  stubScrollIntoView(vi.fn());
   stubResizeObserver();
 });
 
 afterEach(() => {
   Reflect.deleteProperty(Range.prototype, 'getBoundingClientRect');
-  Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
 });
 
 const mount = (): LexicalEditor => {

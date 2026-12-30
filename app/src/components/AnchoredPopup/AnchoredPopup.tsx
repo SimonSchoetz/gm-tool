@@ -10,6 +10,7 @@ import type { ReactNode } from 'react';
 import { FCProps } from '@/types/fcProps.type';
 import { useEscapeDismiss } from '@/hooks/useEscapeDismiss';
 import { cn } from '@/util/className';
+import { useInsideEventMark } from '@/hooks/useInsideEventMark';
 import './AnchoredPopup.css';
 
 // A popup that closes on an outside press or Escape may name the control that opened it; one that does neither has no use for it.
@@ -21,7 +22,7 @@ type Props = {
   getAnchorRect: () => DOMRect | null;
   children: ReactNode;
   zIndex?: number | null;
-  side?: 'above' | 'left' | 'below-end';
+  side?: 'above' | 'left' | 'below-end' | 'below-start';
 } & Dismissal;
 
 export const AnchoredPopup: FCProps<Props> = ({
@@ -36,23 +37,21 @@ export const AnchoredPopup: FCProps<Props> = ({
   // One anchor name per instance: with a shared `anchor-name`, every open popup would bind to the last anchor in tree order.
   const anchorName = `--anchored-popup-${useId().replace(/[^A-Za-z0-9_-]/g, '')}`;
 
+  const { markInside, isMarkedInside } = useInsideEventMark();
+
   useEffect(() => {
     if (!onDismiss) return;
     const handleMouseDown = (event: MouseEvent) => {
+      if (isMarkedInside(event)) return;
       // The opener's own click toggles the popup, so closing on its mousedown would reopen it on the click.
       if (openerRef?.current?.contains(event.target as Node)) return;
-      if (
-        popupRef.current &&
-        !popupRef.current.contains(event.target as Node)
-      ) {
-        onDismiss();
-      }
+      if (popupRef.current) onDismiss();
     };
     document.addEventListener('mousedown', handleMouseDown);
     return () => {
       document.removeEventListener('mousedown', handleMouseDown);
     };
-  }, [onDismiss, openerRef]);
+  }, [onDismiss, openerRef, isMarkedInside]);
 
   useEscapeDismiss(() => {
     onDismiss?.();
@@ -86,6 +85,7 @@ export const AnchoredPopup: FCProps<Props> = ({
         ref={popupRef}
         className={cn('anchored-popup', `anchored-popup--${side}`)}
         style={popupStyle}
+        onMouseDown={markInside}
       >
         {children}
       </div>

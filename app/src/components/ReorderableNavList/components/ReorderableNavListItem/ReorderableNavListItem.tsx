@@ -1,6 +1,7 @@
 import { ActionContainer } from '../../../ActionContainer/ActionContainer';
-import { SortableRow } from '../../../SortableRow/SortableRow';
+import { SortableRow } from '../../../SortableRow';
 import { cn } from '@/util/className';
+import type { MoveOrders } from '@/util/getMoveOrders';
 import { FCProps } from '@/types/fcProps.type';
 import './ReorderableNavListItem.css';
 
@@ -9,6 +10,9 @@ type Props = {
   label: string;
   variant: 'checked' | 'active' | null;
   onSelect: (id: string) => void;
+  moveOrders: MoveOrders;
+  menuZIndex: number | null;
+  onMove: (orderedIds: string[]) => void;
 };
 
 export const ReorderableNavListItem: FCProps<Props> = ({
@@ -16,6 +20,9 @@ export const ReorderableNavListItem: FCProps<Props> = ({
   label,
   variant,
   onSelect,
+  moveOrders,
+  menuZIndex,
+  onMove,
 }) => {
   const onItemSelect = () => {
     onSelect(id);
@@ -31,6 +38,10 @@ export const ReorderableNavListItem: FCProps<Props> = ({
         variant && `reorderable-nav-list-item--${variant}`,
       )}
       onClick={onItemSelect}
+      moveOrders={moveOrders}
+      menuHeading={null}
+      menuZIndex={menuZIndex}
+      onMove={onMove}
     >
       <ActionContainer
         label={label}

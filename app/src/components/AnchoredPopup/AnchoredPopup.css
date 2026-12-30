@@ -38,6 +38,13 @@
   animation: none;
 }
 
+/* No side insets: they would move its left edge off the anchor's. */
+.anchored-popup--below-start {
+  position-area: bottom span-right;
+  position-try-fallbacks: flip-block;
+  margin-block: var(--spacing-xs);
+}
+
 @keyframes editorPopupFadeIn {
   from {
     opacity: 0;

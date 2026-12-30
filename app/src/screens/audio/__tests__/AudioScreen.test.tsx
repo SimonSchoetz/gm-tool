@@ -6,6 +6,7 @@ import type { AudioTrack } from '@db/audio-track';
 import { buildAudioTrack } from '@/__tests__/support/buildAudioTrack';
 import { renderWithAudioPlayer } from '@/__tests__/support/renderWithAudioPlayer';
 import { stubMediaElement } from '@/__tests__/support/stubMediaElement';
+import { stubScrollIntoView } from '@/__tests__/support/stubScrollIntoView';
 import type * as service from '@services/audioTrackService';
 import { queryClient } from '@/data-access-layer';
 import { DeleteDialogProvider } from '@/providers/DeleteDialogProvider';
@@ -61,7 +62,7 @@ describe('AudioScreen', () => {
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     scrollIntoView.mockReset();
-    Element.prototype.scrollIntoView = scrollIntoView;
+    stubScrollIntoView(scrollIntoView);
     queryClient.clear();
     stubMediaElement();
     getAudioTrackUrl.mockImplementation((id) =>

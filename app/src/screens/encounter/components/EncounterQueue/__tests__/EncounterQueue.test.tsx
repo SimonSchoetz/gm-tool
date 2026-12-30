@@ -9,6 +9,8 @@ import type * as queueService from '@services/encounterQueueService';
 import type * as tableConfigService from '@services/tableConfigService';
 import { buildEncounter } from '@/__tests__/support/buildEncounter';
 import { buildEncounterQueueItem } from '@/__tests__/support/buildEncounterQueueItem';
+import { stubScrollIntoView } from '@/__tests__/support/stubScrollIntoView';
+import { waitOutDrag } from '@/__tests__/support/waitOutDrag';
 import { queryClient, TanstackQueryClientProvider } from '@/data-access-layer';
 import { EncounterQueue } from '../EncounterQueue';
 
@@ -97,10 +99,7 @@ describe('EncounterQueue', () => {
 
   afterEach(async () => {
     vi.useRealTimers();
-    // dnd-kit keeps its document click listener, which swallows the click that follows a drag, for 50 ms after the drag ends; a click in the next test must not meet it.
-    await new Promise((resolve) => {
-      setTimeout(resolve, 60);
-    });
+    await waitOutDrag();
   });
 
   it('saves a dragged selected entry with the other selected entries adjacent in their original order', async () => {
@@ -284,6 +283,40 @@ describe('EncounterQueue', () => {
     expect(onSelect.mock.calls).toEqual([
       ['item-3', { shift: false, toggle: false }],
       ['item-5', { shift: true, toggle: false }],
+    ]);
+  });
+
+  it('moves the whole selection from the menu of a selected entry and leaves the selection alone', async () => {
+    const onSelect = vi.fn();
+    const user = userEvent.setup();
+    await renderQueue(['item-1', 'item-3'], onSelect);
+
+    await user.click(handleOf('Troll'));
+    expect(screen.getByRole('menu')).toHaveTextContent('2 selected entries');
+    await user.click(screen.getByRole('menuitem', { name: 'Move to bottom' }));
+
+    await waitFor(() => {
+      expect(reorderQueueItems.mock.calls).toEqual([
+        [['item-2', 'item-4', 'item-5', 'item-1', 'item-3']],
+      ]);
+    });
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it('scrolls to the handle after a keyboard move that leaves the chosen entry at its position', async () => {
+    const scrollIntoView = vi.fn();
+    stubScrollIntoView(scrollIntoView);
+    const user = userEvent.setup();
+    await renderQueue(['item-1', 'item-5']);
+
+    handleOf('Wolf').focus();
+    await user.keyboard('{Enter}{ArrowDown}{ArrowDown}{Enter}');
+
+    await waitFor(() => {
+      expect(scrollIntoView.mock.contexts).toEqual([handleOf('Wolf')]);
+    });
+    expect(reorderQueueItems.mock.calls).toEqual([
+      [['item-2', 'item-3', 'item-4', 'item-1', 'item-5']],
     ]);
   });
 });

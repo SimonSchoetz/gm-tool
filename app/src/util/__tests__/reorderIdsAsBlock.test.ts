@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { reorderIds } from '@/util/reorderIds';
+import { reorderIds } from '../reorderIds';
 import { reorderIdsAsBlock } from '../reorderIdsAsBlock';
 
 const LIST = ['A', 'B', 'C', 'D', 'E', 'F'];

@@ -69,3 +69,31 @@ A test that clicks after a test that dragged waits those 50 ms first.
 **Citation:** [architect_10: `app/node_modules/.pnpm/@dnd-kit+sortable@10.0.0_@dnd-kit+core@6.3.1_react-dom@19.3.0_react@19.3.0__react@19.3.0__react@19.3.0/node_modules/@dnd-kit/sortable/dist/sortable.esm.js:316-320` — a layout effect calls `measureDroppableContainers(items)` when `itemsHaveChanged && isDragging`]
 
 A drop is therefore decided against the list as it stands when the drop happens, after any entries were removed from `items` during the drag.
+
+## `@dnd-kit/core`'s `PointerSensor` without an activation constraint activates the drag on `pointerdown`
+
+**Verified at:** @dnd-kit/core 6.3.1, react-dom 19.3.1, vitest 5.1.2 (jsdom), ran 2026-12-30
+**Citation:** [architect_1: `app/node_modules/@dnd-kit/core/dist/core.esm.js:1425-1472,1495-1509,1632-1648` — the activator is `onPointerDown`, `attach` calls `handleStart` when no constraint is given, and `handleStart` adds a capturing `click` listener on the document that stops propagation] [architect_2: ran `npx vitest run` on a scratch `DndContext` without an activation constraint, with one sortable item, its handle `div` inside its row `div`, each with an `onClick`, and a `user.click` on the handle — observed `onDragStart` and `onDragEnd` fired and neither `onClick`]
+
+A press without movement therefore already counts as a drag: in the run, a click on a sortable handle reached neither the handle's `onClick` nor its parent row's.
+
+## With `activationConstraint: { distance: 5 }`, a press without movement on a `@dnd-kit/core` sortable handle starts no drag and its click reaches the handle's and then the parent row's `onClick`
+
+**Verified at:** @dnd-kit/core 6.3.1, react-dom 19.3.1, vitest 5.1.2 (jsdom), ran 2026-12-30
+**Citation:** [architect_3: ran `npx vitest run` on a scratch `DndContext` with `PointerSensor` and that constraint, one sortable item, its handle `div` inside its row `div`, each with an `onClick`, and a `user.click` on the handle — observed the handle's `onClick`, then the row's, and no `onDragStart`]
+
+A handle can therefore carry a click action of its own, which has to stop propagation when the row's `onClick` must not run.
+
+## `@dnd-kit/core`'s `KeyboardSensor` replaces its default `keyboardCodes` with the given object, without merging the two
+
+**Verified at:** @dnd-kit/core 6.3.1
+**Citation:** [code-reviewer_1: `app/node_modules/@dnd-kit/core/dist/core.esm.js:1183,1347` — both reads take `keyboardCodes = defaultKeyboardCodes` in a destructuring, so the default applies only when the option is absent]
+
+An object that changes one of `start`, `cancel` and `end` has to name all three.
+
+## `@dnd-kit/core`'s `KeyboardSensor` adds no `click` listener, unlike the pointer sensor
+
+**Verified at:** @dnd-kit/core 6.3.1
+**Citation:** [code-reviewer_2: `app/node_modules/@dnd-kit/core/dist/core.esm.js:1133-1343,1506` — the `KeyboardSensor` class adds no `click` listener; the one in the file is added by the pointer sensor's `handleStart`]
+
+A test therefore has no click stopper to wait out after a keyboard drag.

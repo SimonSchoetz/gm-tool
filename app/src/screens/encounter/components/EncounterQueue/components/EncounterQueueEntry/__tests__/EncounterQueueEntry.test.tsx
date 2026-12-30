@@ -18,11 +18,18 @@ beforeEach(() => {
   getAllTableConfigs.mockResolvedValue([]);
 });
 
+const MENU_PROPS = {
+  moveBlockSize: 1,
+  moveOrders: { top: null, up: null, down: null, bottom: null },
+  onMove: vi.fn(),
+};
+
 const renderEntry = (
   onSelect: (id: string, modifiers: SelectionModifiers) => void,
 ) =>
   render(
     <EncounterQueueEntry
+      {...MENU_PROPS}
       kind='combatant'
       id='item-7'
       name='Goblin'
@@ -44,6 +51,7 @@ const StatefulEntry = () => {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   return (
     <EncounterQueueEntry
+      {...MENU_PROPS}
       kind='combatant'
       id='item-7'
       name='Goblin'
@@ -117,6 +125,7 @@ describe('EncounterQueueEntry', () => {
     const user = userEvent.setup();
     render(
       <EncounterQueueEntry
+        {...MENU_PROPS}
         kind='event'
         id='event-1'
         name='Lair action'

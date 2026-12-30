@@ -54,6 +54,7 @@ export const ContentSectionNav: FCProps<Props> = ({
           onReorder={bulkReorder}
           newItem={newItem}
           newItemRef={newItemRef}
+          menuZIndex={popupZIndex}
         />
       </PopupSurface>
     </AnchoredPopup>
