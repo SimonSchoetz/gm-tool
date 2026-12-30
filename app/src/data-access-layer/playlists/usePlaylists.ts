@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { UpdatePlaylistInput } from '@db/playlist';
+import type { PlaylistPlace } from '@domain/playlists';
 import * as service from '@services/playlistService';
 import type { PlaylistWithTracks } from '@services/playlistService';
 import { mergeUpdate } from '../mergeUpdate';
@@ -9,8 +10,16 @@ import { playlistListQueryOptions } from './playlistQueryOptions';
 
 type PlaylistEdit = Pick<UpdatePlaylistInput, 'name' | 'color'>;
 
+type PlaylistSettingsEdit = Pick<
+  UpdatePlaylistInput,
+  'starts_with' | 'comes_in' | 'between_tracks' | 'shuffle' | 'repeat_mode'
+>;
+
 type UsePlaylistsReturn = {
   playlists: PlaylistWithTracks[];
+  isLoaded: boolean;
+  updateSettings: (id: string, data: PlaylistSettingsEdit) => void;
+  savePlace: (id: string, place: PlaylistPlace | null) => void;
   createPlaylist: () => Promise<string>;
   updatePlaylist: (id: string, data: PlaylistEdit) => void;
   reorderPlaylists: (orderedIds: string[]) => void;
@@ -22,7 +31,8 @@ type UsePlaylistsReturn = {
 
 export const usePlaylists = (): UsePlaylistsReturn => {
   const queryClient = useQueryClient();
-  const { data: playlists = [] } = useQuery(playlistListQueryOptions());
+  const { data, isSuccess } = useQuery(playlistListQueryOptions());
+  const playlists = data ?? [];
 
   const invalidateList = () =>
     queryClient.invalidateQueries({ queryKey: playlistKeys.list() });
@@ -38,6 +48,27 @@ export const usePlaylists = (): UsePlaylistsReturn => {
       service.updatePlaylist(id, data),
     onSettled: () => {
       void invalidateList();
+    },
+  });
+
+  const settingsMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: PlaylistSettingsEdit }) =>
+      service.updatePlaylist(id, data),
+    onSettled: () => invalidateList(),
+  });
+
+  const placeMutation = useMutation({
+    mutationFn: ({
+      id,
+      place,
+    }: {
+      id: string;
+      place: PlaylistPlace | null;
+      wasRefetching: boolean;
+    }) => service.savePlaylistPlace(id, place),
+    onSettled: (_result, error, { wasRefetching }) => {
+      // The refetch cancelled for this write is owed; a failed write leaves a cache that says otherwise.
+      if (wasRefetching || error !== null) void invalidateList();
     },
   });
 
@@ -113,6 +144,39 @@ export const usePlaylists = (): UsePlaylistsReturn => {
     reorderMutation.mutate(orderedIds);
   };
 
+  const setListed = (
+    id: string,
+    change: (playlist: PlaylistWithTracks) => PlaylistWithTracks,
+  ): void => {
+    queryClient.setQueryData<PlaylistWithTracks[]>(playlistKeys.list(), (old) =>
+      old?.map((playlist) =>
+        playlist.id === id ? change(playlist) : playlist,
+      ),
+    );
+  };
+
+  const updateSettings = (id: string, data: PlaylistSettingsEdit): void => {
+    setListed(id, (playlist) => mergeUpdate(playlist, data));
+    settingsMutation.mutate({ id, data });
+  };
+
+  // A list read before the write would put the old place back, so it is cancelled first.
+  const writePlace = async (id: string, place: PlaylistPlace | null) => {
+    const queryKey = playlistKeys.list();
+    const wasRefetching = queryClient.isFetching({ queryKey }) > 0;
+    await queryClient.cancelQueries({ queryKey });
+    setListed(id, (playlist) => ({
+      ...playlist,
+      resume_track_id: place?.trackId ?? null,
+      resume_position_ms: Math.round((place?.seconds ?? 0) * 1000),
+    }));
+    placeMutation.mutate({ id, place, wasRefetching });
+  };
+
+  const savePlace = (id: string, place: PlaylistPlace | null): void => {
+    void writePlace(id, place);
+  };
+
   const deletePlaylist = (id: string): Promise<void> =>
     deleteMutation.mutateAsync(id);
 
@@ -138,6 +202,9 @@ export const usePlaylists = (): UsePlaylistsReturn => {
 
   return {
     playlists,
+    isLoaded: isSuccess,
+    updateSettings,
+    savePlace,
     createPlaylist,
     updatePlaylist,
     reorderPlaylists,

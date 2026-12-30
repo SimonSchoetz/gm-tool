@@ -10,6 +10,12 @@
   color: var(--color-fg);
 }
 
+.playlist-track-item-start {
+  flex-shrink: 0;
+  font-size: var(--font-size-md);
+  color: var(--color-primary);
+}
+
 .playlist-track-item-length {
   flex-shrink: 0;
   font-family: var(--font-family-mono);

@@ -7,6 +7,8 @@ export type AudioPlayerHandle = Pick<
   | 'getState'
   | 'toggle'
   | 'pressTrack'
+  | 'startPlaylist'
+  | 'pressPlaylistTrack'
   | 'previous'
   | 'next'
   | 'seek'

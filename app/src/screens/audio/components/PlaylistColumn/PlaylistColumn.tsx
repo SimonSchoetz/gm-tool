@@ -3,19 +3,23 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { Link, useNavigate } from '@tanstack/react-router';
-import { Plus as PlusIcon } from 'lucide-react';
+import { Link } from '@tanstack/react-router';
+import { Plus as PlusIcon, Volume2 as Volume2Icon } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { usePlaylists } from '@/data-access-layer';
+import { useCreateAndOpenPlaylist } from '@/hooks/useCreateAndOpenPlaylist';
 import { useReorderSensors } from '@/hooks/useReorderSensors';
+import { useAudioPlayer } from '@/providers/AudioPlayerProvider';
 import { getMoveOrders } from '@/util/getMoveOrders';
 import { reorderIds } from '@/util/reorderIds';
 import { PlaylistColumnItem } from './components/PlaylistColumnItem/PlaylistColumnItem';
 import './PlaylistColumn.css';
 
 export const PlaylistColumn = () => {
-  const { playlists, createPlaylist, reorderPlaylists } = usePlaylists();
-  const navigate = useNavigate();
+  const { playlists, reorderPlaylists } = usePlaylists();
+  const { playlistId: playlistInBar, loadedTrackId } = useAudioPlayer();
+  const onCreate = useCreateAndOpenPlaylist();
+  const isLibraryInBar = playlistInBar === null && loadedTrackId !== null;
   const sensors = useReorderSensors();
   const playlistIds = playlists.map((playlist) => playlist.id);
   const plusIcon = <PlusIcon />;
@@ -29,19 +33,6 @@ export const PlaylistColumn = () => {
     );
   };
 
-  const createAndOpen = async () => {
-    const playlistId = await createPlaylist();
-    await navigate({
-      to: '/audio/playlists/$playlistId',
-      params: { playlistId },
-      state: { focusNameInput: true },
-    });
-  };
-
-  const onCreate = () => {
-    void createAndOpen();
-  };
-
   return (
     <nav className='playlist-column' aria-label='Audio lists'>
       <Link
@@ -49,6 +40,13 @@ export const PlaylistColumn = () => {
         className='playlist-column-all-tracks playlist-column-entry'
       >
         All tracks
+        {isLibraryInBar && (
+          <Volume2Icon
+            className='playlist-column-speaker'
+            role='img'
+            aria-label='In the audio bar'
+          />
+        )}
       </Link>
       <h2 className='label playlist-column-label'>Playlists</h2>
       <DndContext
@@ -72,6 +70,7 @@ export const PlaylistColumn = () => {
                   playlistIds,
                 )}
                 onMove={reorderPlaylists}
+                isInBar={playlist.id === playlistInBar}
               />
             ))}
           </div>

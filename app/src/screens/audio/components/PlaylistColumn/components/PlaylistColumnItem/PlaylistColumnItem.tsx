@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { Volume2 as Volume2Icon } from 'lucide-react';
 import type { Playlist } from '@db/playlist';
 import { shownPlaylistName } from '@domain/playlists';
 import { ListTint } from '@/components/ListTint/ListTint';
@@ -11,12 +12,14 @@ type Props = {
   playlist: Playlist;
   moveOrders: MoveOrders;
   onMove: (orderedIds: string[]) => void;
+  isInBar: boolean;
 };
 
 export const PlaylistColumnItem: FCProps<Props> = ({
   playlist,
   moveOrders,
   onMove,
+  isInBar,
 }) => {
   const name = shownPlaylistName(playlist.name);
   const linkParams = { playlistId: playlist.id };
@@ -41,6 +44,13 @@ export const PlaylistColumnItem: FCProps<Props> = ({
         >
           {name}
         </Link>
+        {isInBar && (
+          <Volume2Icon
+            className='playlist-column-speaker'
+            role='img'
+            aria-label='In the audio bar'
+          />
+        )}
       </ListTint>
     </SortableRow>
   );

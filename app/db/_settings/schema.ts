@@ -17,6 +17,8 @@ const SETTINGS_SCHEMAS = {
     shuffle: z.boolean(),
     repeat: z.enum(REPEAT_MODES),
     track_id: z.string().nullable(),
+    // Defaulted: a value stored before playlists existed has no such key.
+    playlist_id: z.string().nullable().default(null),
     position_ms: z.int().min(0),
   }),
 } as const;

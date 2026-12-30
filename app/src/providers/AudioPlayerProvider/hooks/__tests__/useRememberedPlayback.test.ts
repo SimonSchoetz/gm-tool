@@ -1,6 +1,8 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as settingsDb from '@db/_settings';
+import type * as service from '@services/playlistService';
+import { buildPlaylist } from '@/__tests__/support/buildPlaylist';
 import { stubMediaElement } from '@/__tests__/support/stubMediaElement';
 import { queryClient, TanstackQueryClientProvider } from '@/data-access-layer';
 import { createAudioPlayer } from '../../helper/createAudioPlayer';
@@ -11,7 +13,16 @@ const updateSetting = vi.hoisted(() =>
   vi.fn<typeof settingsDb.updateSetting>(),
 );
 
+const getPlaylists = vi.hoisted(() => vi.fn<typeof service.getPlaylists>());
+const savePlaylistPlace = vi.hoisted(() =>
+  vi.fn<typeof service.savePlaylistPlace>(),
+);
+
 vi.mock('@db/_settings', () => ({ getSetting, updateSetting }));
+vi.mock('@services/playlistService', () => ({
+  getPlaylists,
+  savePlaylistPlace,
+}));
 
 const STORED = {
   volume: 0.5,
@@ -19,6 +30,7 @@ const STORED = {
   shuffle: false,
   repeat: 'all',
   track_id: 'a',
+  playlist_id: null,
   position_ms: 4000,
 } as const;
 
@@ -51,6 +63,8 @@ describe('useRememberedPlayback', () => {
     media = stubMediaElement();
     getSetting.mockReset().mockResolvedValue({ ...STORED });
     updateSetting.mockReset().mockResolvedValue();
+    getPlaylists.mockReset().mockResolvedValue([]);
+    savePlaylistPlace.mockReset().mockResolvedValue();
   });
 
   afterEach(() => {
@@ -93,6 +107,22 @@ describe('useRememberedPlayback', () => {
     expect(updateSetting).toHaveBeenCalledWith('audioPlayer', {
       ...STORED,
       volume: 0.2,
+    });
+  });
+
+  it('saves the place of a playlist the player plays', async () => {
+    const { player, loadLibrary } = await renderMemory();
+    await loadLibrary();
+    player.setPlaylists([buildPlaylist({ trackIds: ['a'] })]);
+
+    act(() => {
+      player.startPlaylist('playlist-1');
+    });
+    await act(() => vi.runOnlyPendingTimersAsync());
+
+    expect(savePlaylistPlace).toHaveBeenCalledWith('playlist-1', {
+      trackId: 'a',
+      seconds: 0,
     });
   });
 

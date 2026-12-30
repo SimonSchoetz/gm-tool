@@ -9,6 +9,7 @@ import { PlayerTimeline } from './components/PlayerTimeline';
 import { PlayerTrackName } from './components/PlayerTrackName';
 import { PlayerTransport } from './components/PlayerTransport/PlayerTransport';
 import { PlayerVolume } from './components/PlayerVolume';
+import { PlaylistButton } from './components/PlaylistButton';
 
 type Props = HtmlProps<'footer'>;
 
@@ -22,6 +23,7 @@ export const BottomBar: FCProps<Props> = ({ ...props }) => {
           to='/audio'
           variant='icon'
         />
+        <PlaylistButton />
         <PlayerTransport />
         <PlayerTimeline />
         <PlayerVolume />

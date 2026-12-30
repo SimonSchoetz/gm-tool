@@ -13,7 +13,9 @@ import './PlaylistTracks.css';
 
 type Props = {
   tracks: AudioTrack[];
+  playlistId: string;
   playlistName: string;
+  marksStart: boolean;
   onReorder: (orderedIds: string[]) => void;
   onRemove: (track: AudioTrack) => void;
   focusedTrackId: string | null;
@@ -22,7 +24,9 @@ type Props = {
 
 export const PlaylistTracks: FCProps<Props> = ({
   tracks,
+  playlistId,
   playlistName,
+  marksStart,
   onReorder,
   onRemove,
   focusedTrackId,
@@ -46,11 +50,13 @@ export const PlaylistTracks: FCProps<Props> = ({
     >
       <SortableContext items={trackIds} strategy={verticalListSortingStrategy}>
         <div className='playlist-tracks'>
-          {tracks.map((track) => (
+          {tracks.map((track, index) => (
             <PlaylistTrackItem
               key={track.id}
               track={track}
+              playlistId={playlistId}
               playlistName={playlistName}
+              isStart={marksStart && index === 0}
               moveOrders={getMoveOrders(
                 trackIds,
                 [track.id],

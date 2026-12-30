@@ -1,7 +1,14 @@
 import type { SettingsValueMap } from '@db/_settings';
 import type { AudioTrack } from '@db/audio-track';
 import { REPEAT_MODES, type RepeatMode } from '@domain/audio-tracks';
+import {
+  getPlaylistStart,
+  type PlayablePlaylist,
+  type PlaylistPlace,
+} from '@domain/playlists';
 import { getNextInOrder, type ShuffleOrder } from './getNextInOrder';
+import { getPlayingOrder } from './getPlayingOrder';
+import { getPlaylistPlace } from './getPlaylistPlace';
 import { getPreviousInOrder } from './getPreviousInOrder';
 import { getRememberedPosition } from './getRememberedPosition';
 import { pruneOrder } from './pruneOrder';
@@ -11,6 +18,8 @@ type LibraryTrack = Pick<AudioTrack, 'id' | 'file_extension'>;
 
 export type AudioPlayerState = {
   loadedTrackId: string | null;
+  // The playlist in the bar; null while a library track or nothing is loaded.
+  playlistId: string | null;
   isPlaying: boolean;
   hasFailed: boolean;
   isShuffled: boolean;
@@ -19,10 +28,16 @@ export type AudioPlayerState = {
   isMuted: boolean;
 };
 
+type PlaceListener = (playlistId: string, place: PlaylistPlace | null) => void;
+
 export type AudioPlayer = {
   subscribe: (listener: () => void) => () => void;
   getState: () => AudioPlayerState;
   setLibrary: (tracks: LibraryTrack[]) => void;
+  setPlaylists: (playlists: PlayablePlaylist[]) => void;
+  subscribePlace: (listener: PlaceListener) => () => void;
+  startPlaylist: (playlistId: string) => void;
+  pressPlaylistTrack: (playlistId: string, trackId: string) => void;
   pressTrack: (id: string) => void;
   toggle: () => void;
   previous: () => void;
@@ -41,6 +56,7 @@ export type AudioPlayer = {
 
 const NOTHING_LOADED = {
   loadedTrackId: null,
+  playlistId: null,
   isPlaying: false,
   hasFailed: false,
 };
@@ -55,13 +71,25 @@ const INITIAL_STATE: AudioPlayerState = {
 
 const RESTART_AFTER_SECONDS = 3;
 
+const shuffleFrom = (id: string): ShuffleOrder => ({
+  history: [id],
+  cursor: 0,
+  round: [id],
+});
+
 export const createAudioPlayer = (
   fetchUrl: (id: string, extension: string) => Promise<string>,
 ): AudioPlayer => {
   const media = new Audio();
   const listeners = new Set<() => void>();
   let state = INITIAL_STATE;
+  const placeListeners = new Set<PlaceListener>();
   let library: LibraryTrack[] = [];
+  let playlists: PlayablePlaylist[] = [];
+  let queue: string[] = [];
+  let lastPlace: string | null = null;
+  let hasRunOut = false;
+  let isRestoring = false;
   let order: ShuffleOrder | null = null;
   let generation = 0;
   let pendingPosition = 0;
@@ -77,10 +105,53 @@ export const createAudioPlayer = (
   const readDuration = (): number | null =>
     hasSource() && Number.isFinite(media.duration) ? media.duration : null;
 
+  const findTrack = (id: string | null): LibraryTrack | null =>
+    library.find((track) => track.id === id) ?? null;
+
+  const findPlaylist = (id: string | null): PlayablePlaylist | null =>
+    playlists.find((playlist) => playlist.id === id) ?? null;
+
+  const libraryIds = (): string[] => library.map((track) => track.id);
+
+  const membersOf = (playlistId: string | null): string[] =>
+    findPlaylist(playlistId)?.trackIds.filter((id) => findTrack(id) !== null) ??
+    [];
+
+  const queueIds = (): string[] =>
+    state.playlistId === null ? libraryIds() : queue;
+
+  const emitPlace = (seconds: number): void => {
+    const { playlistId, loadedTrackId } = state;
+    if (isRestoring || loadedTrackId === null) return;
+    // A deleted playlist has no place to keep.
+    if (playlistId === null || findPlaylist(playlistId) === null) return;
+    const place = hasRunOut
+      ? null
+      : getPlaylistPlace(membersOf(playlistId), queue, loadedTrackId, seconds);
+    const key = JSON.stringify([playlistId, place]);
+    if (key === lastPlace) return;
+    lastPlace = key;
+    // The player's own copy takes the place at once: a start right after reads it before the stored list is back.
+    playlists = playlists.map((playlist) =>
+      playlist.id === playlistId
+        ? {
+            ...playlist,
+            resume_track_id: place?.trackId ?? null,
+            resume_position_ms: Math.round((place?.seconds ?? 0) * 1000),
+          }
+        : playlist,
+    );
+    for (const listener of placeListeners) listener(playlistId, place);
+  };
+
+  const readSteppedPosition = (): number =>
+    getRememberedPosition(state.isPlaying, readPosition(), seekedTo);
+
   const notify = (): void => {
     position = readPosition();
     duration = readDuration();
     for (const listener of listeners) listener();
+    emitPlace(readSteppedPosition());
   };
 
   const update = (change: Partial<AudioPlayerState>): void => {
@@ -105,7 +176,7 @@ export const createAudioPlayer = (
     });
   };
 
-  const seek = (seconds: number): void => {
+  const moveTo = (seconds: number): void => {
     seekedTo = seconds;
     if (hasSource()) media.currentTime = seconds;
     else pendingPosition = seconds;
@@ -119,10 +190,26 @@ export const createAudioPlayer = (
     return generation;
   };
 
-  const load = (track: LibraryTrack, isPlaying: boolean): void => {
+  const load = (
+    track: LibraryTrack,
+    isPlaying: boolean,
+    startSeconds = 0,
+    change: Partial<AudioPlayerState> = {},
+  ): void => {
     const loadGeneration = abandonLoad();
-    seekedTo = 0;
-    update({ loadedTrackId: track.id, isPlaying, hasFailed: false });
+    pendingPosition = startSeconds;
+    seekedTo = startSeconds;
+    hasRunOut = false;
+    const { playlistId } = { ...state, ...change };
+    // Read only while a playlist is in the bar; without one it holds the loaded track alone.
+    queue = getPlayingOrder(membersOf(playlistId), queue, track.id);
+    // One change: a playlist beside another's track would be taken for its place.
+    update({
+      ...change,
+      loadedTrackId: track.id,
+      isPlaying,
+      hasFailed: false,
+    });
     notify();
     fetchUrl(track.id, track.file_extension).then(
       (url) => {
@@ -138,9 +225,6 @@ export const createAudioPlayer = (
     );
   };
 
-  const findTrack = (id: string | null): LibraryTrack | null =>
-    library.find((track) => track.id === id) ?? null;
-
   const toggle = (): void => {
     const loaded = findTrack(state.loadedTrackId);
     if (loaded === null) return;
@@ -150,9 +234,15 @@ export const createAudioPlayer = (
       update({ isPlaying: false });
       media.pause();
     } else {
+      hasRunOut = false;
       update({ isPlaying: true });
       if (hasSource()) play();
     }
+  };
+
+  // Before another queue takes over: the playlist in the bar keeps the exact place it is left at.
+  const leavePlaylist = (): void => {
+    emitPlace(readPosition());
   };
 
   const pressTrack = (id: string): void => {
@@ -162,35 +252,87 @@ export const createAudioPlayer = (
     }
     const track = findTrack(id);
     if (track === null) return;
-    if (order !== null) order = recordPick(order, id, libraryIds());
+    if (state.playlistId !== null) {
+      leavePlaylist();
+      if (order !== null) order = shuffleFrom(id);
+    } else if (order !== null) {
+      order = recordPick(order, id, libraryIds());
+    }
+    load(track, true, 0, { playlistId: null });
+  };
+
+  const start = (
+    playlist: PlayablePlaylist,
+    { trackId, seconds }: PlaylistPlace,
+  ): void => {
+    const track = findTrack(trackId);
+    if (track === null) return;
+    const isShuffled = playlist.shuffle === 1;
+    order = isShuffled ? shuffleFrom(trackId) : null;
+    load(track, true, seconds, {
+      playlistId: playlist.id,
+      isShuffled,
+      repeat: playlist.repeat_mode,
+    });
+  };
+
+  const startPlaylist = (playlistId: string): void => {
+    if (playlistId === state.playlistId && state.isPlaying) return;
+    leavePlaylist();
+    const playlist = findPlaylist(playlistId);
+    if (playlist === null) return;
+    const place = getPlaylistStart({
+      ...playlist,
+      trackIds: membersOf(playlistId),
+    });
+    if (place !== null) start(playlist, place);
+  };
+
+  const pressPlaylistTrack = (playlistId: string, trackId: string): void => {
+    if (playlistId !== state.playlistId) {
+      leavePlaylist();
+      const playlist = findPlaylist(playlistId);
+      if (playlist !== null) start(playlist, { trackId, seconds: 0 });
+      return;
+    }
+    if (trackId === state.loadedTrackId) {
+      toggle();
+      return;
+    }
+    const track = findTrack(trackId);
+    if (track === null) return;
+    if (order !== null) order = recordPick(order, trackId, queueIds());
     load(track, true);
   };
 
-  const libraryIds = (): string[] => library.map((track) => track.id);
-
   const next = (): void => {
     if (state.loadedTrackId === null) return;
-    const following = getNextInOrder(
-      libraryIds(),
-      state.loadedTrackId,
-      order,
-      state.repeat === 'all',
-    );
+    const isEmptied =
+      state.playlistId !== null && membersOf(state.playlistId).length === 0;
+    const following = isEmptied
+      ? { id: null, order }
+      : getNextInOrder(
+          queueIds(),
+          state.loadedTrackId,
+          order,
+          state.repeat === 'all',
+        );
     order = following.order;
     const track = findTrack(following.id);
     if (track !== null) {
       load(track, state.isPlaying);
       return;
     }
+    hasRunOut = true;
     update({ isPlaying: false });
     media.pause();
-    seek(0);
+    moveTo(0);
   };
 
   const previous = (): void => {
     if (state.loadedTrackId === null) return;
     const preceding = getPreviousInOrder(
-      libraryIds(),
+      queueIds(),
       state.loadedTrackId,
       order,
     );
@@ -205,8 +347,12 @@ export const createAudioPlayer = (
 
   const advanceAtEnd = (): void => {
     if (!media.ended || !state.isPlaying) return;
-    if (state.repeat === 'one') {
-      seek(0);
+    // A track removed from the playlist in the bar plays once to its end.
+    const isRemoved =
+      state.playlistId !== null &&
+      !membersOf(state.playlistId).includes(state.loadedTrackId ?? '');
+    if (state.repeat === 'one' && !isRemoved) {
+      moveTo(0);
       play();
       return;
     }
@@ -225,15 +371,44 @@ export const createAudioPlayer = (
     update({ repeat: REPEAT_MODES[nextIndex % REPEAT_MODES.length] });
   };
 
+  const seek = (seconds: number): void => {
+    hasRunOut = false;
+    moveTo(seconds);
+  };
+
+  // A list change that leaves the loaded track's playlist as it was touches neither order nor place.
+  const followLists = (change: () => void): void => {
+    const { playlistId, loadedTrackId } = state;
+    const before = JSON.stringify(membersOf(playlistId));
+    change();
+    if (order !== null) order = pruneOrder(order, libraryIds());
+    if (loadedTrackId === null) return;
+    const isGone =
+      findTrack(loadedTrackId) === null ||
+      (playlistId !== null && findPlaylist(playlistId) === null);
+    if (isGone) {
+      leavePlaylist();
+      abandonLoad();
+      update(NOTHING_LOADED);
+      return;
+    }
+    // Always so without a playlist in the bar: it has no members before or after.
+    if (JSON.stringify(membersOf(playlistId)) === before) return;
+    queue = getPlayingOrder(membersOf(playlistId), queue, loadedTrackId);
+    if (order !== null) order = pruneOrder(order, queue);
+    // Sent again, so a write that raced the removal is put right.
+    lastPlace = null;
+    notify();
+  };
+
   const getRemembered = (): SettingsValueMap['audioPlayer'] => ({
     volume: state.volume,
     muted: state.isMuted,
     shuffle: state.isShuffled,
     repeat: state.repeat,
     track_id: state.loadedTrackId,
-    position_ms: Math.round(
-      getRememberedPosition(state.isPlaying, readPosition(), seekedTo) * 1000,
-    ),
+    playlist_id: state.playlistId,
+    position_ms: Math.round(readSteppedPosition() * 1000),
   });
 
   const applyVolume = (volume: number, isMuted: boolean): void => {
@@ -243,15 +418,22 @@ export const createAudioPlayer = (
   };
 
   const restore = (remembered: SettingsValueMap['audioPlayer']): void => {
+    // Restoring is no visit of the playlist: it writes no place.
+    isRestoring = true;
     applyVolume(remembered.volume, remembered.muted);
     update({ repeat: remembered.repeat });
     const track =
       state.loadedTrackId === null ? findTrack(remembered.track_id) : null;
     if (track !== null) {
-      load(track, false);
-      seek(remembered.position_ms / 1000);
+      const playlist = findPlaylist(remembered.playlist_id);
+      // The stored resume place is where a track removed meanwhile stood.
+      queue = [track.id, playlist?.resume_track_id ?? ''];
+      load(track, false, remembered.position_ms / 1000, {
+        playlistId: playlist?.id ?? null,
+      });
     }
     if (remembered.shuffle !== state.isShuffled) toggleShuffle();
+    isRestoring = false;
   };
 
   media.addEventListener('ended', advanceAtEnd);
@@ -279,13 +461,23 @@ export const createAudioPlayer = (
     },
     getState: () => state,
     setLibrary: (tracks) => {
-      library = tracks;
-      if (order !== null) order = pruneOrder(order, libraryIds());
-      if (state.loadedTrackId !== null && !findTrack(state.loadedTrackId)) {
-        abandonLoad();
-        update(NOTHING_LOADED);
-      }
+      followLists(() => {
+        library = tracks;
+      });
     },
+    setPlaylists: (list) => {
+      followLists(() => {
+        playlists = list;
+      });
+    },
+    subscribePlace: (listener) => {
+      placeListeners.add(listener);
+      return () => {
+        placeListeners.delete(listener);
+      };
+    },
+    startPlaylist,
+    pressPlaylistTrack,
     pressTrack,
     toggle,
     previous,

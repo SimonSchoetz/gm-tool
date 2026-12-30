@@ -1,0 +1,44 @@
+.playlist-button {
+  flex-shrink: 0;
+  /* With the Audio button and the gap between them as wide as the sidebar's buttons. Its terms: the bar's border (`GlassPanel.css`), its padding and gap (`BottomBar.css`), the Audio button (`ScreenNavBtn.css`) and the sidebar's padding (`SideBarNav.css`). */
+  width: calc(
+    var(--app-sidebar-width) - 2 * var(--border-thin) - 3 * var(--spacing-md) -
+      var(--spacing-3xl)
+  );
+  height: var(--spacing-2xl);
+  border-color: var(--color-border-muted);
+  border-radius: var(--radius-xl);
+}
+
+.playlist-button-action {
+  gap: var(--spacing-sm);
+  width: 100%;
+  height: 100%;
+  padding: 0 var(--spacing-sm);
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+.playlist-button-name {
+  min-width: 0;
+}
+
+@media (width < 940px) /* one-off */ {
+  .playlist-button {
+    width: var(--spacing-3xl);
+  }
+
+  .playlist-button-name {
+    display: none;
+  }
+}
+
+.playlist-button-status {
+  position: absolute;
+  width: 1px; /* one-off */
+  height: 1px; /* one-off */
+  overflow: hidden;
+  clip-path: inset(50%);
+}

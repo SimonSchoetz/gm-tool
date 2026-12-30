@@ -14,7 +14,10 @@ import './PlaylistTrackItem.css';
 
 type Props = {
   track: AudioTrack;
+  playlistId: string;
   playlistName: string;
+  // The track a start of the playlist begins with, when it starts with its first.
+  isStart: boolean;
   moveOrders: MoveOrders;
   onMove: (orderedIds: string[]) => void;
   onRemove: (track: AudioTrack) => void;
@@ -24,18 +27,26 @@ type Props = {
 
 export const PlaylistTrackItem: FCProps<Props> = ({
   track,
+  playlistId,
   playlistName,
+  isStart,
   moveOrders,
   onMove,
   onRemove,
   takesFocus,
   onFocusTaken,
 }) => {
-  const { loadedTrackId, isPlaying, pressTrack } = useAudioPlayer();
+  const {
+    playlistId: playlistInBar,
+    loadedTrackId,
+    isPlaying,
+    pressPlaylistTrack,
+  } = useAudioPlayer();
   const removeRef = useRef<HTMLButtonElement | null>(null);
   const name = shownTrackName(track.name);
   const length = formatDuration(track.duration_ms);
-  const isLoadedTrack = loadedTrackId === track.id;
+  const isLoadedTrack =
+    playlistInBar === playlistId && loadedTrackId === track.id;
   const isPlayingTrack = isLoadedTrack && isPlaying;
   const playIcon = isPlayingTrack ? <PauseIcon /> : <PlayIcon />;
   const playLabel = `${getPlayPauseLabel(isPlayingTrack)} ${name}`;
@@ -48,7 +59,7 @@ export const PlaylistTrackItem: FCProps<Props> = ({
   }, [takesFocus, onFocusTaken]);
 
   const onPlayClick = () => {
-    pressTrack(track.id);
+    pressPlaylistTrack(playlistId, track.id);
   };
 
   const onRemoveClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -81,6 +92,7 @@ export const PlaylistTrackItem: FCProps<Props> = ({
       <span className='playlist-track-item-name clip-text' title={name}>
         {name}
       </span>
+      {isStart && <span className='playlist-track-item-start'>Start</span>}
       <span className='playlist-track-item-length'>{length}</span>
       <ClickableIcon
         ref={removeRef}

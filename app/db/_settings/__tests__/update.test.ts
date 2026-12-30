@@ -73,6 +73,7 @@ describe('updateSetting', () => {
       shuffle: true,
       repeat: 'all' as const,
       track_id: null,
+      playlist_id: null,
       position_ms: 1500,
     };
 

@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AudioTrack } from '@db/audio-track';
+import type { PlayablePlaylist, PlaylistPlace } from '@domain/playlists';
 import { stubMediaElement } from '@/__tests__/support/stubMediaElement';
-import { createAudioPlayer } from '../createAudioPlayer';
+import { createAudioPlayer, type AudioPlayer } from '../createAudioPlayer';
 
 const LIBRARY: Pick<AudioTrack, 'id' | 'file_extension'>[] = [
   { id: 'a', file_extension: 'mp3' },
@@ -634,6 +635,7 @@ describe('createAudioPlayer', () => {
     shuffle: true,
     repeat: 'one',
     track_id: 'b',
+    playlist_id: null,
     position_ms: 7500,
   } as const;
 
@@ -694,4 +696,433 @@ describe('createAudioPlayer', () => {
 
     expect(media.element().paused).toBe(true);
   });
+});
+
+const playlist = (
+  id: string,
+  trackIds: string[],
+  settings: Partial<PlayablePlaylist> = {},
+): PlayablePlaylist => ({
+  id,
+  trackIds,
+  starts_with: 'resume',
+  shuffle: 0,
+  repeat_mode: 'all',
+  resume_track_id: null,
+  resume_position_ms: 0,
+  ...settings,
+});
+
+const createPlaylistPlayer = (...playlists: PlayablePlaylist[]) => {
+  const player = createAudioPlayer(fetchUrl);
+  const places = vi.fn<(id: string, place: PlaylistPlace | null) => void>();
+  player.subscribePlace(places);
+  player.setLibrary(LIBRARY);
+  player.setPlaylists(playlists);
+  return { player, places };
+};
+
+// A browser sends the pause of a source being replaced only after the next one is in place; the stub sends it at once.
+const holdBackPause = () => {
+  Object.defineProperty(media.element(), 'pause', { value: vi.fn() });
+};
+
+describe('createAudioPlayer with playlists', () => {
+  beforeEach(() => {
+    media = stubMediaElement();
+    fetchUrl
+      .mockReset()
+      .mockImplementation((id, extension) =>
+        Promise.resolve(`asset://${id}.${extension}`),
+      );
+  });
+
+  it('starts a playlist where it stopped, with its own shuffle and repeat', async () => {
+    const { player } = createPlaylistPlayer(
+      playlist('combat', ['a', 'b'], {
+        shuffle: 1,
+        repeat_mode: 'one',
+        resume_track_id: 'b',
+        resume_position_ms: 4000,
+      }),
+    );
+
+    player.startPlaylist('combat');
+    await settle();
+
+    expect(player.getState()).toMatchObject({
+      playlistId: 'combat',
+      loadedTrackId: 'b',
+      isPlaying: true,
+      isShuffled: true,
+      repeat: 'one',
+    });
+    expect(media.element().currentTime).toBe(4);
+  });
+
+  it('changes nothing on a press of the playlist that plays, and starts a paused one again by its settings', async () => {
+    const { player } = createPlaylistPlayer(
+      playlist('combat', ['a', 'b'], { starts_with: 'first' }),
+    );
+    player.startPlaylist('combat');
+    player.next();
+    await settle();
+
+    player.startPlaylist('combat');
+    expect(player.getState().loadedTrackId).toBe('b');
+
+    player.toggle();
+    player.startPlaylist('combat');
+    expect(player.getState()).toMatchObject({
+      loadedTrackId: 'a',
+      isPlaying: true,
+    });
+  });
+
+  it('ignores a playlist without tracks', () => {
+    const { player } = createPlaylistPlayer(playlist('empty', []));
+
+    player.startPlaylist('empty');
+
+    expect(player.getState()).toMatchObject({
+      playlistId: null,
+      loadedTrackId: null,
+    });
+  });
+
+  it('comes back to the exact place a playlist was left at', async () => {
+    const { player, places } = createPlaylistPlayer(
+      playlist('calm', ['a', 'b']),
+      playlist('combat', ['c']),
+    );
+    player.startPlaylist('calm');
+    await settle();
+    media.element().currentTime = 7.25;
+    holdBackPause();
+
+    player.startPlaylist('combat');
+    expect(places).toHaveBeenCalledWith('calm', {
+      trackId: 'a',
+      seconds: 7.25,
+    });
+
+    player.startPlaylist('calm');
+    await settle();
+    expect(media.element().currentTime).toBe(7.25);
+  });
+
+  it('goes back to its first track once it ran to its end', async () => {
+    const { player, places } = createPlaylistPlayer(
+      playlist('once', ['a', 'b'], { repeat_mode: 'off' }),
+    );
+    player.pressPlaylistTrack('once', 'b');
+    await settle();
+
+    media.finish();
+
+    expect(places).toHaveBeenLastCalledWith('once', null);
+    player.startPlaylist('once');
+    expect(player.getState().loadedTrackId).toBe('a');
+  });
+
+  it('leaves the playlist for the library, keeping shuffle and repeat', () => {
+    const { player } = createPlaylistPlayer(
+      playlist('calm', ['b'], { shuffle: 1 }),
+    );
+    player.startPlaylist('calm');
+
+    player.pressTrack('a');
+
+    expect(player.getState()).toMatchObject({
+      playlistId: null,
+      loadedTrackId: 'a',
+      isShuffled: true,
+      repeat: 'all',
+    });
+  });
+
+  it('pauses and resumes the loaded track of the running playlist, and moves to another of it without resetting repeat', () => {
+    const { player } = createPlaylistPlayer(playlist('calm', ['a', 'b']));
+    player.pressPlaylistTrack('calm', 'a');
+    player.cycleRepeat();
+
+    player.pressPlaylistTrack('calm', 'a');
+    expect(player.getState().isPlaying).toBe(false);
+    player.pressPlaylistTrack('calm', 'b');
+
+    expect(player.getState()).toMatchObject({
+      loadedTrackId: 'b',
+      isPlaying: true,
+      repeat: 'one',
+    });
+  });
+
+  it('plays a removed track to its end despite repeat this track, then the one that followed it', async () => {
+    const calm = playlist('calm', ['a', 'b', 'c'], { repeat_mode: 'one' });
+    const { player, places } = createPlaylistPlayer(calm);
+    player.pressPlaylistTrack('calm', 'b');
+    await settle();
+
+    player.setPlaylists([{ ...calm, trackIds: ['c', 'a'] }]);
+
+    expect(player.getState()).toMatchObject({
+      loadedTrackId: 'b',
+      isPlaying: true,
+    });
+    expect(places).toHaveBeenLastCalledWith('calm', {
+      trackId: 'c',
+      seconds: 0,
+    });
+    media.finish();
+    expect(player.getState().loadedTrackId).toBe('c');
+  });
+
+  it('stops after a removed track when its playlist is empty, also with repeat all', async () => {
+    const calm = playlist('calm', ['a']);
+    const { player } = createPlaylistPlayer(calm);
+    player.startPlaylist('calm');
+    await settle();
+
+    player.setPlaylists([{ ...calm, trackIds: [] }]);
+    media.finish();
+    player.next();
+    player.next();
+
+    expect(player.getState()).toMatchObject({
+      loadedTrackId: 'a',
+      isPlaying: false,
+    });
+    // The stop keeps the shuffle order, which the next pick and step still read.
+    player.pressTrack('b');
+    player.next();
+    expect(player.getState().loadedTrackId).toBe('c');
+  });
+
+  it('empties the bar when the running playlist is deleted, keeping no place for it', async () => {
+    const { player, places } = createPlaylistPlayer(playlist('calm', ['a']));
+    player.startPlaylist('calm');
+    await settle();
+    places.mockClear();
+
+    player.setPlaylists([]);
+
+    expect(player.getState()).toMatchObject({
+      playlistId: null,
+      loadedTrackId: null,
+      isPlaying: false,
+    });
+    expect(media.element().paused).toBe(true);
+    expect(places).not.toHaveBeenCalled();
+  });
+
+  it('restores a removed track before the stored resume place, writing no place for the restore', () => {
+    const { player, places } = createPlaylistPlayer(
+      playlist('calm', ['a', 'c'], {
+        repeat_mode: 'off',
+        resume_track_id: 'c',
+      }),
+    );
+
+    player.restore({
+      volume: 1,
+      muted: false,
+      shuffle: false,
+      repeat: 'off',
+      track_id: 'b',
+      playlist_id: 'calm',
+      position_ms: 3000,
+    });
+
+    expect(player.getState()).toMatchObject({
+      playlistId: 'calm',
+      loadedTrackId: 'b',
+      isPlaying: false,
+    });
+    expect(places).not.toHaveBeenCalled();
+    player.next();
+    expect(player.getState().loadedTrackId).toBe('c');
+  });
+
+  it.each([
+    [
+      'a library track',
+      (player: AudioPlayer) => {
+        player.pressTrack('c');
+      },
+    ],
+    [
+      "another playlist's row",
+      (player: AudioPlayer) => {
+        player.pressPlaylistTrack('other', 'c');
+      },
+    ],
+  ])('keeps the exact place when %s takes over', async (_case, takeOver) => {
+    const { player, places } = createPlaylistPlayer(
+      playlist('calm', ['a']),
+      playlist('other', ['c']),
+    );
+    player.startPlaylist('calm');
+    await settle();
+    media.element().currentTime = 7.25;
+    holdBackPause();
+
+    takeOver(player);
+
+    expect(places).toHaveBeenCalledWith('calm', {
+      trackId: 'a',
+      seconds: 7.25,
+    });
+  });
+
+  it('keeps the follower as the place when the loaded track is deleted from the library', async () => {
+    const { player, places } = createPlaylistPlayer(
+      playlist('calm', ['a', 'b']),
+    );
+    player.startPlaylist('calm');
+    await settle();
+    holdBackPause();
+
+    player.setLibrary([LIBRARY[1]]);
+
+    expect(places).toHaveBeenLastCalledWith('calm', {
+      trackId: 'b',
+      seconds: 0,
+    });
+    expect(player.getState().playlistId).toBeNull();
+  });
+
+  it('reports a place once, not again for a repeated report or an unchanged list, and not after unsubscribing', async () => {
+    const calm = playlist('calm', ['a']);
+    const { player } = createPlaylistPlayer(calm);
+    const listener = vi.fn();
+    const unsubscribe = player.subscribePlace(listener);
+    player.startPlaylist('calm');
+    await settle();
+
+    media.element().dispatchEvent(new Event('timeupdate'));
+    player.setPlaylists([{ ...calm }]);
+    expect(listener).toHaveBeenCalledOnce();
+
+    unsubscribe();
+    player.seek(9);
+    expect(listener).toHaveBeenCalledOnce();
+  });
+
+  it('skips a track of the playlist that the library does not hold', async () => {
+    const { player } = createPlaylistPlayer(
+      playlist('calm', ['gone', 'b'], { repeat_mode: 'off' }),
+    );
+
+    player.startPlaylist('calm');
+    await settle();
+
+    expect(player.getState().loadedTrackId).toBe('b');
+  });
+
+  it('counts the started track into the shuffle round, so it is not drawn again', () => {
+    const { player } = createPlaylistPlayer(
+      playlist('calm', ['a', 'b'], { shuffle: 1, repeat_mode: 'off' }),
+    );
+    player.startPlaylist('calm');
+
+    player.next();
+    expect(player.getState().loadedTrackId).toBe('b');
+    player.next();
+
+    expect(player.getState()).toMatchObject({
+      loadedTrackId: 'b',
+      isPlaying: false,
+    });
+  });
+
+  it('goes back under shuffle to what was picked before, within the playlist', () => {
+    const { player } = createPlaylistPlayer(
+      playlist('calm', ['a', 'b'], { shuffle: 1 }),
+    );
+    player.startPlaylist('calm');
+    player.pressPlaylistTrack('calm', 'b');
+
+    player.previous();
+
+    expect(player.getState().loadedTrackId).toBe('a');
+  });
+
+  it('starts a new shuffle round for the library, so previous does not return to the playlist', () => {
+    const { player } = createPlaylistPlayer(
+      playlist('calm', ['a', 'c'], { shuffle: 1 }),
+    );
+    player.startPlaylist('calm');
+    player.pressPlaylistTrack('calm', 'c');
+    player.pressTrack('b');
+
+    player.previous();
+
+    expect(player.getState().loadedTrackId).toBe('b');
+  });
+
+  it('plays the library in order after an unshuffled playlist', () => {
+    const { player } = createPlaylistPlayer(playlist('calm', ['a']));
+    player.startPlaylist('calm');
+    player.pressTrack('c');
+
+    player.previous();
+
+    expect(player.getState().loadedTrackId).toBe('b');
+  });
+
+  it('forgets a removed track in the shuffle history', () => {
+    const calm = playlist('calm', ['a', 'b'], { shuffle: 1 });
+    const { player } = createPlaylistPlayer(calm);
+    player.startPlaylist('calm');
+    player.next();
+
+    player.setPlaylists([{ ...calm, trackIds: ['b'] }]);
+    player.previous();
+
+    expect(player.getState().loadedTrackId).toBe('b');
+  });
+
+  it('repeats this track also in a playlist', async () => {
+    const { player } = createPlaylistPlayer(
+      playlist('calm', ['a', 'b'], { repeat_mode: 'one' }),
+    );
+    player.startPlaylist('calm');
+    await settle();
+
+    media.finish();
+
+    expect(player.getState()).toMatchObject({
+      loadedTrackId: 'a',
+      isPlaying: true,
+    });
+  });
+
+  it.each([
+    [
+      'played on',
+      (player: AudioPlayer) => {
+        player.toggle();
+      },
+    ],
+    [
+      'jumped in',
+      (player: AudioPlayer) => {
+        player.seek(5);
+      },
+    ],
+  ])(
+    'keeps a place again once a playlist that ran to its end is %s',
+    async (_case, resume) => {
+      const { player, places } = createPlaylistPlayer(
+        playlist('once', ['a'], { repeat_mode: 'off' }),
+      );
+      player.startPlaylist('once');
+      await settle();
+      media.finish();
+
+      resume(player);
+
+      expect(places.mock.lastCall?.[1]).toMatchObject({ trackId: 'a' });
+    },
+  );
 });

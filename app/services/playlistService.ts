@@ -8,6 +8,7 @@ import {
   playlistReorderError,
   playlistUpdateError,
 } from '@domain';
+import type { PlaylistPlace } from '@domain/playlists';
 
 // A playlist with the tracks in it, in play order.
 export type PlaylistWithTracks = Playlist & { trackIds: string[] };
@@ -87,6 +88,21 @@ export const updatePlaylist = async (
 ): Promise<void> => {
   try {
     await playlistDb.update(id, data);
+  } catch (cause) {
+    throw playlistUpdateError(id, cause);
+  }
+};
+
+export const savePlaylistPlace = async (
+  id: string,
+  place: PlaylistPlace | null,
+): Promise<void> => {
+  try {
+    await playlistDb.updatePlace(
+      id,
+      place?.trackId ?? null,
+      Math.round((place?.seconds ?? 0) * 1000),
+    );
   } catch (cause) {
     throw playlistUpdateError(id, cause);
   }

@@ -30,6 +30,9 @@ const removeTrackFromPlaylist = vi.hoisted(() =>
 const reorderPlaylistTracks = vi.hoisted(() =>
   vi.fn<typeof service.reorderPlaylistTracks>(),
 );
+const savePlaylistPlace = vi.hoisted(() =>
+  vi.fn<typeof service.savePlaylistPlace>(),
+);
 
 vi.mock('@services/playlistService', () => ({
   addTracksToPlaylist,
@@ -40,6 +43,7 @@ vi.mock('@services/playlistService', () => ({
   createPlaylist,
   reorderPlaylists,
   deletePlaylist,
+  savePlaylistPlace,
 }));
 
 // A failed write throws to the app's Error Boundary, so the hook needs one above it.
@@ -72,6 +76,7 @@ describe('usePlaylists', () => {
     addTracksToPlaylist.mockResolvedValue();
     removeTrackFromPlaylist.mockResolvedValue();
     reorderPlaylistTracks.mockResolvedValue();
+    savePlaylistPlace.mockResolvedValue();
   });
 
   afterEach(() => {
@@ -238,6 +243,107 @@ describe('usePlaylists', () => {
       'b',
       'a',
     ]);
+  });
+
+  it('saves a setting at once, showing it on that playlist before the list is read again', async () => {
+    getPlaylists.mockResolvedValue([first, second]);
+    const { result, queryClient } = await renderPlaylists();
+    getPlaylists.mockReturnValue(new Promise(() => null));
+
+    act(() => {
+      result.current.updateSettings('playlist-2', { shuffle: 1 });
+    });
+
+    expect(queryClient.getQueryData(['playlists'])).toEqual([
+      first,
+      { ...second, shuffle: 1 },
+    ]);
+    getPlaylists.mockClear();
+    await settle(0);
+    expect(updatePlaylist).toHaveBeenCalledWith('playlist-2', { shuffle: 1 });
+    expect(getPlaylists).toHaveBeenCalled();
+  });
+
+  it('saves a place and shows it on that playlist, without reading the list again', async () => {
+    getPlaylists.mockResolvedValue([first, second]);
+    const { result, queryClient } = await renderPlaylists();
+    getPlaylists.mockClear();
+
+    act(() => {
+      result.current.savePlace('playlist-2', { trackId: 'a', seconds: 4.5 });
+    });
+    await settle(0);
+
+    expect(savePlaylistPlace).toHaveBeenCalledWith('playlist-2', {
+      trackId: 'a',
+      seconds: 4.5,
+    });
+    expect(queryClient.getQueryData(['playlists'])).toEqual([
+      first,
+      { ...second, resume_track_id: 'a', resume_position_ms: 4500 },
+    ]);
+    expect(getPlaylists).not.toHaveBeenCalled();
+  });
+
+  it('reads the list again after a place saved while it was being read, so that read is not lost', async () => {
+    getPlaylists.mockResolvedValue([first]);
+    const { result, queryClient } = await renderPlaylists();
+    getPlaylists.mockReturnValueOnce(new Promise(() => null));
+    act(() => {
+      void queryClient.invalidateQueries({ queryKey: ['playlists'] });
+    });
+    getPlaylists.mockResolvedValue([first, second]);
+
+    act(() => {
+      result.current.savePlace('playlist-1', null);
+    });
+    await settle(0);
+
+    expect(queryClient.getQueryData(['playlists'])).toEqual([first, second]);
+  });
+
+  it('leaves other reads running when it saves a place, also before the list was read', async () => {
+    getPlaylists.mockReturnValue(new Promise(() => null));
+    const { result, queryClient, invalidateQueries } = await renderPlaylists();
+    let release: (value: string) => void = vi.fn();
+    const other = queryClient.query({
+      queryKey: ['other'],
+      queryFn: () =>
+        new Promise<string>((resolve) => {
+          release = resolve;
+        }),
+    });
+    await queryClient.cancelQueries({ queryKey: ['playlists'] });
+
+    act(() => {
+      result.current.savePlace('playlist-1', null);
+    });
+    await settle(0);
+    release('kept');
+
+    await expect(other).resolves.toBe('kept');
+    expect(invalidateQueries).not.toHaveBeenCalled();
+    expect(queryClient.getQueryData(['playlists'])).toBeUndefined();
+  });
+
+  it('reads the stored places again when one cannot be saved', async () => {
+    getPlaylists.mockResolvedValue([first]);
+    savePlaylistPlace.mockRejectedValue(new Error('locked'));
+    const queryClient = createQueryClient();
+    const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries');
+    const { result } = renderHook(() => usePlaylists(), {
+      wrapper: boundedWrapper(queryClient),
+    });
+    await settle(0);
+
+    act(() => {
+      result.current.savePlace('playlist-1', null);
+    });
+    await settle(0);
+
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['playlists'],
+    });
   });
 
   it('deletes the playlist of the id passed and drops it from the list before answering', async () => {
