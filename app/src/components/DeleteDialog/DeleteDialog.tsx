@@ -14,13 +14,13 @@ const ACTION_WORDS: Record<Action, { title: string; verb: string }> = {
   remove: { title: 'Remove', verb: 'remove' },
 };
 
-// Typing to confirm always asks for DELETE, so only the one-click mode takes another action's wording.
+// Typing to confirm always asks for DELETE, so only the one-click mode takes another action's wording, or a message of its own in place of its sentence.
 type Props = {
   name: string;
   onDeletionConfirm: () => void;
 } & (
-  | { oneClickConfirm: true; action?: Action }
-  | { oneClickConfirm: false; action?: 'delete' }
+  | { oneClickConfirm: true; action?: Action; message?: string }
+  | { oneClickConfirm: false; action?: 'delete'; message?: never }
 );
 
 export const DeleteDialog: FCProps<Props> = ({
@@ -28,6 +28,7 @@ export const DeleteDialog: FCProps<Props> = ({
   onDeletionConfirm,
   oneClickConfirm,
   action = 'delete',
+  message,
 }) => {
   const [intensity, setIntensity] = useState(0);
   const [confirmInput, setConfirmInput] = useState('');
@@ -77,7 +78,11 @@ export const DeleteDialog: FCProps<Props> = ({
       {oneClickConfirm ? (
         <>
           <p>
-            Are you sure you want to {words.verb} {name}?
+            {message ?? (
+              <>
+                Are you sure you want to {words.verb} {name}?
+              </>
+            )}
           </p>
           <Button
             className='one-click-confirm-btn'

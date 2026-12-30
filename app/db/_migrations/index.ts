@@ -15,6 +15,7 @@ import { addEncounterQueueAndLogMigration } from './1793213621920_add_encounter_
 import { addEncounterCoverImageMigration } from './1793634141188_add_encounter_cover_image.ts';
 import { addSessionStepCollapsedMigration } from './1794237574685_add_session_step_collapsed.ts';
 import { addAudioTracksMigration } from './1798251553533_add_audio_tracks.ts';
+import { addPlaylistsMigration } from './1798663192828_add_playlists.ts';
 
 export type Migration = {
   id: string;
@@ -39,6 +40,7 @@ export const migrations: Migration[] = [
   addEncounterCoverImageMigration,
   addSessionStepCollapsedMigration,
   addAudioTracksMigration,
+  addPlaylistsMigration,
 ];
 
 // Equals the applied migration head after init; read here (not from the DB) to avoid an import cycle through database.ts.

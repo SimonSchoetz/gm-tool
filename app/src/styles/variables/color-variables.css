@@ -1,7 +1,5 @@
 :root {
   --color-primary: rgb(57, 156, 187);
-  --color-primary-muted: alpha(from var(--color-primary) / 0.5);
-  --color-primary-hover: alpha(from var(--color-primary) / 0.5);
 
   --color-secondary: rgb(43, 77, 87);
   --color-secondary-hover: alpha(from var(--color-secondary) / 0.5);
@@ -25,7 +23,6 @@
   --color-warning-hover: rgb(197, 169, 1);
 
   --color-text: var(--color-fg);
-  --color-text-secondary: var(--color-primary);
 
   --color-text-muted: alpha(from var(--color-fg) / 0.3);
 
@@ -42,11 +39,7 @@
 
   /* button states */
   --color-hover-bg: alpha(from var(--color-bg) / 0.5);
-  --color-highlight-bg: alpha(from var(--color-primary) / 0.1);
   --color-danger-hover-bg: alpha(from var(--color-danger) / 0.1);
-  --box-shadow-active:
-    -1px -1px 2px alpha(from var(--color-primary) / 0.4),
-    2px 2px 5px alpha(from var(--color-bg) / 0.5);
   --box-shadow-active-danger:
     -1px -1px 2px alpha(from var(--color-danger) / 0.6),
     2px 2px 5px alpha(from var(--color-bg) / 0.5);
@@ -66,4 +59,16 @@
     alpha(from var(--color-success) / 0.5),
     transparent
   );
+}
+
+/* Tokens derived from the primary colour, declared again where `list-tint.css` changes it. */
+:root,
+.list-tint--colored {
+  --color-primary-muted: alpha(from var(--color-primary) / 0.5);
+  --color-primary-hover: alpha(from var(--color-primary) / 0.5);
+  --color-text-secondary: var(--color-primary);
+  --color-highlight-bg: alpha(from var(--color-primary) / 0.1);
+  --box-shadow-active:
+    -1px -1px 2px alpha(from var(--color-primary) / 0.4),
+    2px 2px 5px alpha(from var(--color-bg) / 0.5);
 }

@@ -1,0 +1,15 @@
+/*
+ * `ListTint` sets these classes on a wrapper that draws no box. What a descendant owes it:
+ * - It takes its colour from `--color-primary`, or inherits it: inside `list-tint--colored` that is the list's colour, lifted to a lightness that reads on the dark ground.
+ * - A token derived from `--color-primary` is re-declared for `.list-tint--colored` in `variables/color-variables.css`, since one declared on `:root` alone keeps the app's primary colour.
+ * - A colour the user chose that is to show as chosen is not read from `--color-primary`.
+ */
+.list-tint {
+  display: contents;
+}
+
+.list-tint--colored {
+  --color-primary: oklch(from rgb(var(--rt-list-tint-color)) max(l, 0.76) c h);
+
+  color: var(--color-primary);
+}

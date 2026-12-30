@@ -10,7 +10,7 @@ import { stubScrollIntoView } from '@/__tests__/support/stubScrollIntoView';
 import type * as service from '@services/audioTrackService';
 import { queryClient } from '@/data-access-layer';
 import { DeleteDialogProvider } from '@/providers/DeleteDialogProvider';
-import { AudioScreen } from '../AudioScreen';
+import { AudioLibrary } from '../AudioLibrary';
 
 const getAudioTracks = vi.hoisted(() => vi.fn<typeof service.getAudioTracks>());
 const updateAudioTrack = vi.hoisted(() =>
@@ -52,13 +52,13 @@ const nameFields = () =>
 const renderScreen = async () => {
   renderWithAudioPlayer(
     <DeleteDialogProvider>
-      <AudioScreen />
+      <AudioLibrary />
     </DeleteDialogProvider>,
   );
   await screen.findAllByRole('textbox', { name: 'Track name' });
 };
 
-describe('AudioScreen', () => {
+describe('AudioLibrary', () => {
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     scrollIntoView.mockReset();
