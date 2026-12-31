@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as settingsDb from '@db/_settings';
-import type { SettingsValueMap } from '@db/_settings';
+import type { SettingsKey, SettingsValueMap } from '@db/_settings';
 import { boundedWrapper } from '../../__tests__/support/boundedWrapper';
 import {
   renderHookWithQueryClient,
@@ -21,6 +21,7 @@ vi.mock('@db/_settings', () => ({ getSetting, updateSetting }));
 
 const READ_MS = 10;
 const WRITE_MS = 100;
+const SLOW_WRITE_MS = 500;
 const OLD: Filter = { entity_types: ['pcs'] };
 const FIRST: Filter = { entity_types: ['foes'] };
 const SECOND: Filter = { entity_types: ['foes', 'npcs'] };
@@ -30,22 +31,26 @@ const wait = (ms: number) =>
     setTimeout(resolve, ms);
   });
 
-let stored: Filter;
+let stored: Partial<SettingsValueMap>;
 
 const useFilter = () => useSetting('encounterAddFilter');
+const useFilterAndGlow = () => ({
+  filter: useSetting('encounterAddFilter'),
+  glow: useSetting('borderGlow'),
+});
 
 describe('useSetting', () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    stored = OLD;
-    getSetting.mockReset().mockImplementation(async () => {
-      const read = stored;
+    stored = { encounterAddFilter: OLD, borderGlow: { enabled: true } };
+    getSetting.mockReset().mockImplementation(async (key: SettingsKey) => {
+      const read = stored[key] ?? null;
       await wait(READ_MS);
       return read;
     });
-    updateSetting.mockReset().mockImplementation(async (_key, value) => {
-      await wait(WRITE_MS);
-      stored = value as Filter;
+    updateSetting.mockReset().mockImplementation(async (key, value) => {
+      await wait(key === 'borderGlow' ? SLOW_WRITE_MS : WRITE_MS);
+      stored = { ...stored, [key]: value };
     });
   });
 
@@ -63,12 +68,12 @@ describe('useSetting', () => {
     });
     await settle(WRITE_MS + READ_MS * 2);
 
-    expect(stored).toEqual(FIRST);
+    expect(stored.encounterAddFilter).toEqual(FIRST);
     expect(result.current.value).toEqual(SECOND);
 
     await settle(WRITE_MS + READ_MS);
 
-    expect(stored).toEqual(SECOND);
+    expect(stored.encounterAddFilter).toEqual(SECOND);
     expect(result.current.value).toEqual(SECOND);
   });
 
@@ -83,14 +88,44 @@ describe('useSetting', () => {
     expect(result.current.value).toEqual(FIRST);
   });
 
-  it('reads the stored value again after a failed write', async () => {
-    updateSetting.mockRejectedValue(new Error('disk full'));
-    const wrapper = boundedWrapper(createQueryClient());
-    const { result } = renderHook(useFilter, { wrapper });
+  it('leaves the running read of another setting alone', async () => {
+    const { result } = renderHookWithQueryClient(useFilterAndGlow);
+
+    act(() => {
+      result.current.filter.update(FIRST);
+    });
+    await settle(READ_MS * 2);
+
+    expect(result.current.glow.value).toEqual({ enabled: true });
+  });
+
+  it('keeps another setting on its new value while that one is still being written', async () => {
+    const { result } = renderHookWithQueryClient(useFilterAndGlow);
     await settle(READ_MS);
 
     act(() => {
-      result.current.update(FIRST);
+      result.current.glow.update({ enabled: false });
+    });
+    act(() => {
+      result.current.filter.update(SECOND);
+    });
+    await settle(WRITE_MS + READ_MS * 2);
+
+    expect(result.current.glow.value).toEqual({ enabled: false });
+  });
+
+  it('reads the stored value again after a failed write, also while another setting is being written', async () => {
+    updateSetting.mockImplementation(async (key) => {
+      if (key === 'encounterAddFilter') throw new Error('disk full');
+      await wait(SLOW_WRITE_MS);
+    });
+    const wrapper = boundedWrapper(createQueryClient());
+    const { result } = renderHook(useFilterAndGlow, { wrapper });
+    await settle(READ_MS);
+
+    act(() => {
+      result.current.glow.update({ enabled: false });
+      result.current.filter.update(FIRST);
     });
     await settle(READ_MS);
     const { result: reopened } = renderHook(useFilter, { wrapper });
