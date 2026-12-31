@@ -1,7 +1,5 @@
-import { createElement, type ReactNode } from 'react';
 import { act, renderHook } from '@testing-library/react';
-import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
-import { ErrorBoundary } from 'react-error-boundary';
+import type { QueryClient } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EncounterQueueItem } from '@db/encounter-queue-item';
 import { BASE_ENTITY_ID } from '@/__tests__/support/buildBaseEntity';
@@ -12,6 +10,7 @@ import {
 import type * as service from '@services/encounterQueueService';
 import { createQueryClient } from '../../queryClient';
 import { AUTOSAVE_DELAY_MS } from '../../createAutosaveQueue';
+import { boundedWrapper } from '../../__tests__/support/boundedWrapper';
 import {
   renderHookWithQueryClient,
   settle,
@@ -274,12 +273,7 @@ describe('useEncounterQueueItems', () => {
     reorderQueueItems.mockRejectedValue(new Error('locked'));
     const queryClient = createQueryClient();
     const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries');
-    const wrapper = ({ children }: { children: ReactNode }) =>
-      createElement(
-        ErrorBoundary,
-        { fallback: null },
-        createElement(QueryClientProvider, { client: queryClient }, children),
-      );
+    const wrapper = boundedWrapper(queryClient);
     const { result } = renderHook(
       () => useEncounterQueueItems(QUEUE_ITEM_ENCOUNTER_ID),
       {
@@ -476,12 +470,7 @@ describe('useEncounterQueueItems', () => {
       updateQueueItem.mockRejectedValue(new Error('locked'));
       const queryClient = createQueryClient();
       const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries');
-      const wrapper = ({ children }: { children: ReactNode }) =>
-        createElement(
-          ErrorBoundary,
-          { fallback: null },
-          createElement(QueryClientProvider, { client: queryClient }, children),
-        );
+      const wrapper = boundedWrapper(queryClient);
       const { result, rerender } = renderHook(
         ({ encounterId }: { encounterId: string }) =>
           useEncounterQueueItems(encounterId),
