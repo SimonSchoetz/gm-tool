@@ -27,14 +27,11 @@ export const useSession = (
   );
 
   const updateMutation = useMutation({
-    mutationFn: ({
-      id,
-      data,
-    }: {
+    mutationFn: (edit: {
       id: string;
       adventureId: string;
       data: UpdateSessionInput;
-    }) => service.updateSession(id, data),
+    }) => service.updateSession(edit.id, edit.data),
     onSuccess: (_result, { id, adventureId: scheduledAdventureId }) => {
       void queryClient.invalidateQueries({
         queryKey: sessionKeys.detail(id),
