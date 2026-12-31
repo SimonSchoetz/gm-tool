@@ -58,13 +58,15 @@ export const PlaylistPicker: FCProps<Props> = ({ openerRef, onClose }) => {
   return (
     <AnchoredPopup
       getAnchorRect={getAnchorRect}
+      // Nothing fits below the bottom bar, so it flips above, its left edge on the button's.
+      side='below-start'
       onDismiss={onDismiss}
       openerRef={openerRef}
     >
       <PopupSurface className='playlist-picker'>
         <div ref={listRef} role='group' aria-label='Playlists'>
           {playlists.length > 0 ? (
-            <div className='playlist-picker-rows scroll-edge-fade scroll-edge-fade--shadow-gutter'>
+            <div className='playlist-picker-rows scroll-edge-fade scroll-edge-fade--sm scroll-edge-fade--no-top scroll-edge-fade--no-bottom scroll-edge-fade--shadow-gutter'>
               {playlists.map((playlist) => {
                 const { name, isInBar, detail } = getPickerRow(
                   playlist,
@@ -72,39 +74,38 @@ export const PlaylistPicker: FCProps<Props> = ({ openerRef, onClose }) => {
                   { playlistId, loadedTrackId, isPlaying },
                 );
                 return (
-                  <ActionContainer
-                    key={playlist.id}
-                    label={`${name}, ${detail}`}
-                    type='button'
-                    className='playlist-picker-row'
-                    disabled={playlist.trackIds.length === 0}
-                    aria-current={isInBar}
-                    title={name}
-                    style={
-                      {
-                        '--rt-playlist-picker-color': playlist.color,
-                      } as CSSProperties
-                    }
-                    onClick={() => {
-                      onStart(playlist.id);
-                    }}
-                  >
-                    <span
-                      className='playlist-picker-color'
-                      aria-hidden='true'
-                    />
-                    <span className='playlist-picker-text'>
-                      <ListTint color={playlist.color}>
+                  <ListTint key={playlist.id} color={playlist.color}>
+                    <ActionContainer
+                      label={`${name}, ${detail}`}
+                      type='button'
+                      className='playlist-picker-row'
+                      disabled={playlist.trackIds.length === 0}
+                      aria-current={isInBar}
+                      title={name}
+                      style={
+                        {
+                          '--rt-playlist-picker-color': playlist.color,
+                        } as CSSProperties
+                      }
+                      onClick={() => {
+                        onStart(playlist.id);
+                      }}
+                    >
+                      <span
+                        className='playlist-picker-color'
+                        aria-hidden='true'
+                      />
+                      <span className='playlist-picker-text'>
                         <span className='playlist-picker-name clip-text'>
                           {name}
                         </span>
-                      </ListTint>
-                      <span className='playlist-picker-detail clip-text'>
-                        {detail}
+                        <span className='playlist-picker-detail clip-text'>
+                          {detail}
+                        </span>
                       </span>
-                    </span>
-                    {isInBar && <Volume2Icon aria-hidden='true' />}
-                  </ActionContainer>
+                      {isInBar && <Volume2Icon aria-hidden='true' />}
+                    </ActionContainer>
+                  </ListTint>
                 );
               })}
             </div>

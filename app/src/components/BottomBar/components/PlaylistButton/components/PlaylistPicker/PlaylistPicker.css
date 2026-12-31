@@ -1,7 +1,7 @@
 .playlist-picker.popup-surface {
   width: 340px;
   max-width: 100%;
-  padding: var(--spacing-xs) 0;
+  padding: 0;
 }
 
 .playlist-picker-rows {
@@ -21,6 +21,16 @@
   border-radius: var(--radius-sm);
   color: var(--color-primary);
   text-align: left;
+
+  &[aria-current='true'] {
+    background-color: alpha(from var(--color-primary) / 0.14);
+  }
+
+  > svg {
+    flex-shrink: 0;
+    width: var(--icon-size);
+    height: var(--icon-size);
+  }
 
   &:hover:enabled,
   &:focus-visible {

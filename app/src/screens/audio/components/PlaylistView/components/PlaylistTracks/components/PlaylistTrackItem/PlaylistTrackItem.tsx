@@ -4,6 +4,7 @@ import type { AudioTrack } from '@db/audio-track';
 import { shownTrackName } from '@domain/audio-tracks';
 import { shownPlaylistName } from '@domain/playlists';
 import { ClickableIcon } from '@/components/ClickableIcon/ClickableIcon';
+import { ListTint } from '@/components/ListTint/ListTint';
 import { SortableRow } from '@/components/SortableRow';
 import { useAudioPlayer } from '@/providers/AudioPlayerProvider';
 import { FCProps } from '@/types/fcProps.type';
@@ -97,7 +98,11 @@ export const PlaylistTrackItem: FCProps<Props> = ({
       <span className='playlist-track-item-name clip-text' title={name}>
         {name}
       </span>
-      {isStart && <span className='playlist-track-item-start'>Start</span>}
+      {isStart && (
+        <ListTint color={playlist.color}>
+          <span className='playlist-track-item-start'>Start</span>
+        </ListTint>
+      )}
       <span className='playlist-track-item-length'>{length}</span>
       <ClickableIcon
         ref={removeRef}
