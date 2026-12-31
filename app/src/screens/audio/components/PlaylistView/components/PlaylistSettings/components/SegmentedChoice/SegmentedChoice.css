@@ -10,7 +10,7 @@
 
 .segmented-choice-legend {
   float: left;
-  width: 112px;
+  width: 112px; /* one-off */
   padding: 0;
 }
 

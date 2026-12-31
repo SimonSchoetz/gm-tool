@@ -26,5 +26,5 @@
 }
 
 .library-sort-line-chevron--ascending {
-  rotate: 180deg;
+  rotate: 180deg; /* one-off */
 }

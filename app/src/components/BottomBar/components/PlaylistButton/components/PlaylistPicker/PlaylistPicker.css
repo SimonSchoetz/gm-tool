@@ -1,12 +1,12 @@
 .playlist-picker.popup-surface {
-  width: 340px;
+  width: 340px; /* one-off */
   max-width: 100%;
 }
 
 .playlist-picker-rows {
   display: flex;
   flex-direction: column;
-  max-height: 60vh;
+  max-height: 60vh; /* one-off */
   padding-inline: var(--spacing-xs);
 }
 
@@ -15,13 +15,13 @@
   flex-shrink: 0;
   align-items: center;
   gap: var(--spacing-sm);
-  min-height: 3.25rem;
+  min-height: 3.25rem; /* one-off */
   padding: var(--spacing-xs) var(--spacing-sm) var(--spacing-xs) 0;
   border-radius: var(--radius-sm);
   text-align: left;
 
   &[aria-current='true'] {
-    background-color: alpha(from var(--color-primary) / 0.14);
+    background-color: alpha(from var(--color-primary) / 0.14); /* one-off */
   }
 
   > svg {

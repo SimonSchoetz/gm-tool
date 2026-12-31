@@ -2,10 +2,10 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);
-  width: 35rem;
-  max-width: 90vw;
-  height: 35rem;
-  max-height: 80vh;
+  width: 35rem; /* one-off */
+  max-width: 90vw; /* one-off */
+  height: 35rem; /* one-off */
+  max-height: 80vh; /* one-off */
   padding: var(--spacing-lg);
   border-radius: var(--radius-xl);
   background-color: var(--color-surface);

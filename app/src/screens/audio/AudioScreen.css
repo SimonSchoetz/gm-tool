@@ -8,7 +8,7 @@
   grid-template-columns: 13.75rem /* one-off */ minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
 
-  @media (width < 900px) {
+  @media (width < 900px) /* one-off */ {
     grid-template-columns: 10.75rem /* one-off */ minmax(0, 1fr);
   }
 }

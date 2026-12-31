@@ -24,7 +24,7 @@
   min-width: 0;
 }
 
-@media (width < 940px) {
+@media (width < 940px) /* one-off */ {
   .playlist-button {
     width: var(--spacing-3xl);
   }
