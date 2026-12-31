@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { audioProgressSpies } from './support/audioProgressSpies';
+import { addOptionsSpies } from './support/addOptionsSpies';
 import {
   answerHostCommand,
   answerHostCommandFailing,
@@ -98,7 +98,7 @@ describe('adding tracks against the database', () => {
 
     const failures = await audioTrackService.addAudioTracks(
       ['/music/Tavern Song.WAV'],
-      audioProgressSpies(),
+      addOptionsSpies(),
     );
 
     expect(failures).toEqual([]);
@@ -118,7 +118,7 @@ describe('adding tracks against the database', () => {
 
     const failures = await audioTrackService.addAudioTracks(
       ['/a/Song.mp3', '/b/Song.mp3'],
-      audioProgressSpies(),
+      addOptionsSpies(),
     );
 
     expect(failures).toEqual([{ fileName: 'Song.mp3', reason: 'duplicate' }]);
@@ -129,7 +129,7 @@ describe('adding tracks against the database', () => {
     const { audioTrackService, audioTrackDb, systemDb } = await load();
     await audioTrackService.addAudioTracks(
       ['/m/One.wav', '/m/Two.wav'],
-      audioProgressSpies(),
+      addOptionsSpies(),
     );
     const [one, two] = await audioTrackDb.getAll();
     invoke.mockClear();
@@ -145,10 +145,7 @@ describe('adding tracks against the database', () => {
 
   it('keeps the track and its files when the row cannot be deleted, and forgets the record', async () => {
     const { audioTrackService, audioTrackDb, systemDb } = await load();
-    await audioTrackService.addAudioTracks(
-      ['/m/One.wav'],
-      audioProgressSpies(),
-    );
+    await audioTrackService.addAudioTracks(['/m/One.wav'], addOptionsSpies());
     const [track] = await audioTrackDb.getAll();
     invoke.mockClear();
     const { getDatabase } = await import('@db/database');
@@ -184,12 +181,97 @@ describe('adding tracks against the database', () => {
 
     const failures = await audioTrackService.addAudioTracks(
       ['/m/Song.wav'],
-      audioProgressSpies(),
+      addOptionsSpies(),
     );
 
     expect(failures).toEqual([{ fileName: 'Song.wav', reason: 'failed' }]);
     expect(await audioTrackDb.getAll()).toEqual([]);
     expect(deletedFileIds()).toHaveLength(1);
     expect(await systemDb.getPendingAudioTrackIds()).toEqual([]);
+  });
+});
+
+describe('adding tracks into a playlist against the database', () => {
+  const loadWithPlaylist = async () => {
+    const loaded = await load();
+    const playlistService = await import('@services/playlistService');
+    const playlistId = await playlistService.createPlaylist();
+    const listedNames = async () => {
+      const [playlist] = await playlistService.getPlaylists();
+      const tracks = await loaded.audioTrackDb.getAll();
+      return playlist.trackIds.map(
+        (trackId) => tracks.find(({ id }) => id === trackId)?.name ?? null,
+      );
+    };
+    return { ...loaded, playlistService, playlistId, listedNames };
+  };
+
+  it('appends several files in natural name order, whatever order they were picked in', async () => {
+    const { audioTrackService, playlistId, listedNames } =
+      await loadWithPlaylist();
+
+    const failures = await audioTrackService.addAudioTracks(
+      ['/m/Track 10.wav', '/m/Track 2.wav'],
+      addOptionsSpies(playlistId),
+    );
+
+    expect(failures).toEqual([]);
+    expect(await listedNames()).toEqual(['Track 2', 'Track 10']);
+  });
+
+  it('adds the saved track of a file already in the library without copying it again, and names a file already in the playlist', async () => {
+    const {
+      audioTrackService,
+      audioTrackDb,
+      playlistService,
+      playlistId,
+      listedNames,
+    } = await loadWithPlaylist();
+    const targetId = await playlistService.createPlaylist();
+    await audioTrackService.addAudioTracks(
+      ['/m/Song.wav'],
+      addOptionsSpies(playlistId),
+    );
+
+    const added = await audioTrackService.addAudioTracks(
+      ['/m/Song.wav'],
+      addOptionsSpies(targetId),
+    );
+    const again = await audioTrackService.addAudioTracks(
+      ['/m/Song.wav'],
+      addOptionsSpies(targetId),
+    );
+
+    expect(added).toEqual([]);
+    expect(again).toEqual([{ fileName: 'Song.wav', reason: 'in-playlist' }]);
+    expect(await listedNames()).toEqual(['Song']);
+    expect(await audioTrackDb.getAll()).toHaveLength(1);
+  });
+
+  it('reports a saved track to the screen only when a playlist takes it, not when the playlist already holds it', async () => {
+    const { audioTrackService, playlistId } = await loadWithPlaylist();
+    await audioTrackService.addAudioTracks(['/m/Saved.wav'], addOptionsSpies());
+    const reported = addOptionsSpies(playlistId);
+
+    await audioTrackService.addAudioTracks(['/m/Saved.wav'], reported);
+    expect(reported.onTrackSaved).toHaveBeenCalledTimes(1);
+    await audioTrackService.addAudioTracks(['/m/Saved.wav'], reported);
+
+    expect(reported.onTrackSaved).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the tracks in the library, and reports no failure, when the playlist is gone', async () => {
+    const { audioTrackService, audioTrackDb, playlistService, playlistId } =
+      await loadWithPlaylist();
+    await audioTrackService.addAudioTracks(['/m/Saved.wav'], addOptionsSpies());
+    await playlistService.deletePlaylist(playlistId);
+
+    const failures = await audioTrackService.addAudioTracks(
+      ['/m/Saved.wav', '/m/Song.wav'],
+      addOptionsSpies(playlistId),
+    );
+
+    expect(failures).toEqual([]);
+    expect(await audioTrackDb.getAll()).toHaveLength(2);
   });
 });

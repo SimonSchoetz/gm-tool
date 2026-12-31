@@ -288,6 +288,15 @@
     "reason": "stays: removing the test would leave the code correct only through the implicit coercion null >= 0 being true, which the type-check also rejects"
   },
   {
+    "file": "domain/playlists/getPlaylistStart.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "true",
+    "lineText": "resume_track_id !== null &&",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "stays: without it includes() is handed a null the types reject; no track id is null, so the result is the same"
+  },
+  {
     "file": "platform/webPlatform.ts",
     "mutator": "BlockStatement",
     "replacement": "{}",
@@ -702,6 +711,15 @@
     "reason": "stays: the cache updater's argument is Encounter | undefined and the merge takes a defined value, so removing the test type-checks only through a non-null assertion; returning the unset value also leaves an absent cache entry absent"
   },
   {
+    "file": "src/data-access-layer/playlists/usePlaylists.ts",
+    "mutator": "OptionalChaining",
+    "replacement": "old.toSorted",
+    "lineText": "old?.toSorted(",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "stays: the cache updater receives no value before the list has loaded, and without the guard the code does not type-check"
+  },
+  {
     "file": "src/data-access-layer/sessions/useSession.ts",
     "mutator": "ConditionalExpression",
     "replacement": "false",
@@ -802,12 +820,57 @@
   },
   {
     "file": "src/providers/AudioPlayerProvider/helper/createAudioPlayer.ts",
-    "mutator": "CallExpression",
-    "replacement": ";",
-    "lineText": "media.pause();",
+    "mutator": "ArrayDeclaration",
+    "replacement": "[\"Stryker was here\"]",
+    "lineText": "let playlists: PlayablePlaylist[] = [];",
     "occurrence": 0,
     "lines": 1,
-    "reason": "removing the source and calling load() already stops the element, so no input observes the pause before them"
+    "reason": "no input observes it: a playlist is looked up by id, and a stray entry has none"
+  },
+  {
+    "file": "src/providers/AudioPlayerProvider/helper/createAudioPlayer.ts",
+    "mutator": "ArrayDeclaration",
+    "replacement": "[\"Stryker was here\"]",
+    "lineText": "let queue: string[] = [];",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: the queue is computed anew by each load before anything reads it"
+  },
+  {
+    "file": "src/providers/AudioPlayerProvider/helper/createAudioPlayer.ts",
+    "mutator": "BooleanLiteral",
+    "replacement": "true",
+    "lineText": "let hasRunOut = false;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: every load resets it before a place is read"
+  },
+  {
+    "file": "src/providers/AudioPlayerProvider/helper/createAudioPlayer.ts",
+    "mutator": "ArrayDeclaration",
+    "replacement": "[\"Stryker was here\"]",
+    "lineText": "[];",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "no input observes it: without a playlist the members are only compared with themselves"
+  },
+  {
+    "file": "src/providers/AudioPlayerProvider/helper/createAudioPlayer.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "if (isRestoring || loadedTrackId === null) return;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "stays: without it the loaded id is not narrowed to a string; nothing loaded also means no playlist, which the next line returns on"
+  },
+  {
+    "file": "src/providers/AudioPlayerProvider/helper/createAudioPlayer.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "if (playlistId === null || findPlaylist(playlistId) === null) return;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "stays: without it the playlist id is not narrowed to a string; no playlist is found for null either"
   },
   {
     "file": "src/providers/AudioPlayerProvider/helper/createAudioPlayer.ts",
@@ -817,6 +880,60 @@
     "occurrence": 0,
     "lines": 1,
     "reason": "no input observes it: the number only has to differ from every earlier load's, which counting down gives too"
+  },
+  {
+    "file": "src/providers/AudioPlayerProvider/helper/createAudioPlayer.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "if (track === null) return;",
+    "occurrence": 1,
+    "lines": 1,
+    "reason": "stays: without it the track is not narrowed; a start always names a track the library holds"
+  },
+  {
+    "file": "src/providers/AudioPlayerProvider/helper/createAudioPlayer.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "if (playlist === null) return;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "stays: without it the playlist is not narrowed; the bar and the page offer only listed playlists"
+  },
+  {
+    "file": "src/providers/AudioPlayerProvider/helper/createAudioPlayer.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "true",
+    "lineText": "if (playlist !== null) {",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "stays: without it the playlist is not narrowed; a row belongs to a listed playlist"
+  },
+  {
+    "file": "src/providers/AudioPlayerProvider/helper/createAudioPlayer.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "if (track === null) return;",
+    "occurrence": 2,
+    "lines": 1,
+    "reason": "stays: without it the track is not narrowed; a row is a track the library holds"
+  },
+  {
+    "file": "src/providers/AudioPlayerProvider/helper/createAudioPlayer.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "loadedTrackId === null ||",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "stays: narrows the loaded track for getFollowing; nothing plays with nothing loaded"
+  },
+  {
+    "file": "src/providers/AudioPlayerProvider/helper/createAudioPlayer.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "if (length === null || length < MIN_FADED_SECONDS) return;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "stays: narrows the length; null also compares below the minimum"
   },
   {
     "file": "src/providers/AudioPlayerProvider/helper/createAudioPlayer.ts",
@@ -848,11 +965,65 @@
   {
     "file": "src/providers/AudioPlayerProvider/helper/createAudioPlayer.ts",
     "mutator": "ConditionalExpression",
-    "replacement": "true",
-    "lineText": "if (state.loadedTrackId !== null && !findTrack(state.loadedTrackId)) {",
+    "replacement": "false",
+    "lineText": "if (loadedTrackId === null) return;",
     "occurrence": 0,
     "lines": 1,
-    "reason": "with nothing loaded the extra branch detaches an element that has no source and sets the state it already has, so no input observes it"
+    "reason": "stays: without it the loaded id is not narrowed; with nothing loaded the branch below would set the state it already has"
+  },
+  {
+    "file": "src/providers/AudioPlayerProvider/helper/createVoiceMixer.ts",
+    "mutator": "CallExpression",
+    "replacement": ";",
+    "lineText": "voice.element.pause();",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "removing the source and calling load() already stops the element, so no input observes the pause before them"
+  },
+  {
+    "file": "src/providers/AudioPlayerProvider/helper/createVoiceMixer.ts",
+    "mutator": "CallExpression",
+    "replacement": ";",
+    "lineText": "voice.element.load();",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "releases the file in a browser; no state a test can read differs once the source is removed"
+  },
+  {
+    "file": "src/providers/AudioPlayerProvider/helper/createVoiceMixer.ts",
+    "mutator": "BooleanLiteral",
+    "replacement": "true",
+    "lineText": "if (voice.ramp === null) return false;",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "only the current voice has no ramp, and clearing it again changes nothing"
+  },
+  {
+    "file": "src/providers/AudioPlayerProvider/helper/createVoiceMixer.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "true",
+    "lineText": "current.startAt === null",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "a waiting voice always has its ramp in, so the ramp check already keeps the clock running"
+  },
+  {
+    "file": "src/providers/AudioPlayerProvider/helper/createVoiceMixer.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "false",
+    "lineText": "voice.ramp === null",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "stays: narrows the ramp; a fading voice always has one"
+  },
+  {
+    "file": "src/providers/AudioPlayerProvider/helper/createVoiceMixer.ts",
+    "mutator": "ConditionalExpression",
+    "replacement": "true",
+    "lineText": "remove(({ trackId }) => trackId !== null && isGone(trackId));",
+    "occurrence": 0,
+    "lines": 1,
+    "reason": "stays: narrows the track id; a fading voice always has one"
   },
   {
     "file": "src/providers/AudioPlayerProvider/hooks/useRememberedPlayback.ts",

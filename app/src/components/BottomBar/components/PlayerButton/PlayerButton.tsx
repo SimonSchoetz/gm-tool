@@ -6,7 +6,7 @@ type Props = Omit<
   React.ComponentProps<typeof ClickableIcon>,
   'type' | 'variant' | 'className'
 > & {
-  variant?: 'toggle' | 'mode';
+  variant?: 'mode';
 };
 
 export const PlayerButton = ({ variant, ...props }: Props) => (

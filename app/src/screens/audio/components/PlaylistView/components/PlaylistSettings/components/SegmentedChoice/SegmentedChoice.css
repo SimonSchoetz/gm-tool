@@ -1,0 +1,43 @@
+.segmented-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs) var(--spacing-md);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.segmented-choice-legend {
+  float: left;
+  width: 112px; /* one-off */
+  padding: 0;
+}
+
+.segmented-choice-options {
+  display: inline-flex;
+  overflow: hidden;
+  border: var(--border-thin) solid var(--color-border-muted);
+  border-radius: var(--radius-xl);
+}
+
+.segmented-choice-option {
+  position: relative;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  color: var(--color-fg-muted);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-fg);
+  }
+
+  &:has(:focus-visible) {
+    outline: var(--border-thin) solid var(--color-primary);
+    outline-offset: calc(-1 * var(--border-thin));
+  }
+}
+
+.segmented-choice-option--chosen {
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+}

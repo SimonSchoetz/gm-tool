@@ -7,20 +7,19 @@ import {
 } from '@/providers/AudioPlayerProvider';
 import { findLoadedTrack } from '../../helper/findLoadedTrack';
 import { getArrowSeek } from './helper/getArrowSeek';
-import { getDragPreview, type Drag } from './helper/getDragPreview';
 import { getTimelineView } from './helper/getTimelineView';
 import './PlayerTimeline.css';
 
 export const PlayerTimeline = () => {
-  const { loadedTrackId, seek } = useAudioPlayer();
+  const { loadedTrackId, seek, previewPosition, commitPreview } =
+    useAudioPlayer();
   const { position, duration } = useAudioPlayerTime();
   const { tracks } = useAudioTracks();
-  const [drag, setDrag] = useState<Drag | null>(null);
+  const [draggedTrackId, setDraggedTrackId] = useState<string | null>(null);
   const loadedTrack = findLoadedTrack(tracks, loadedTrackId);
-  const preview = getDragPreview(drag, loadedTrackId);
   const view = getTimelineView(
     loadedTrackId,
-    preview ?? position,
+    position,
     duration,
     loadedTrack?.duration_ms ?? null,
   );
@@ -29,26 +28,26 @@ export const PlayerTimeline = () => {
 
   const onChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const seconds = Number(event.target.value);
-    if (drag === null) {
+    if (draggedTrackId === null) {
       seek(seconds);
-    } else if (drag.trackId === loadedTrackId) {
-      setDrag({ ...drag, seconds });
+    } else if (draggedTrackId === loadedTrackId) {
+      previewPosition(seconds);
     }
   };
 
   // No pointer capture here: in WebKit it leaves the thumb following the hovering mouse after the release.
   const onPointerDown = () => {
-    if (loadedTrackId === null) return;
-    setDrag({ trackId: loadedTrackId, seconds: null });
+    setDraggedTrackId(loadedTrackId);
   };
 
   const onPointerUp = () => {
-    if (preview !== null) seek(preview);
-    setDrag(null);
+    commitPreview();
+    setDraggedTrackId(null);
   };
 
   const onPointerCancel = () => {
-    setDrag(null);
+    previewPosition(null);
+    setDraggedTrackId(null);
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -60,7 +59,9 @@ export const PlayerTimeline = () => {
 
   return (
     <div className='player-timeline'>
-      <span className='player-timeline-time'>{view.playedText}</span>
+      <span className='player-timeline-time list-tint-text'>
+        {view.playedText}
+      </span>
       <RangeInput
         className='player-timeline-line'
         aria-label='Position'
@@ -77,7 +78,9 @@ export const PlayerTimeline = () => {
         onPointerCancel={onPointerCancel}
         onKeyDown={onKeyDown}
       />
-      <span className='player-timeline-time'>{view.durationText}</span>
+      <span className='player-timeline-time list-tint-text'>
+        {view.durationText}
+      </span>
     </div>
   );
 };

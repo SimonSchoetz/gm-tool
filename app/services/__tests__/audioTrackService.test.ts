@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { AUDIO_FILE_EXTENSIONS } from '@domain';
-import { audioProgressSpies } from './support/audioProgressSpies';
+import { addOptionsSpies } from './support/addOptionsSpies';
 import type * as audioTrackDb from '@db/audio-track';
 import type * as systemDb from '@db/_system';
 import type {
@@ -27,6 +27,7 @@ const removePendingAudioTrackIds = vi.hoisted(() =>
 const getPendingAudioTrackIds = vi.hoisted(() =>
   vi.fn<typeof systemDb.getPendingAudioTrackIds>(),
 );
+const addTracksToPlaylist = vi.hoisted(() => vi.fn<() => Promise<void>>());
 const invoke = vi.hoisted(() => vi.fn<typeof invokeType>());
 const convertFileSrc = vi.hoisted(() => vi.fn<typeof convertFileSrcType>());
 const pickFiles = vi.hoisted(() => vi.fn<typeof pickFilesType>());
@@ -46,6 +47,7 @@ vi.mock('@db/_system', () => ({
   getPendingAudioTrackIds,
 }));
 vi.mock('@platform', () => ({ invoke, pickFiles, convertFileSrc }));
+vi.mock('../playlistService', () => ({ addTracksToPlaylist }));
 
 beforeEach(() => {
   vi.resetModules();
@@ -60,6 +62,7 @@ beforeEach(() => {
   removePendingAudioTrackIds.mockReset().mockResolvedValue();
   getPendingAudioTrackIds.mockReset().mockResolvedValue([]);
   invoke.mockReset().mockResolvedValue({ fileSize: 1000, durationMs: 3000 });
+  addTracksToPlaylist.mockReset().mockResolvedValue();
   pickFiles.mockReset().mockResolvedValue(null);
   convertFileSrc.mockReset().mockImplementation((path) => `asset://${path}`);
 });
@@ -86,12 +89,26 @@ describe('getAudioTrackUrl', () => {
 });
 
 describe('addAudioTracks', () => {
+  it('takes files for the library alone in the order picked, not by name', async () => {
+    const { addAudioTracks } = await import('../audioTrackService');
+
+    const failures = await addAudioTracks(
+      ['/m/b.pdf', '/m/a.pdf'],
+      addOptionsSpies(),
+    );
+
+    expect(failures.map(({ fileName }) => fileName)).toEqual([
+      'b.pdf',
+      'a.pdf',
+    ]);
+  });
+
   it('names a file with another extension "unsupported" without inspecting, recording or saving it', async () => {
     const { addAudioTracks } = await import('../audioTrackService');
 
     const failures = await addAudioTracks(
       ['/music/notes.pdf'],
-      audioProgressSpies(),
+      addOptionsSpies(),
     );
 
     expect(failures).toEqual([
@@ -119,7 +136,7 @@ describe('addAudioTracks', () => {
 
     const failures = await addAudioTracks(
       ['C:\\music\\Song.wav'],
-      audioProgressSpies(),
+      addOptionsSpies(),
     );
 
     expect(failures).toEqual([{ fileName: 'Song.wav', reason: 'duplicate' }]);
@@ -128,7 +145,7 @@ describe('addAudioTracks', () => {
 
   it('adds the others when one file cannot be saved, names that file "failed", and reports each start and each saved track', async () => {
     const { addAudioTracks } = await import('../audioTrackService');
-    const reported = audioProgressSpies();
+    const reported = addOptionsSpies();
     generateAudioTrackId
       .mockReturnValueOnce('first')
       .mockReturnValueOnce('second');
@@ -152,6 +169,7 @@ describe('addAudioTracks', () => {
       },
       'second',
     );
+    expect(addTracksToPlaylist).not.toHaveBeenCalled();
     expect(reported.onFileStart.mock.calls).toEqual([
       [1, 2],
       [2, 2],
@@ -159,10 +177,24 @@ describe('addAudioTracks', () => {
     expect(reported.onTrackSaved).toHaveBeenCalledTimes(1);
   });
 
+  it('reports a track as saved and names its file "failed" when the playlist does not take it', async () => {
+    const { addAudioTracks } = await import('../audioTrackService');
+    const reported = addOptionsSpies();
+    addTracksToPlaylist.mockRejectedValueOnce(new Error('locked'));
+
+    const failures = await addAudioTracks(['/m/One.mp3'], {
+      ...reported,
+      playlistId: 'calm',
+    });
+
+    expect(failures).toEqual([{ fileName: 'One.mp3', reason: 'failed' }]);
+    expect(reported.onTrackSaved).toHaveBeenCalledTimes(1);
+  });
+
   it('records the id before the file is written and settles it after', async () => {
     const { addAudioTracks } = await import('../audioTrackService');
 
-    await addAudioTracks(['/m/Song.wav'], audioProgressSpies());
+    await addAudioTracks(['/m/Song.wav'], addOptionsSpies());
 
     expect(addPendingAudioTrackIds).toHaveBeenCalledWith(['new-track']);
     expect(addPendingAudioTrackIds.mock.invocationCallOrder[0]).toBeLessThan(
@@ -177,10 +209,7 @@ describe('addAudioTracks', () => {
     const { addAudioTracks } = await import('../audioTrackService');
     addPendingAudioTrackIds.mockRejectedValueOnce(new Error('locked'));
 
-    const failures = await addAudioTracks(
-      ['/m/Song.wav'],
-      audioProgressSpies(),
-    );
+    const failures = await addAudioTracks(['/m/Song.wav'], addOptionsSpies());
 
     expect(failures).toEqual([{ fileName: 'Song.wav', reason: 'failed' }]);
     expect(create).not.toHaveBeenCalled();
@@ -191,7 +220,7 @@ describe('addAudioTracks file names', () => {
   it('names a track after its whole file name when the name starts with the dot', async () => {
     const { addAudioTracks } = await import('../audioTrackService');
 
-    const failures = await addAudioTracks(['/m/.mp3'], audioProgressSpies());
+    const failures = await addAudioTracks(['/m/.mp3'], addOptionsSpies());
 
     expect(failures).toEqual([]);
     expect(create).toHaveBeenCalledWith(
@@ -203,7 +232,7 @@ describe('addAudioTracks file names', () => {
   it('names a file with no dot "unsupported", though its whole name is an audio extension', async () => {
     const { addAudioTracks } = await import('../audioTrackService');
 
-    const failures = await addAudioTracks(['/m/wav'], audioProgressSpies());
+    const failures = await addAudioTracks(['/m/wav'], addOptionsSpies());
 
     expect(failures).toEqual([{ fileName: 'wav', reason: 'unsupported' }]);
   });
@@ -226,11 +255,11 @@ describe('addAudioTracks file names', () => {
 
     const sameNameOtherSize = await addAudioTracks(
       ['/m/Song.wav'],
-      audioProgressSpies(),
+      addOptionsSpies(),
     );
     const sameSizeOtherName = await addAudioTracks(
       ['/m/Other.wav'],
-      audioProgressSpies(),
+      addOptionsSpies(),
     );
 
     expect(sameNameOtherSize).toEqual([]);

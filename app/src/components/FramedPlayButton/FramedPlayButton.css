@@ -1,0 +1,17 @@
+.framed-play-button {
+  flex-shrink: 0;
+  width: var(--spacing-xl);
+  height: var(--spacing-xl);
+  border-radius: 50%; /* one-off */
+}
+
+.framed-play-button-action {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+
+  svg {
+    width: var(--icon-size);
+    height: var(--icon-size);
+  }
+}
