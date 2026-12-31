@@ -12,6 +12,7 @@ import noExtensionlessNodeHostImport from './eslint-rules/no-extensionless-node-
 import noImportPastIndex from './eslint-rules/no-import-past-index.js';
 import noInlineJsxValues from './eslint-rules/no-inline-jsx-values.js';
 import noJsxCommentText from './eslint-rules/no-jsx-comment-text.js';
+import noLogicalValueChoice from './eslint-rules/no-logical-value-choice.js';
 import noUndefinedComparison from './eslint-rules/no-undefined-comparison.js';
 import noUnnormalizedLookupResult from './eslint-rules/no-unnormalized-lookup-result.js';
 import noUnusedExports from './eslint-rules/no-unused-exports.js';
@@ -145,11 +146,21 @@ const noDefaultInputType = [
   },
 ];
 
+const untabbableControl = [
+  {
+    selector:
+      "JSXOpeningElement[name.name='button']:not(:has(> JSXAttribute[name.name='tabIndex'])), JSXOpeningElement[name.name='input']:not(:has(> JSXAttribute[name.name='tabIndex'])) > JSXAttribute[name.name='type'] Literal[value=/^(checkbox|radio|range)$/]",
+    message:
+      "Give a native button, checkbox, radio or range input a `tabIndex`: while the system's keyboard navigation is off, the Mac app's web view skips one without it on Tab.",
+  },
+];
+
 const nonUiLayerGroups = [writtenUndefined, restrictedClasses];
 const srcFileGroups = [
   restrictedClasses,
   noRawReactTypes,
   noDefaultInputType,
+  untabbableControl,
   undefinedTypeBans,
 ];
 
@@ -239,6 +250,7 @@ export default defineConfig(
           'no-import-past-index': noImportPastIndex,
           'no-inline-jsx-values': noInlineJsxValues,
           'no-jsx-comment-text': noJsxCommentText,
+          'no-logical-value-choice': noLogicalValueChoice,
           'no-undefined-comparison': noUndefinedComparison,
           'no-unnormalized-lookup-result': noUnnormalizedLookupResult,
           'no-unused-exports': noUnusedExports,
@@ -278,6 +290,7 @@ export default defineConfig(
       'local/no-unused-exports': 'error',
       'local/no-constant-argument': 'error',
       'local/no-jsx-comment-text': 'error',
+      'local/no-logical-value-choice': 'error',
       // app/dev-data-server/CLAUDE.md — Imports: Vite's config loader and the `dev` script's `node` load these entries and every file their relative imports reach, where Node's type stripping requires the `.ts` extension and Vite 8 warns that its native config loader does.
       'local/no-extensionless-node-host-import': [
         'error',
@@ -390,6 +403,7 @@ export default defineConfig(
       'no-restricted-syntax': syntaxRules(
         restrictedClasses,
         noDefaultInputType,
+        untabbableControl,
         undefinedTypeBans,
       ),
     },

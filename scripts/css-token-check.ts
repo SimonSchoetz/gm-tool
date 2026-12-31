@@ -1,10 +1,11 @@
-// Reports, in the component stylesheets under `app/src/`, every raw value that equals a token of its property's family in `app/src/styles/variables/` and every custom property that lacks its component's prefix, and, in the `.ts` and `.tsx` files there that are no tests, every custom property declared without that prefix; exits 1 when there is one. `--staged` limits the report to the files staged for commit.
+// Reports, in the component stylesheets under `app/src/`, every raw value that equals a token of its property's family in `app/src/styles/variables/` and every custom property that lacks its component's prefix, and, in the `.ts` and `.tsx` files there that are no tests, every custom property declared without that prefix; exits 1 when there is one. `--staged` limits the report to the files staged for commit and also lists each added or changed line that holds a `one-off` marker, which never fails the check.
 import { execFileSync } from 'child_process';
 import {
   readRepositoryFile,
   REPOSITORY_ROOT,
   sourcePaths,
 } from './app-source-files.ts';
+import { addedOneOffLines } from './css-token-check-one-off.ts';
 import {
   buildTokenIndex,
   findDeclaredPrefixHits,
@@ -41,7 +42,8 @@ const stagedPaths = () =>
     .filter(Boolean);
 
 const componentFiles = ['.tsx', 'Plugin.ts'].flatMap(sourcePaths);
-const checkedPaths = process.argv.includes('--staged')
+const isStagedRun = process.argv.includes('--staged');
+const checkedPaths = isStagedRun
   ? stagedPaths()
   : ['.css', '.ts', '.tsx'].flatMap(sourcePaths);
 
@@ -82,6 +84,13 @@ for (const file of checkedPaths.filter(isComponentSource)) {
   );
 }
 
+if (isStagedRun) {
+  for (const { file, line, text } of addedOneOffLines(REPOSITORY_ROOT)) {
+    console.log(
+      `${file}:${line} holds a one-off marker, the user's decision: ${text}`,
+    );
+  }
+}
 if (rawValueCount > 0) {
   console.error(
     `css-token-check: ${rawValueCount} raw value(s) equal a design token of the same family — use the token; a /* one-off */ marker is the user's decision.`,

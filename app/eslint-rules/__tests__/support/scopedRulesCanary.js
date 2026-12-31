@@ -98,6 +98,7 @@ const looseToThrowLine = "expect(fail).toThrow('boom');";
 const rawReactTypeLine = 'export type Raw = React.FC<{ label: string }>;';
 const rawHtmlPropsLine = 'export type Props = React.HTMLProps<HTMLDivElement>;';
 const exportStarLine = "export * from './syntax';";
+const untabbableButtonLine = 'export const press = <button>x</button>;';
 const textInputLine = 'export const field = <input type="text" />;';
 
 const nonUiLayers = ['db', 'domain', 'services', 'util', 'platform'];
@@ -209,7 +210,7 @@ const syntaxScopes = [
     allowed: ["import { buildDuplicateQuery } from '../../util';"],
   },
   {
-    name: 'reports a class without extends, the raw React types, a type="text" input and an enum under src/, and passes the project aliases, other inputs, a try/catch and a written undefined',
+    name: 'reports a class without extends, the raw React types, a type="text" input, a button, checkbox, radio or range input without tabIndex and an enum under src/, and passes the project aliases, other inputs, controls with a tabIndex, a try/catch and a written undefined',
     paths: [canaryPath('src', 'syntax.tsx')],
     banned: [
       classLine,
@@ -221,6 +222,11 @@ const syntaxScopes = [
       'export type BareAttributes = ButtonHTMLAttributes<HTMLButtonElement>;',
       textInputLine,
       "export const braced = <input type={'text'} />;",
+      untabbableButtonLine,
+      'export const spreadPress = <button {...props} />;',
+      'export const box = <input type="checkbox" />;',
+      "export const choice = <input type={'radio'} />;",
+      'export const slider = <input type="range" />;',
       enumLine,
     ],
     allowedPaths: [canaryPath('src', 'allowedSyntax.tsx')],
@@ -230,7 +236,12 @@ const syntaxScopes = [
       'export type Component = FCProps<{ label: string }>;',
       "export type Inherited = React.ComponentProps<'div'>;",
       'export type Detailed = React.DetailedHTMLProps<object, HTMLDivElement>;',
-      'export const checkbox = <input type="checkbox" />;',
+      'export const press = <button tabIndex={0}>x</button>;',
+      'export const box = <input type="checkbox" tabIndex={0} />;',
+      'export const choice = <input type="radio" tabIndex={-1} />;',
+      'export const slider = <input type="range" tabIndex={0} {...props} />;',
+      'export const day = <input type="date" />;',
+      'export const component = <Checkbox />;',
       'export const bare = <input />;',
       'export const wrapped = <Input type="text" />;',
       tryCatchLine,
@@ -238,9 +249,9 @@ const syntaxScopes = [
     ],
   },
   {
-    name: 'reports a class without extends, a type="text" input and an enum under src/types/, and passes the raw React types the aliases are declared over',
+    name: 'reports a class without extends, a type="text" input, a button without tabIndex and an enum under src/types/, and passes the raw React types the aliases are declared over',
     paths: [canaryPath('src/types', 'syntax.tsx')],
-    banned: [classLine, textInputLine, enumLine],
+    banned: [classLine, textInputLine, untabbableButtonLine, enumLine],
     allowedPaths: [canaryPath('src/types', 'allowedSyntax.tsx')],
     allowed: [rawReactTypeLine, rawHtmlPropsLine],
   },
@@ -252,6 +263,7 @@ const syntaxScopes = [
       classLine,
       rawReactTypeLine,
       textInputLine,
+      untabbableButtonLine,
       enumLine,
     ],
     allowedPaths: noTryCatchLayers.map((layer) =>
@@ -274,7 +286,7 @@ const syntaxScopes = [
     asText: true,
   },
   {
-    name: 'reports a string toThrow, a raw React type, a type="text" input and an enum in a test under src/, under types/, the data access layer and screens too, and passes a class without extends and a try/catch there',
+    name: 'reports a string toThrow, a raw React type, a type="text" input and an enum in a test under src/, under types/, the data access layer and screens too, and passes a class without extends, a try/catch and a button without tabIndex there',
     paths: srcTestRoots.map((root) =>
       canaryPath(root, '__tests__', 'syntax.tsx'),
     ),
@@ -282,7 +294,7 @@ const syntaxScopes = [
     allowedPaths: srcTestRoots.map((root) =>
       canaryPath(root, '__tests__', 'allowedSyntax.tsx'),
     ),
-    allowed: [classLine, tryCatchLine],
+    allowed: [classLine, tryCatchLine, untabbableButtonLine],
   },
   {
     name: 'reports an untyped vi.fn(), a string toThrow and an enum under services/__tests__/, and passes a typed spy and a spy given an implementation',

@@ -1,4 +1,4 @@
-// The lines a branch added or changed per file, for scripts/mutation-check.ts.
+// The lines added or changed per file: by a branch for scripts/mutation-check.ts, in the index for scripts/css-token-check-one-off.ts.
 // One `git diff` over every given path, with rename detection forced on (`-M`) so it holds whatever `diff.renames` is set to: a file moved with `git mv` is diffed against its old path, so it contributes only the lines changed after the move rather than counting as new as a whole. A diff limited to the new path alone would see no rename source and report every line as added.
 import { execFileSync } from 'child_process';
 
@@ -40,16 +40,7 @@ const parseChangedLines = (diff: string) => {
   return changedLines;
 };
 
-// The working tree (committed, staged and unstaged changes) against `base`, limited to `paths`; untracked files are not part of it.
-export const changedLinesAgainst = ({
-  cwd,
-  base,
-  paths,
-}: {
-  cwd: string;
-  base: string;
-  paths: string[];
-}) =>
+const changedLines = (cwd: string, compared: string, paths: string[]) =>
   parseChangedLines(
     execFileSync(
       'git',
@@ -61,11 +52,33 @@ export const changedLinesAgainst = ({
         '--unified=0',
         '--no-color',
         '--no-ext-diff',
+        '--src-prefix=a/',
+        '--dst-prefix=b/',
         '--diff-filter=d',
-        base,
+        compared,
         '--',
         ...paths,
       ],
       { cwd, encoding: 'utf8', maxBuffer: MAX_COMMAND_OUTPUT_BYTES },
     ),
   );
+
+// The working tree (committed, staged and unstaged changes) against `base`, limited to `paths`; untracked files are not part of it.
+export const changedLinesAgainst = ({
+  cwd,
+  base,
+  paths,
+}: {
+  cwd: string;
+  base: string;
+  paths: string[];
+}) => changedLines(cwd, base, paths);
+
+// The index against `HEAD`, limited to `paths`.
+export const stagedChangedLines = ({
+  cwd,
+  paths,
+}: {
+  cwd: string;
+  paths: string[];
+}) => changedLines(cwd, '--cached', paths);
