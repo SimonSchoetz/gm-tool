@@ -138,14 +138,11 @@ export const useEncounterQueueItems = (
 
   // A successful save invalidates nothing: the cache already holds the edit, and a refetch would overwrite a keystroke typed while the save was in flight. Only a failed save refetches, so the cache returns to the stored value.
   const updateMutation = useMutation({
-    mutationFn: ({
-      id,
-      data,
-    }: {
+    mutationFn: (edit: {
       id: string;
       encounterId: string;
       data: UpdateQueueItemData;
-    }) => service.updateQueueItem(id, data),
+    }) => service.updateQueueItem(edit.id, edit.data),
     onError: (_error, { encounterId: scheduledEncounterId }) => {
       void queryClient.invalidateQueries({
         queryKey: encounterKeys.queueItems(scheduledEncounterId),

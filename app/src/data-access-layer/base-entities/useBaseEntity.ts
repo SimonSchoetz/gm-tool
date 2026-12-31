@@ -31,16 +31,12 @@ export const useBaseEntity = (
   );
 
   const updateMutation = useMutation({
-    mutationFn: ({
-      entityType: scheduledType,
-      id,
-      data,
-    }: {
+    mutationFn: (edit: {
       entityType: BaseEntityType;
       adventureId: string;
       id: string;
       data: UpdateBaseEntityData;
-    }) => service.updateBaseEntity(scheduledType, id, data),
+    }) => service.updateBaseEntity(edit.entityType, edit.id, edit.data),
     onSuccess: (
       _result,
       { entityType: scheduledType, adventureId: scheduledAdventureId, id },

@@ -29,14 +29,11 @@ export const useEncounter = (
   );
 
   const updateMutation = useMutation({
-    mutationFn: ({
-      id,
-      data,
-    }: {
+    mutationFn: (edit: {
       id: string;
       adventureId: string;
       data: UpdateEncounterData;
-    }) => service.updateEncounter(id, data),
+    }) => service.updateEncounter(edit.id, edit.data),
     onSuccess: (_result, { id, adventureId: scheduledAdventureId }) => {
       void queryClient.invalidateQueries({
         queryKey: encounterKeys.detail(id),

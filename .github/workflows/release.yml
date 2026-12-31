@@ -92,7 +92,7 @@ jobs:
           asset_id=$(jq -r '.[] | select(.name == "latest.json") | .id' assets.json)
           gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$asset_id" > latest.json
 
-      # The three build jobs each merge their own platform into `latest.json`; two finishing together can overwrite each other's platform, so this step fails the run when one is missing. Re-running the build job of the missing platform merges it again. tauri-action writes each platform's URL as the REST API URL of the asset it uploaded, so a URL that is not one of this draft's assets points at another release.
+      # The three build jobs each merge their own platform into `latest.json`; when two upload it at the same time, tauri-action retries the merge, and this step fails the run should a platform still be missing. Re-running the build job of the missing platform merges it again. tauri-action writes each platform's URL as the REST API URL of the asset it uploaded, so a URL that is not one of this draft's assets points at another release.
       - name: Verify latest.json
         run: |
           if ! jq -e --arg version "${TAG#v}" --slurpfile assets assets.json '

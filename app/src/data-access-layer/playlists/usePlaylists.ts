@@ -57,14 +57,11 @@ export const usePlaylists = (): UsePlaylistsReturn => {
   });
 
   const placeMutation = useMutation({
-    mutationFn: ({
-      id,
-      place,
-    }: {
+    mutationFn: (edit: {
       id: string;
       place: PlaylistPlace | null;
       wasRefetching: boolean;
-    }) => service.savePlaylistPlace(id, place),
+    }) => service.savePlaylistPlace(edit.id, edit.place),
     onSettled: (_result, error, { wasRefetching }) => {
       if (wasRefetching || error !== null) void invalidateList();
     },
