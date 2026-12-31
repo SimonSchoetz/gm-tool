@@ -2,7 +2,7 @@ import { FCProps } from '@/types/fcProps.type';
 import './PDDCandidatesList.css';
 import { PairingCandidatePayload } from '@domain';
 import { ActionContainer } from '@/components/ActionContainer/ActionContainer';
-import { getShortenedDeviceId } from '../../../../helper/getShortenedDeviceId';
+import { getDeviceDisplayName } from '../../../../helper/getDeviceDisplayName';
 
 type Props = {
   candidates: PairingCandidatePayload[];
@@ -21,7 +21,7 @@ export const PDDCandidatesList: FCProps<Props> = ({ candidates, onClick }) => {
               onClick(endpointId);
             }}
           >
-            {(!!name && name) || getShortenedDeviceId(endpointId)}
+            {getDeviceDisplayName(name, endpointId)}
           </ActionContainer>
         </li>
       ))}
