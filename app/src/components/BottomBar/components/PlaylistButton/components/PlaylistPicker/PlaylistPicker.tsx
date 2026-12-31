@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type RefObject } from 'react';
 import { Plus as PlusIcon, Volume2 as Volume2Icon } from 'lucide-react';
-import { shownPlaylistName } from '@domain/playlists';
+import { ActionContainer } from '@/components/ActionContainer/ActionContainer';
 import { AnchoredPopup } from '@/components/AnchoredPopup/AnchoredPopup';
 import { Button } from '@/components/Button/Button';
 import { ListTint } from '@/components/ListTint/ListTint';
@@ -9,7 +9,7 @@ import { useAudioTracks, usePlaylists } from '@/data-access-layer';
 import { useCreateAndOpenPlaylist } from '@/hooks/useCreateAndOpenPlaylist';
 import { useAudioPlayer } from '@/providers/AudioPlayerProvider';
 import { FCProps } from '@/types/fcProps.type';
-import { getPickerDetail } from './helper/getPickerDetail';
+import { getPickerRow } from './helper/getPickerRow';
 import './PlaylistPicker.css';
 
 type Props = {
@@ -25,7 +25,6 @@ export const PlaylistPicker: FCProps<Props> = ({ openerRef, onClose }) => {
   const createAndOpen = useCreateAndOpenPlaylist();
   const listRef = useRef<HTMLDivElement | null>(null);
   const plusIcon = <PlusIcon />;
-  const playingTrackId = isPlaying ? loadedTrackId : null;
 
   useEffect(() => {
     listRef.current?.querySelector<HTMLElement>('button:enabled')?.focus();
@@ -39,7 +38,6 @@ export const PlaylistPicker: FCProps<Props> = ({ openerRef, onClose }) => {
     onClose();
   };
 
-  // A press elsewhere has taken the focus along; only a dismissal from inside hands it back.
   const onDismiss = () => {
     if (listRef.current?.contains(document.activeElement)) {
       openerRef.current?.focus();
@@ -68,20 +66,17 @@ export const PlaylistPicker: FCProps<Props> = ({ openerRef, onClose }) => {
           {playlists.length > 0 ? (
             <div className='playlist-picker-rows scroll-edge-fade scroll-edge-fade--shadow-gutter'>
               {playlists.map((playlist) => {
-                const name = shownPlaylistName(playlist.name);
-                const isInBar = playlist.id === playlistId;
-                const detail = getPickerDetail(
+                const { name, isInBar, detail } = getPickerRow(
                   playlist,
                   tracks,
-                  isInBar ? playingTrackId : null,
+                  { playlistId, loadedTrackId, isPlaying },
                 );
                 return (
-                  <button
+                  <ActionContainer
                     key={playlist.id}
+                    label={`${name}, ${detail}`}
                     type='button'
                     className='playlist-picker-row'
-                    // WKWebView skips a button on Tab unless it has a tabindex.
-                    tabIndex={0}
                     disabled={playlist.trackIds.length === 0}
                     aria-current={isInBar}
                     title={name}
@@ -109,7 +104,7 @@ export const PlaylistPicker: FCProps<Props> = ({ openerRef, onClose }) => {
                       </span>
                     </span>
                     {isInBar && <Volume2Icon aria-hidden='true' />}
-                  </button>
+                  </ActionContainer>
                 );
               })}
             </div>

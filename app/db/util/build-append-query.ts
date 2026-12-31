@@ -3,7 +3,7 @@ type AppendQuery = {
   values: unknown[];
 };
 
-// One INSERT that reads the next position itself, so two appends to one parent cannot both read the same highest sort_order and store the same position. The new row goes one past the highest sort_order among the rows sharing its scopeColumn value, or among all rows when scopeColumn is null, or to 0 when it is the first.
+// One INSERT that reads the next position itself, so two appends to one parent cannot both read the same highest sort_order and store the same position.
 export const buildAppendQuery = <
   T extends Record<string, string | number | null>,
 >(

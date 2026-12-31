@@ -37,7 +37,7 @@ export const SegmentedChoice = <T extends string>({
               )}
             >
               <input
-                className='segmented-choice-input'
+                className='visually-hidden'
                 type='radio'
                 name={name}
                 value={option.value}

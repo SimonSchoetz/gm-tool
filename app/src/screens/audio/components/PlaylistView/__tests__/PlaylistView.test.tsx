@@ -107,7 +107,24 @@ describe('PlaylistView', () => {
     });
   });
 
-  it('starts the playlist from its play button, then pauses and plays on, and its delete dialog says the music stops while it plays', async () => {
+  it('starts the playlist from its play button, then pauses and plays on', async () => {
+    const user = userEvent.setup();
+    renderView();
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Play Exploration' }),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Pause Exploration' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Play Exploration' }));
+
+    expect(
+      screen.getByRole('button', { name: 'Pause Exploration' }),
+    ).toBeInTheDocument();
+  });
+
+  it('says in its delete dialog that the music stops, only while it plays', async () => {
     const user = userEvent.setup();
     renderView();
 
@@ -125,12 +142,20 @@ describe('PlaylistView', () => {
       screen.getByRole('button', { name: 'Delete Exploration' }),
     );
     expect(screen.queryByText(/so the music stops/)).toBeNull();
+  });
+
+  it('opens "From library" on its search and returns the focus to that button on Escape', async () => {
+    const user = userEvent.setup();
+    renderView();
+    const opener = await screen.findByRole('button', { name: 'From library' });
+
+    await user.click(opener);
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText('Search tracks')).toHaveFocus();
+    });
     await user.keyboard('{Escape}');
 
-    await user.click(screen.getByRole('button', { name: 'Play Exploration' }));
-    expect(
-      screen.getByRole('button', { name: 'Pause Exploration' }),
-    ).toBeTruthy();
+    expect(opener).toHaveFocus();
   });
 
   it('saves a setting at once and says what the next start will do', async () => {

@@ -65,6 +65,7 @@ const addSavedTrack = async (
 const addOne = async (
   path: string,
   playlistId: string | null,
+  onTrackSaved: () => void,
 ): Promise<AudioTrackAddFailure | null> => {
   const { fileName, baseName, extension } = parsePath(path);
   try {
@@ -82,9 +83,10 @@ const addOne = async (
           track.original_filename === fileName && track.file_size === fileSize,
       ) ?? null;
     if (saved !== null) {
-      return playlistId === null
-        ? { fileName, reason: 'duplicate' }
-        : await addSavedTrack(playlistId, saved.id, fileName);
+      if (playlistId === null) return { fileName, reason: 'duplicate' };
+      const failure = await addSavedTrack(playlistId, saved.id, fileName);
+      if (failure === null) onTrackSaved();
+      return failure;
     }
     const id = audioTrackDb.generateAudioTrackId();
     await systemDb.addPendingAudioTrackIds([id]);
@@ -103,9 +105,13 @@ const addOne = async (
     } finally {
       await settle([id]);
     }
-    // Only after the file is saved, so a playlist deleted meanwhile leaves the track in the library.
-    if (playlistId !== null) {
-      await playlistService.addTracksToPlaylist(playlistId, [id]);
+    // The track is in the library also when the playlist does not take it.
+    try {
+      if (playlistId !== null) {
+        await playlistService.addTracksToPlaylist(playlistId, [id]);
+      }
+    } finally {
+      onTrackSaved();
     }
     return null;
   } catch {
@@ -145,7 +151,6 @@ export const addAudioTracks = async (
   paths: string[],
   { playlistId, onFileStart, onTrackSaved }: AddOptions,
 ): Promise<AudioTrackAddFailure[]> => {
-  // A playlist plays in the order its tracks were added, so several files go in by name.
   const orderedPaths =
     playlistId === null
       ? paths
@@ -153,12 +158,8 @@ export const addAudioTracks = async (
   const failures: AudioTrackAddFailure[] = [];
   for (const [index, path] of orderedPaths.entries()) {
     onFileStart(index + 1, orderedPaths.length);
-    const result = await addOne(path, playlistId);
-    if (result === null) {
-      onTrackSaved();
-    } else {
-      failures.push(result);
-    }
+    const failure = await addOne(path, playlistId, onTrackSaved);
+    if (failure !== null) failures.push(failure);
   }
   return failures;
 };

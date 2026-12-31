@@ -1,7 +1,7 @@
 import type { AudioTrackAddFailure } from '@domain';
 import { FCProps } from '@/types/fcProps.type';
 import { formatAddProgress } from '../../helper/formatAddProgress';
-import { AudioAddNotice } from '../AudioAddNotice/AudioAddNotice';
+import { AudioAddNotice } from './components/AudioAddNotice';
 import './AudioAddStatus.css';
 
 type Props = {
@@ -21,7 +21,7 @@ export const AudioAddStatus: FCProps<Props> = ({
 
   return (
     <div role='status' className='audio-add-status'>
-      <span className='audio-add-status-progress'>{progressText}</span>
+      <span className='visually-hidden'>{progressText}</span>
       {failures.length > 0 && (
         <AudioAddNotice
           failures={failures}

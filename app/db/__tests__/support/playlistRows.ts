@@ -11,7 +11,7 @@ export const seedPlaylist = async (id: string, sortOrder: number) => {
 export const readPlaylists = async () => {
   const { getDatabase } = await import('@db/database');
   const db = await getDatabase();
-  return db.select<{ id: string; name: string | null; sort_order: number }[]>(
-    'SELECT id, name, sort_order FROM playlists ORDER BY sort_order',
+  return db.select<{ id: string; name: string | null }[]>(
+    'SELECT id, name FROM playlists ORDER BY sort_order',
   );
 };

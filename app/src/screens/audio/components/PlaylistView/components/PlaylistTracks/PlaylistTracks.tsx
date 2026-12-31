@@ -4,36 +4,41 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import type { AudioTrack } from '@db/audio-track';
+import { useAudioTracks, usePlaylists } from '@/data-access-layer';
 import { useReorderSensors } from '@/hooks/useReorderSensors';
 import { FCProps } from '@/types/fcProps.type';
 import { getMoveOrders } from '@/util/getMoveOrders';
 import { reorderIds } from '@/util/reorderIds';
-import { PlaylistTrackItem } from '../PlaylistTrackItem/PlaylistTrackItem';
+import { getPlaylistTracks } from '../../helper/getPlaylistTracks';
+import { useRoutedPlaylist } from '../../hooks/useRoutedPlaylist';
+import { PlaylistTrackItem } from './components/PlaylistTrackItem/PlaylistTrackItem';
 import './PlaylistTracks.css';
 
 type Props = {
-  tracks: AudioTrack[];
-  playlistId: string;
-  playlistName: string;
-  marksStart: boolean;
-  onReorder: (orderedIds: string[]) => void;
   onRemove: (track: AudioTrack) => void;
   focusedTrackId: string | null;
   onFocusTaken: () => void;
 };
 
 export const PlaylistTracks: FCProps<Props> = ({
-  tracks,
-  playlistId,
-  playlistName,
-  marksStart,
-  onReorder,
   onRemove,
   focusedTrackId,
   onFocusTaken,
 }) => {
   const sensors = useReorderSensors();
+  const playlist = useRoutedPlaylist();
+  const { reorderTracks } = usePlaylists();
+  const { tracks: library } = useAudioTracks();
+
+  if (playlist === null) return;
+
+  const tracks = getPlaylistTracks(playlist.trackIds, library);
+  const marksStart = playlist.starts_with === 'first';
   const trackIds = tracks.map((track) => track.id);
+
+  const onReorder = (orderedIds: string[]) => {
+    reorderTracks(playlist.id, orderedIds);
+  };
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -54,8 +59,6 @@ export const PlaylistTracks: FCProps<Props> = ({
             <PlaylistTrackItem
               key={track.id}
               track={track}
-              playlistId={playlistId}
-              playlistName={playlistName}
               isStart={marksStart && index === 0}
               moveOrders={getMoveOrders(
                 trackIds,

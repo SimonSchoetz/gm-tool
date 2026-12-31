@@ -66,7 +66,7 @@ export const PlayerTrackName = () => {
         </div>
       ) : null}
       {/* Always mounted: a live region that appears with its text is not read. */}
-      <span role='status' className='player-track-name-status'>
+      <span role='status' className='visually-hidden'>
         {announcement}
       </span>
     </div>

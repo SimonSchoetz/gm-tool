@@ -4,7 +4,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { Link } from '@tanstack/react-router';
-import { Plus as PlusIcon, Volume2 as Volume2Icon } from 'lucide-react';
+import { Plus as PlusIcon } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { usePlaylists } from '@/data-access-layer';
 import { useCreateAndOpenPlaylist } from '@/hooks/useCreateAndOpenPlaylist';
@@ -13,6 +13,7 @@ import { useAudioPlayer } from '@/providers/AudioPlayerProvider';
 import { getMoveOrders } from '@/util/getMoveOrders';
 import { reorderIds } from '@/util/reorderIds';
 import { PlaylistColumnItem } from './components/PlaylistColumnItem/PlaylistColumnItem';
+import { InBarSpeaker } from './components/InBarSpeaker/InBarSpeaker';
 import './PlaylistColumn.css';
 
 export const PlaylistColumn = () => {
@@ -40,13 +41,7 @@ export const PlaylistColumn = () => {
         className='playlist-column-all-tracks playlist-column-entry'
       >
         All tracks
-        {isLibraryInBar && (
-          <Volume2Icon
-            className='playlist-column-speaker'
-            role='img'
-            aria-label='In the audio bar'
-          />
-        )}
+        {isLibraryInBar && <InBarSpeaker />}
       </Link>
       <h2 className='label playlist-column-label'>Playlists</h2>
       <DndContext

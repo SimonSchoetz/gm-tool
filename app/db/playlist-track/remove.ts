@@ -1,7 +1,6 @@
 import { getDatabase } from '../database';
 import { assertValidId } from '../util';
 
-// Takes the track out of this playlist only; the track itself and its place in other playlists stay.
 export const remove = async (
   playlistId: string,
   trackId: string,

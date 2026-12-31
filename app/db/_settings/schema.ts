@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import { BASE_ENTITY_TYPES } from '@domain';
-import { REPEAT_MODES } from '@domain/audio-tracks';
+import {
+  LIBRARY_SORT_KEYS,
+  REPEAT_MODES,
+  SORT_DIRECTIONS,
+} from '@domain/audio-tracks';
 
 const SETTINGS_SCHEMAS = {
   background: z.object({ animation_enabled: z.boolean() }),
@@ -17,13 +21,12 @@ const SETTINGS_SCHEMAS = {
     shuffle: z.boolean(),
     repeat: z.enum(REPEAT_MODES),
     track_id: z.string().nullable(),
-    // Defaulted: a value stored before playlists existed has no such key.
     playlist_id: z.string().nullable().default(null),
     position_ms: z.int().min(0),
   }),
   audioLibrarySort: z.object({
-    key: z.enum(['name', 'added']),
-    direction: z.enum(['asc', 'desc']),
+    key: z.enum(LIBRARY_SORT_KEYS),
+    direction: z.enum(SORT_DIRECTIONS),
   }),
 } as const;
 

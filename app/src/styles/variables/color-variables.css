@@ -61,7 +61,7 @@
   );
 }
 
-/* Tokens derived from the primary colour, declared again where `list-tint.css` changes it. */
+/* A token derived from the primary colour is declared here: on `:root` alone it would keep the app's primary colour inside `.list-tint--colored` (`list-tint.css`). */
 :root,
 .list-tint--colored {
   --color-primary-muted: alpha(from var(--color-primary) / 0.5);

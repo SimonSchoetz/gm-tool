@@ -43,21 +43,21 @@ const renderMemory = async () => {
     fakeFadeClock().clock,
   );
   const view = renderHook(
-    ({ isLibraryLoaded }) => {
-      useRememberedPlayback(player, isLibraryLoaded);
+    ({ areListsLoaded }) => {
+      useRememberedPlayback(player, areListsLoaded);
     },
     {
       wrapper: TanstackQueryClientProvider,
-      initialProps: { isLibraryLoaded: false },
+      initialProps: { areListsLoaded: false },
     },
   );
   await act(() => vi.runOnlyPendingTimersAsync());
-  const loadLibrary = async () => {
+  const loadLists = async () => {
     player.setLibrary([{ id: 'a', file_extension: 'mp3' }]);
-    view.rerender({ isLibraryLoaded: true });
+    view.rerender({ areListsLoaded: true });
     await act(() => vi.runOnlyPendingTimersAsync());
   };
-  return { player, loadLibrary };
+  return { player, loadLists };
 };
 
 describe('useRememberedPlayback', () => {
@@ -76,13 +76,13 @@ describe('useRememberedPlayback', () => {
   });
 
   it('restores once the library is there, without playing, and writes nothing before or for it', async () => {
-    const { player, loadLibrary } = await renderMemory();
+    const { player, loadLists } = await renderMemory();
     act(() => {
       player.setVolume(0.9);
     });
     expect(updateSetting).not.toHaveBeenCalled();
 
-    await loadLibrary();
+    await loadLists();
 
     expect(player.getState()).toMatchObject({
       loadedTrackId: 'a',
@@ -96,8 +96,8 @@ describe('useRememberedPlayback', () => {
   });
 
   it('stores what changes after the restore, once per change', async () => {
-    const { player, loadLibrary } = await renderMemory();
-    await loadLibrary();
+    const { player, loadLists } = await renderMemory();
+    await loadLists();
 
     act(() => {
       player.setVolume(0.2);
@@ -115,8 +115,8 @@ describe('useRememberedPlayback', () => {
   });
 
   it('saves the place of a playlist the player plays', async () => {
-    const { player, loadLibrary } = await renderMemory();
-    await loadLibrary();
+    const { player, loadLists } = await renderMemory();
+    await loadLists();
     player.setPlaylists([buildPlaylist({ trackIds: ['a'] })]);
 
     act(() => {
@@ -131,8 +131,8 @@ describe('useRememberedPlayback', () => {
   });
 
   it('restores only once, also when the stored value reads differently later', async () => {
-    const { player, loadLibrary } = await renderMemory();
-    await loadLibrary();
+    const { player, loadLists } = await renderMemory();
+    await loadLists();
     getSetting.mockResolvedValue({ ...STORED, volume: 0.8 });
 
     act(() => {
@@ -145,8 +145,8 @@ describe('useRememberedPlayback', () => {
 
   it('stores from the first change on when nothing was stored yet', async () => {
     getSetting.mockResolvedValue(null);
-    const { player, loadLibrary } = await renderMemory();
-    await loadLibrary();
+    const { player, loadLists } = await renderMemory();
+    await loadLists();
 
     act(() => {
       player.toggleMute();

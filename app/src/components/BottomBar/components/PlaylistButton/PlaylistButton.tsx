@@ -14,9 +14,9 @@ export const PlaylistButton = () => {
   const [isOpen, setIsOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const playlist = useBarPlaylist();
-  const label =
-    playlist === null ? 'Playlists' : shownPlaylistName(playlist.name);
-  const announcement = playlist !== null && isPlaying ? `Playing ${label}` : '';
+  const barName = playlist && shownPlaylistName(playlist.name);
+  const label = barName ?? 'Playlists';
+  const announcement = playlist && isPlaying && `Playing ${label}`;
 
   const onToggle = () => {
     setIsOpen((open) => !open);
@@ -48,7 +48,7 @@ export const PlaylistButton = () => {
           <span className='playlist-button-name clip-text'>{label}</span>
         </ActionContainer>
       </GlassPanel>
-      <span role='status' className='playlist-button-status'>
+      <span role='status' className='visually-hidden'>
         {announcement}
       </span>
       {isOpen && <PlaylistPicker openerRef={buttonRef} onClose={onClose} />}

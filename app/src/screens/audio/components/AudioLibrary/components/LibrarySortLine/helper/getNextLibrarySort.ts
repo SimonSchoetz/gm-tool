@@ -1,6 +1,5 @@
 import type { LibrarySort } from '@domain/audio-tracks';
 
-// Newest first is what "Added" is chosen for.
 export const getNextLibrarySort = (
   sort: LibrarySort,
   key: LibrarySort['key'],

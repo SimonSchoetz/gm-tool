@@ -1,8 +1,6 @@
 import { formatDuration } from '@/util/formatDuration';
-import { getDurationSeconds } from '@/util/getDurationSeconds';
+import { getDurationSeconds, MS_PER_SECOND } from '@/util/getDurationSeconds';
 import { getProgressPercent } from '@/util/getProgressPercent';
-
-const MS_PER_SECOND = 1000;
 
 type TimelineView = {
   playedText: string;

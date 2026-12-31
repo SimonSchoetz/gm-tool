@@ -47,7 +47,7 @@ export const AudioTrackRow: FCProps<Props> = ({
   const { openDeleteDialog } = useDeleteDialog();
   const { loadedTrackId, isPlaying, pressTrack } = useAudioPlayer();
   const deleteRef = useRef<HTMLButtonElement | null>(null);
-  // The stored name, not the shown one: a blank name shows as the placeholder, but the field holds what the user typed.
+  // The stored name, not the shown one: a blank name shows as the placeholder.
   const { value, setValue, focusProps } = useSyncedInputValue(track.name ?? '');
   const { inputRef, handleChange } = useTypographicInput(value, (typed) => {
     setValue(typed);

@@ -6,7 +6,6 @@ export const getFollower = (
   order.slice(order.indexOf(id) + 1).find((each) => members.includes(each)) ??
   null;
 
-// The order a playlist plays in: its tracks, plus the loaded one that was removed from it, kept before the track that followed it.
 export const getPlayingOrder = (
   members: string[],
   previousOrder: string[],

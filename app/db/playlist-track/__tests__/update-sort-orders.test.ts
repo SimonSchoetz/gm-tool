@@ -27,6 +27,9 @@ describe('updateSortOrders', () => {
     await create('list', 'a');
     await create('list', 'b');
     const [first, second] = await getAll();
+    await seedPlaylist('other', 1);
+    await create('other', 'a');
+    await create('other', 'b');
 
     await updateSortOrders([
       { id: second.id, sort_order: 0 },
@@ -34,16 +37,7 @@ describe('updateSortOrders', () => {
     ]);
 
     expect(await readMembers('list')).toEqual(['b', 'a']);
-    expect((await getAll()).map(({ track_id }) => track_id)).toEqual([
-      'b',
-      'a',
-    ]);
-  });
-});
-
-describe('updateSortOrders input', () => {
-  beforeEach(() => {
-    vi.resetModules();
+    expect(await readMembers('other')).toEqual(['a', 'b']);
   });
 
   it('writes nothing for no entries, as reordering an empty playlist asks', async () => {

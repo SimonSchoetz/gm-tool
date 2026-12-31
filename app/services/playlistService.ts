@@ -8,9 +8,8 @@ import {
   playlistReorderError,
   playlistUpdateError,
 } from '@domain';
-import type { PlaylistPlace } from '@domain/playlists';
+import { getResumeColumns, type PlaylistPlace } from '@domain/playlists';
 
-// A playlist with the tracks in it, in play order.
 export type PlaylistWithTracks = Playlist & { trackIds: string[] };
 
 export const getPlaylists = async (): Promise<PlaylistWithTracks[]> => {
@@ -28,7 +27,6 @@ export const getPlaylists = async (): Promise<PlaylistWithTracks[]> => {
   }
 };
 
-// Appends in the order given; a track already in the playlist keeps its place.
 export const addTracksToPlaylist = async (
   playlistId: string,
   trackIds: string[],
@@ -58,7 +56,6 @@ export const reorderPlaylistTracks = async (
   orderedTrackIds: string[],
 ): Promise<void> => {
   try {
-    // A track an upload appended after the order was made keeps its place behind it.
     const memberships = (await playlistTrackDb.getAll()).filter(
       ({ playlist_id, track_id }) =>
         playlist_id === playlistId && orderedTrackIds.includes(track_id),
@@ -98,11 +95,8 @@ export const savePlaylistPlace = async (
   place: PlaylistPlace | null,
 ): Promise<void> => {
   try {
-    await playlistDb.updatePlace(
-      id,
-      place?.trackId ?? null,
-      Math.round((place?.seconds ?? 0) * 1000),
-    );
+    const { resume_track_id, resume_position_ms } = getResumeColumns(place);
+    await playlistDb.updatePlace(id, resume_track_id, resume_position_ms);
   } catch (cause) {
     throw playlistUpdateError(id, cause);
   }

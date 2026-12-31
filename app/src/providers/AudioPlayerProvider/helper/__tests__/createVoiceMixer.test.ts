@@ -23,7 +23,6 @@ const createMixer = () => {
   return { handlers, mixer: createVoiceMixer(fade.clock, handlers) };
 };
 
-// Gives the current voice its source and lets it play, as the player does.
 const sound = (mixer: ReturnType<typeof createMixer>['mixer']) => {
   const element = mixer.getElement();
   element.src = 'asset://track';

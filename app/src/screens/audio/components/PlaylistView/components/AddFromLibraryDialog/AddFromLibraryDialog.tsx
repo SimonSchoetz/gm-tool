@@ -8,40 +8,37 @@ import { SearchInput } from '@/components/SearchInput/SearchInput';
 import { useAudioTracks, usePlaylists } from '@/data-access-layer';
 import { FCProps } from '@/types/fcProps.type';
 import { formatDuration } from '@/util/formatDuration';
-import { DEFAULT_LIBRARY_SORT, shownTrackName } from '@domain/audio-tracks';
+import { shownTrackName } from '@domain/audio-tracks';
+import { shownPlaylistName } from '@domain/playlists';
 import { getVisibleTracks } from '../../../../helper/getVisibleTracks';
+import { useRoutedPlaylist } from '../../hooks/useRoutedPlaylist';
 import { getAddButtonLabel } from './helper/getAddButtonLabel';
 import { toggleTickedId } from './helper/toggleTickedId';
+// After `GlassPanel`: `.add-from-library-dialog` ties with `.glass-panel` over `border-radius`.
 import './AddFromLibraryDialog.css';
 
 type Props = {
-  playlistId: string;
-  playlistName: string;
   onClose: () => void;
 };
 
-export const AddFromLibraryDialog: FCProps<Props> = ({
-  playlistId,
-  playlistName,
-  onClose,
-}) => {
+export const AddFromLibraryDialog: FCProps<Props> = ({ onClose }) => {
+  const playlist = useRoutedPlaylist();
   const { tracks } = useAudioTracks();
-  const { playlists, addTracks } = usePlaylists();
+  const { addTracks } = usePlaylists();
   const [popupState, setPopupState] = useState<'open' | 'closed'>('open');
   const [searchTerm, setSearchTerm] = useState('');
-  // In the order ticked, which is the order the tracks are added in.
   const [tickedIds, setTickedIds] = useState<string[]>([]);
   const titleId = useId();
-  const title = `Add to ${playlistName}`;
-  const memberIds =
-    playlists.find(({ id }) => id === playlistId)?.trackIds ?? [];
-  const visibleTracks = getVisibleTracks(
-    tracks,
-    searchTerm,
-    null,
-    DEFAULT_LIBRARY_SORT,
-  );
+  const visibleTracks = getVisibleTracks(tracks, searchTerm, null, {
+    key: 'name',
+    direction: 'asc',
+  });
   const addLabel = getAddButtonLabel(tickedIds.length);
+
+  if (playlist === null) return;
+
+  const title = `Add to ${shownPlaylistName(playlist.name)}`;
+  const memberIds = playlist.trackIds;
 
   const changePopupState: Dispatch<SetStateAction<'open' | 'closed'>> = (
     next,
@@ -51,7 +48,7 @@ export const AddFromLibraryDialog: FCProps<Props> = ({
   };
 
   const onAdd = () => {
-    void addTracks(playlistId, tickedIds);
+    void addTracks(playlist.id, tickedIds);
     changePopupState('closed');
   };
 
@@ -77,9 +74,9 @@ export const AddFromLibraryDialog: FCProps<Props> = ({
         <ul className='add-from-library-dialog-list scroll-edge-fade scroll-edge-fade--shadow-gutter'>
           {visibleTracks.map((track) => {
             const isMember = memberIds.includes(track.id);
-            const note = isMember
-              ? 'in the playlist'
-              : formatDuration(track.duration_ms);
+            const note =
+              (isMember && 'in the playlist') ||
+              formatDuration(track.duration_ms);
 
             return (
               <li key={track.id}>
@@ -87,8 +84,6 @@ export const AddFromLibraryDialog: FCProps<Props> = ({
                   <Checkbox
                     checked={isMember || tickedIds.includes(track.id)}
                     disabled={isMember}
-                    // WKWebView skips a checkbox on Tab unless it has a tabindex.
-                    tabIndex={0}
                     onChange={() => {
                       setTickedIds((ids) => toggleTickedId(ids, track.id));
                     }}

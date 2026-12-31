@@ -6,7 +6,6 @@ import {
   Upload as UploadIcon,
 } from 'lucide-react';
 import type { AudioTrack } from '@db/audio-track';
-import type { UpdatePlaylistInput } from '@db/playlist';
 import { shownTrackName } from '@domain/audio-tracks';
 import { shownPlaylistName } from '@domain/playlists';
 import { Button } from '@/components/Button/Button';
@@ -22,26 +21,20 @@ import { useAudioPlayer } from '@/providers/AudioPlayerProvider';
 import { useDeleteDialog } from '@/providers/DeleteDialogProvider';
 import { blurOnEnter } from '@/util/blurOnEnter';
 import { ScreensNameInput } from '../../../components/ScreensNameInput/ScreensNameInput';
-import { getFocusAfterDelete } from '../../helper/getFocusAfterDelete';
+import { getFocusAfterRemoval } from '../../helper/getFocusAfterRemoval';
 import { AudioAddButton } from '../AudioAddButton/AudioAddButton';
-import { AudioAddStatus } from '../AudioAddStatus/AudioAddStatus';
+import { AudioAddStatus } from '../AudioAddStatus';
 import { AddFromLibraryDialog } from './components/AddFromLibraryDialog';
 import { PlaylistSettings } from './components/PlaylistSettings';
-import { PlaylistTracks } from './components/PlaylistTracks/PlaylistTracks';
+import { PlaylistTracks } from './components/PlaylistTracks';
 import { getPlaylistSummary } from './helper/getPlaylistSummary';
 import { getPlaylistTracks } from './helper/getPlaylistTracks';
+import { useRoutedPlaylist } from './hooks/useRoutedPlaylist';
 import './PlaylistView.css';
 
 export const PlaylistView = () => {
   const { playlistId = null } = useParams({ strict: false });
-  const {
-    playlists,
-    updatePlaylist,
-    updateSettings,
-    deletePlaylist,
-    removeTrack,
-    reorderTracks,
-  } = usePlaylists();
+  const { updateNameAndColor, deletePlaylist, removeTrack } = usePlaylists();
   const { tracks } = useAudioTracks();
   const {
     progress,
@@ -60,12 +53,10 @@ export const PlaylistView = () => {
   } = useAudioPlayer();
   const navigate = useNavigate();
   const fromLibraryRef = useRef<HTMLButtonElement | null>(null);
-  // Counts the openings: it keys the dialog, so each one starts with no search and nothing ticked.
-  const [pickCount, setPickCount] = useState(0);
+  const [openCount, setOpenCount] = useState(0);
   const [focusedTrackId, setFocusedTrackId] = useState<string | null>(null);
-  const playlist = playlists.find(({ id }) => id === playlistId) ?? null;
+  const playlist = useRoutedPlaylist();
 
-  // A playlist just deleted is gone from the list before the route has changed.
   if (playlist === null) return;
 
   const name = shownPlaylistName(playlist.name);
@@ -77,12 +68,12 @@ export const PlaylistView = () => {
   const uploadIcon = <UploadIcon />;
   const isInBar = playlistInBar === playlist.id;
   const isPlayingThis = isInBar && isPlaying;
-  const firstTrack = members.at(0) ?? null;
-  const firstTrackName =
-    firstTrack === null ? null : shownTrackName(firstTrack.name);
-  const deleteMessage = isPlayingThis
-    ? 'Its tracks stay under All tracks. It is playing now, so the music stops.'
-    : 'Its tracks stay under All tracks.';
+  const deleteMessage = [
+    'Its tracks stay under All tracks.',
+    isPlayingThis && 'It is playing now, so the music stops.',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   const onPlayClick = () => {
     if (isInBar) {
@@ -92,16 +83,8 @@ export const PlaylistView = () => {
     }
   };
 
-  const onSettingsChange = (settings: UpdatePlaylistInput) => {
-    updateSettings(playlist.id, settings);
-  };
-
-  const onColorChange = (color: string) => {
-    updatePlaylist(playlist.id, { color });
-  };
-
   const onRename = (value: string) => {
-    updatePlaylist(playlist.id, { name: value });
+    updateNameAndColor(playlist.id, { name: value });
   };
 
   const deleteAndLeave = async () => {
@@ -126,17 +109,13 @@ export const PlaylistView = () => {
   };
 
   const onPickClick = () => {
-    setPickCount((count) => count + 1);
-  };
-
-  const onReorder = (orderedIds: string[]) => {
-    reorderTracks(playlist.id, orderedIds);
+    setOpenCount((count) => count + 1);
   };
 
   const removeAndFocus = async (trackId: string) => {
-    const target = getFocusAfterDelete(members, trackId);
+    const target = getFocusAfterRemoval(members, trackId);
     await removeTrack(playlist.id, trackId);
-    if (target.kind === 'add') {
+    if (target.kind === 'fallback') {
       focusFromLibrary();
     } else {
       setFocusedTrackId(target.trackId);
@@ -211,20 +190,9 @@ export const PlaylistView = () => {
         onDismiss={dismissFailures}
       />
       <div className='playlist-view-body scroll-edge-fade scroll-edge-fade--shadow-gutter'>
-        <PlaylistSettings
-          playlist={playlist}
-          playlistName={name}
-          firstTrackName={firstTrackName}
-          onChange={onSettingsChange}
-          onColorChange={onColorChange}
-        />
+        <PlaylistSettings />
         {members.length > 0 ? (
           <PlaylistTracks
-            tracks={members}
-            playlistId={playlist.id}
-            marksStart={playlist.starts_with === 'first'}
-            playlistName={name}
-            onReorder={onReorder}
             onRemove={onRemove}
             focusedTrackId={focusedTrackId}
             onFocusTaken={onFocusTaken}
@@ -239,13 +207,8 @@ export const PlaylistView = () => {
           </div>
         )}
       </div>
-      {pickCount > 0 && (
-        <AddFromLibraryDialog
-          key={pickCount}
-          playlistId={playlist.id}
-          playlistName={name}
-          onClose={focusFromLibrary}
-        />
+      {openCount > 0 && (
+        <AddFromLibraryDialog key={openCount} onClose={focusFromLibrary} />
       )}
     </div>
   );

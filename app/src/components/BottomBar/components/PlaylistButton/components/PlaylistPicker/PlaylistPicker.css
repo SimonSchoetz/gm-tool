@@ -1,5 +1,5 @@
 .playlist-picker.popup-surface {
-  width: 340px; /* one-off */
+  width: 340px;
   max-width: 100%;
   padding: var(--spacing-xs) 0;
 }
@@ -7,7 +7,7 @@
 .playlist-picker-rows {
   display: flex;
   flex-direction: column;
-  max-height: 60vh; /* one-off */
+  max-height: 60vh;
   padding-inline: var(--spacing-xs);
 }
 
@@ -16,7 +16,7 @@
   flex-shrink: 0;
   align-items: center;
   gap: var(--spacing-sm);
-  min-height: 3.25rem; /* one-off */
+  min-height: 3.25rem;
   padding: var(--spacing-xs) var(--spacing-sm) var(--spacing-xs) 0;
   border: none;
   border-radius: var(--radius-sm);

@@ -4,10 +4,3 @@
   gap: var(--spacing-sm);
   flex-shrink: 0;
 }
-
-.audio-add-status-progress {
-  position: absolute;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}

@@ -27,7 +27,7 @@
   text-align: right;
 }
 
-@media (width < 900px) /* one-off */ {
+@media (width < 900px) {
   .audio-track-row-added {
     display: none;
   }

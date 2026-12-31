@@ -3,7 +3,6 @@ import { shownTrackName } from '@domain/audio-tracks';
 import { getPlaylistStart, type PlayablePlaylist } from '@domain/playlists';
 import { formatDuration } from '@/util/formatDuration';
 
-// What a click on the playlist's row will do; `playingTrackId` is its track that sounds now.
 export const getPickerDetail = (
   playlist: PlayablePlaylist,
   tracks: AudioTrack[],

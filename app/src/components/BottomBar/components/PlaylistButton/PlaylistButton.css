@@ -24,7 +24,7 @@
   min-width: 0;
 }
 
-@media (width < 940px) /* one-off */ {
+@media (width < 940px) {
   .playlist-button {
     width: var(--spacing-3xl);
   }
@@ -32,12 +32,4 @@
   .playlist-button-name {
     display: none;
   }
-}
-
-.playlist-button-status {
-  position: absolute;
-  width: 1px; /* one-off */
-  height: 1px; /* one-off */
-  overflow: hidden;
-  clip-path: inset(50%);
 }

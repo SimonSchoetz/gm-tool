@@ -11,3 +11,4 @@ export { playlistReorderError } from './errors.ts';
 export { playlistDeleteError } from './errors.ts';
 export { getPlaylistStart } from './getPlaylistStart.ts';
 export type { PlayablePlaylist, PlaylistPlace } from './types.ts';
+export { getResumeColumns } from './getResumeColumns.ts';

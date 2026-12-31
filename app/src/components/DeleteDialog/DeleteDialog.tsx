@@ -14,7 +14,6 @@ const ACTION_WORDS: Record<Action, { title: string; verb: string }> = {
   remove: { title: 'Remove', verb: 'remove' },
 };
 
-// Typing to confirm always asks for DELETE, so only the one-click mode takes another action's wording, or a message of its own in place of its sentence.
 type Props = {
   name: string;
   onDeletionConfirm: () => void;

@@ -3,7 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildPlaylist } from '@/__tests__/support/buildPlaylist';
 import type * as service from '@services/playlistService';
-import { queryClient, TanstackQueryClientProvider } from '@/data-access-layer';
+import {
+  playlistListQueryOptions,
+  queryClient,
+  TanstackQueryClientProvider,
+} from '@/data-access-layer';
 import { TrackPlaylistsButton } from '../TrackPlaylistsButton';
 
 const getPlaylists = vi.hoisted(() => vi.fn<typeof service.getPlaylists>());
@@ -64,5 +68,30 @@ describe('TrackPlaylistsButton', () => {
     expect(
       screen.getByRole('checkbox', { name: 'Combat' }),
     ).toBeInTheDocument();
+  });
+
+  it('takes the focus into its popup and returns it on Escape', async () => {
+    const user = userEvent.setup();
+    render(
+      <TrackPlaylistsButton
+        trackId='a'
+        trackName='Alpha'
+        isRowLoaded={false}
+      />,
+      { wrapper: TanstackQueryClientProvider },
+    );
+    await queryClient.query(playlistListQueryOptions());
+    const opener = screen.getByRole('button', { name: 'Playlists of Alpha' });
+
+    await user.click(opener);
+    await waitFor(() => {
+      expect(
+        screen.getByRole('checkbox', { name: 'Exploration' }),
+      ).toHaveFocus();
+    });
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(opener).toHaveFocus();
   });
 });

@@ -1,7 +1,6 @@
 import type { PlaylistPlace } from '@domain/playlists';
 import { getFollower } from './getPlayingOrder';
 
-// The place a playlist is left at: a loaded track removed from it gives way to the start of the one that followed it.
 export const getPlaylistPlace = (
   members: string[],
   order: string[],

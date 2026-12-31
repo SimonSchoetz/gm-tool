@@ -3,6 +3,7 @@ import type { AudioTrack } from '@db/audio-track';
 import { REPEAT_MODES, type RepeatMode } from '@domain/audio-tracks';
 import {
   getPlaylistStart,
+  getResumeColumns,
   type PlayablePlaylist,
   type PlaylistPlace,
 } from '@domain/playlists';
@@ -21,7 +22,6 @@ type LibraryTrack = Pick<AudioTrack, 'id' | 'file_extension'>;
 
 export type AudioPlayerState = {
   loadedTrackId: string | null;
-  // The playlist in the bar; null while a library track or nothing is loaded.
   playlistId: string | null;
   isPlaying: boolean;
   hasFailed: boolean;
@@ -52,6 +52,7 @@ export type AudioPlayer = {
   toggleMute: () => void;
   getPosition: () => number;
   previewPosition: (seconds: number | null) => void;
+  commitPreview: () => void;
   getDuration: () => number | null;
   getRemembered: () => SettingsValueMap['audioPlayer'];
   restore: (remembered: SettingsValueMap['audioPlayer']) => void;
@@ -133,7 +134,6 @@ export const createAudioPlayer = (
   let pendingPosition = 0;
   let seekedTo = 0;
   let position = 0;
-  // Keyed by its track, so a track loaded meanwhile shows its own place.
   let preview: { trackId: string | null; seconds: number } | null = null;
   let duration: number | null = null;
 
@@ -165,7 +165,6 @@ export const createAudioPlayer = (
   const emitPlace = (seconds: number): void => {
     const { playlistId, loadedTrackId } = state;
     if (isRestoring || loadedTrackId === null) return;
-    // A deleted playlist has no place to keep.
     if (playlistId === null || findPlaylist(playlistId) === null) return;
     const place = hasRunOut
       ? null
@@ -173,14 +172,9 @@ export const createAudioPlayer = (
     const key = JSON.stringify([playlistId, place]);
     if (key === lastPlace) return;
     lastPlace = key;
-    // The player's own copy takes the place at once: a start right after reads it before the stored list is back.
     playlists = playlists.map((playlist) =>
       playlist.id === playlistId
-        ? {
-            ...playlist,
-            resume_track_id: place?.trackId ?? null,
-            resume_position_ms: Math.round((place?.seconds ?? 0) * 1000),
-          }
+        ? { ...playlist, ...getResumeColumns(place) }
         : playlist,
     );
     for (const listener of placeListeners) listener(playlistId, place);
@@ -240,9 +234,7 @@ export const createAudioPlayer = (
     seekedTo = startSeconds;
     hasRunOut = false;
     const { playlistId } = { ...state, ...change };
-    // Read only while a playlist is in the bar; without one it holds the loaded track alone.
     queue = getPlayingOrder(membersOf(playlistId), queue, track.id);
-    // One change: a playlist beside another's track would be taken for its place.
     update({
       ...change,
       loadedTrackId: track.id,
@@ -285,7 +277,6 @@ export const createAudioPlayer = (
     mixer.pause();
   };
 
-  // Before another queue takes over: the playlist in the bar keeps the exact place it is left at.
   const leavePlaylist = (): void => {
     emitPlace(readPosition());
   };
@@ -382,13 +373,18 @@ export const createAudioPlayer = (
     moveTo(0);
   };
 
+  // A removed track is not repeated: its follower comes next.
+  const isLoadedRemoved = (): boolean =>
+    state.playlistId !== null &&
+    !membersOf(state.playlistId).includes(state.loadedTrackId ?? '');
+
   const fadeIntoNext = (): void => {
     const { loadedTrackId, playlistId, isPlaying, repeat } = state;
     if (
       findPlaylist(playlistId)?.between_tracks !== 'crossfade' ||
       loadedTrackId === null ||
       !isPlaying ||
-      repeat === 'one' ||
+      (repeat === 'one' && !isLoadedRemoved()) ||
       mixer.isWaiting()
     ) {
       return;
@@ -422,11 +418,7 @@ export const createAudioPlayer = (
 
   const advanceAtEnd = (): void => {
     if (!mixer.getElement().ended || !state.isPlaying) return;
-    // A track removed from the playlist in the bar plays once to its end.
-    const isRemoved =
-      state.playlistId !== null &&
-      !membersOf(state.playlistId).includes(state.loadedTrackId ?? '');
-    if (state.repeat === 'one' && !isRemoved) {
+    if (state.repeat === 'one' && !isLoadedRemoved()) {
       moveTo(0);
       play();
       return;
@@ -457,7 +449,12 @@ export const createAudioPlayer = (
     for (const listener of listeners) listener();
   };
 
-  // A list change that leaves the loaded track's playlist as it was touches neither order nor place.
+  const commitPreview = (): void => {
+    const held = preview;
+    previewPosition(null);
+    if (held?.trackId === state.loadedTrackId) seek(held.seconds);
+  };
+
   const followLists = (change: () => void): void => {
     const { playlistId, loadedTrackId } = state;
     const before = JSON.stringify(membersOf(playlistId));
@@ -475,7 +472,6 @@ export const createAudioPlayer = (
       update(NOTHING_LOADED);
       return;
     }
-    // Always so without a playlist in the bar: it has no members before or after.
     if (JSON.stringify(membersOf(playlistId)) === before) return;
     queue = getPlayingOrder(membersOf(playlistId), queue, loadedTrackId);
     if (order !== null) order = pruneOrder(order, queue);
@@ -500,7 +496,6 @@ export const createAudioPlayer = (
   };
 
   const restore = (remembered: SettingsValueMap['audioPlayer']): void => {
-    // Restoring is no visit of the playlist: it writes no place.
     isRestoring = true;
     applyVolume(remembered.volume, remembered.muted);
     update({ repeat: remembered.repeat });
@@ -508,7 +503,6 @@ export const createAudioPlayer = (
       state.loadedTrackId === null ? findTrack(remembered.track_id) : null;
     if (track !== null) {
       const playlist = findPlaylist(remembered.playlist_id);
-      // The stored resume place is where a track removed meanwhile stood.
       queue = [track.id, playlist?.resume_track_id ?? ''];
       load(track, false, remembered.position_ms / 1000, {
         playlistId: playlist?.id ?? null,
@@ -560,6 +554,7 @@ export const createAudioPlayer = (
     getPosition: () =>
       preview?.trackId === state.loadedTrackId ? preview.seconds : position,
     previewPosition,
+    commitPreview,
     getDuration: () => duration,
     getRemembered,
     restore,

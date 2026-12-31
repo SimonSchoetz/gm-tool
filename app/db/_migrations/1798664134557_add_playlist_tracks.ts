@@ -1,6 +1,6 @@
 import type { Migration } from './index.ts';
 
-// Frozen copy of what db/playlist-track/schema.ts's createTableSQL produced when this migration was frozen — a migration must never depend on a live schema module (see app/db/CLAUDE.md — Migrations). The table is in no sync registry: playlists stay on the device they were made on.
+// Frozen copy of what db/playlist-track/schema.ts's createTableSQL produced when this migration was frozen — a migration must never depend on a live schema module (see app/db/CLAUDE.md — Migrations).
 const CREATE_PLAYLIST_TRACKS_SQL = `
   CREATE TABLE IF NOT EXISTS playlist_tracks (
     id TEXT PRIMARY KEY,
@@ -14,13 +14,11 @@ const CREATE_PLAYLIST_TRACKS_SQL = `
   )
 `;
 
-// A track is in a playlist at most once; db/playlist-track/create.ts names these columns in its ON CONFLICT target.
 const CREATE_MEMBERSHIP_INDEX_SQL = `
   CREATE UNIQUE INDEX IF NOT EXISTS idx_playlist_tracks_membership
   ON playlist_tracks (playlist_id, track_id)
 `;
 
-// When a row leaves a playlist, by removal or because its track was deleted from the library, a playlist that was to resume on that track resumes on the one that followed it, from its start.
 const CREATE_MOVE_RESUME_TRIGGER_SQL = `
   CREATE TRIGGER IF NOT EXISTS trg_playlist_tracks_move_resume
   AFTER DELETE ON playlist_tracks

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Pause as PauseIcon, Play as PlayIcon, X as XIcon } from 'lucide-react';
 import type { AudioTrack } from '@db/audio-track';
 import { shownTrackName } from '@domain/audio-tracks';
+import { shownPlaylistName } from '@domain/playlists';
 import { ClickableIcon } from '@/components/ClickableIcon/ClickableIcon';
 import { SortableRow } from '@/components/SortableRow';
 import { useAudioPlayer } from '@/providers/AudioPlayerProvider';
@@ -10,14 +11,12 @@ import { cn } from '@/util/className';
 import { formatDuration } from '@/util/formatDuration';
 import type { MoveOrders } from '@/util/getMoveOrders';
 import { getPlayPauseLabel } from '@/util/getPlayPauseLabel';
-import { LoadedRowFill } from '../../../LoadedRowFill/LoadedRowFill';
+import { LoadedRowFill } from '../../../../../LoadedRowFill/LoadedRowFill';
+import { useRoutedPlaylist } from '../../../../hooks/useRoutedPlaylist';
 import './PlaylistTrackItem.css';
 
 type Props = {
   track: AudioTrack;
-  playlistId: string;
-  playlistName: string;
-  // The track a start of the playlist begins with, when it starts with its first.
   isStart: boolean;
   moveOrders: MoveOrders;
   onMove: (orderedIds: string[]) => void;
@@ -28,8 +27,6 @@ type Props = {
 
 export const PlaylistTrackItem: FCProps<Props> = ({
   track,
-  playlistId,
-  playlistName,
   isStart,
   moveOrders,
   onMove,
@@ -43,11 +40,12 @@ export const PlaylistTrackItem: FCProps<Props> = ({
     isPlaying,
     pressPlaylistTrack,
   } = useAudioPlayer();
+  const playlist = useRoutedPlaylist();
   const removeRef = useRef<HTMLButtonElement | null>(null);
   const name = shownTrackName(track.name);
   const length = formatDuration(track.duration_ms);
   const isLoadedTrack =
-    playlistInBar === playlistId && loadedTrackId === track.id;
+    playlistInBar === playlist?.id && loadedTrackId === track.id;
   const isPlayingTrack = isLoadedTrack && isPlaying;
   const playIcon = isPlayingTrack ? <PauseIcon /> : <PlayIcon />;
   const playLabel = `${getPlayPauseLabel(isPlayingTrack)} ${name}`;
@@ -59,8 +57,12 @@ export const PlaylistTrackItem: FCProps<Props> = ({
     onFocusTaken();
   }, [takesFocus, onFocusTaken]);
 
+  if (playlist === null) return;
+
+  const playlistName = shownPlaylistName(playlist.name);
+
   const onPlayClick = () => {
-    pressPlaylistTrack(playlistId, track.id);
+    pressPlaylistTrack(playlist.id, track.id);
   };
 
   const onRemoveClick = (event: React.MouseEvent<HTMLButtonElement>) => {

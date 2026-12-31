@@ -169,18 +169,28 @@ describe('useAddAudioTracks', () => {
     expect(result.current.failures).toEqual([]);
   });
 
-  it('adds into the playlist it was given, and reads the playlists again after each saved track', async () => {
+  it('adds into the playlist open at the pick, not the one open when the files arrive, and reads the playlists again after each saved track', async () => {
+    let pick: (paths: string[]) => void = () => null;
+    pickAudioFiles.mockReturnValue(
+      new Promise((resolve) => {
+        pick = resolve;
+      }),
+    );
     addAudioTracks.mockImplementation((_paths, { onTrackSaved }) => {
       onTrackSaved();
       return Promise.resolve([]);
     });
-    const { result, invalidateQueries } = renderHookWithQueryClient(() =>
-      useAddAudioTracks('playlist-1'),
+    const { result, rerender, invalidateQueries } = renderHookWithQueryClient(
+      (playlistId: string) => useAddAudioTracks(playlistId),
+      { initialProps: 'playlist-1' },
     );
 
     act(() => {
       result.current.addTracks();
     });
+    await settle(0);
+    rerender('playlist-2');
+    pick(['/a.wav']);
     await settle(0);
 
     expect(addAudioTracks.mock.calls[0][1].playlistId).toBe('playlist-1');

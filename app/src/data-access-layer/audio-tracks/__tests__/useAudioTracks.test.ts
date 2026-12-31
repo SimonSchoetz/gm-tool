@@ -154,7 +154,6 @@ describe('useAudioTracks', () => {
     expect(deleteAudioTrack).toHaveBeenCalledExactlyOnceWith('a');
     expect(invalidateQueries.mock.calls).toEqual([
       [{ queryKey: audioTrackKeys.list() }],
-      // The playlists that held the track have lost it.
       [{ queryKey: playlistListQueryOptions().queryKey }],
     ]);
     expect(getAudioTracks).toHaveBeenCalledTimes(1);

@@ -46,7 +46,6 @@ vi.mock('@services/playlistService', () => ({
   savePlaylistPlace,
 }));
 
-// A failed write throws to the app's Error Boundary, so the hook needs one above it.
 const boundedWrapper =
   (queryClient: ReturnType<typeof createQueryClient>) =>
   ({ children }: { children: ReactNode }) =>
@@ -84,6 +83,14 @@ describe('usePlaylists', () => {
     vi.clearAllMocks();
   });
 
+  it('lists no playlist until the stored ones are read', async () => {
+    getPlaylists.mockReturnValue(new Promise(() => null));
+
+    const { result } = await renderPlaylists();
+
+    expect(result.current.playlists).toEqual([]);
+  });
+
   it('saves a name and a colour typed in one pause as one write, so neither is lost', async () => {
     const { result, invalidateQueries } = renderHookWithQueryClient(() =>
       usePlaylists(),
@@ -91,9 +98,9 @@ describe('usePlaylists', () => {
     await settle(0);
 
     act(() => {
-      result.current.updatePlaylist('playlist-1', { name: 'Combat' });
-      result.current.updatePlaylist('playlist-1', { color: '1, 2, 3' });
-      result.current.updatePlaylist('playlist-2', { name: 'Exploration' });
+      result.current.updateNameAndColor('playlist-1', { name: 'Combat' });
+      result.current.updateNameAndColor('playlist-1', { color: '1, 2, 3' });
+      result.current.updateNameAndColor('playlist-2', { name: 'Exploration' });
     });
     await settle(AUTOSAVE_DELAY_MS);
 
@@ -111,7 +118,7 @@ describe('usePlaylists', () => {
     const { result } = await renderPlaylists();
 
     act(() => {
-      result.current.updatePlaylist('playlist-2', { name: 'Boss' });
+      result.current.updateNameAndColor('playlist-2', { name: 'Boss' });
     });
     await settle(0);
     expect(result.current.playlists.map(({ name }) => name)).toEqual([
@@ -151,7 +158,6 @@ describe('usePlaylists', () => {
   });
 
   it('answers a create only once the list holds the new playlist, so opening it is not redirected away', async () => {
-    getPlaylists.mockResolvedValue([]);
     const { result, queryClient } = await renderPlaylists();
     const added = buildPlaylist({ id: 'playlist-3' });
     getPlaylists.mockResolvedValue([added]);
@@ -186,6 +192,55 @@ describe('usePlaylists', () => {
     expect(removeTrackFromPlaylist).toHaveBeenCalledWith('playlist-1', 'a');
     expect(listedAfter).toEqual([[holding], [first]]);
   });
+
+  it('shows an added and a removed track before the write has finished, so a tick does not jump back', async () => {
+    getPlaylists.mockResolvedValue([
+      buildPlaylist({ id: 'playlist-1', trackIds: ['a'] }),
+    ]);
+    addTracksToPlaylist.mockReturnValue(new Promise(() => null));
+    removeTrackFromPlaylist.mockReturnValue(new Promise(() => null));
+    const { result } = await renderPlaylists();
+
+    act(() => {
+      void result.current.addTracks('playlist-1', ['a', 'b']);
+    });
+    await settle(0);
+    expect(result.current.playlists[0].trackIds).toEqual(['a', 'b']);
+
+    act(() => {
+      void result.current.removeTrack('playlist-1', 'a');
+    });
+    await settle(0);
+    expect(result.current.playlists[0].trackIds).toEqual(['b']);
+  });
+
+  it.each(['added', 'removed'] as const)(
+    'reads the stored tracks again when a track %s at once cannot be saved',
+    async (change) => {
+      getPlaylists.mockResolvedValue([first]);
+      addTracksToPlaylist.mockRejectedValue(new Error('locked'));
+      removeTrackFromPlaylist.mockRejectedValue(new Error('locked'));
+      const queryClient = createQueryClient();
+      const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries');
+      const { result } = renderHook(() => usePlaylists(), {
+        wrapper: boundedWrapper(queryClient),
+      });
+      await settle(0);
+
+      act(() => {
+        const write =
+          change === 'added'
+            ? result.current.addTracks('playlist-1', ['b'])
+            : result.current.removeTrack('playlist-1', 'b');
+        write.catch(() => null);
+      });
+      await settle(0);
+
+      expect(invalidateQueries).toHaveBeenCalledWith({
+        queryKey: ['playlists'],
+      });
+    },
+  );
 
   it('shows a new track order at once on that playlist only, and saves it', async () => {
     getPlaylists.mockResolvedValue([
@@ -229,7 +284,7 @@ describe('usePlaylists', () => {
     });
   });
 
-  it('keeps a track order made before the list was read', async () => {
+  it('saves a track order made before the list was read, leaving the list to that read', async () => {
     getPlaylists.mockReturnValue(new Promise(() => null));
     const { result, queryClient } = await renderPlaylists();
 

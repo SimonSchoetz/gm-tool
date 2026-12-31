@@ -7,13 +7,13 @@ import { SearchInput } from '@/components/SearchInput/SearchInput';
 import { useAddAudioTracks, useAudioTracks } from '@/data-access-layer';
 import { useLibrarySort } from '@/hooks/useLibrarySort';
 import { AudioAddButton } from '../AudioAddButton/AudioAddButton';
-import { AudioAddStatus } from '../AudioAddStatus/AudioAddStatus';
+import { AudioAddStatus } from '../AudioAddStatus';
 import { AudioTrackRow } from './components/AudioTrackRow';
 import { LibrarySortLine } from './components/LibrarySortLine';
 import {
-  getFocusAfterDelete,
+  getFocusAfterRemoval,
   type FocusTarget,
-} from '../../helper/getFocusAfterDelete';
+} from '../../helper/getFocusAfterRemoval';
 import {
   getVisibleTracks,
   type HeldTrack,
@@ -53,13 +53,13 @@ export const AudioLibrary = () => {
       progress={progress}
       isAdding={isAdding}
       onAdd={addTracks}
-      takesFocus={focusTarget?.kind === 'add'}
+      takesFocus={focusTarget?.kind === 'fallback'}
       onFocusTaken={onFocusTaken}
     />
   );
 
   const deleteAndFocus = async (trackId: string) => {
-    const target = getFocusAfterDelete(visibleTracks, trackId);
+    const target = getFocusAfterRemoval(visibleTracks, trackId);
     await deleteTrack(trackId);
     setFocusTarget(target);
   };
@@ -128,8 +128,7 @@ export const AudioLibrary = () => {
               onNameBlur={onNameBlur}
               onDelete={onDelete}
               takesFocus={
-                focusTarget?.kind === 'trash' &&
-                focusTarget.trackId === track.id
+                focusTarget?.kind === 'row' && focusTarget.trackId === track.id
               }
               onFocusTaken={onFocusTaken}
             />

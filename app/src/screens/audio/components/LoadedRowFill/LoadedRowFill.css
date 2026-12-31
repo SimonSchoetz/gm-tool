@@ -1,4 +1,4 @@
-/* Lies behind the row's content: the row is positioned and isolated, so the fill stays above the row's own ground. */
+/* Its row is positioned and isolated, so the fill stays above the row's own ground. */
 .loaded-row-fill {
   position: absolute;
   inset: 0;

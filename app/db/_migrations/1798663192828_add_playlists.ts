@@ -1,6 +1,6 @@
 import type { Migration } from './index.ts';
 
-// Frozen copy of what db/playlist/schema.ts's createTableSQL produced when this migration was frozen — a migration must never depend on a live schema module (see app/db/CLAUDE.md — Migrations). The table is in no sync registry and has no triggers: playlists stay on the device they were made on.
+// Frozen copy of what db/playlist/schema.ts's createTableSQL produced when this migration was frozen — a migration must never depend on a live schema module (see app/db/CLAUDE.md — Migrations).
 const CREATE_PLAYLISTS_SQL = `
   CREATE TABLE IF NOT EXISTS playlists (
     id TEXT PRIMARY KEY,

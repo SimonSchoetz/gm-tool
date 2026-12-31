@@ -30,7 +30,6 @@ export const useAudioTracks = (): UseAudioTracksReturn => {
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => service.deleteAudioTrack(id),
-    // The deleted track also left every playlist that held it.
     onSettled: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: audioTrackKeys.list() }),

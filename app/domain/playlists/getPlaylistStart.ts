@@ -1,6 +1,5 @@
 import type { PlayablePlaylist, PlaylistPlace } from './types.ts';
 
-// Where starting the playlist would begin; null without a track.
 export const getPlaylistStart = (
   playlist: PlayablePlaylist,
 ): PlaylistPlace | null => {

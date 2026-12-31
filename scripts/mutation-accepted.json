@@ -712,24 +712,6 @@
   },
   {
     "file": "src/data-access-layer/playlists/usePlaylists.ts",
-    "mutator": "ArrayDeclaration",
-    "replacement": "[\"Stryker was here\"]",
-    "lineText": "const playlists = data ?? [];",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "no input observes it: every screen that reads the list has loaded it in its route loader or waits on it"
-  },
-  {
-    "file": "src/data-access-layer/playlists/usePlaylists.ts",
-    "mutator": "OptionalChaining",
-    "replacement": "old.map",
-    "lineText": "old?.map((playlist) =>",
-    "occurrence": 0,
-    "lines": 1,
-    "reason": "stays: the cache updater receives no value before the list has loaded, and without the guard the code does not type-check"
-  },
-  {
-    "file": "src/data-access-layer/playlists/usePlaylists.ts",
     "mutator": "OptionalChaining",
     "replacement": "old.toSorted",
     "lineText": "old?.toSorted(",

@@ -1,0 +1,9 @@
+/* Shown to assistive technology only. A consumer sets no property of its own on the element that carries the class. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

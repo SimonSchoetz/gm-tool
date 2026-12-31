@@ -32,6 +32,11 @@ export const TrackPlaylistsButton: FCProps<Props> = ({
     listRef.current?.querySelector('input')?.focus();
   }, [isOpen]);
 
+  // A press must not take the focus from a name field: the list would re-order under the pointer.
+  const onButtonMouseDown = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+  };
+
   const getAnchorRect = () =>
     buttonRef.current?.getBoundingClientRect() ?? null;
 
@@ -57,6 +62,7 @@ export const TrackPlaylistsButton: FCProps<Props> = ({
         type='button'
         aria-haspopup='dialog'
         aria-expanded={isOpen}
+        onMouseDown={onButtonMouseDown}
         onClick={onToggle}
       />
       {isOpen && (
@@ -75,8 +81,6 @@ export const TrackPlaylistsButton: FCProps<Props> = ({
                 <label key={playlist.id} className='track-playlists-popup-row'>
                   <Checkbox
                     checked={playlist.trackIds.includes(trackId)}
-                    // WKWebView skips a checkbox on Tab unless it has a tabindex.
-                    tabIndex={0}
                     onChange={(event) => {
                       if (event.target.checked) {
                         void addTracks(playlist.id, [trackId]);

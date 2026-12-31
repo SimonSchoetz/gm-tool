@@ -18,13 +18,20 @@ describe('updateSortOrders', () => {
     const { getAll } = await import('../get-all');
     await seedPlaylist('a', 0);
     await seedPlaylist('b', 1);
+    await seedPlaylist('left-out', 2);
 
     await updateSortOrders([
       { id: 'b', sort_order: 0 },
       { id: 'a', sort_order: 1 },
     ]);
 
-    expect((await getAll()).map(({ id }) => id)).toEqual(['b', 'a']);
+    expect(
+      (await getAll()).map(({ id, sort_order }) => [id, sort_order]),
+    ).toEqual([
+      ['b', 0],
+      ['a', 1],
+      ['left-out', 2],
+    ]);
   });
 
   it('writes nothing for no entries, as reordering an empty column asks', async () => {

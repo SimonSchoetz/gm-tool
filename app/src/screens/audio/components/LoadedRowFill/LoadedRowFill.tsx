@@ -12,7 +12,6 @@ import './LoadedRowFill.css';
 
 type Props = { storedDurationMs: number | null };
 
-// Rendered by the loaded row alone, so that only it follows the time.
 export const LoadedRowFill: FCProps<Props> = ({ storedDurationMs }) => {
   const { position, duration } = useAudioPlayerTime();
   const { isPlaying } = useAudioPlayer();

@@ -5,21 +5,18 @@ import {
   Settings as SettingsIcon,
 } from 'lucide-react';
 import type { Playlist, UpdatePlaylistInput } from '@db/playlist';
+import { shownTrackName } from '@domain/audio-tracks';
+import { shownPlaylistName } from '@domain/playlists';
+import { ActionContainer } from '@/components/ActionContainer/ActionContainer';
 import { ColorInput } from '@/components/ColorInput';
 import { ListTint } from '@/components/ListTint/ListTint';
-import { FCProps } from '@/types/fcProps.type';
-import { SegmentedChoice } from '../SegmentedChoice/SegmentedChoice';
+import { useAudioTracks, usePlaylists } from '@/data-access-layer';
+import { SegmentedChoice } from './components/SegmentedChoice/SegmentedChoice';
+import { getPlaylistTracks } from '../../helper/getPlaylistTracks';
+import { useRoutedPlaylist } from '../../hooks/useRoutedPlaylist';
 import { getSettingsSummary } from './helper/getSettingsSummary';
 import { getStartSentence } from './helper/getStartSentence';
 import './PlaylistSettings.css';
-
-type Props = {
-  playlist: Playlist;
-  playlistName: string;
-  firstTrackName: string | null;
-  onChange: (settings: UpdatePlaylistInput) => void;
-  onColorChange: (color: string) => void;
-};
 
 const STARTS_WITH_OPTIONS = [
   { value: 'first' as const, label: 'First track' },
@@ -43,14 +40,17 @@ const REPEAT_OPTIONS = [
   { value: 'one' as const, label: 'This track' },
 ];
 
-export const PlaylistSettings: FCProps<Props> = ({
-  playlist,
-  playlistName,
-  firstTrackName,
-  onChange,
-  onColorChange,
-}) => {
+export const PlaylistSettings = () => {
+  const playlist = useRoutedPlaylist();
+  const { updateSettings, updateNameAndColor } = usePlaylists();
+  const { tracks } = useAudioTracks();
   const [isOpen, setIsOpen] = useState(false);
+
+  if (playlist === null) return;
+
+  const playlistName = shownPlaylistName(playlist.name);
+  const firstTrack = getPlaylistTracks(playlist.trackIds, tracks).at(0) ?? null;
+  const firstTrackName = firstTrack && shownTrackName(firstTrack.name);
   const { starts_with, comes_in, between_tracks, repeat_mode } = playlist;
   const summary = getSettingsSummary(starts_with, comes_in);
   const startSentence = getStartSentence(
@@ -59,11 +59,19 @@ export const PlaylistSettings: FCProps<Props> = ({
     playlistName,
     firstTrackName,
   );
-  const shuffle = playlist.shuffle === 1 ? 'on' : 'off';
+  const shuffle = (playlist.shuffle === 1 && 'on') || 'off';
   const chevron = isOpen ? <ChevronUpIcon /> : <ChevronDownIcon />;
 
   const onToggle = () => {
     setIsOpen((open) => !open);
+  };
+
+  const onChange = (settings: UpdatePlaylistInput) => {
+    updateSettings(playlist.id, settings);
+  };
+
+  const onColorChange = (color: string) => {
+    updateNameAndColor(playlist.id, { color });
   };
 
   const onStartsWithChange = (value: Playlist['starts_with']) => {
@@ -79,7 +87,7 @@ export const PlaylistSettings: FCProps<Props> = ({
   };
 
   const onShuffleChange = (value: 'off' | 'on') => {
-    onChange({ shuffle: value === 'on' ? 1 : 0 });
+    onChange({ shuffle: Number(value === 'on') });
   };
 
   const onRepeatChange = (value: Playlist['repeat_mode']) => {
@@ -88,11 +96,10 @@ export const PlaylistSettings: FCProps<Props> = ({
 
   return (
     <div className='playlist-settings'>
-      <button
+      <ActionContainer
+        label={summary}
         type='button'
         className='playlist-settings-summary'
-        // WKWebView skips a button on Tab unless it has a tabindex.
-        tabIndex={0}
         aria-expanded={isOpen}
         onClick={onToggle}
       >
@@ -101,7 +108,7 @@ export const PlaylistSettings: FCProps<Props> = ({
         </ListTint>
         <span className='playlist-settings-text clip-text'>{summary}</span>
         {chevron}
-      </button>
+      </ActionContainer>
       {isOpen && (
         <div className='playlist-settings-body'>
           <SegmentedChoice

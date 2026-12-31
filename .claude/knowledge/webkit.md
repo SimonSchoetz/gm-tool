@@ -138,11 +138,18 @@ Events arrived again after the host had run script in the page.
 **Verified at:** macOS 27.2.1, 2026-12-30
 **Citation:** [architect_8: ran a Swift script hosting an off-screen WKWebView chaining 8 s files from `ended`, muted in one run and at `volume` 0 in another, with a 20 ms worker interval — observed at 30 s the first file `ended` true with no `ended` handler run and the last worker message at 7.1 s; the next file started at 31 s, after the host's read; an unmuted control had started its fourth file by 25 s]
 
-The worker's messages stop with the media events, so a worker clock does not prevent this. The only thing tried that ran the page again was a script call from the host, not showing the window or a media key.
+The worker's messages stop with the media events, so a worker clock does not prevent this. Only a script call from the host was tried as a way to run the page again; showing the window and a media key were not tried.
 
-## WKWebView on macOS 27.2.1 paints `oklch(from rgb(…) max(l, …) c h)` in an SVG image's stroke, `color-mix()` and gradient stop, and as an `OffscreenCanvas` fill
+## WKWebView on macOS 27.2.1 paints `oklch(from rgb(…) max(l, …) c h)` in an SVG image's stroke, `color-mix()` and gradient stop
 
 **Verified at:** macOS 27.2.1, 2026-12-30
-**Citation:** [architect_10: ran a Swift script hosting a WKWebView, reading that expression for `rgb(20, 20, 90)` with `max(l, 0.76)` from a registered custom property, putting the string into an SVG image as `stroke`, inside `color-mix()` and as `stop-color`, and drawing the decoded image to a canvas — observed pixels 153,171,254 for stroke and stop and 20,20,90 for the unlifted control] [architect_5: ran a Swift script hosting a WKWebView, filling an `OffscreenCanvas` with the same form at `max(l, 0.72)` read from a registered custom property — observed pixels 140,159,240]
+**Citation:** [architect_10: ran a Swift script hosting a WKWebView, reading that expression for `rgb(20, 20, 90)` with `max(l, 0.76)` from a registered custom property, putting the string into an SVG image as `stroke`, inside `color-mix()` and as `stop-color`, and drawing the decoded image to a canvas — observed pixels 153,171,254 for stroke and stop and 20,20,90 for the unlifted control]
 
-The app's border light (`app/src/hooks/useBorderFx/`) is drawn as such an SVG image on macOS, so it can be handed this string as its colour, as `getPropertyValue` returns it, without computing an rgb value first.
+An SVG image can be handed the string as `getPropertyValue` returns it, without computing an rgb value first.
+
+## WKWebView on macOS 27.2.1 paints `oklch(from rgb(…) max(l, …) c h)` as an `OffscreenCanvas` fill
+
+**Verified at:** macOS 27.2.1, 2026-12-30
+**Citation:** [architect_5: ran a Swift script hosting a WKWebView, filling an `OffscreenCanvas` with that expression at `max(l, 0.72)` read from a registered custom property — observed pixels 140,159,240]
+
+The string is taken as read from the custom property.

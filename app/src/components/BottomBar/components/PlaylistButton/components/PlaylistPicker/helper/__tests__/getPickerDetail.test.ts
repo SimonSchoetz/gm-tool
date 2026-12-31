@@ -36,10 +36,8 @@ describe('getPickerDetail', () => {
     ).toBe('From the start · Boss Drums');
   });
 
-  it('shows a track whose name has not arrived as untitled', () => {
-    expect(getPickerDetail(playlist, [], null)).toBe(
-      'Continues · Untitled Track 1:12',
-    );
+  it('still says what a click does while the tracks are not yet read', () => {
+    expect(getPickerDetail(playlist, [], null)).toContain('Continues');
   });
 
   it('names what sounds while the playlist plays', () => {

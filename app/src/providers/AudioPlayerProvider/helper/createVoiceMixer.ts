@@ -47,7 +47,6 @@ const isAudible = ({ element }: Voice): boolean =>
   element.hasAttribute('src') && !element.paused && !element.ended;
 
 const discard = (voice: Voice): void => {
-  // Listeners go first: what the element reports from here on concerns nobody.
   voice.listeners.abort();
   voice.element.pause();
   voice.element.removeAttribute('src');

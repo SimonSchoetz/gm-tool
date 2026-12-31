@@ -24,7 +24,6 @@ type UseAddAudioTracksReturn = AddStatus & {
   dismissFailures: () => void;
 };
 
-// With a playlist, the added files also go into it; the progress and the notice are one status for every caller.
 export const useAddAudioTracks = (
   playlistId: string | null,
 ): UseAddAudioTracksReturn => {

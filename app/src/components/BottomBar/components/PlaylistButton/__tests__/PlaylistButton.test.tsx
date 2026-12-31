@@ -17,6 +17,9 @@ const getPlaylists = vi.hoisted(() =>
 const getAudioTracks = vi.hoisted(() =>
   vi.fn<typeof audioTrackService.getAudioTracks>(),
 );
+const createPlaylist = vi.hoisted(() =>
+  vi.fn<typeof playlistService.createPlaylist>(),
+);
 const getSetting = vi.hoisted(() => vi.fn<typeof settingsDb.getSetting>());
 
 vi.mock('@db/_settings', () => ({ getSetting, updateSetting: vi.fn() }));
@@ -26,6 +29,7 @@ vi.mock('@services/audioTrackService', () => ({
 }));
 vi.mock('@services/playlistService', () => ({
   getPlaylists,
+  createPlaylist,
   savePlaylistPlace: () => Promise.resolve(),
 }));
 vi.mock('@tanstack/react-router', () => ({
@@ -55,29 +59,49 @@ describe('PlaylistButton', () => {
     const row = await screen.findByRole('button', { name: /From the start/ });
     expect(
       screen.getByRole('button', { name: /No tracks yet/ }),
-    ).toHaveProperty('disabled', true);
+    ).toBeDisabled();
     await waitFor(() => {
-      expect(document.activeElement).toBe(row);
+      expect(row).toHaveFocus();
     });
     await user.click(row);
 
     expect(screen.queryByRole('group', { name: 'Playlists' })).toBeNull();
-    expect(document.activeElement).toBe(opener);
-    expect(screen.getByRole('status').textContent).toBe('Playing Exploration');
+    expect(opener).toHaveFocus();
+    expect(screen.getByRole('status')).toHaveTextContent('Playing Exploration');
     await user.click(opener);
     expect(
       screen.getByRole('button', { name: /Playing · Alpha/ }),
     ).toBeTruthy();
   });
 
-  it('offers a new playlist when there is none', async () => {
+  it('creates a playlist from the empty picker', async () => {
     getPlaylists.mockResolvedValue([]);
+    createPlaylist.mockReset().mockResolvedValue('new');
     const user = userEvent.setup();
     renderWithAudioPlayer(<PlaylistButton />);
 
     await user.click(await screen.findByRole('button', { name: 'Playlists' }));
+    await user.click(screen.getByRole('button', { name: 'New playlist' }));
 
-    expect(screen.getByText('No playlists yet.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'New playlist' })).toBeTruthy();
+    await waitFor(() => {
+      expect(createPlaylist).toHaveBeenCalledOnce();
+    });
+  });
+
+  it('closes the picker on Escape and returns the focus to its button', async () => {
+    const user = userEvent.setup();
+    renderWithAudioPlayer(<PlaylistButton />);
+    const opener = await screen.findByRole('button', { name: 'Playlists' });
+    await user.click(opener);
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: /From the start/ }),
+      ).toHaveFocus();
+    });
+
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('group', { name: 'Playlists' })).toBeNull();
+    expect(opener).toHaveFocus();
   });
 });

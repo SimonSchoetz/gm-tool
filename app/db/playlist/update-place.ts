@@ -1,7 +1,6 @@
 import { getDatabase } from '../database';
 import { assertValidId } from '../util';
 
-// Only the two resume columns: the place moves while music plays and is no edit of the playlist.
 export const updatePlace = async (
   id: string,
   resumeTrackId: string | null,

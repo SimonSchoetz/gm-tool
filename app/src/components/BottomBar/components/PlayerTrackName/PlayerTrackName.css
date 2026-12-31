@@ -93,11 +93,3 @@
 .player-track-name:is(:hover, :focus-within) .player-track-name-tooltip {
   visibility: visible;
 }
-
-.player-track-name-status {
-  position: absolute;
-  width: 1px; /* one-off */
-  height: 1px; /* one-off */
-  overflow: hidden;
-  clip-path: inset(50%);
-}

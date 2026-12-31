@@ -24,6 +24,10 @@ vi.mock('@services/playlistService', () => ({
   addTracksToPlaylist,
 }));
 
+vi.mock('@tanstack/react-router', () => ({
+  useParams: () => ({ playlistId: 'calm' }),
+}));
+
 describe('AddFromLibraryDialog', () => {
   beforeEach(() => {
     queryClient.clear();
@@ -40,14 +44,9 @@ describe('AddFromLibraryDialog', () => {
 
   it('adds the ticked tracks in the order they were ticked, and lets no track already in the playlist be ticked', async () => {
     const user = userEvent.setup();
-    render(
-      <AddFromLibraryDialog
-        playlistId='calm'
-        playlistName='Exploration'
-        onClose={vi.fn()}
-      />,
-      { wrapper: TanstackQueryClientProvider },
-    );
+    render(<AddFromLibraryDialog onClose={vi.fn()} />, {
+      wrapper: TanstackQueryClientProvider,
+    });
     const member = await screen.findByRole('checkbox', { name: /Alpha/ });
 
     await user.click(screen.getByRole('checkbox', { name: /Gamma/ }));

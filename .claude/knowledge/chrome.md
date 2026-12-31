@@ -19,4 +19,4 @@ A dev server that serves WAV or MP3 to headless Chrome 159 has to answer `Range`
 **Verified at:** Chrome 159.0.0.0 headless on macOS 27.2.1, 2026-12-30
 **Citation:** [architect_11: ran headless Chrome with `--dump-dom` on a page drawing that expression for `rgb(20, 20, 90)` with `max(l, 0.76)` on an `OffscreenCanvas` — observed pixels 153,171,254 for the stroke and 152,171,254 for the gradient, and an invalid value rejected]
 
-The app's border light takes its canvas path where the canvas has `filter`, as this Chrome does and as the Windows app's web view is expected to; WebView2 itself was not probed.
+The probe ran in headless Chrome, not in WebView2.

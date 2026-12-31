@@ -26,7 +26,6 @@ export const stubMediaElement = () => {
       return audio;
     }),
   );
-  // jsdom has no workers; a player under test fades only when its clock is driven.
   vi.stubGlobal(
     'Worker',
     vi.fn(function () {
@@ -50,7 +49,6 @@ export const stubMediaElement = () => {
     return found;
   };
 
-  // The one created last: the player's current voice.
   const element = (): HTMLMediaElement => elementAt(-1);
 
   const emit = (type: string, target = element()): void => {

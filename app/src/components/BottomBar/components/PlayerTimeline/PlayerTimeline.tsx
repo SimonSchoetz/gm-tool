@@ -7,17 +7,16 @@ import {
 } from '@/providers/AudioPlayerProvider';
 import { findLoadedTrack } from '../../helper/findLoadedTrack';
 import { getArrowSeek } from './helper/getArrowSeek';
-import { getDragPreview, type Drag } from './helper/getDragPreview';
 import { getTimelineView } from './helper/getTimelineView';
 import './PlayerTimeline.css';
 
 export const PlayerTimeline = () => {
-  const { loadedTrackId, seek, previewPosition } = useAudioPlayer();
+  const { loadedTrackId, seek, previewPosition, commitPreview } =
+    useAudioPlayer();
   const { position, duration } = useAudioPlayerTime();
   const { tracks } = useAudioTracks();
-  const [drag, setDrag] = useState<Drag | null>(null);
+  const [draggedTrackId, setDraggedTrackId] = useState<string | null>(null);
   const loadedTrack = findLoadedTrack(tracks, loadedTrackId);
-  const preview = getDragPreview(drag, loadedTrackId);
   const view = getTimelineView(
     loadedTrackId,
     position,
@@ -29,29 +28,26 @@ export const PlayerTimeline = () => {
 
   const onChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const seconds = Number(event.target.value);
-    if (drag === null) {
+    if (draggedTrackId === null) {
       seek(seconds);
-    } else if (drag.trackId === loadedTrackId) {
-      setDrag({ ...drag, seconds });
+    } else if (draggedTrackId === loadedTrackId) {
       previewPosition(seconds);
     }
   };
 
   // No pointer capture here: in WebKit it leaves the thumb following the hovering mouse after the release.
   const onPointerDown = () => {
-    if (loadedTrackId === null) return;
-    setDrag({ trackId: loadedTrackId, seconds: null });
+    setDraggedTrackId(loadedTrackId);
   };
 
   const onPointerUp = () => {
-    previewPosition(null);
-    if (preview !== null) seek(preview);
-    setDrag(null);
+    commitPreview();
+    setDraggedTrackId(null);
   };
 
   const onPointerCancel = () => {
     previewPosition(null);
-    setDrag(null);
+    setDraggedTrackId(null);
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {

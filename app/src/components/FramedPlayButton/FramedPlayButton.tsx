@@ -10,7 +10,6 @@ type Props = {
   isPlaying: boolean;
   disabled: boolean;
   onClick: () => void;
-  // What it plays, where that is not clear from the button's place.
   subject?: string;
 };
 
@@ -20,10 +19,11 @@ export const FramedPlayButton: FCProps<Props> = ({
   onClick,
   subject,
 }) => {
-  const buttonLook = disabled ? 'disabled' : 'idle';
+  const buttonLook = (disabled && 'disabled') || 'idle';
   const icon = isPlaying ? <PauseIcon /> : <PlayIcon />;
-  const action = getPlayPauseLabel(isPlaying);
-  const label = subject === undefined ? action : `${action} ${subject}`;
+  const label = [getPlayPauseLabel(isPlaying), subject]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <GlassPanel

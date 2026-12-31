@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { audioProgressSpies } from './support/audioProgressSpies';
+import { addOptionsSpies } from './support/addOptionsSpies';
 import { answerHostCommand } from './support/hostCommands';
 
 vi.mock('@tauri-apps/plugin-sql', async () => {
@@ -26,7 +26,7 @@ const seedTwoPlaylists = async () => {
   const audioTrackService = await import('@services/audioTrackService');
   await audioTrackService.addAudioTracks(
     ['/m/a.wav', '/m/b.wav', '/m/c.wav', '/m/d.wav'],
-    audioProgressSpies(),
+    addOptionsSpies(),
   );
   const tracks = await audioTrackService.getAudioTracks();
   const idOf = (name: string) =>
@@ -70,6 +70,23 @@ describe('playlist tracks against the database', () => {
     await playlistService.reorderPlaylistTracks(first, [a, b]);
 
     expect(await trackNames()).toEqual([['a', 'b', 'd'], ['c']]);
+  });
+
+  it('saves a place as the track and its milliseconds, and no place as the start', async () => {
+    const { playlistService, first, a } = await seedTwoPlaylists();
+    const storedPlace = async () => {
+      const [playlist] = await playlistService.getPlaylists();
+      return [playlist.resume_track_id, playlist.resume_position_ms];
+    };
+
+    await playlistService.savePlaylistPlace(first, {
+      trackId: a,
+      seconds: 12.3456,
+    });
+    expect(await storedPlace()).toEqual([a, 12346]);
+
+    await playlistService.savePlaylistPlace(first, null);
+    expect(await storedPlace()).toEqual([null, 0]);
   });
 
   it('removes a track from one playlist and keeps it in the other', async () => {

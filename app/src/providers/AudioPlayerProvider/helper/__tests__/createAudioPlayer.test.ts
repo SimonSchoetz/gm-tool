@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AudioTrack } from '@db/audio-track';
 import type { PlayablePlaylist, PlaylistPlace } from '@domain/playlists';
+import { buildPlaylist } from '@/__tests__/support/buildPlaylist';
 import { stubMediaElement } from '@/__tests__/support/stubMediaElement';
 import { createAudioPlayer, type AudioPlayer } from '../createAudioPlayer';
 import { fakeFadeClock } from './support/fakeFadeClock';
@@ -28,17 +29,17 @@ const createLoadedPlayer = async (id: string) => {
 
 const loadedSource = () => media.element().getAttribute('src');
 
-describe('createAudioPlayer', () => {
-  beforeEach(() => {
-    media = stubMediaElement();
-    fade = fakeFadeClock();
-    fetchUrl
-      .mockReset()
-      .mockImplementation((id, extension) =>
-        Promise.resolve(`asset://${id}.${extension}`),
-      );
-  });
+beforeEach(() => {
+  media = stubMediaElement();
+  fade = fakeFadeClock();
+  fetchUrl
+    .mockReset()
+    .mockImplementation((id, extension) =>
+      Promise.resolve(`asset://${id}.${extension}`),
+    );
+});
 
+describe('createAudioPlayer', () => {
   it('plays a pressed track from its file, and a second press pauses and resumes it without loading it again', async () => {
     const player = await createLoadedPlayer('b');
 
@@ -429,6 +430,23 @@ describe('createAudioPlayer', () => {
     expect(player.getPosition()).toBe(0);
   });
 
+  it('jumps to the previewed position when it is committed, and not in a track loaded meanwhile', async () => {
+    const player = await createLoadedPlayer('a');
+    player.commitPreview();
+    player.previewPosition(60);
+    player.commitPreview();
+    expect(media.element().currentTime).toBe(60);
+    media.element().currentTime = 5;
+    media.element().dispatchEvent(new Event('timeupdate'));
+    expect(player.getPosition()).toBe(5);
+
+    player.previewPosition(30);
+    player.pressTrack('b');
+    await settle();
+    player.commitPreview();
+    expect(media.element().currentTime).toBe(0);
+  });
+
   it('holds a jump made before the file arrived and applies it then, and starts the next load at 0', async () => {
     const player = createAudioPlayer(fetchUrl, fade.clock);
     player.setLibrary(LIBRARY);
@@ -729,18 +747,14 @@ const playlist = (
   id: string,
   trackIds: string[],
   settings: Partial<PlayablePlaylist> = {},
-): PlayablePlaylist => ({
-  id,
-  trackIds,
-  starts_with: 'resume',
-  comes_in: 'full',
-  between_tracks: 'none',
-  shuffle: 0,
-  repeat_mode: 'all',
-  resume_track_id: null,
-  resume_position_ms: 0,
-  ...settings,
-});
+): PlayablePlaylist =>
+  buildPlaylist({
+    id,
+    trackIds,
+    comes_in: 'full',
+    between_tracks: 'none',
+    ...settings,
+  });
 
 const createPlaylistPlayer = (...playlists: PlayablePlaylist[]) => {
   const player = createAudioPlayer(fetchUrl, fade.clock);
@@ -752,16 +766,6 @@ const createPlaylistPlayer = (...playlists: PlayablePlaylist[]) => {
 };
 
 describe('createAudioPlayer with playlists', () => {
-  beforeEach(() => {
-    media = stubMediaElement();
-    fade = fakeFadeClock();
-    fetchUrl
-      .mockReset()
-      .mockImplementation((id, extension) =>
-        Promise.resolve(`asset://${id}.${extension}`),
-      );
-  });
-
   it('starts a playlist where it stopped, with its own shuffle and repeat', async () => {
     const { player } = createPlaylistPlayer(
       playlist('combat', ['a', 'b'], {
@@ -915,7 +919,6 @@ describe('createAudioPlayer with playlists', () => {
       loadedTrackId: 'a',
       isPlaying: false,
     });
-    // The stop keeps the shuffle order, which the next pick and step still read.
     player.pressTrack('b');
     player.next();
     expect(player.getState().loadedTrackId).toBe('c');
@@ -1147,16 +1150,6 @@ describe('createAudioPlayer with playlists', () => {
 });
 
 describe('createAudioPlayer with fades', () => {
-  beforeEach(() => {
-    media = stubMediaElement();
-    fade = fakeFadeClock();
-    fetchUrl
-      .mockReset()
-      .mockImplementation((id, extension) =>
-        Promise.resolve(`asset://${id}.${extension}`),
-      );
-  });
-
   const startCalm = async (
     settings: Partial<PlayablePlaylist> = {},
     trackIds = ['a', 'b'],
@@ -1241,6 +1234,15 @@ describe('createAudioPlayer with fades', () => {
     expect(player.getState().loadedTrackId).toBe('b');
     fade.advance(1000);
     expect(media.element().paused).toBe(false);
+  });
+
+  it('cross-fades out of a removed track despite repeat this track', async () => {
+    const { player, calm } = await startCalm({ repeat_mode: 'one' });
+    player.setPlaylists([{ ...calm, trackIds: ['b'] }]);
+
+    await playTo(57);
+
+    expect(player.getState().loadedTrackId).toBe('b');
   });
 
   it.each([
