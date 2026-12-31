@@ -77,12 +77,12 @@ With `media-src` missing the load fails as a media error, not only as a policy r
 
 The shortened answers were for WAV files up to 5.3 MB.
 
-## In WKWebView on macOS 27.2.1, a 3 s 8-bit 1000 Hz PCM WAV reaches `ended === true` with `paused === false` and fires no `pause` or `ended` event
+## In WKWebView on macOS 27.2.1, a 3 s 8-bit 1000 Hz PCM WAV reads `ended === true` with `paused === false` at its end and fires `pause` and `ended` only about 7 s later
 
-**Verified at:** macOS 27.2.1, 2026-12-26
-**Citation:** [architect_4: ran a Swift script hosting a WKWebView with files from a custom `asset` scheme, playing 8-bit mono 1000 Hz WAV files of 3 s and 10 s — observed for the 3 s file `ended` true and `paused` false 3 s after its end with no events; the 10 s file stalled at 6.48 s for about 6 s, then ended with `paused` true and both events]
+**Verified at:** macOS 27.2.1, 2026-12-31
+**Citation:** [architect_4: ran a Swift script hosting a WKWebView with files from a custom `asset` scheme, playing 8-bit mono 1000 Hz WAV files of 3 s and 10 s — observed for the 3 s file `ended` true and `paused` false 3 s after its end with no events; the 10 s file stalled at 6.48 s for about 6 s, then ended with `paused` true and both events] [playlists-followups_1: ran `node scripts/webview-probe.ts` with a script playing the 3 s file at `volume` 0 in an off-screen page — observed `ended` true and `paused` false from 4.05 s, both events at 9.88 s and 9.89 s in two runs, and `paused` true after them]
 
-No events were observed for the 3 s file in the 3 s after its end.
+An 8000 Hz file of the same length fired both events at 3.29 s in the same page.
 
 ## In WKWebView on macOS 27.2.1, an ADTS AAC file can fire `ended` twice after a seek near its end
 

@@ -93,6 +93,16 @@ describe('EncounterAddEntities', () => {
     });
   });
 
+  it('ticks a box while its write is still pending', async () => {
+    updateSetting.mockReturnValue(Promise.withResolvers<never>().promise);
+    const user = userEvent.setup();
+    await renderTab();
+
+    await user.click(screen.getByRole('checkbox', { name: 'NPC' }));
+
+    expect(screen.getByRole('checkbox', { name: 'NPC' })).toBeChecked();
+  });
+
   it('removes an unchecked type from the saved types', async () => {
     getSetting.mockResolvedValue({ entity_types: ['foes', 'npcs'] });
     const user = userEvent.setup();

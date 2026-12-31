@@ -1,10 +1,8 @@
-import { createElement, type ReactNode } from 'react';
 import { act, renderHook } from '@testing-library/react';
-import { QueryClientProvider } from '@tanstack/react-query';
-import { ErrorBoundary } from 'react-error-boundary';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildPlaylist } from '@/__tests__/support/buildPlaylist';
 import type * as service from '@services/playlistService';
+import { boundedWrapper } from '../../__tests__/support/boundedWrapper';
 import {
   renderHookWithQueryClient,
   settle,
@@ -46,15 +44,6 @@ vi.mock('@services/playlistService', () => ({
   deletePlaylist,
   savePlaylistPlace,
 }));
-
-const boundedWrapper =
-  (queryClient: ReturnType<typeof createQueryClient>) =>
-  ({ children }: { children: ReactNode }) =>
-    createElement(
-      ErrorBoundary,
-      { fallback: null },
-      createElement(QueryClientProvider, { client: queryClient }, children),
-    );
 
 const first = buildPlaylist({ id: 'playlist-1', name: 'Exploration' });
 const second = buildPlaylist({ id: 'playlist-2', name: 'Combat' });

@@ -10,7 +10,7 @@ import { useDeleteDialog } from '@/providers/DeleteDialogProvider';
 import type { FCProps } from '@/types/fcProps.type';
 import { StatusIndicator } from './components/StatusIndicator/StatusIndicator';
 import './DeviceRow.css';
-import { getShortenedDeviceId } from '../../../../helper/getShortenedDeviceId';
+import { getDeviceDisplayName } from '../../../../helper/getDeviceDisplayName';
 import { derivePeerStatus } from './helper/derivePeerStatus';
 
 type Props = {
@@ -27,8 +27,7 @@ export const DeviceRow: FCProps<Props> = ({ device }) => {
   );
   const { openDeleteDialog } = useDeleteDialog();
 
-  const displayName =
-    (!!device.name && device.name) || getShortenedDeviceId(device.id);
+  const displayName = getDeviceDisplayName(device.name ?? null, device.id);
 
   const onForgetClick = () => {
     openDeleteDialog({
