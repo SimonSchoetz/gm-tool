@@ -12,7 +12,7 @@
 // Prints `{ "value": …, "error": null, "log": […] }`; an uncaught error of the page is a `{ "pageError": … }` entry of the log. Exits 0, 1 when the script or the load failed or the time ran out, and 2 when it cannot run: another system, no Swift, or wrong arguments.
 // The page reads `document.visibilityState` as `hidden`: a finding about a visible window needs the app itself.
 import { spawnSync } from 'child_process';
-import { readFileSync } from 'fs';
+import { readFileSync, statSync } from 'fs';
 import path from 'path';
 import { parseArgs } from 'util';
 
@@ -71,8 +71,18 @@ const readScript = (file: string) => {
   }
 };
 
-const absolute = (file: string | undefined) =>
-  file === undefined ? null : path.resolve(file);
+const existingPath = (
+  option: string,
+  given: string | undefined,
+  kind: 'file' | 'folder',
+) => {
+  if (given === undefined) return null;
+  const stats = statSync(given, { throwIfNoEntry: false }) ?? null;
+  const isKind = kind === 'file' ? stats?.isFile() : stats?.isDirectory();
+  return isKind
+    ? path.resolve(given)
+    : cannotRun(`${option} names no ${kind}: ${given}`);
+};
 
 requireSwift();
 const { positionals, values } = readArguments();
@@ -82,13 +92,16 @@ if (positionals.length !== 1) {
 if (values.url !== undefined && (values.page ?? values.files) !== undefined) {
   cannotRun('--url takes neither --page nor --files.');
 }
+if (values.url !== undefined && !/^https?:\/\/./.test(values.url)) {
+  cannotRun(`--url is an http or https address, not "${values.url}".`);
+}
 const size = /^(\d+)x(\d+)$/.exec(values.size);
 const timeoutSeconds = Number(values.timeout);
 const volume = Number(values.volume);
 if (size === null) {
   cannotRun(`--size is <width>x<height>, not ${values.size}.`);
 }
-if (!(timeoutSeconds > 0)) {
+if (!(timeoutSeconds > 0 && Number.isFinite(timeoutSeconds))) {
   cannotRun(`--timeout is a number of seconds, not ${values.timeout}.`);
 }
 if (!(volume > 0 && volume <= 1)) {
@@ -98,8 +111,8 @@ if (!(volume > 0 && volume <= 1)) {
 const request = {
   script: readScript(positionals[0]),
   url: values.url ?? null,
-  page: absolute(values.page),
-  files: absolute(values.files),
+  page: existingPath('--page', values.page, 'file'),
+  files: existingPath('--files', values.files, 'folder'),
   width: Number(size?.[1]),
   height: Number(size?.[2]),
   volume,
@@ -110,7 +123,7 @@ const { stdout, stderr, status, error } = spawnSync(
   [SWIFT_SOURCE, JSON.stringify(request)],
   {
     encoding: 'utf8',
-    timeout: (timeoutSeconds + START_ALLOWANCE_SECONDS) * 1000,
+    timeout: Math.ceil((timeoutSeconds + START_ALLOWANCE_SECONDS) * 1000),
     maxBuffer: Infinity,
   },
 );

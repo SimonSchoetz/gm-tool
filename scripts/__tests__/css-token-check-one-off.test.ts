@@ -39,6 +39,8 @@ describe('addedOneOffLines', () => {
     unsetGitEnvironment();
     repository = createScratchFolder();
     initRepositoryOnFeatExample(repository);
+    // A user setting that writes other path prefixes into a diff must not empty the list.
+    git('config', 'diff.mnemonicPrefix', 'true');
     write(['.card {', '  width: 3px; /* one-off */', '}']);
     git('add', '.');
     git('commit', '--quiet', '-m', 'base');

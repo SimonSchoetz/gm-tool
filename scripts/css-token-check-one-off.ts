@@ -1,4 +1,4 @@
-// The lines staged for commit that add a `one-off` marker, for scripts/css-token-check.ts. A marker is the user's decision (.claude/rules/src-css.md), so the check lists each one instead of judging it.
+// The added or changed lines staged for commit that hold a `one-off` marker, for scripts/css-token-check.ts. A marker is the user's decision (.claude/rules/src-css.md), so the check lists each one instead of judging it.
 import { execFileSync } from 'child_process';
 import { SOURCE_ROOT } from './app-source-files.ts';
 import { blankNonDeclarationText } from './css-token-check-find.ts';

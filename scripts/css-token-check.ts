@@ -1,4 +1,4 @@
-// Reports, in the component stylesheets under `app/src/`, every raw value that equals a token of its property's family in `app/src/styles/variables/` and every custom property that lacks its component's prefix, and, in the `.ts` and `.tsx` files there that are no tests, every custom property declared without that prefix; exits 1 when there is one. `--staged` limits the report to the files staged for commit and also lists each staged line that adds a `one-off` marker, which never fails the check.
+// Reports, in the component stylesheets under `app/src/`, every raw value that equals a token of its property's family in `app/src/styles/variables/` and every custom property that lacks its component's prefix, and, in the `.ts` and `.tsx` files there that are no tests, every custom property declared without that prefix; exits 1 when there is one. `--staged` limits the report to the files staged for commit and also lists each added or changed line that holds a `one-off` marker, which never fails the check.
 import { execFileSync } from 'child_process';
 import {
   readRepositoryFile,
@@ -87,7 +87,7 @@ for (const file of checkedPaths.filter(isComponentSource)) {
 if (isStagedRun) {
   for (const { file, line, text } of addedOneOffLines(REPOSITORY_ROOT)) {
     console.log(
-      `${file}:${line} adds a one-off marker, the user's decision: ${text}`,
+      `${file}:${line} holds a one-off marker, the user's decision: ${text}`,
     );
   }
 }

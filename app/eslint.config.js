@@ -151,7 +151,7 @@ const untabbableControl = [
     selector:
       "JSXOpeningElement[name.name='button']:not(:has(> JSXAttribute[name.name='tabIndex'])), JSXOpeningElement[name.name='input']:not(:has(> JSXAttribute[name.name='tabIndex'])) > JSXAttribute[name.name='type'] Literal[value=/^(checkbox|radio|range)$/]",
     message:
-      "Give a native button, checkbox, radio or range input a `tabIndex`: while the system's keyboard navigation is off, the Mac app's web view skips one without it on Tab (.claude/knowledge/webkit.md).",
+      "Give a native button, checkbox, radio or range input a `tabIndex`: while the system's keyboard navigation is off, the Mac app's web view skips one without it on Tab.",
   },
 ];
 

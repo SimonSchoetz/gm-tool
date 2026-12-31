@@ -52,6 +52,8 @@ const changedLines = (cwd: string, compared: string, paths: string[]) =>
         '--unified=0',
         '--no-color',
         '--no-ext-diff',
+        '--src-prefix=a/',
+        '--dst-prefix=b/',
         '--diff-filter=d',
         compared,
         '--',

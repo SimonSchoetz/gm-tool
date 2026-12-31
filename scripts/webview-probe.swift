@@ -127,15 +127,31 @@ let prelude = """
     const requested = new WeakMap();
     const requestedOf = (element) => requested.get(element) ?? 1;
     const media = [];
+    const scale = (element) => volume.set.call(element, requestedOf(element) * \(request.volume));
     const register = (element) => {
       if (media.includes(element)) return;
       media.push(element);
-      volume.set.call(element, requestedOf(element) * \(request.volume));
+      scale(element);
     };
+    // An element outside the document that starts by `autoplay` calls no `play()` and sends no event to the document, so it is scaled when it is made.
+    const watch = (element) => {
+      if (!(element instanceof HTMLMediaElement)) return element;
+      scale(element);
+      element.addEventListener('play', () => register(element));
+      return element;
+    };
+    window.Audio = new Proxy(window.Audio, { construct: (...args) => watch(Reflect.construct(...args)) });
+    const createElement = Document.prototype.createElement;
+    Document.prototype.createElement = function (...args) { return watch(createElement.apply(this, args)); };
     Object.defineProperty(HTMLMediaElement.prototype, 'volume', {
       ...volume,
       get() { return requestedOf(this); },
-      set(value) { volume.set.call(this, value * \(request.volume)); requested.set(this, Number(value)); },
+      set(value) {
+        // The browser's own setter throws for a value out of range.
+        const isInRange = value >= 0 && value <= 1;
+        volume.set.call(this, isInRange ? value * \(request.volume) : value);
+        requested.set(this, Number(value));
+      },
     });
     HTMLMediaElement.prototype.play = function () { register(this); return play.call(this); };
     document.addEventListener('play', (event) => register(event.target), true);
