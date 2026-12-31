@@ -1,0 +1,48 @@
+.add-from-library-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  width: 35rem; /* one-off */
+  max-width: 90vw; /* one-off */
+  height: 35rem; /* one-off */
+  max-height: 80vh; /* one-off */
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface);
+}
+
+.add-from-library-dialog-title {
+  overflow-wrap: anywhere;
+}
+
+.add-from-library-dialog-list {
+  flex: 1;
+  min-height: 0;
+  list-style: none;
+}
+
+.add-from-library-dialog-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  cursor: pointer;
+}
+
+.add-from-library-dialog-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.add-from-library-dialog-note {
+  flex-shrink: 0;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-md);
+  color: var(--color-fg-muted);
+}
+
+.add-from-library-dialog-none {
+  padding: var(--spacing-lg);
+  text-align: center;
+  color: var(--color-fg-muted);
+}

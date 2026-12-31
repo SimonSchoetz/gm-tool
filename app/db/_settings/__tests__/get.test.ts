@@ -39,4 +39,17 @@ describe('getSetting', () => {
 
     await expect(getSetting('background')).rejects.toThrow();
   });
+
+  it('reads a player value stored before playlists existed as having none in the bar', async () => {
+    const { getSetting } = await import('../get');
+    const { getDatabase } = await import('@db/database');
+    const db = await getDatabase();
+    await db.execute(
+      'INSERT OR REPLACE INTO _settings (id, value) VALUES (\'audioPlayer\', \'{"volume":1,"muted":false,"shuffle":false,"repeat":"off","track_id":null,"position_ms":0}\')',
+    );
+
+    expect(await getSetting('audioPlayer')).toMatchObject({
+      playlist_id: null,
+    });
+  });
 });

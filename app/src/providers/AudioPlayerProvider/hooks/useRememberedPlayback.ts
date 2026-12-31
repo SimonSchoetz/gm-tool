@@ -1,11 +1,13 @@
 import { useEffect, useEffectEvent, useRef } from 'react';
-import { useSetting } from '@/data-access-layer';
+import type { PlaylistPlace } from '@domain/playlists';
+import { usePlaylists, useSetting } from '@/data-access-layer';
 import type { AudioPlayer } from '../helper/createAudioPlayer';
 
 export const useRememberedPlayback = (
   player: AudioPlayer,
-  isLibraryLoaded: boolean,
+  areListsLoaded: boolean,
 ): void => {
+  const { savePlace } = usePlaylists();
   const { value, isLoaded, update } = useSetting('audioPlayer');
   const storedRef = useRef<string | null>(null);
 
@@ -18,6 +20,20 @@ export const useRememberedPlayback = (
     update(remembered);
   });
 
+  const keepPlace = useEffectEvent(
+    (playlistId: string, place: PlaylistPlace | null) => {
+      savePlace(playlistId, place);
+    },
+  );
+
+  useEffect(
+    () =>
+      player.subscribePlace((playlistId, place) => {
+        keepPlace(playlistId, place);
+      }),
+    [player],
+  );
+
   useEffect(
     () =>
       player.subscribe(() => {
@@ -27,8 +43,8 @@ export const useRememberedPlayback = (
   );
 
   useEffect(() => {
-    if (!isLibraryLoaded || !isLoaded || storedRef.current !== null) return;
+    if (!areListsLoaded || !isLoaded || storedRef.current !== null) return;
     if (value !== null) player.restore(value);
     storedRef.current = JSON.stringify(player.getRemembered());
-  }, [player, isLibraryLoaded, isLoaded, value]);
+  }, [player, areListsLoaded, isLoaded, value]);
 };

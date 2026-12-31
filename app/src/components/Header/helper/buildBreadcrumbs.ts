@@ -8,7 +8,8 @@ export type BreadcrumbConfig =
       to: string;
       params: Record<string, string>;
     }
-  | { kind: EntityType };
+  | { kind: EntityType }
+  | { kind: 'playlist' };
 
 export const buildBreadcrumbs = (
   matches: AnyRouteMatch[],
@@ -27,7 +28,11 @@ export const buildBreadcrumbs = (
           },
         ];
       case '/audio':
-        return [{ kind: 'static', label: 'Audio', to: '/audio', params: {} }];
+        return [
+          { kind: 'static', label: 'Audio', to: '/audio/tracks', params: {} },
+        ];
+      case '/audio/playlists/$playlistId':
+        return [{ kind: 'playlist' }];
       case '/settings':
         return [
           { kind: 'static', label: 'Settings', to: '/settings', params: {} },

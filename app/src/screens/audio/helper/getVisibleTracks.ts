@@ -1,5 +1,9 @@
 import type { AudioTrack } from '@db/audio-track';
-import { shownTrackName, sortTracks } from '@domain/audio-tracks';
+import {
+  shownTrackName,
+  sortLibraryTracks,
+  type LibrarySort,
+} from '@domain/audio-tracks';
 
 export type HeldTrack = { id: string; name: string };
 
@@ -7,6 +11,7 @@ export const getVisibleTracks = (
   tracks: AudioTrack[],
   searchTerm: string,
   held: HeldTrack | null,
+  sort: LibrarySort,
 ): AudioTrack[] => {
   const needle = searchTerm.toLowerCase();
   const getOrderingName = (track: AudioTrack): string =>
@@ -16,5 +21,5 @@ export const getVisibleTracks = (
       track.id === held?.id ||
       getOrderingName(track).toLowerCase().includes(needle),
   );
-  return sortTracks(matching, getOrderingName);
+  return sortLibraryTracks(matching, sort, getOrderingName);
 };

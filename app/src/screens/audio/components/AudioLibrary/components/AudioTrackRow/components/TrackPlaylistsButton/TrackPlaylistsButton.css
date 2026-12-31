@@ -1,0 +1,28 @@
+.track-playlists-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing-xl);
+  height: var(--spacing-xl);
+}
+
+.track-playlists-popup {
+  padding: var(--spacing-xs);
+}
+
+.track-playlists-popup-heading {
+  padding: var(--spacing-xs) var(--spacing-sm);
+}
+
+.track-playlists-popup-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  cursor: pointer;
+}
+
+.track-playlists-popup-none {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  color: var(--color-fg-muted);
+}

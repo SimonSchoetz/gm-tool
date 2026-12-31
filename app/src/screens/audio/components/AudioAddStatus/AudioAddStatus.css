@@ -1,0 +1,6 @@
+.audio-add-status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  flex-shrink: 0;
+}

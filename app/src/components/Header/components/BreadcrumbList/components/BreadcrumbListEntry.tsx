@@ -8,6 +8,7 @@ import { AdventureCrumb } from './AdventureCrumb';
 import { SessionCrumb } from './SessionCrumb';
 import { EncounterCrumb } from './EncounterCrumb';
 import { BaseEntityCrumb } from './BaseEntityCrumb';
+import { PlaylistCrumb } from './PlaylistCrumb';
 
 type Props = { config: BreadcrumbConfig; isFirst: boolean };
 
@@ -42,6 +43,9 @@ export const BreadcrumbListEntry: FCProps<Props> = ({ config, isFirst }) => {
       case 'pcs':
       case 'locations':
         crumb = <BaseEntityCrumb entityType={config.kind} />;
+        break;
+      case 'playlist':
+        crumb = <PlaylistCrumb />;
         break;
     }
 

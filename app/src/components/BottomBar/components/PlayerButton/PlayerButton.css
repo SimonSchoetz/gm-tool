@@ -11,15 +11,6 @@
   }
 }
 
-.player-button--toggle {
-  border: var(--border-thin) solid var(--color-primary);
-  border-radius: 50%; /* one-off */
-
-  &:disabled {
-    border-color: currentcolor;
-  }
-}
-
 .player-button--mode {
   position: relative;
 }

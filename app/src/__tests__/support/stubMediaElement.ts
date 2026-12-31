@@ -16,7 +16,22 @@ const freshState = (): MediaState => ({
 
 export const stubMediaElement = () => {
   const states = new WeakMap<HTMLMediaElement, MediaState>();
-  let latest: HTMLMediaElement | null = null;
+  const created: HTMLMediaElement[] = [];
+  const RealAudio = window.Audio;
+  vi.stubGlobal(
+    'Audio',
+    vi.fn(function () {
+      const audio = new RealAudio();
+      created.push(audio);
+      return audio;
+    }),
+  );
+  vi.stubGlobal(
+    'Worker',
+    vi.fn(function () {
+      return { postMessage: vi.fn() };
+    }),
+  );
 
   const stateOf = (element: HTMLMediaElement): MediaState => {
     const known = states.get(element) ?? null;
@@ -26,20 +41,26 @@ export const stubMediaElement = () => {
     return state;
   };
 
-  const use = (element: HTMLMediaElement): MediaState => {
-    latest = element;
-    return stateOf(element);
-  };
-
-  const element = (): HTMLMediaElement => {
-    if (latest === null) {
-      throw new Error('No media element was used yet');
+  const elementAt = (index: number): HTMLMediaElement => {
+    const found = created.at(index) ?? null;
+    if (found === null) {
+      throw new Error('No media element was created');
     }
-    return latest;
+    return found;
   };
 
-  const emit = (type: string): void => {
-    element().dispatchEvent(new Event(type));
+  const element = (): HTMLMediaElement => elementAt(-1);
+
+  const emit = (type: string, target = element()): void => {
+    target.dispatchEvent(new Event(type));
+  };
+
+  const finish = (target = element()): void => {
+    const state = stateOf(target);
+    state.ended = true;
+    state.paused = true;
+    emit('pause', target);
+    emit('ended', target);
   };
 
   const prototype = window.HTMLMediaElement.prototype;
@@ -74,36 +95,31 @@ export const stubMediaElement = () => {
   const play = vi.spyOn(prototype, 'play').mockImplementation(function (
     this: HTMLMediaElement,
   ) {
-    const state = use(this);
+    const state = stateOf(this);
     state.paused = false;
     state.ended = false;
-    emit('play');
+    emit('play', this);
     return Promise.resolve();
   });
   vi.spyOn(prototype, 'pause').mockImplementation(function (
     this: HTMLMediaElement,
   ) {
-    const state = use(this);
+    const state = stateOf(this);
     if (state.paused) return;
     state.paused = true;
-    emit('pause');
+    emit('pause', this);
   });
   vi.spyOn(prototype, 'load').mockImplementation(function (
     this: HTMLMediaElement,
   ) {
-    Object.assign(use(this), freshState());
+    Object.assign(stateOf(this), freshState());
   });
 
   return {
     play,
     element,
-    finish: (): void => {
-      const state = stateOf(element());
-      state.ended = true;
-      state.paused = true;
-      emit('pause');
-      emit('ended');
-    },
+    elementAt,
+    finish,
     finishSilently: (): void => {
       stateOf(element()).ended = true;
       emit('timeupdate');

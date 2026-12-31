@@ -1,42 +1,43 @@
-import { useEffect, useRef } from 'react';
-import { PlusIcon } from 'lucide-react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { useParams } from '@tanstack/react-router';
 import { Button } from '@/components/Button/Button';
+import { useAddAudioTracks } from '@/data-access-layer';
 import { FCProps } from '@/types/fcProps.type';
 import { formatAddProgress } from '../../helper/formatAddProgress';
 import './AudioAddButton.css';
 
 type Props = {
-  progress: { current: number; total: number } | null;
-  isAdding: boolean;
-  onAdd: () => void;
-  takesFocus: boolean;
-  onFocusTaken: () => void;
+  label: string;
+  icon: ReactNode;
+  takesFocus?: boolean;
+  onFocusTaken?: () => void;
 };
 
 export const AudioAddButton: FCProps<Props> = ({
-  progress,
-  isAdding,
-  onAdd,
-  takesFocus,
+  label,
+  icon,
+  takesFocus = false,
   onFocusTaken,
 }) => {
+  const { playlistId = null } = useParams({ strict: false });
+  const { progress, isAdding, addTracks } = useAddAudioTracks(playlistId);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
-  const label = formatAddProgress(progress) ?? 'Add tracks';
+  const shownLabel = formatAddProgress(progress) ?? label;
 
   useEffect(() => {
     if (!takesFocus) return;
     buttonRef.current?.focus();
-    onFocusTaken();
+    onFocusTaken?.();
   }, [takesFocus, onFocusTaken]);
 
   return (
     <Button
       ref={buttonRef}
       className='audio-add-button'
-      icon={<PlusIcon />}
-      label={label}
+      icon={icon}
+      label={shownLabel}
       disabled={isAdding}
-      onClick={onAdd}
+      onClick={addTracks}
     />
   );
 };

@@ -14,7 +14,7 @@ import { runSeed } from '../seed';
 vi.mock('@platform', () => import('../seedPlatform'));
 
 describe('runSeed', () => {
-  it('creates Seed Adventure, holding every seeded base entity, three empty adventures, and the audio tracks Tavern Song, Track 10, Track 2 and a long-named one with their files', async () => {
+  it('creates Seed Adventure, holding every seeded base entity, three empty adventures, the audio tracks Tavern Song, Track 10, Track 2, rain and a long-named one with their files, and two playlists of them', async () => {
     const db = openTestDatabase();
     const imagesDirectory = createTempDirectory();
     onTestFinished(imagesDirectory.remove);
@@ -88,9 +88,24 @@ describe('runSeed', () => {
       { name: 'Tavern Song', duration_ms: 3000 },
       { name: 'Track 10', duration_ms: 10000 },
       { name: 'Track 2', duration_ms: 2000 },
+      { name: 'rain', duration_ms: 20000 },
     ]);
     expect(readdirSync(audioDirectory.dir).sort()).toEqual(
       tracks.map(({ id, file_extension }) => `${id}.${file_extension}`).sort(),
     );
+
+    const members = await db.select<{ playlist: string; track: string }[]>(
+      'SELECT playlists.name AS playlist, audio_tracks.name AS track FROM playlist_tracks JOIN playlists ON playlists.id = playlist_id JOIN audio_tracks ON audio_tracks.id = track_id ORDER BY playlists.sort_order, playlist_tracks.sort_order',
+    );
+    expect(members).toEqual([
+      {
+        playlist: 'Seed Exploration',
+        track:
+          'Campfire crackling by the old mill while the rain falls on the roof',
+      },
+      { playlist: 'Seed Exploration', track: 'rain' },
+      { playlist: 'Seed Combat', track: 'Tavern Song' },
+      { playlist: 'Seed Combat', track: 'Track 10' },
+    ]);
   });
 });
