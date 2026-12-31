@@ -117,9 +117,9 @@ The thumb starts its drag on `mousedown` and ends it in its own `mouseup` handle
 **Verified at:** macOS 27.2.1, 2026-12-30
 **Citation:** [architect_1: ran a Swift script hosting an off-screen WKWebView with that setting, page `visibilityState` `hidden`, files from a custom `asset` scheme, calling `play()` on a second `<audio>` after a `setTimeout` of 1 s that followed the start of a volume ramp on the first — observed `currentTime` +1.00 and +0.72 within the next second and both `paused` false]
 
-No gesture occurred at any point, and in the same run a second element also started from a `timeupdate` handler and a third from an `ended` handler. The tones were near-silent, so audible mixing was not checked.
+The tones were near-silent, so audible mixing was not checked.
 
-## In WKWebView on macOS 27.2.1, an off-screen page reading `hidden` runs a 20 ms `setInterval` once a second while audio plays, and a dedicated worker's 20 ms interval keeps its rate
+## In WKWebView on macOS 27.2.1, an off-screen page reading `hidden` that plays audio unmuted leaves gaps of up to 1 s between the ticks of a 20 ms `setInterval`, while a dedicated worker's 20 ms interval leaves gaps under 30 ms
 
 **Verified at:** macOS 27.2.1, 2026-12-30
 **Citation:** [architect_6: ran a Swift script hosting an off-screen WKWebView playing one unmuted element, timing a page interval and a same-origin worker's interval under `script-src 'self'` over the same 3 s — observed `visibilityState` `hidden`, 8 page ticks with a largest gap of 1000 ms, and 127 worker messages with a largest gap of 29 ms]
@@ -131,25 +131,25 @@ Of these two clocks, only the worker's can step a fade every 20 ms in that state
 **Verified at:** macOS 27.2.1, 2026-12-30
 **Citation:** [architect_7: ran a Swift script hosting an off-screen WKWebView playing a 40 s file, muted in one run and at `volume` 0 in another, read by the host 30 s after load — observed `visibilityState` `hidden`, `paused` false, `currentTime` 31.00 and 30.94, and the last `timeupdate` at 7.0 s and 6.9 s; an unmuted control still received them at 31 s]
 
-Events arrived again after the host had run script in the page.
+An unmuted control still received the events.
 
-## In WKWebView on macOS 27.2.1, a hidden off-screen page playing muted or at volume 0 does not start the next file from `ended` until something runs the page again
+## In WKWebView on macOS 27.2.1, an off-screen page playing muted or at volume 0 had not started the next file from `ended` before the host ran script in it
 
 **Verified at:** macOS 27.2.1, 2026-12-30
 **Citation:** [architect_8: ran a Swift script hosting an off-screen WKWebView chaining 8 s files from `ended`, muted in one run and at `volume` 0 in another, with a 20 ms worker interval — observed at 30 s the first file `ended` true with no `ended` handler run and the last worker message at 7.1 s; the next file started at 31 s, after the host's read; an unmuted control had started its fourth file by 25 s]
 
 The worker's messages stop with the media events, so a worker clock does not prevent this. Only a script call from the host was tried as a way to run the page again; showing the window and a media key were not tried.
 
-## WKWebView on macOS 27.2.1 paints `oklch(from rgb(…) max(l, …) c h)` in an SVG image's stroke, `color-mix()` and gradient stop
+## WKWebView on macOS 27.2.1 paints `oklch(from rgb(…) max(l, …) c h)` in an SVG image's stroke and gradient stop
 
 **Verified at:** macOS 27.2.1, 2026-12-30
 **Citation:** [architect_10: ran a Swift script hosting a WKWebView, reading that expression for `rgb(20, 20, 90)` with `max(l, 0.76)` from a registered custom property, putting the string into an SVG image as `stroke`, inside `color-mix()` and as `stop-color`, and drawing the decoded image to a canvas — observed pixels 153,171,254 for stroke and stop and 20,20,90 for the unlifted control]
 
-An SVG image can be handed the string as `getPropertyValue` returns it, without computing an rgb value first.
+An SVG image can be handed the string as read from a registered custom property, without computing an rgb value first.
 
 ## WKWebView on macOS 27.2.1 paints `oklch(from rgb(…) max(l, …) c h)` as an `OffscreenCanvas` fill
 
 **Verified at:** macOS 27.2.1, 2026-12-30
 **Citation:** [architect_5: ran a Swift script hosting a WKWebView, filling an `OffscreenCanvas` with that expression at `max(l, 0.72)` read from a registered custom property — observed pixels 140,159,240]
 
-The string is taken as read from the custom property.
+The value came from a registered custom property.

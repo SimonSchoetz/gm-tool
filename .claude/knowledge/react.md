@@ -112,6 +112,6 @@ A dismiss-on-outside-press listener can treat such a press as inside by storing 
 ## React 19.3.1 writes a controlled checkbox's bound `checked` back after its change event, so a bound value updated asynchronously reads unticked until the re-render
 
 **Verified at:** react-dom 19.3.1, 2026-12-30
-**Citation:** [architect_1: ran `node checkbox-revert.cjs <app>` (jsdom, a `useQuery`-bound checkbox, 30 ms write) — observed `checked` false until the refetch without a cache write, and false for one `setTimeout(0)` with `setQueryData` in the handler; `react-dom-client.development.js` `restoreStateOfTarget` calls `updateInput` with `props.checked`]
+**Citation:** [architect_1: ran `node checkbox-revert.cjs` (jsdom, a `useQuery`-bound checkbox, 30 ms write) — observed `checked` false until the refetch without a cache write, and false for one `setTimeout(0)` and true after it with `setQueryData` in the handler; `react-dom-client.development.js` `restoreStateOfTarget` calls `updateInput` with `props.checked`]
 
 Writing the query cache in the change handler makes the box read ticked from the next macrotask.

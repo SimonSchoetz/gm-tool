@@ -14,7 +14,7 @@ In headless Chrome 159 a test or seed fixture therefore needs at least 3000 Hz; 
 
 A dev server that serves WAV or MP3 to headless Chrome 159 has to answer `Range` for seeking to work.
 
-## Headless Chrome 159 paints `oklch(from rgb(…) max(l, …) c h)` as a canvas stroke, inside `color-mix()` and as a gradient stop, also wrapped in `alpha(from … / 0)`
+## Headless Chrome 159 paints `oklch(from rgb(…) max(l, …) c h)` as a canvas stroke and as a gradient stop
 
 **Verified at:** Chrome 159.0.0.0 headless on macOS 27.2.1, 2026-12-30
 **Citation:** [architect_11: ran headless Chrome with `--dump-dom` on a page drawing that expression for `rgb(20, 20, 90)` with `max(l, 0.76)` on an `OffscreenCanvas` — observed pixels 153,171,254 for the stroke and 152,171,254 for the gradient, and an invalid value rejected]
