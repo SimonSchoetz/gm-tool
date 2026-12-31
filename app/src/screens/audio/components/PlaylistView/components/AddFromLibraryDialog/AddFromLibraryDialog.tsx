@@ -11,7 +11,7 @@ import { formatDuration } from '@/util/formatDuration';
 import { shownTrackName } from '@domain/audio-tracks';
 import { shownPlaylistName } from '@domain/playlists';
 import { getVisibleTracks } from '../../../../helper/getVisibleTracks';
-import { useRoutedPlaylist } from '../../hooks/useRoutedPlaylist';
+import { useRoutedPlaylist } from '@/hooks/useRoutedPlaylist';
 import { getAddButtonLabel } from './helper/getAddButtonLabel';
 import { toggleTickedId } from './helper/toggleTickedId';
 // After `GlassPanel`: `.add-from-library-dialog` ties with `.glass-panel` over `border-radius`.

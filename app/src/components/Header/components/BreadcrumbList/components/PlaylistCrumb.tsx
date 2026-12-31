@@ -1,12 +1,11 @@
 import { Link, useParams } from '@tanstack/react-router';
 import { shownPlaylistName } from '@domain/playlists';
-import { usePlaylists } from '@/data-access-layer';
+import { useRoutedPlaylist } from '@/hooks/useRoutedPlaylist';
 
 export const PlaylistCrumb = () => {
   const params = useParams({ strict: false });
   const playlistId = params.playlistId ?? '';
-  const { playlists } = usePlaylists();
-  const playlist = playlists.find(({ id }) => id === playlistId) ?? null;
+  const playlist = useRoutedPlaylist();
   const linkParams = { playlistId };
   const name = playlist && shownPlaylistName(playlist.name);
 

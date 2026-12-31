@@ -1,4 +1,4 @@
-/* Shown to assistive technology only. A consumer sets no property of its own on the element that carries the class. */
+/* A consumer sets no property of its own on the element that carries the class. */
 .visually-hidden {
   position: absolute;
   width: 1px;

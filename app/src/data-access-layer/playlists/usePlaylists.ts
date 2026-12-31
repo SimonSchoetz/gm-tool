@@ -8,7 +8,7 @@ import { useAutosaveQueue } from '../useAutosaveQueue';
 import { playlistKeys } from './playlistKeys';
 import { playlistListQueryOptions } from './playlistQueryOptions';
 
-type PlaylistEdit = Pick<UpdatePlaylistInput, 'name' | 'color'>;
+type NameAndColorEdit = Pick<UpdatePlaylistInput, 'name' | 'color'>;
 
 type PlaylistSettingsEdit = Pick<
   UpdatePlaylistInput,
@@ -21,7 +21,7 @@ type UsePlaylistsReturn = {
   updateSettings: (id: string, data: PlaylistSettingsEdit) => void;
   savePlace: (id: string, place: PlaylistPlace | null) => void;
   createPlaylist: () => Promise<string>;
-  updateNameAndColor: (id: string, data: PlaylistEdit) => void;
+  updateNameAndColor: (id: string, data: NameAndColorEdit) => void;
   reorderPlaylists: (orderedIds: string[]) => void;
   deletePlaylist: (id: string) => Promise<void>;
   addTracks: (playlistId: string, trackIds: string[]) => Promise<void>;
@@ -43,7 +43,7 @@ export const usePlaylists = (): UsePlaylistsReturn => {
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: PlaylistEdit }) =>
+    mutationFn: ({ id, data }: { id: string; data: NameAndColorEdit }) =>
       service.updatePlaylist(id, data),
     onSettled: () => {
       void invalidateList();
@@ -117,9 +117,12 @@ export const usePlaylists = (): UsePlaylistsReturn => {
     },
   });
 
-  const saveQueue = useAutosaveQueue<PlaylistEdit>(mergeUpdate, (id, data) => {
-    updateMutation.mutate({ id, data });
-  });
+  const saveQueue = useAutosaveQueue<NameAndColorEdit>(
+    mergeUpdate,
+    (id, data) => {
+      updateMutation.mutate({ id, data });
+    },
+  );
 
   const createPlaylist = (): Promise<string> => createMutation.mutateAsync();
 
@@ -134,7 +137,7 @@ export const usePlaylists = (): UsePlaylistsReturn => {
     );
   };
 
-  const updateNameAndColor = (id: string, data: PlaylistEdit): void => {
+  const updateNameAndColor = (id: string, data: NameAndColorEdit): void => {
     setListed(id, (playlist) => mergeUpdate(playlist, data));
     saveQueue.schedule(id, data);
   };
@@ -166,26 +169,40 @@ export const usePlaylists = (): UsePlaylistsReturn => {
     void writePlace(id, place);
   };
 
+  // A list read before a tick's write would undo the tick, so it is cancelled first.
+  const setListedTracks = async (
+    id: string,
+    change: (trackIds: string[]) => string[],
+  ): Promise<void> => {
+    await queryClient.cancelQueries({ queryKey: playlistKeys.list() });
+    setListed(id, (playlist) => ({
+      ...playlist,
+      trackIds: change(playlist.trackIds),
+    }));
+  };
+
   const deletePlaylist = (id: string): Promise<void> =>
     deleteMutation.mutateAsync(id);
 
-  const addTracks = (playlistId: string, trackIds: string[]): Promise<void> => {
-    setListed(playlistId, (playlist) => ({
-      ...playlist,
-      trackIds: [
-        ...playlist.trackIds,
-        ...trackIds.filter((id) => !playlist.trackIds.includes(id)),
-      ],
-    }));
-    return addTracksMutation.mutateAsync({ playlistId, trackIds });
+  const addTracks = async (
+    playlistId: string,
+    trackIds: string[],
+  ): Promise<void> => {
+    await setListedTracks(playlistId, (listed) => [
+      ...listed,
+      ...trackIds.filter((id) => !listed.includes(id)),
+    ]);
+    await addTracksMutation.mutateAsync({ playlistId, trackIds });
   };
 
-  const removeTrack = (playlistId: string, trackId: string): Promise<void> => {
-    setListed(playlistId, (playlist) => ({
-      ...playlist,
-      trackIds: playlist.trackIds.filter((id) => id !== trackId),
-    }));
-    return removeTrackMutation.mutateAsync({ playlistId, trackId });
+  const removeTrack = async (
+    playlistId: string,
+    trackId: string,
+  ): Promise<void> => {
+    await setListedTracks(playlistId, (listed) =>
+      listed.filter((id) => id !== trackId),
+    );
+    await removeTrackMutation.mutateAsync({ playlistId, trackId });
   };
 
   const reorderTracks = (

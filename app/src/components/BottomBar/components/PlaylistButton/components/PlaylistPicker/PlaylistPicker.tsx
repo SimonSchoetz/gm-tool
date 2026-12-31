@@ -10,7 +10,7 @@ import { useCreateAndOpenPlaylist } from '@/hooks/useCreateAndOpenPlaylist';
 import { useAudioPlayer } from '@/providers/AudioPlayerProvider';
 import { FCProps } from '@/types/fcProps.type';
 import { getPickerRow } from './helper/getPickerRow';
-import './PlaylistPicker.css';
+import './PlaylistPicker.css'; // after ActionContainer: .playlist-picker-row ties with .action-container on color and the disabled cursor
 
 type Props = {
   openerRef: RefObject<HTMLButtonElement | null>;

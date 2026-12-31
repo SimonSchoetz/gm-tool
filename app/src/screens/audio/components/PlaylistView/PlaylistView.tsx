@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { useNavigate, useParams } from '@tanstack/react-router';
+import { useNavigate } from '@tanstack/react-router';
 import {
   ListPlus as ListPlusIcon,
   Trash2 as Trash2Icon,
@@ -12,11 +12,7 @@ import { Button } from '@/components/Button/Button';
 import { ClickableIcon } from '@/components/ClickableIcon/ClickableIcon';
 import { FramedPlayButton } from '@/components/FramedPlayButton/FramedPlayButton';
 import { ListTint } from '@/components/ListTint/ListTint';
-import {
-  useAddAudioTracks,
-  useAudioTracks,
-  usePlaylists,
-} from '@/data-access-layer';
+import { useAudioTracks, usePlaylists } from '@/data-access-layer';
 import { useAudioPlayer } from '@/providers/AudioPlayerProvider';
 import { useDeleteDialog } from '@/providers/DeleteDialogProvider';
 import { blurOnEnter } from '@/util/blurOnEnter';
@@ -29,21 +25,12 @@ import { PlaylistSettings } from './components/PlaylistSettings';
 import { PlaylistTracks } from './components/PlaylistTracks';
 import { getPlaylistSummary } from './helper/getPlaylistSummary';
 import { getPlaylistTracks } from './helper/getPlaylistTracks';
-import { useRoutedPlaylist } from './hooks/useRoutedPlaylist';
+import { useRoutedPlaylist } from '@/hooks/useRoutedPlaylist';
 import './PlaylistView.css';
 
 export const PlaylistView = () => {
-  const { playlistId = null } = useParams({ strict: false });
   const { updateNameAndColor, deletePlaylist, removeTrack } = usePlaylists();
   const { tracks } = useAudioTracks();
-  const {
-    progress,
-    failures,
-    pickedTotal,
-    isAdding,
-    addTracks: uploadTracks,
-    dismissFailures,
-  } = useAddAudioTracks(playlistId);
   const { openDeleteDialog } = useDeleteDialog();
   const {
     playlistId: playlistInBar,
@@ -174,21 +161,10 @@ export const PlaylistView = () => {
           label='From library'
           onClick={onPickClick}
         />
-        <AudioAddButton
-          label='Upload files'
-          icon={uploadIcon}
-          progress={progress}
-          isAdding={isAdding}
-          onAdd={uploadTracks}
-        />
+        <AudioAddButton label='Upload files' icon={uploadIcon} />
         <span className='playlist-view-summary'>{summary}</span>
       </div>
-      <AudioAddStatus
-        progress={progress}
-        failures={failures}
-        pickedTotal={pickedTotal}
-        onDismiss={dismissFailures}
-      />
+      <AudioAddStatus />
       <div className='playlist-view-body scroll-edge-fade scroll-edge-fade--shadow-gutter'>
         <PlaylistSettings />
         {members.length > 0 ? (

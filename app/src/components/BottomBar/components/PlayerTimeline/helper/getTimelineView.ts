@@ -1,5 +1,6 @@
 import { formatDuration } from '@/util/formatDuration';
-import { getDurationSeconds, MS_PER_SECOND } from '@/util/getDurationSeconds';
+import { MS_PER_SECOND } from '@domain/audio-tracks';
+import { getDurationSeconds } from '@/util/getDurationSeconds';
 import { getProgressPercent } from '@/util/getProgressPercent';
 
 type TimelineView = {

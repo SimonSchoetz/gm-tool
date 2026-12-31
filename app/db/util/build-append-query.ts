@@ -3,7 +3,6 @@ type AppendQuery = {
   values: unknown[];
 };
 
-// One INSERT that reads the next position itself, so two appends to one parent cannot both read the same highest sort_order and store the same position.
 export const buildAppendQuery = <
   T extends Record<string, string | number | null>,
 >(

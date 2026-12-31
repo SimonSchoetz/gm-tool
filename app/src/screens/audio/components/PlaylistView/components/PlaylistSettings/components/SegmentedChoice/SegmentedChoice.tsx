@@ -42,7 +42,7 @@ export const SegmentedChoice = <T extends string>({
                 name={name}
                 value={option.value}
                 checked={isChosen}
-                // WKWebView skips a radio on Tab unless it has a tabindex; the group is one stop, on its chosen one.
+                // WKWebView skips a radio on Tab unless it has a tabindex.
                 tabIndex={isChosen ? 0 : -1}
                 onChange={() => {
                   onChange(option.value);

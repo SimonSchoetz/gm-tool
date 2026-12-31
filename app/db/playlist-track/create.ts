@@ -1,7 +1,7 @@
 import { getDatabase } from '../database';
 import { generateDbTimestamps, generateId } from '../util';
 
-// One statement, so it also does nothing, instead of failing, when the playlist is deleted between a caller's reading and this write.
+// One statement, so it does nothing, instead of failing, when the playlist is deleted between a caller's reading and this write.
 export const create = async (
   playlistId: string,
   trackId: string,

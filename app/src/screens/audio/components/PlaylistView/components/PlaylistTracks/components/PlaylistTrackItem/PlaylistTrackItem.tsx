@@ -12,7 +12,7 @@ import { formatDuration } from '@/util/formatDuration';
 import type { MoveOrders } from '@/util/getMoveOrders';
 import { getPlayPauseLabel } from '@/util/getPlayPauseLabel';
 import { LoadedRowFill } from '../../../../../LoadedRowFill/LoadedRowFill';
-import { useRoutedPlaylist } from '../../../../hooks/useRoutedPlaylist';
+import { useRoutedPlaylist } from '@/hooks/useRoutedPlaylist';
 import './PlaylistTrackItem.css';
 
 type Props = {

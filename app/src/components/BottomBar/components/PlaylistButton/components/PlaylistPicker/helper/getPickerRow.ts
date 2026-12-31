@@ -1,10 +1,10 @@
 import type { AudioTrack } from '@db/audio-track';
-import type { Playlist } from '@db/playlist';
 import { shownPlaylistName } from '@domain/playlists';
+import type { PlaylistWithTracks } from '@services/playlistService';
 import { getPickerDetail } from './getPickerDetail';
 
 export const getPickerRow = (
-  playlist: Playlist & { trackIds: string[] },
+  playlist: PlaylistWithTracks,
   tracks: AudioTrack[],
   bar: {
     playlistId: string | null;

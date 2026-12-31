@@ -1,22 +1,11 @@
-import type { AudioTrackAddFailure } from '@domain';
-import { FCProps } from '@/types/fcProps.type';
+import { useAddAudioTracks } from '@/data-access-layer';
 import { formatAddProgress } from '../../helper/formatAddProgress';
 import { AudioAddNotice } from './components/AudioAddNotice';
 import './AudioAddStatus.css';
 
-type Props = {
-  progress: { current: number; total: number } | null;
-  failures: AudioTrackAddFailure[];
-  pickedTotal: number;
-  onDismiss: () => void;
-};
-
-export const AudioAddStatus: FCProps<Props> = ({
-  progress,
-  failures,
-  pickedTotal,
-  onDismiss,
-}) => {
+export const AudioAddStatus = () => {
+  const { progress, failures, pickedTotal, dismissFailures } =
+    useAddAudioTracks(null);
   const progressText = formatAddProgress(progress) ?? '';
 
   return (
@@ -26,7 +15,7 @@ export const AudioAddStatus: FCProps<Props> = ({
         <AudioAddNotice
           failures={failures}
           pickedTotal={pickedTotal}
-          onDismiss={onDismiss}
+          onDismiss={dismissFailures}
         />
       )}
     </div>

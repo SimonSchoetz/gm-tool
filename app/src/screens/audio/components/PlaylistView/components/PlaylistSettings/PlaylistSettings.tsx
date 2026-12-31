@@ -4,7 +4,7 @@ import {
   ChevronUp as ChevronUpIcon,
   Settings as SettingsIcon,
 } from 'lucide-react';
-import type { Playlist, UpdatePlaylistInput } from '@db/playlist';
+import type { Playlist } from '@db/playlist';
 import { shownTrackName } from '@domain/audio-tracks';
 import { shownPlaylistName } from '@domain/playlists';
 import { ActionContainer } from '@/components/ActionContainer/ActionContainer';
@@ -13,10 +13,10 @@ import { ListTint } from '@/components/ListTint/ListTint';
 import { useAudioTracks, usePlaylists } from '@/data-access-layer';
 import { SegmentedChoice } from './components/SegmentedChoice/SegmentedChoice';
 import { getPlaylistTracks } from '../../helper/getPlaylistTracks';
-import { useRoutedPlaylist } from '../../hooks/useRoutedPlaylist';
+import { useRoutedPlaylist } from '@/hooks/useRoutedPlaylist';
 import { getSettingsSummary } from './helper/getSettingsSummary';
 import { getStartSentence } from './helper/getStartSentence';
-import './PlaylistSettings.css';
+import './PlaylistSettings.css'; // after ActionContainer: .playlist-settings-summary ties with .action-container on color
 
 const STARTS_WITH_OPTIONS = [
   { value: 'first' as const, label: 'First track' },
@@ -66,7 +66,7 @@ export const PlaylistSettings = () => {
     setIsOpen((open) => !open);
   };
 
-  const onChange = (settings: UpdatePlaylistInput) => {
+  const onChange = (settings: Parameters<typeof updateSettings>[1]) => {
     updateSettings(playlist.id, settings);
   };
 

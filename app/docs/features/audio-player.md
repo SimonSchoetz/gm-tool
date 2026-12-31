@@ -14,7 +14,7 @@ The library of audio tracks and their files, read only. The player's state (volu
 
 | Rule | Why | Source |
 | --- | --- | --- |
-| A click on a row's play button on the Audio screen plays that track from its start, replacing what played; on the loaded track the row's button and the bar's play button pause and resume it; a click elsewhere on a row does not play it | The only list there is until playlists exist | proposed by Claude, accepted by Simon Schötz, 2026-12-26; `createAudioPlayer.test`, `AudioLibrary.test` |
+| A click on a row's play button on the Audio screen plays that track from its start, replacing what played; on the loaded track the row's button and the bar's play button pause and resume it; a click elsewhere on a row does not play it | A press on the button is the one way a row starts its track | proposed by Claude, accepted by Simon Schötz, 2026-12-26; `createAudioPlayer.test`, `AudioLibrary.test` |
 | Playback goes on while the user changes screens and adventures, and while the Audio screen's search filters the loaded track out | — | Simon Schötz, 2026-12-26; hand test |
 | While no playlist is in the bar, the play order is the whole library in the order the Audio screen shows it, ignoring the search; a track added while playing takes its place in that order, and deleting a track that is not loaded changes only the order | — | proposed by Claude, accepted by Simon Schötz, 2026-12-26; `sortLibraryTracks.test`, `createAudioPlayer.test` |
 | When a track ends the next one plays; after the last one playback stops with that track loaded at 0:00, unless repeat is "all tracks" | Play then starts it again | Simon Schötz, 2026-12-26; `createAudioPlayer.test` |

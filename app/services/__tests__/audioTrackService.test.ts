@@ -27,6 +27,7 @@ const removePendingAudioTrackIds = vi.hoisted(() =>
 const getPendingAudioTrackIds = vi.hoisted(() =>
   vi.fn<typeof systemDb.getPendingAudioTrackIds>(),
 );
+const addTracksToPlaylist = vi.hoisted(() => vi.fn<() => Promise<void>>());
 const invoke = vi.hoisted(() => vi.fn<typeof invokeType>());
 const convertFileSrc = vi.hoisted(() => vi.fn<typeof convertFileSrcType>());
 const pickFiles = vi.hoisted(() => vi.fn<typeof pickFilesType>());
@@ -46,6 +47,7 @@ vi.mock('@db/_system', () => ({
   getPendingAudioTrackIds,
 }));
 vi.mock('@platform', () => ({ invoke, pickFiles, convertFileSrc }));
+vi.mock('../playlistService', () => ({ addTracksToPlaylist }));
 
 beforeEach(() => {
   vi.resetModules();
@@ -60,6 +62,7 @@ beforeEach(() => {
   removePendingAudioTrackIds.mockReset().mockResolvedValue();
   getPendingAudioTrackIds.mockReset().mockResolvedValue([]);
   invoke.mockReset().mockResolvedValue({ fileSize: 1000, durationMs: 3000 });
+  addTracksToPlaylist.mockReset().mockResolvedValue();
   pickFiles.mockReset().mockResolvedValue(null);
   convertFileSrc.mockReset().mockImplementation((path) => `asset://${path}`);
 });
@@ -166,10 +169,25 @@ describe('addAudioTracks', () => {
       },
       'second',
     );
+    expect(addTracksToPlaylist).not.toHaveBeenCalled();
     expect(reported.onFileStart.mock.calls).toEqual([
       [1, 2],
       [2, 2],
     ]);
+    expect(reported.onTrackSaved).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports a track as saved and names its file "failed" when the playlist does not take it', async () => {
+    const { addAudioTracks } = await import('../audioTrackService');
+    const reported = addOptionsSpies();
+    addTracksToPlaylist.mockRejectedValueOnce(new Error('locked'));
+
+    const failures = await addAudioTracks(['/m/One.mp3'], {
+      ...reported,
+      playlistId: 'calm',
+    });
+
+    expect(failures).toEqual([{ fileName: 'One.mp3', reason: 'failed' }]);
     expect(reported.onTrackSaved).toHaveBeenCalledTimes(1);
   });
 

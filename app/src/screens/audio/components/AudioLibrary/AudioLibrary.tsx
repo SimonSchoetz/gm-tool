@@ -4,7 +4,7 @@ import { Plus as PlusIcon } from 'lucide-react';
 import type { AudioTrack } from '@db/audio-track';
 import { shownTrackName } from '@domain/audio-tracks';
 import { SearchInput } from '@/components/SearchInput/SearchInput';
-import { useAddAudioTracks, useAudioTracks } from '@/data-access-layer';
+import { useAudioTracks } from '@/data-access-layer';
 import { useLibrarySort } from '@/hooks/useLibrarySort';
 import { AudioAddButton } from '../AudioAddButton/AudioAddButton';
 import { AudioAddStatus } from '../AudioAddStatus';
@@ -22,14 +22,6 @@ import './AudioLibrary.css';
 
 export const AudioLibrary = () => {
   const { tracks, deleteTrack } = useAudioTracks();
-  const {
-    progress,
-    failures,
-    pickedTotal,
-    isAdding,
-    addTracks,
-    dismissFailures,
-  } = useAddAudioTracks(null);
   const { sort, setSort } = useLibrarySort();
   const [searchTerm, setSearchTerm] = useState('');
   const [heldTrack, setHeldTrack] = useState<HeldTrack | null>(null);
@@ -50,9 +42,6 @@ export const AudioLibrary = () => {
     <AudioAddButton
       label='Add tracks'
       icon={plusIcon}
-      progress={progress}
-      isAdding={isAdding}
-      onAdd={addTracks}
       takesFocus={focusTarget?.kind === 'fallback'}
       onFocusTaken={onFocusTaken}
     />
@@ -106,12 +95,7 @@ export const AudioLibrary = () => {
           {addButton}
         </div>
       )}
-      <AudioAddStatus
-        progress={progress}
-        failures={failures}
-        pickedTotal={pickedTotal}
-        onDismiss={dismissFailures}
-      />
+      <AudioAddStatus />
       {hasTracks && <LibrarySortLine sort={sort} onSort={setSort} />}
       {hasTracks ? (
         <ul

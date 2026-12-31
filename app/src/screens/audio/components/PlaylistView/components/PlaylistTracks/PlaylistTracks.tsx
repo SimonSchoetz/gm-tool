@@ -10,7 +10,7 @@ import { FCProps } from '@/types/fcProps.type';
 import { getMoveOrders } from '@/util/getMoveOrders';
 import { reorderIds } from '@/util/reorderIds';
 import { getPlaylistTracks } from '../../helper/getPlaylistTracks';
-import { useRoutedPlaylist } from '../../hooks/useRoutedPlaylist';
+import { useRoutedPlaylist } from '@/hooks/useRoutedPlaylist';
 import { PlaylistTrackItem } from './components/PlaylistTrackItem/PlaylistTrackItem';
 import './PlaylistTracks.css';
 

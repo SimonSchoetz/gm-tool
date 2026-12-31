@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildPlaylist } from '@/__tests__/support/buildPlaylist';
@@ -68,6 +68,23 @@ describe('TrackPlaylistsButton', () => {
     expect(
       screen.getByRole('checkbox', { name: 'Combat' }),
     ).toBeInTheDocument();
+  });
+
+  it('prevents the default action of a mouse down on its icon, so the press takes no focus from a name field', () => {
+    render(
+      <TrackPlaylistsButton
+        trackId='a'
+        trackName='Alpha'
+        isRowLoaded={false}
+      />,
+      { wrapper: TanstackQueryClientProvider },
+    );
+
+    const notPrevented = fireEvent.mouseDown(
+      screen.getByRole('button', { name: 'Playlists of Alpha' }),
+    );
+
+    expect(notPrevented).toBe(false);
   });
 
   it('takes the focus into its popup and returns it on Escape', async () => {

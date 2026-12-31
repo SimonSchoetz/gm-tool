@@ -1,3 +1,4 @@
+import { MS_PER_SECOND } from '../audio-tracks/index.ts';
 import type { PlayablePlaylist, PlaylistPlace } from './types.ts';
 
 export const getPlaylistStart = (
@@ -11,7 +12,10 @@ export const getPlaylistStart = (
     resume_track_id !== null &&
     playlist.trackIds.includes(resume_track_id)
   ) {
-    return { trackId: resume_track_id, seconds: resume_position_ms / 1000 };
+    return {
+      trackId: resume_track_id,
+      seconds: resume_position_ms / MS_PER_SECOND,
+    };
   }
   return { trackId: first, seconds: 0 };
 };

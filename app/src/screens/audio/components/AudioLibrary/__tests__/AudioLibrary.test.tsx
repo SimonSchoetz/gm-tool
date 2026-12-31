@@ -38,6 +38,7 @@ const getPlaylists = vi.hoisted(() =>
 
 vi.mock('@db/_settings', () => ({ getSetting, updateSetting }));
 vi.mock('@services/playlistService', () => ({ getPlaylists }));
+vi.mock('@tanstack/react-router', () => ({ useParams: () => ({}) }));
 vi.mock('@services/audioTrackService', () => ({
   getAudioTracks,
   updateAudioTrack,
@@ -125,7 +126,7 @@ describe('AudioLibrary', () => {
     );
   });
 
-  it('keeps a renamed row in its place while its field has focus and moves it to its alphabetical place when focus leaves', async () => {
+  it('keeps a renamed row in its place while its field has focus and moves it to its place in the sort when focus leaves', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     await renderScreen();
 

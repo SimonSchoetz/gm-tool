@@ -5,7 +5,7 @@ import { getFocusAfterRemoval } from '../getFocusAfterRemoval';
 const shown = ['a', 'b', 'c'].map((id) => buildAudioTrack({ id }));
 
 describe('getFocusAfterRemoval', () => {
-  it('takes the next row, then the previous one, then the add button', () => {
+  it("takes the next row, then the previous one, then the caller's fallback", () => {
     expect(getFocusAfterRemoval(shown, 'b')).toEqual({
       kind: 'row',
       trackId: 'c',

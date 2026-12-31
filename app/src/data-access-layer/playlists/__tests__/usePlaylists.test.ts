@@ -11,6 +11,7 @@ import {
 } from '../../__tests__/support/renderHookWithQueryClient';
 import { AUTOSAVE_DELAY_MS } from '../../createAutosaveQueue';
 import { createQueryClient } from '../../queryClient';
+import { playlistKeys } from '../playlistKeys';
 import { usePlaylists } from '../usePlaylists';
 
 const getPlaylists = vi.hoisted(() => vi.fn<typeof service.getPlaylists>());
@@ -109,7 +110,7 @@ describe('usePlaylists', () => {
       ['playlist-2', { name: 'Exploration' }],
     ]);
     expect(invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ['playlists'],
+      queryKey: playlistKeys.list(),
     });
   });
 
@@ -153,7 +154,7 @@ describe('usePlaylists', () => {
     await settle(0);
 
     expect(invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ['playlists'],
+      queryKey: playlistKeys.list(),
     });
   });
 
@@ -165,7 +166,7 @@ describe('usePlaylists', () => {
     let listedAtResolve: unknown = null;
     await act(async () => {
       const id = await result.current.createPlaylist();
-      listedAtResolve = [id, queryClient.getQueryData(['playlists'])];
+      listedAtResolve = [id, queryClient.getQueryData(playlistKeys.list())];
     });
 
     expect(listedAtResolve).toEqual(['playlist-3', [added]]);
@@ -180,12 +181,12 @@ describe('usePlaylists', () => {
     getPlaylists.mockResolvedValue([holding]);
     await act(async () => {
       await result.current.addTracks('playlist-1', ['a']);
-      listedAfter.push(queryClient.getQueryData(['playlists']));
+      listedAfter.push(queryClient.getQueryData(playlistKeys.list()));
     });
     getPlaylists.mockResolvedValue([first]);
     await act(async () => {
       await result.current.removeTrack('playlist-1', 'a');
-      listedAfter.push(queryClient.getQueryData(['playlists']));
+      listedAfter.push(queryClient.getQueryData(playlistKeys.list()));
     });
 
     expect(addTracksToPlaylist).toHaveBeenCalledWith('playlist-1', ['a']);
@@ -214,6 +215,45 @@ describe('usePlaylists', () => {
     expect(result.current.playlists[0].trackIds).toEqual(['b']);
   });
 
+  it('keeps a tick when a list read that started before it answers afterwards, and cancels no other read', async () => {
+    const stored = buildPlaylist({ id: 'playlist-1', trackIds: ['a'] });
+    getPlaylists.mockResolvedValueOnce([stored]);
+    addTracksToPlaylist.mockReturnValue(new Promise(() => null));
+    const { result, queryClient } = renderHookWithQueryClient(() =>
+      usePlaylists(),
+    );
+    await settle(0);
+    let answer: () => void = () => null;
+    getPlaylists.mockReturnValueOnce(
+      new Promise((resolve) => {
+        answer = () => {
+          resolve([stored]);
+        };
+      }),
+    );
+
+    const other = queryClient.query({
+      queryKey: ['other'],
+      queryFn: () =>
+        new Promise((resolve) => {
+          setTimeout(() => {
+            resolve('read');
+          }, 1);
+        }),
+    });
+
+    act(() => {
+      void queryClient.invalidateQueries({ queryKey: playlistKeys.list() });
+      void result.current.addTracks('playlist-1', ['b']);
+    });
+    await settle(0);
+    answer();
+    await settle(1);
+
+    expect(result.current.playlists[0].trackIds).toEqual(['a', 'b']);
+    await expect(other).resolves.toBe('read');
+  });
+
   it.each(['added', 'removed'] as const)(
     'reads the stored tracks again when a track %s at once cannot be saved',
     async (change) => {
@@ -237,7 +277,7 @@ describe('usePlaylists', () => {
       await settle(0);
 
       expect(invalidateQueries).toHaveBeenCalledWith({
-        queryKey: ['playlists'],
+        queryKey: playlistKeys.list(),
       });
     },
   );
@@ -280,7 +320,7 @@ describe('usePlaylists', () => {
     await settle(0);
 
     expect(invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ['playlists'],
+      queryKey: playlistKeys.list(),
     });
   });
 
@@ -293,7 +333,7 @@ describe('usePlaylists', () => {
     });
     await settle(0);
 
-    expect(queryClient.getQueryData(['playlists'])).toBeUndefined();
+    expect(queryClient.getQueryData(playlistKeys.list())).toBeUndefined();
     expect(reorderPlaylistTracks).toHaveBeenCalledWith('playlist-1', [
       'b',
       'a',
@@ -309,7 +349,7 @@ describe('usePlaylists', () => {
       result.current.updateSettings('playlist-2', { shuffle: 1 });
     });
 
-    expect(queryClient.getQueryData(['playlists'])).toEqual([
+    expect(queryClient.getQueryData(playlistKeys.list())).toEqual([
       first,
       { ...second, shuffle: 1 },
     ]);
@@ -333,7 +373,7 @@ describe('usePlaylists', () => {
       trackId: 'a',
       seconds: 4.5,
     });
-    expect(queryClient.getQueryData(['playlists'])).toEqual([
+    expect(queryClient.getQueryData(playlistKeys.list())).toEqual([
       first,
       { ...second, resume_track_id: 'a', resume_position_ms: 4500 },
     ]);
@@ -345,7 +385,7 @@ describe('usePlaylists', () => {
     const { result, queryClient } = await renderPlaylists();
     getPlaylists.mockReturnValueOnce(new Promise(() => null));
     act(() => {
-      void queryClient.invalidateQueries({ queryKey: ['playlists'] });
+      void queryClient.invalidateQueries({ queryKey: playlistKeys.list() });
     });
     getPlaylists.mockResolvedValue([first, second]);
 
@@ -354,7 +394,10 @@ describe('usePlaylists', () => {
     });
     await settle(0);
 
-    expect(queryClient.getQueryData(['playlists'])).toEqual([first, second]);
+    expect(queryClient.getQueryData(playlistKeys.list())).toEqual([
+      first,
+      second,
+    ]);
   });
 
   it('leaves other reads running when it saves a place, also before the list was read', async () => {
@@ -368,7 +411,7 @@ describe('usePlaylists', () => {
           release = resolve;
         }),
     });
-    await queryClient.cancelQueries({ queryKey: ['playlists'] });
+    await queryClient.cancelQueries({ queryKey: playlistKeys.list() });
 
     act(() => {
       result.current.savePlace('playlist-1', null);
@@ -378,7 +421,7 @@ describe('usePlaylists', () => {
 
     await expect(other).resolves.toBe('kept');
     expect(invalidateQueries).not.toHaveBeenCalled();
-    expect(queryClient.getQueryData(['playlists'])).toBeUndefined();
+    expect(queryClient.getQueryData(playlistKeys.list())).toBeUndefined();
   });
 
   it('reads the stored places again when one cannot be saved', async () => {
@@ -397,7 +440,7 @@ describe('usePlaylists', () => {
     await settle(0);
 
     expect(invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ['playlists'],
+      queryKey: playlistKeys.list(),
     });
   });
 
@@ -409,7 +452,7 @@ describe('usePlaylists', () => {
     let listedAtResolve: unknown = null;
     await act(async () => {
       await result.current.deletePlaylist('playlist-1');
-      listedAtResolve = queryClient.getQueryData(['playlists']);
+      listedAtResolve = queryClient.getQueryData(playlistKeys.list());
     });
 
     expect(deletePlaylist).toHaveBeenCalledWith('playlist-1');

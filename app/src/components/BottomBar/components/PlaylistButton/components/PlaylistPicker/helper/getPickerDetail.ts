@@ -1,3 +1,4 @@
+import { MS_PER_SECOND } from '@domain/audio-tracks';
 import type { AudioTrack } from '@db/audio-track';
 import { shownTrackName } from '@domain/audio-tracks';
 import { getPlaylistStart, type PlayablePlaylist } from '@domain/playlists';
@@ -17,6 +18,6 @@ export const getPickerDetail = (
     playlist.starts_with === 'resume' &&
     playlist.resume_track_id === start.trackId;
   return isContinued
-    ? `Continues · ${nameOf(start.trackId)} ${formatDuration(start.seconds * 1000)}`
+    ? `Continues · ${nameOf(start.trackId)} ${formatDuration(start.seconds * MS_PER_SECOND)}`
     : `From the start · ${nameOf(start.trackId)}`;
 };

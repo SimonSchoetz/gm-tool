@@ -1,5 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { useParams } from '@tanstack/react-router';
 import { Button } from '@/components/Button/Button';
+import { useAddAudioTracks } from '@/data-access-layer';
 import { FCProps } from '@/types/fcProps.type';
 import { formatAddProgress } from '../../helper/formatAddProgress';
 import './AudioAddButton.css';
@@ -7,9 +9,6 @@ import './AudioAddButton.css';
 type Props = {
   label: string;
   icon: ReactNode;
-  progress: { current: number; total: number } | null;
-  isAdding: boolean;
-  onAdd: () => void;
   takesFocus?: boolean;
   onFocusTaken?: () => void;
 };
@@ -17,12 +16,11 @@ type Props = {
 export const AudioAddButton: FCProps<Props> = ({
   label,
   icon,
-  progress,
-  isAdding,
-  onAdd,
   takesFocus = false,
   onFocusTaken,
 }) => {
+  const { playlistId = null } = useParams({ strict: false });
+  const { progress, isAdding, addTracks } = useAddAudioTracks(playlistId);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const shownLabel = formatAddProgress(progress) ?? label;
 
@@ -39,7 +37,7 @@ export const AudioAddButton: FCProps<Props> = ({
       icon={icon}
       label={shownLabel}
       disabled={isAdding}
-      onClick={onAdd}
+      onClick={addTracks}
     />
   );
 };

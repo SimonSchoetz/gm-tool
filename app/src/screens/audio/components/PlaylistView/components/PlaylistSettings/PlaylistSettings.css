@@ -10,11 +10,8 @@
   gap: var(--spacing-sm);
   width: 100%;
   padding: var(--spacing-sm);
-  border: none;
-  background: transparent;
   color: var(--color-fg);
   text-align: left;
-  cursor: pointer;
 
   &:hover {
     background-color: var(--color-bg-hover);

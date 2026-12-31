@@ -1,6 +1,10 @@
 import type { SettingsValueMap } from '@db/_settings';
 import type { AudioTrack } from '@db/audio-track';
-import { REPEAT_MODES, type RepeatMode } from '@domain/audio-tracks';
+import {
+  MS_PER_SECOND,
+  REPEAT_MODES,
+  type RepeatMode,
+} from '@domain/audio-tracks';
 import {
   getPlaylistStart,
   getResumeColumns,
@@ -373,7 +377,6 @@ export const createAudioPlayer = (
     moveTo(0);
   };
 
-  // A removed track is not repeated: its follower comes next.
   const isLoadedRemoved = (): boolean =>
     state.playlistId !== null &&
     !membersOf(state.playlistId).includes(state.loadedTrackId ?? '');
@@ -487,7 +490,7 @@ export const createAudioPlayer = (
     repeat: state.repeat,
     track_id: state.loadedTrackId,
     playlist_id: state.playlistId,
-    position_ms: Math.round(readSteppedPosition() * 1000),
+    position_ms: Math.round(readSteppedPosition() * MS_PER_SECOND),
   });
 
   const applyVolume = (volume: number, isMuted: boolean): void => {
@@ -504,7 +507,7 @@ export const createAudioPlayer = (
     if (track !== null) {
       const playlist = findPlaylist(remembered.playlist_id);
       queue = [track.id, playlist?.resume_track_id ?? ''];
-      load(track, false, remembered.position_ms / 1000, {
+      load(track, false, remembered.position_ms / MS_PER_SECOND, {
         playlistId: playlist?.id ?? null,
       });
     }

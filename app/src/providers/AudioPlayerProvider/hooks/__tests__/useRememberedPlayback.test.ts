@@ -75,7 +75,7 @@ describe('useRememberedPlayback', () => {
     vi.useRealTimers();
   });
 
-  it('restores once the library is there, without playing, and writes nothing before or for it', async () => {
+  it('restores once the lists are there, without playing, and writes nothing before or for it', async () => {
     const { player, loadLists } = await renderMemory();
     act(() => {
       player.setVolume(0.9);
