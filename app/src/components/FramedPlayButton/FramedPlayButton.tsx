@@ -3,6 +3,7 @@ import { FCProps } from '@/types/fcProps.type';
 import { getPlayPauseLabel } from '@/util/getPlayPauseLabel';
 import { ActionContainer } from '../ActionContainer/ActionContainer';
 import { GlassPanel } from '../GlassPanel/GlassPanel';
+import { getButtonLook } from './helper/getButtonLook';
 // After `GlassPanel`: `.framed-play-button` ties with `.glass-panel` over `border-radius`.
 import './FramedPlayButton.css';
 
@@ -19,7 +20,7 @@ export const FramedPlayButton: FCProps<Props> = ({
   onClick,
   subject,
 }) => {
-  const buttonLook = (disabled && 'disabled') || 'idle';
+  const buttonLook = getButtonLook(disabled);
   const icon = isPlaying ? <PauseIcon /> : <PlayIcon />;
   const label = [getPlayPauseLabel(isPlaying), subject]
     .filter(Boolean)

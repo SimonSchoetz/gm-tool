@@ -6,7 +6,7 @@ import {
   SkipForward as SkipForwardIcon,
 } from 'lucide-react';
 import type { RepeatMode } from '@domain/audio-tracks';
-import { FramedPlayButton } from '@/components/FramedPlayButton/FramedPlayButton';
+import { FramedPlayButton } from '@/components/FramedPlayButton';
 import { useAudioPlayer } from '@/providers/AudioPlayerProvider';
 import { PlayerButton } from '../PlayerButton/PlayerButton';
 import './PlayerTransport.css';

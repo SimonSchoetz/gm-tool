@@ -7,12 +7,12 @@ import PopUpContainer from '@/components/PopUpContainer/PopUpContainer';
 import { SearchInput } from '@/components/SearchInput/SearchInput';
 import { useAudioTracks, usePlaylists } from '@/data-access-layer';
 import { FCProps } from '@/types/fcProps.type';
-import { formatDuration } from '@/util/formatDuration';
 import { shownTrackName } from '@domain/audio-tracks';
 import { shownPlaylistName } from '@domain/playlists';
 import { getVisibleTracks } from '../../../../helper/getVisibleTracks';
 import { useRoutedPlaylist } from '@/hooks/useRoutedPlaylist';
 import { getAddButtonLabel } from './helper/getAddButtonLabel';
+import { getTrackNote } from './helper/getTrackNote';
 import { toggleTickedId } from './helper/toggleTickedId';
 // After `GlassPanel`: `.add-from-library-dialog` ties with `.glass-panel` over `border-radius`.
 import './AddFromLibraryDialog.css';
@@ -74,9 +74,7 @@ export const AddFromLibraryDialog: FCProps<Props> = ({ onClose }) => {
         <ul className='add-from-library-dialog-list scroll-edge-fade scroll-edge-fade--shadow-gutter'>
           {visibleTracks.map((track) => {
             const isMember = memberIds.includes(track.id);
-            const note =
-              (isMember && 'in the playlist') ||
-              formatDuration(track.duration_ms);
+            const note = getTrackNote(isMember, track.duration_ms);
 
             return (
               <li key={track.id}>

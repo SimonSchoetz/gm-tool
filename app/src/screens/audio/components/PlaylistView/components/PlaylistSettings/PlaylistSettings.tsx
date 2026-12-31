@@ -15,6 +15,7 @@ import { SegmentedChoice } from './components/SegmentedChoice/SegmentedChoice';
 import { getPlaylistTracks } from '../../helper/getPlaylistTracks';
 import { useRoutedPlaylist } from '@/hooks/useRoutedPlaylist';
 import { getSettingsSummary } from './helper/getSettingsSummary';
+import { getShuffleValue } from './helper/getShuffleValue';
 import { getStartSentence } from './helper/getStartSentence';
 import './PlaylistSettings.css'; // after ActionContainer: .playlist-settings-summary ties with .action-container on color
 
@@ -59,7 +60,7 @@ export const PlaylistSettings = () => {
     playlistName,
     firstTrackName,
   );
-  const shuffle = (playlist.shuffle === 1 && 'on') || 'off';
+  const shuffle = getShuffleValue(playlist.shuffle);
   const chevron = isOpen ? <ChevronUpIcon /> : <ChevronDownIcon />;
 
   const onToggle = () => {

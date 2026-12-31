@@ -10,7 +10,7 @@ import { shownTrackName } from '@domain/audio-tracks';
 import { shownPlaylistName } from '@domain/playlists';
 import { Button } from '@/components/Button/Button';
 import { ClickableIcon } from '@/components/ClickableIcon/ClickableIcon';
-import { FramedPlayButton } from '@/components/FramedPlayButton/FramedPlayButton';
+import { FramedPlayButton } from '@/components/FramedPlayButton';
 import { ListTint } from '@/components/ListTint/ListTint';
 import { useAudioTracks, usePlaylists } from '@/data-access-layer';
 import { useAudioPlayer } from '@/providers/AudioPlayerProvider';
