@@ -17,7 +17,13 @@ export const Checkbox: FCProps<HtmlProps<'input'>> = ({
       intensity='bright'
       className={cn('checkbox-container', className)}
     >
-      <input type='checkbox' className='checkbox' {...props} />
+      <input
+        type='checkbox'
+        className='checkbox'
+        // WKWebView skips a checkbox on Tab unless it has a tabindex.
+        tabIndex={0}
+        {...props}
+      />
 
       <div className='checkbox-indicator'>
         <CheckIcon className='checkbox-icon' />

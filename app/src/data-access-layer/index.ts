@@ -5,6 +5,7 @@ export { adventureListQueryOptions, adventureQueryOptions } from './adventures';
 export { useAudioTracks, useAddAudioTracks } from './audio-tracks';
 export { useFetchAudioTrackUrl } from './audio-tracks';
 export { audioTrackListQueryOptions } from './audio-tracks';
+export { usePlaylists, playlistListQueryOptions } from './playlists';
 export { useImage, useUpdateImageFrame } from './images';
 export type { ImageFrame } from './images';
 export { imageQueryOptions } from './images';

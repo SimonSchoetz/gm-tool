@@ -8,6 +8,7 @@ import {
   renderHookWithQueryClient,
   settle,
 } from '../../__tests__/support/renderHookWithQueryClient';
+import { playlistListQueryOptions } from '../../playlists';
 import { audioTrackKeys } from '../audioTrackKeys';
 import { useAudioTracks } from '../useAudioTracks';
 
@@ -151,9 +152,10 @@ describe('useAudioTracks', () => {
     await settle(0);
 
     expect(deleteAudioTrack).toHaveBeenCalledExactlyOnceWith('a');
-    expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({
-      queryKey: audioTrackKeys.list(),
-    });
+    expect(invalidateQueries.mock.calls).toEqual([
+      [{ queryKey: audioTrackKeys.list() }],
+      [{ queryKey: playlistListQueryOptions().queryKey }],
+    ]);
     expect(getAudioTracks).toHaveBeenCalledTimes(1);
     expect(result.current.tracks.map((track) => track.id)).toEqual(['b']);
   });

@@ -1,6 +1,4 @@
 import {
-  Pause as PauseIcon,
-  Play as PlayIcon,
   Repeat as RepeatIcon,
   Repeat1 as Repeat1Icon,
   Shuffle as ShuffleIcon,
@@ -8,8 +6,8 @@ import {
   SkipForward as SkipForwardIcon,
 } from 'lucide-react';
 import type { RepeatMode } from '@domain/audio-tracks';
+import { FramedPlayButton } from '@/components/FramedPlayButton';
 import { useAudioPlayer } from '@/providers/AudioPlayerProvider';
-import { getPlayPauseLabel } from '@/util/getPlayPauseLabel';
 import { PlayerButton } from '../PlayerButton/PlayerButton';
 import './PlayerTransport.css';
 
@@ -32,8 +30,6 @@ export const PlayerTransport = () => {
     cycleRepeat,
   } = useAudioPlayer();
   const isEmpty = loadedTrackId === null;
-  const toggleIcon = isPlaying ? <PauseIcon /> : <PlayIcon />;
-  const toggleLabel = getPlayPauseLabel(isPlaying);
   const repeatIcon = repeat === 'one' ? <Repeat1Icon /> : <RepeatIcon />;
   const repeatLabel = REPEAT_LABELS[repeat];
   const isRepeating = repeat !== 'off';
@@ -46,10 +42,8 @@ export const PlayerTransport = () => {
         disabled={isEmpty}
         onClick={previous}
       />
-      <PlayerButton
-        variant='toggle'
-        icon={toggleIcon}
-        label={toggleLabel}
+      <FramedPlayButton
+        isPlaying={isPlaying}
         disabled={isEmpty}
         onClick={toggle}
       />

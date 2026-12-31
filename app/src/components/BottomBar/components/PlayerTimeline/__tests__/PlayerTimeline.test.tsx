@@ -24,6 +24,9 @@ vi.mock('@services/audioTrackService', () => ({
   getAudioTracks,
   getAudioTrackUrl,
 }));
+vi.mock('@services/playlistService', () => ({
+  getPlaylists: () => Promise.resolve([]),
+}));
 
 let media: ReturnType<typeof stubMediaElement>;
 

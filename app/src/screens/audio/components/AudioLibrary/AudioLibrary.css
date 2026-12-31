@@ -1,0 +1,43 @@
+.audio-library {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--spacing-md) var(--spacing-md) 0;
+}
+
+.audio-library-top-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.audio-library-search {
+  flex: 1;
+  min-width: 0;
+}
+
+.audio-library-no-results {
+  padding: var(--spacing-lg);
+  text-align: center;
+  color: var(--color-text-muted);
+  font-family: var(--font-family-mono);
+}
+
+.audio-library-list {
+  flex: 1;
+  min-height: 0;
+  padding-inline: var(--spacing-xs);
+  list-style: none;
+}
+
+.audio-library-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  color: var(--color-fg-muted);
+}

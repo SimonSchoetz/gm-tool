@@ -15,4 +15,10 @@ describe('buildAppendQuery', () => {
     );
     expect(values).toEqual(['id-1', 'one', 'p-1']);
   });
+
+  it('reads the next sort order over the whole table when no column scopes it', () => {
+    const { sql } = buildAppendQuery('widgets', 'id-1', { name: 'one' }, null);
+
+    expect(sql).toMatch(/FROM widgets$/);
+  });
 });

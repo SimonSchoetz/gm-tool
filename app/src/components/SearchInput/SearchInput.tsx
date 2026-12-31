@@ -10,11 +10,16 @@ import './SearchInput.css';
 type Props = {
   onSearch: (term: string) => void;
   placeholder: string;
+  focusOnMount?: boolean;
 };
 
 const DEBOUNCE_MS = 300;
 
-export const SearchInput: FCProps<Props> = ({ onSearch, placeholder }) => {
+export const SearchInput: FCProps<Props> = ({
+  onSearch,
+  placeholder,
+  focusOnMount = false,
+}) => {
   const [value, setValue] = useState('');
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -35,6 +40,10 @@ export const SearchInput: FCProps<Props> = ({ onSearch, placeholder }) => {
     setValue(newValue);
     debouncedSearch(newValue);
   });
+
+  useEffect(() => {
+    if (focusOnMount) inputRef.current?.focus();
+  }, [focusOnMount, inputRef]);
 
   const handleClear = () => {
     setValue('');

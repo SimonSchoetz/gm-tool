@@ -7,6 +7,7 @@ import {
   renderHookWithQueryClient,
   settle,
 } from '../../__tests__/support/renderHookWithQueryClient';
+import { playlistListQueryOptions } from '../../playlists';
 import { audioTrackKeys } from '../audioTrackKeys';
 import { useAddAudioTracks } from '../useAddAudioTracks';
 
@@ -46,8 +47,8 @@ describe('useAddAudioTracks', () => {
     const deferred = deferAdd();
     addAudioTracks.mockReturnValue(deferred.added);
     const { result } = renderHookWithQueryClient(() => ({
-      first: useAddAudioTracks(),
-      second: useAddAudioTracks(),
+      first: useAddAudioTracks(null),
+      second: useAddAudioTracks(null),
     }));
 
     const dispatched: boolean[] = [];
@@ -68,8 +69,8 @@ describe('useAddAudioTracks', () => {
     const deferred = deferAdd();
     addAudioTracks.mockReturnValue(deferred.added);
     const { result } = renderHookWithQueryClient(() => ({
-      adder: useAddAudioTracks(),
-      sibling: useAddAudioTracks(),
+      adder: useAddAudioTracks(null),
+      sibling: useAddAudioTracks(null),
     }));
 
     act(() => {
@@ -92,8 +93,8 @@ describe('useAddAudioTracks', () => {
       return deferred.added;
     });
     const { result } = renderHookWithQueryClient(() => ({
-      adder: useAddAudioTracks(),
-      sibling: useAddAudioTracks(),
+      adder: useAddAudioTracks(null),
+      sibling: useAddAudioTracks(null),
     }));
 
     act(() => {
@@ -117,7 +118,7 @@ describe('useAddAudioTracks', () => {
     addAudioTracks.mockResolvedValueOnce([
       { fileName: 'a.wav', reason: 'failed' },
     ]);
-    const { result } = renderHookWithQueryClient(() => useAddAudioTracks());
+    const { result } = renderHookWithQueryClient(() => useAddAudioTracks(null));
     act(() => {
       result.current.addTracks();
     });
@@ -139,7 +140,7 @@ describe('useAddAudioTracks', () => {
     addAudioTracks
       .mockResolvedValueOnce([{ fileName: 'a.wav', reason: 'failed' }])
       .mockResolvedValueOnce([]);
-    const { result } = renderHookWithQueryClient(() => useAddAudioTracks());
+    const { result } = renderHookWithQueryClient(() => useAddAudioTracks(null));
     act(() => {
       result.current.addTracks();
     });
@@ -168,6 +169,36 @@ describe('useAddAudioTracks', () => {
     expect(result.current.failures).toEqual([]);
   });
 
+  it('adds into the playlist open at the pick, not the one open when the files arrive, and reads the playlists again after each saved track', async () => {
+    let pick: (paths: string[]) => void = () => null;
+    pickAudioFiles.mockReturnValue(
+      new Promise((resolve) => {
+        pick = resolve;
+      }),
+    );
+    addAudioTracks.mockImplementation((_paths, { onTrackSaved }) => {
+      onTrackSaved();
+      return Promise.resolve([]);
+    });
+    const { result, rerender, invalidateQueries } = renderHookWithQueryClient(
+      (playlistId: string) => useAddAudioTracks(playlistId),
+      { initialProps: 'playlist-1' },
+    );
+
+    act(() => {
+      result.current.addTracks();
+    });
+    await settle(0);
+    rerender('playlist-2');
+    pick(['/a.wav']);
+    await settle(0);
+
+    expect(addAudioTracks.mock.calls[0][1].playlistId).toBe('playlist-1');
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: playlistListQueryOptions().queryKey,
+    });
+  });
+
   it('invalidates the track list after each saved track, and never the status', async () => {
     addAudioTracks.mockImplementation((_paths, { onTrackSaved }) => {
       onTrackSaved();
@@ -175,7 +206,7 @@ describe('useAddAudioTracks', () => {
       return Promise.resolve([]);
     });
     const { result, invalidateQueries } = renderHookWithQueryClient(() =>
-      useAddAudioTracks(),
+      useAddAudioTracks(null),
     );
 
     act(() => {
@@ -190,7 +221,7 @@ describe('useAddAudioTracks', () => {
   });
 
   it('reports no progress, no failures and no picked files before any add', () => {
-    const { result } = renderHookWithQueryClient(() => useAddAudioTracks());
+    const { result } = renderHookWithQueryClient(() => useAddAudioTracks(null));
 
     expect(result.current).toMatchObject({
       progress: null,
@@ -202,7 +233,7 @@ describe('useAddAudioTracks', () => {
 
   it('starts no add when the dialog answers with no file', async () => {
     pickAudioFiles.mockResolvedValue([]);
-    const { result } = renderHookWithQueryClient(() => useAddAudioTracks());
+    const { result } = renderHookWithQueryClient(() => useAddAudioTracks(null));
 
     act(() => {
       result.current.addTracks();
@@ -217,7 +248,7 @@ describe('useAddAudioTracks', () => {
     addAudioTracks.mockResolvedValueOnce([
       { fileName: 'a.wav', reason: 'failed' },
     ]);
-    const { result } = renderHookWithQueryClient(() => useAddAudioTracks());
+    const { result } = renderHookWithQueryClient(() => useAddAudioTracks(null));
     act(() => {
       result.current.addTracks();
     });
@@ -237,7 +268,7 @@ describe('useAddAudioTracks', () => {
   it('counts only its own add: another running mutation neither shows as an add nor refuses one', async () => {
     const other = deferAdd();
     const { result } = renderHookWithQueryClient(() => ({
-      add: useAddAudioTracks(),
+      add: useAddAudioTracks(null),
       other: useMutation({
         mutationKey: ['another-mutation'],
         mutationFn: () => other.added,

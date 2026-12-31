@@ -9,6 +9,7 @@ export * from './entities';
 export * from './images';
 export * from './mentions';
 export * from './pinned-order';
+export * from './playlists';
 export * from './session-steps';
 export * from './sessions';
 export * from './sync';
