@@ -1,7 +1,6 @@
 .playlist-picker.popup-surface {
   width: 340px;
   max-width: 100%;
-  padding: 0;
 }
 
 .playlist-picker-rows {
@@ -19,7 +18,6 @@
   min-height: 3.25rem;
   padding: var(--spacing-xs) var(--spacing-sm) var(--spacing-xs) 0;
   border-radius: var(--radius-sm);
-  color: var(--color-primary);
   text-align: left;
 
   &[aria-current='true'] {
