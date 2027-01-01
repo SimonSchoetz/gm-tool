@@ -6,6 +6,32 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v0.23.0] - 2027-01-01
+
+### Added
+
+- The app has a music player. A bar at the bottom of every screen shows the loaded track and has play, previous, next, shuffle, repeat, volume and a position line. Music keeps playing while you change screens, and after a restart the last track is back in the bar, paused.
+- The new Audio screen, opened from the bottom bar, holds your audio tracks. MP3, M4A, AAC, WAV, FLAC and OGG files are copied into the app. Tracks can be renamed, searched, sorted by name or date added, and deleted. The loaded track's row shows its progress.
+- Playlists: create, name, colour, reorder and delete them, add saved tracks or upload files straight into one, and start one from the bottom bar on any screen. The bar takes the playlist's colour.
+- Each playlist has its own settings: start with the first track or where it stopped, come in with a cross-fade or at full volume, cross-fade between tracks or not, and its own shuffle and repeat.
+- Audio tracks and playlists belong to no adventure and stay on the device; they are not synced.
+- Clicking a drag handle opens a menu that moves the item up, down, to the top or to the bottom, in session steps, content sections, the encounter queue and playlists.
+- The border and light of a hovered or open sidebar button show the colour set for its list in Settings.
+
+### Changed
+
+- Dragging by a handle starts after a few pixels of movement, so a click no longer starts a drag.
+- Delete dialogs take the keyboard focus when they open and return it when they close.
+- Updated the app's dependencies, including the networking library, TanStack Router, the animated background's graphics library and the icon set.
+
+### Fixed
+
+- Downloading an app update shows its progress.
+- The type filters in the encounter's Add tab and the switches in Settings change at once when clicked.
+- The Adventures button in the sidebar uses the colour set for it in Settings.
+- The keyboard focus ring is visible on every button, and checkboxes can be reached with Tab on macOS.
+- The device name field in Settings has the same spacing as other fields.
+
 ## [v0.22.1] - 2026-12-26
 
 ### Changed
